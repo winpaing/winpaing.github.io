@@ -209,6 +209,12 @@ body,header,.card,.job,.stat,.badge,.btn{transition:background-color .35s ease,c
 #langSel{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:6px 10px;font-size:13px;cursor:pointer}
 #langSel:hover{border-color:var(--green)}
 @media(max-width:820px){.nav{justify-content:center}.nav nav{justify-content:center}}
+
+.gh-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.gh-stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+.gh-stat .num{font-size:26px;font-weight:800;color:var(--green)}
+.gh-stat .lbl{font-size:12px;color:var(--muted);margin-top:2px}
+@media(max-width:560px){.gh-stats{grid-template-columns:repeat(2,1fr)}}
 @media(min-width:900px){
   .hero{display:block;padding:72px 0 56px}
   .hero>div:first-child{max-width:820px}
@@ -403,6 +409,18 @@ body,header,.card,.job,.stat,.badge,.btn{transition:background-color .35s ease,c
       <div class="card proj"><a class="title" href="https://github.com/winpaing/sysadm" target="_blank" rel="noopener">SysAdm ↗</a>
         <p class="grow" style="margin-top:8px">System administration practice and experiments.</p>
         <div class="tags"><span class="tag">Linux</span><span class="tag">SysAdmin</span></div></div>
+    </div>
+
+    <div class="card" id="ghCard" style="margin-top:18px">
+      <h3>📊 GitHub — <a href="https://github.com/winpaing" target="_blank" rel="noopener" style="color:var(--green)">@winpaing</a> <span class="mono" style="font-size:11px;color:var(--muted)" data-i18n="ghLive">live from GitHub API</span></h3>
+      <div class="gh-stats">
+        <div class="gh-stat"><div class="num" id="ghRepos">–</div><div class="lbl" data-i18n="ghRepos">Public repos</div></div>
+        <div class="gh-stat"><div class="num" id="ghFollowers">–</div><div class="lbl" data-i18n="ghFollowers">Followers</div></div>
+        <div class="gh-stat"><div class="num" id="ghStars">–</div><div class="lbl" data-i18n="ghStars">Total stars</div></div>
+        <div class="gh-stat"><div class="num" id="ghLangs">–</div><div class="lbl" data-i18n="ghLangs">Languages</div></div>
+      </div>
+      <p class="mono" style="font-size:12.5px;color:var(--muted);margin-top:14px" data-i18n="ghRecent">Recently updated:</p>
+      <ul class="plain" id="ghRecentList"><li class="mono" style="color:var(--muted)">loading…</li></ul>
     </div>
   </section>
 
@@ -856,17 +874,17 @@ body,header,.card,.job,.stat,.badge,.btn{transition:background-color .35s ease,c
   var T={
     en:{about:"About",experience:"Experience",skills:"Skills",projects:"Projects",roadmap:"Roadmap",gallery:"Gallery",contact:"Contact",
       download:"Download CV",touch:"Get in touch",projectsLabs:"Projects & Labs",roadmapTitle:"My Roadmap",certs:"Certifications & Education",
-      contactTitle:"Let’s keep systems running. 🐧",
+      contactTitle:"Let’s keep systems running. 🐧",ghLive:"live from GitHub API",ghRepos:"Public repos",ghFollowers:"Followers",ghStars:"Total stars",ghLangs:"Languages",ghRecent:"Recently updated:",
       stat1:"Years Linux & banking systems",stat2:"Production roles — bank & cloud",stat3:"Certifications incl. LFCS",stat4:"Japanese goal — studying daily 🇯🇵",
       tagline:"I keep <strong>banking core systems</strong> and <strong>Linux servers</strong> running — 4+ years with Temenos T24 and Oracle in production, plus cloud infrastructure, monitoring, backup & disaster recovery. Now building toward <strong>Cloud / DevOps / SRE in Japan</strong> 🇯🇵"},
     my:{about:"အကြောင်း",experience:"အတွေ့အကြုံ",skills:"ကျွမ်းကျင်မှု",projects:"ပရောဂျက်",roadmap:"လမ်းပြမြေပုံ",gallery:"ဓာတ်ပုံများ",contact:"ဆက်သွယ်ရန်",
       download:"CV ဒေါင်းလုဒ်",touch:"ဆက်သွယ်ပါ",projectsLabs:"ပရောဂျက်နှင့် Lab များ",roadmapTitle:"ကျွန်ုပ်၏ Roadmap",certs:"လက်မှတ်နှင့် ပညာရေး",
-      contactTitle:"စနစ်တွေ ဆက်လည်ပတ်နေအောင် လုပ်ကြမယ် 🐧",
+      contactTitle:"စနစ်တွေ ဆက်လည်ပတ်နေအောင် လုပ်ကြမယ် 🐧",ghLive:"GitHub API မှ live",ghRepos:"Public repo များ",ghFollowers:"Follower များ",ghStars:"Star စုစုပေါင်း",ghLangs:"ဘာသာစကားများ",ghRecent:"မကြာသေးမီ update လုပ်ထားသည်များ:",
       stat1:"နှစ် — Linux နှင့် ဘဏ်စနစ်များ",stat2:"Production အလုပ် — ဘဏ်နှင့် cloud",stat3:"လက်မှတ်များ (LFCS အပါ)",stat4:"ဂျပန်စာ ပန်းတိုင် — နေ့တိုင်းလေ့လာ 🇯🇵",
       tagline:"<strong>ဘဏ် core system</strong> တွေနဲ့ <strong>Linux server</strong> တွေကို လည်ပတ်နေအောင် ထိန်းသိမ်းပါတယ် — Temenos T24 နဲ့ Oracle production အတွေ့အကြုံ ၄ နှစ်ကျော်၊ cloud infrastructure၊ monitoring၊ backup နှင့် disaster recovery အပါ။ အခု <strong>ဂျပန်မှာ Cloud / DevOps / SRE</strong> အလုပ်ဆီ တက်လှမ်းနေပါတယ် 🇯🇵"},
     ja:{about:"自己紹介",experience:"職務経歴",skills:"スキル",projects:"プロジェクト",roadmap:"ロードマップ",gallery:"ギャラリー",contact:"連絡先",
       download:"CVをダウンロード",touch:"お問い合わせ",projectsLabs:"プロジェクト＆ラボ",roadmapTitle:"私のロードマップ",certs:"資格＆学歴",
-      contactTitle:"システムを止めない。それが私の仕事です。🐧",
+      contactTitle:"システムを止めない。それが私の仕事です。🐧",ghLive:"GitHub APIからライブ",ghRepos:"公開リポジトリ",ghFollowers:"フォロワー",ghStars:"スター合計",ghLangs:"言語",ghRecent:"最近更新:",
       stat1:"年 — Linuxと銀行システム",stat2:"本番環境の職務 — 銀行＆クラウド",stat3:"資格（LFCS含む）",stat4:"日本語の目標 — 毎日勉強中 🇯🇵",
       tagline:"<strong>銀行のコアシステム</strong>と<strong>Linuxサーバー</strong>を安定稼働させてきました。Temenos T24とOracleの本番運用4年以上、クラウド基盤、監視、バックアップ、災害復旧の経験があります。現在は<strong>日本でCloud / DevOps / SRE</strong>を目指して勉強中です 🇯🇵"}
   };
@@ -909,6 +927,37 @@ body,header,.card,.job,.stat,.badge,.btn{transition:background-color .35s ease,c
     });
   };
   try{var s=localStorage.getItem("lang")||"en";window.__applyTextI18n(s);}catch(e){}
+})();
+</script>
+
+<script>
+(function(){
+  function set(id,v){var e=document.getElementById(id);if(e)e.textContent=v;}
+  fetch("https://api.github.com/users/winpaing").then(function(r){return r.json();}).then(function(u){
+    set("ghRepos",u.public_repos);set("ghFollowers",u.followers);
+  }).catch(function(){});
+  fetch("https://api.github.com/users/winpaing/repos?per_page=100&sort=updated").then(function(r){return r.json();}).then(function(repos){
+    if(!Array.isArray(repos))return;
+    var stars=0,langs={};
+    repos.forEach(function(r){stars+=r.stargazers_count||0;if(r.language)langs[r.language]=1;});
+    set("ghStars",stars);set("ghLangs",Object.keys(langs).length);
+    var list=document.getElementById("ghRecentList");list.innerHTML="";
+    repos.filter(function(r){return !r.fork;}).slice(0,5).forEach(function(r){
+      var li=document.createElement("li");
+      var a=document.createElement("a");a.href=r.html_url;a.target="_blank";a.rel="noopener";
+      a.textContent=r.name;a.style.color="var(--cyan)";a.style.fontWeight="600";
+      li.appendChild(a);
+      var meta=document.createElement("span");meta.className="mono";
+      meta.style.cssText="font-size:12px;color:var(--muted)";
+      meta.textContent="  "+(r.language||"")+" · ★"+(r.stargazers_count||0)+" · "+new Date(r.updated_at).toLocaleDateString();
+      li.appendChild(meta);
+      if(r.description){var d=document.createElement("div");d.style.cssText="font-size:13.5px;color:var(--muted)";d.textContent=r.description;li.appendChild(d);}
+      list.appendChild(li);
+    });
+  }).catch(function(){
+    var list=document.getElementById("ghRecentList");
+    if(list)list.innerHTML='<li class="mono" style="color:var(--muted)">github.com/winpaing</li>';
+  });
 })();
 </script>
 <button id="topBtn" aria-label="Back to top" title="Back to top">↑</button>
