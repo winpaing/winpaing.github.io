@@ -624,6 +624,11 @@ body,header,.card,.job,.stat,.badge,.btn{transition:background-color .35s ease,c
   body.addEventListener("click",function(){input.focus();});
 })();
 </script>
+<div id="fabBar">
+  <button id="matrixBtn" class="mono" aria-pressed="false" title="Toggle matrix rain">▦ matrix</button>
+  <button id="animeBtn" class="mono" aria-pressed="true" title="Toggle anime effects">🌸 anime: on</button>
+  <button id="themeBtn" class="mono" aria-label="Switch theme">🎨 <span id="themeName">Green</span></button>
+</div>
 <script>
 (function(){
   var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -701,11 +706,6 @@ body,header,.card,.job,.stat,.badge,.btn{transition:background-color .35s ease,c
   }
 })();
 </script>
-<div id="fabBar">
-  <button id="matrixBtn" class="mono" aria-pressed="false" title="Toggle matrix rain">▦ matrix</button>
-  <button id="animeBtn" class="mono" aria-pressed="true" title="Toggle anime effects">🌸 anime: on</button>
-  <button id="themeBtn" class="mono" aria-label="Switch theme">🎨 <span id="themeName">Green</span></button>
-</div>
 <button id="mascot" aria-label="Penguin mascot — tap me">🐧</button>
 <div id="bubble" role="status"></div>
 <script>
