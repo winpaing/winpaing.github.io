@@ -256,13 +256,13 @@ body,header,.card,.job,.stat,.badge,.btn{transition:background-color .35s ease,c
   <div class="wrap nav">
     <a class="logo mono" href="#top"><span class="prompt">win@linux</span>:~$</a>
     <nav>
-      <a href="#about">About</a>
-      <a href="#experience">Experience</a>
-      <a href="#skills">Skills</a>
-      <a href="#projects">Projects</a>
-      <a href="#roadmap">Roadmap</a>
-      <a href="#gallery">Gallery</a>
-      <a href="#contact">Contact</a>
+      <a href="#about" data-i18n="about">About</a>
+      <a href="#experience" data-i18n="experience">Experience</a>
+      <a href="#skills" data-i18n="skills">Skills</a>
+      <a href="#projects" data-i18n="projects">Projects</a>
+      <a href="#roadmap" data-i18n="roadmap">Roadmap</a>
+      <a href="#gallery" data-i18n="gallery">Gallery</a>
+      <a href="#contact" data-i18n="contact">Contact</a>
     </nav>
   </div>
 </header>
@@ -275,7 +275,7 @@ body,header,.card,.job,.stat,.badge,.btn{transition:background-color .35s ease,c
       <div class="kicker mono">$ whoami</div>
       <h1>Win Paing Soe<br><span class="thin">Linux System Administrator</span></h1>
       <div class="role-rotator mono">&gt; <span id="roleText"></span><span class="caret"></span></div>
-      <p class="tagline">I keep <strong>banking core systems</strong> and <strong>Linux servers</strong> running — 4+ years with Temenos T24 and Oracle in production, plus cloud infrastructure, monitoring, backup &amp; disaster recovery. Now building toward <strong>Cloud / DevOps / SRE in Japan</strong> 🇯🇵</p>
+      <p class="tagline" data-i18n-html="tagline">I keep <strong>banking core systems</strong> and <strong>Linux servers</strong> running — 4+ years with Temenos T24 and Oracle in production, plus cloud infrastructure, monitoring, backup &amp; disaster recovery. Now building toward <strong>Cloud / DevOps / SRE in Japan</strong> 🇯🇵</p>
       <div class="badges">
         <span class="badge">🐧 <b>Linux</b> crazy</span>
         <span class="badge">🏦 Fintech / Core Banking</span>
@@ -284,8 +284,8 @@ body,header,.card,.job,.stat,.badge,.btn{transition:background-color .35s ease,c
         <span class="badge">📍 Chiang Mai, Thailand</span>
       </div>
       <div class="cta">
-        <a class="btn primary" href="cv.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.6l3.6-3.6 1.4 1.4-6 6-6-6L6.4 10 10 13.6V3h2Zm-7 15h14v3H5v-3Z"/></svg>Download CV</a>
-        <a class="btn" href="#contact">Get in touch</a>
+        <a class="btn primary" href="cv.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.6l3.6-3.6 1.4 1.4-6 6-6-6L6.4 10 10 13.6V3h2Zm-7 15h14v3H5v-3Z"/></svg><span data-i18n="download">Download CV</span></a>
+        <a class="btn" href="#contact" data-i18n="touch">Get in touch</a>
         <a class="btn" href="https://github.com/winpaing" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a>
         <a class="btn" href="https://www.linkedin.com/in/win-paing-soe-b53183100" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.12 20.45H3.56V9h3.56v11.45Z"/></svg>LinkedIn</a>
       </div>
@@ -308,15 +308,15 @@ body,header,.card,.job,.stat,.badge,.btn{transition:background-color .35s ease,c
   </div>
 
   <div class="stats" aria-label="Career highlights">
-    <div class="stat"><div class="num">4+</div><div class="lbl">Years Linux &amp; banking systems</div></div>
-    <div class="stat"><div class="num">2</div><div class="lbl">Production roles — bank &amp; cloud</div></div>
-    <div class="stat"><div class="num">4</div><div class="lbl">Certifications incl. LFCS</div></div>
-    <div class="stat"><div class="num">N2</div><div class="lbl">Japanese goal — studying daily 🇯🇵</div></div>
+    <div class="stat"><div class="num">4+</div><div class="lbl" data-i18n="stat1">Years Linux &amp; banking systems</div></div>
+    <div class="stat"><div class="num">2</div><div class="lbl" data-i18n="stat2">Production roles — bank &amp; cloud</div></div>
+    <div class="stat"><div class="num">4</div><div class="lbl" data-i18n="stat3">Certifications incl. LFCS</div></div>
+    <div class="stat"><div class="num">N2</div><div class="lbl" data-i18n="stat4">Japanese goal — studying daily 🇯🇵</div></div>
   </div>
 
   <div class="marquee mono" aria-hidden="true"><div class="marquee-track" id="marqueeTrack"></div></div>
   <section id="about">
-    <h2><span class="hash mono">#</span> About</h2>
+    <h2><span class="hash mono">#</span> <span data-i18n="about">About</span></h2>
     <p class="sub">Linux System Administrator with over 4 years of experience managing and maintaining Linux systems in a banking environment — ensuring performance, security, and reliability of critical servers. I troubleshoot, script, and automate to make operations calmer and safer: monitoring and alerting before users notice, backups that actually restore, and documentation the next engineer can follow at 3 AM.</p>
     <div class="grid">
       <div class="card"><h3><span class="ic">▸</span> Production mindset</h3><p>Core-banking uptime is not a metric, it is a promise. I check first, change carefully, and always know the rollback.</p></div>
@@ -326,7 +326,7 @@ body,header,.card,.job,.stat,.badge,.btn{transition:background-color .35s ease,c
   </section>
 
   <section id="experience">
-    <h2><span class="hash mono">#</span> Experience</h2>
+    <h2><span class="hash mono">#</span> <span data-i18n="experience">Experience</span></h2>
     <p class="sub">Banking core systems first, cloud infrastructure second — reliability through both.</p>
     <div class="timeline">
       <article class="job">
@@ -357,7 +357,7 @@ body,header,.card,.job,.stat,.badge,.btn{transition:background-color .35s ease,c
   </section>
 
   <section id="skills">
-    <h2><span class="hash mono">#</span> Skills</h2>
+    <h2><span class="hash mono">#</span> <span data-i18n="skills">Skills</span></h2>
     <p class="sub">The toolbox — from bare-metal Linux to containers and cloud.</p>
     <div class="grid">
       <div class="card"><h3><span class="ic">🐧</span> Linux &amp; Servers</h3><p>Day-to-day administration, hardening, troubleshooting.</p>
@@ -376,7 +376,7 @@ body,header,.card,.job,.stat,.badge,.btn{transition:background-color .35s ease,c
   </section>
 
   <section id="projects">
-    <h2><span class="hash mono">#</span> Projects &amp; Labs</h2>
+    <h2><span class="hash mono">#</span> <span data-i18n="projectsLabs">Projects &amp; Labs</span></h2>
     <p class="sub">Hands-on labs from my GitHub — where the learning happens.</p>
     <div class="grid">
       <div class="card proj"><a class="title" href="kanji/">🌸 Kanji Mastery — N2 Flashcards ↗</a>
@@ -414,7 +414,7 @@ body,header,.card,.job,.stat,.badge,.btn{transition:background-color .35s ease,c
   </section>
 
   <section id="roadmap">
-    <h2><span class="hash mono">#</span> My Roadmap</h2>
+    <h2><span class="hash mono">#</span> <span data-i18n="roadmapTitle">My Roadmap</span></h2>
     <p class="sub">The plan, in public — a 26-week DevOps path running alongside daily JLPT N2 study, aimed at a Cloud / DevOps / SRE role in Japan 🇯🇵</p>
     <div class="roadmap">
       <div class="phase done"><h3>🐧 Foundation — Linux in Production <span class="st done">Done</span></h3>
@@ -443,7 +443,7 @@ body,header,.card,.job,.stat,.badge,.btn{transition:background-color .35s ease,c
   </section>
 
   <section id="credentials">
-    <h2><span class="hash mono">#</span> Certifications &amp; Education</h2>
+    <h2><span class="hash mono">#</span> <span data-i18n="certs">Certifications &amp; Education</span></h2>
     <p class="sub">Verified foundations, still climbing.</p>
     <div class="two">
       <div class="card"><h3>🎓 Certifications</h3>
@@ -465,7 +465,7 @@ body,header,.card,.job,.stat,.badge,.btn{transition:background-color .35s ease,c
   </section>
 
   <section id="gallery">
-    <h2><span class="hash mono">#</span> Gallery</h2>
+    <h2><span class="hash mono">#</span> <span data-i18n="gallery">Gallery</span></h2>
     <p class="sub">Moments along the way — university, banking days, and life outside the terminal. Tap a photo to enlarge.</p>
     <div class="gallery">
       <figure class="gitem"><img src="images/bank-office.jpg" alt="In the bank office" loading="lazy"><figcaption>In the bank office<small>Core banking days — terminal always open</small></figcaption></figure>
@@ -482,10 +482,10 @@ body,header,.card,.job,.stat,.badge,.btn{transition:background-color .35s ease,c
   </section>
 
   <section id="contact" class="contact">
-    <h2>Let’s keep systems running. 🐧</h2>
+    <h2 data-i18n="contactTitle">Let’s keep systems running. 🐧</h2>
     <p>Interested in Linux, cloud, and DevOps/SRE roles — especially fintech in Japan. The fastest way to reach me is LinkedIn or email.</p>
     <div class="cta" style="justify-content:center">
-      <a class="btn primary" href="cv.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.6l3.6-3.6 1.4 1.4-6 6-6-6L6.4 10 10 13.6V3h2Zm-7 15h14v3H5v-3Z"/></svg>Download CV</a>
+      <a class="btn primary" href="cv.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.6l3.6-3.6 1.4 1.4-6 6-6-6L6.4 10 10 13.6V3h2Zm-7 15h14v3H5v-3Z"/></svg><span data-i18n="download">Download CV</span></a>
       <a class="btn" href="mailto:winpaingsoe010@gmail.com">✉️ Email me</a>
       <a class="btn" href="https://www.linkedin.com/in/win-paing-soe-b53183100" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.12 20.45H3.56V9h3.56v11.45Z"/></svg>LinkedIn</a>
       <a class="btn" href="https://github.com/winpaing" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a>
@@ -637,6 +637,7 @@ body,header,.card,.job,.stat,.badge,.btn{transition:background-color .35s ease,c
 <div id="fabBar">
   <button id="matrixBtn" class="mono" aria-pressed="false" title="Toggle matrix rain">▦ matrix</button>
   <button id="animeBtn" class="mono" aria-pressed="true" title="Toggle anime effects">🌸 anime: on</button>
+  <button id="langBtn" class="mono" aria-label="Switch language">🌐 <span id="langName">EN</span></button>
   <button id="themeBtn" class="mono" aria-label="Switch theme">🎨 <span id="themeName">Green</span></button>
 </div>
 <script>
@@ -873,6 +874,46 @@ body,header,.card,.job,.stat,.badge,.btn{transition:background-color .35s ease,c
   apply();
   document.getElementById("themeBtn").addEventListener("click",function(){
     cur=(cur+1)%themes.length;apply();
+  });
+})();
+</script>
+
+<script>
+(function(){
+  var T={
+    en:{about:"About",experience:"Experience",skills:"Skills",projects:"Projects",roadmap:"Roadmap",gallery:"Gallery",contact:"Contact",
+      download:"Download CV",touch:"Get in touch",projectsLabs:"Projects & Labs",roadmapTitle:"My Roadmap",certs:"Certifications & Education",
+      contactTitle:"Let’s keep systems running. 🐧",
+      stat1:"Years Linux & banking systems",stat2:"Production roles — bank & cloud",stat3:"Certifications incl. LFCS",stat4:"Japanese goal — studying daily 🇯🇵",
+      tagline:"I keep <strong>banking core systems</strong> and <strong>Linux servers</strong> running — 4+ years with Temenos T24 and Oracle in production, plus cloud infrastructure, monitoring, backup & disaster recovery. Now building toward <strong>Cloud / DevOps / SRE in Japan</strong> 🇯🇵"},
+    my:{about:"အကြောင်း",experience:"အတွေ့အကြုံ",skills:"ကျွမ်းကျင်မှု",projects:"ပရောဂျက်",roadmap:"လမ်းပြမြေပုံ",gallery:"ဓာတ်ပုံများ",contact:"ဆက်သွယ်ရန်",
+      download:"CV ဒေါင်းလုဒ်",touch:"ဆက်သွယ်ပါ",projectsLabs:"ပရောဂျက်နှင့် Lab များ",roadmapTitle:"ကျွန်ုပ်၏ Roadmap",certs:"လက်မှတ်နှင့် ပညာရေး",
+      contactTitle:"စနစ်တွေ ဆက်လည်ပတ်နေအောင် လုပ်ကြမယ် 🐧",
+      stat1:"နှစ် — Linux နှင့် ဘဏ်စနစ်များ",stat2:"Production အလုပ် — ဘဏ်နှင့် cloud",stat3:"လက်မှတ်များ (LFCS အပါ)",stat4:"ဂျပန်စာ ပန်းတိုင် — နေ့တိုင်းလေ့လာ 🇯🇵",
+      tagline:"<strong>ဘဏ် core system</strong> တွေနဲ့ <strong>Linux server</strong> တွေကို လည်ပတ်နေအောင် ထိန်းသိမ်းပါတယ် — Temenos T24 နဲ့ Oracle production အတွေ့အကြုံ ၄ နှစ်ကျော်၊ cloud infrastructure၊ monitoring၊ backup နှင့် disaster recovery အပါ။ အခု <strong>ဂျပန်မှာ Cloud / DevOps / SRE</strong> အလုပ်ဆီ တက်လှမ်းနေပါတယ် 🇯🇵"},
+    ja:{about:"自己紹介",experience:"職務経歴",skills:"スキル",projects:"プロジェクト",roadmap:"ロードマップ",gallery:"ギャラリー",contact:"連絡先",
+      download:"CVをダウンロード",touch:"お問い合わせ",projectsLabs:"プロジェクト＆ラボ",roadmapTitle:"私のロードマップ",certs:"資格＆学歴",
+      contactTitle:"システムを止めない。それが私の仕事です。🐧",
+      stat1:"年 — Linuxと銀行システム",stat2:"本番環境の職務 — 銀行＆クラウド",stat3:"資格（LFCS含む）",stat4:"日本語の目標 — 毎日勉強中 🇯🇵",
+      tagline:"<strong>銀行のコアシステム</strong>と<strong>Linuxサーバー</strong>を安定稼働させてきました。Temenos T24とOracleの本番運用4年以上、クラウド基盤、監視、バックアップ、災害復旧の経験があります。現在は<strong>日本でCloud / DevOps / SRE</strong>を目指して勉強中です 🇯🇵"}
+  };
+  var langs=[["en","EN"],["my","မြန်မာ"],["ja","日本語"]],cur=0;
+  try{var s=localStorage.getItem("lang");langs.forEach(function(l,i){if(l[0]===s)cur=i;});}catch(e){}
+  function apply(){
+    var code=langs[cur][0],d=T[code];
+    document.documentElement.lang=code==="my"?"my":code;
+    document.getElementById("langName").textContent=langs[cur][1];
+    document.querySelectorAll("[data-i18n]").forEach(function(el){
+      var k=el.getAttribute("data-i18n");if(d[k])el.textContent=d[k];
+    });
+    document.querySelectorAll("[data-i18n-html]").forEach(function(el){
+      var k=el.getAttribute("data-i18n-html");if(d[k])el.innerHTML=d[k];
+    });
+    try{localStorage.setItem("lang",code);}catch(e){}
+  }
+  apply();
+  document.getElementById("langBtn").addEventListener("click",function(){
+    cur=(cur+1)%langs.length;apply();
   });
 })();
 </script>
