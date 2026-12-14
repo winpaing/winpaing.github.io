@@ -169,6 +169,20 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--green);outline-offs
 #animeBtn{position:fixed;left:118px;bottom:18px;z-index:40;background:var(--panel);border:1px solid var(--line);color:#ff9ec7;border-radius:999px;padding:9px 16px;font-size:13px;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.4)}
 #animeBtn:hover{border-color:#ff9ec7}
 @media(prefers-reduced-motion:reduce){.avatar,#mascot,.fkanji{animation:none}}
+h1{background:linear-gradient(100deg,var(--text) 30%,var(--green) 48%,var(--cyan) 55%,#ff9ec7 62%,var(--text) 78%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 7s ease-in-out infinite}
+h1 .thin{-webkit-text-fill-color:var(--muted)}
+@keyframes shine{0%,100%{background-position:110% 0}50%{background-position:-10% 0}}
+.role-rotator{font-size:17px;color:var(--cyan);margin-top:10px;min-height:28px}
+.role-rotator .caret{display:inline-block;width:9px;height:17px;background:var(--cyan);vertical-align:-3px;margin-left:3px;animation:blink 1s steps(1) infinite}
+.marquee{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;margin-top:8px;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marquee-track{display:flex;gap:38px;width:max-content;animation:scrollx 26s linear infinite;color:var(--muted);font-size:14px;white-space:nowrap}
+.marquee:hover .marquee-track{animation-play-state:paused}
+.marquee-track b{color:var(--green);font-weight:600}
+@keyframes scrollx{to{transform:translateX(-50%)}}
+.logo:hover{animation:glitch .35s steps(2) 2}
+@keyframes glitch{25%{transform:translate(1px,-1px);text-shadow:2px 0 #f85149,-2px 0 var(--cyan)}75%{transform:translate(-1px,1px);text-shadow:-2px 0 #f85149,2px 0 var(--cyan)}}
+@media(prefers-reduced-motion:reduce){h1,.marquee-track{animation:none}}
+
 </style>
 </head>
 <body>
@@ -199,6 +213,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--green);outline-offs
       <img class="avatar" src="https://avatars.githubusercontent.com/u/42292919?v=4" alt="Win Paing Soe">
       <div class="kicker mono">$ whoami</div>
       <h1>Win Paing Soe<br><span class="thin">Linux System Administrator</span></h1>
+      <div class="role-rotator mono">&gt; <span id="roleText"></span><span class="caret"></span></div>
       <p class="tagline">I keep <strong>banking core systems</strong> and <strong>Linux servers</strong> running — 4+ years with Temenos T24 and Oracle in production, plus cloud infrastructure, monitoring, backup &amp; disaster recovery. Now building toward <strong>Cloud / DevOps / SRE in Japan</strong> 🇯🇵</p>
       <div class="badges">
         <span class="badge">🐧 <b>Linux</b> crazy</span>
@@ -238,6 +253,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--green);outline-offs
     <div class="stat"><div class="num">N2</div><div class="lbl">Japanese goal — studying daily 🇯🇵</div></div>
   </div>
 
+  <div class="marquee mono" aria-hidden="true"><div class="marquee-track" id="marqueeTrack"></div></div>
   <section id="about">
     <h2><span class="hash mono">#</span> About</h2>
     <p class="sub">Linux System Administrator with over 4 years of experience managing and maintaining Linux systems in a banking environment — ensuring performance, security, and reliability of critical servers. I troubleshoot, script, and automate to make operations calmer and safer: monitoring and alerting before users notice, backups that actually restore, and documentation the next engineer can follow at 3 AM.</p>
@@ -705,6 +721,45 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--green);outline-offs
     bubble.classList.add("show");
     clearTimeout(bt);bt=setTimeout(function(){bubble.classList.remove("show");},2600);
   });
+})();
+</script>
+
+<script>
+(function(){
+  var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* rotating roles, typewriter style */
+  var roles=["Linux System Administrator","Core Banking Support — T24","Cloud Infrastructure Engineer","DevOps in the making","SRE mindset, always","JLPT N2 — 勉強中 🇯🇵","Linux crazy 🐧"];
+  var el=document.getElementById("roleText"),ri=0,ci=0,del=false;
+  function type(){
+    var word=roles[ri];
+    el.textContent=word.slice(0,ci);
+    if(!del){ci++;if(ci>word.length){del=true;return setTimeout(type,1700);}}
+    else{ci--;if(ci===0){del=false;ri=(ri+1)%roles.length;}}
+    setTimeout(type,del?34:62);
+  }
+  if(reduce){el.textContent=roles[0];}else{type();}
+  /* marquee */
+  var items=["Linux","Temenos T24","Oracle","Docker","Kubernetes","AWS","Terraform","Ansible","GitHub Actions","Prometheus","Grafana","Bash","Python","Nginx","PostgreSQL","JLPT N2"];
+  var half=items.map(function(i){return "<span><b>▸</b> "+i+"</span>";}).join("");
+  document.getElementById("marqueeTrack").innerHTML=half+half;
+  /* scramble section headings on scroll */
+  if(!reduce&&"IntersectionObserver" in window){
+    var glyphs="!<>-_\/[]{}—=+*^?#01";
+    var io=new IntersectionObserver(function(en){en.forEach(function(x){
+      if(!x.isIntersecting)return;io.unobserve(x.target);
+      var h=x.target,original=h.innerHTML,text=h.textContent.trim(),frame=0;
+      var iv=setInterval(function(){
+        frame++;
+        var out=text.split("").map(function(ch,i){
+          if(ch===" ")return " ";
+          return i<frame/2?ch:glyphs[Math.floor(Math.random()*glyphs.length)];
+        }).join("");
+        h.textContent=out;
+        if(frame/2>=text.length){clearInterval(iv);h.innerHTML=original;}
+      },34);
+    });},{threshold:.5});
+    document.querySelectorAll("section h2").forEach(function(h){io.observe(h);});
+  }
 })();
 </script>
 <button id="topBtn" aria-label="Back to top" title="Back to top">↑</button>
