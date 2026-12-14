@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How I Built This Portfolio — Win Paing Soe</title>
+<meta name="description" content="Building a terminal-themed portfolio on GitHub Pages + Cloudflare Pages with auto-deploy, i18n and live GitHub stats — for $0/month.">
+<style>
+body{background:#0b0f14;color:#e6edf3;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.8;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:48px 20px}
+a{color:#3fb950;text-decoration:none}a:hover{text-decoration:underline}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+h1{font-size:32px;line-height:1.3;margin:8px 0}
+h2{margin-top:34px;font-size:22px}
+.date{color:#93a4b8;font-size:13.5px}
+code{background:#111823;border:1px solid #1e2a3a;border-radius:6px;padding:1px 7px;font-family:ui-monospace,Menlo,monospace;font-size:14px;color:#39c5cf}
+pre{background:#0e141d;border:1px solid #1e2a3a;border-radius:12px;padding:16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;color:#e6edf3}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="mono" href="./">← cd ../blog</a>
+  <h1>How I Built This Portfolio — GitHub Pages + Cloudflare, $0/month</h1>
+  <p class="date mono">2026-12-15 · Win Paing Soe · 4 min read</p>
+
+  <p>I am a Linux system administrator who spent 4+ years keeping core banking systems
+  (Temenos T24, Oracle) alive, then moved into cloud infrastructure. Now I am studying
+  Japanese toward JLPT N2 and building toward a Cloud / DevOps / SRE role in Japan.
+  A portfolio should prove that story — so I built one that feels like my home turf:
+  a terminal.</p>
+
+  <h2>The stack</h2>
+  <p>Plain HTML, CSS and JavaScript. No framework, no build step. The whole site is a
+  handful of static files in a GitHub repository named <code>winpaing.github.io</code>,
+  which GitHub Pages serves for free.</p>
+  <p>Then I connected the same repository to <b>Cloudflare Pages</b>. Now every push to
+  <code>main</code> auto-deploys to two hosts at once:</p>
+  <pre><code>git push origin main
+# → https://winpaing.github.io   (GitHub Pages)
+# → https://winpaing.pages.dev   (Cloudflare Pages)</code></pre>
+  <p>That is a tiny CI/CD pipeline — the same idea I used professionally maintaining
+  deployment pipelines at a payments company, just smaller.</p>
+
+  <h2>An interactive terminal</h2>
+  <p>The hero is a working shell. Visitors can type <code>help</code>, <code>skills</code>,
+  <code>roadmap</code> — or the easter egg:</p>
+  <pre><code>win@production:~$ sudo hire win</code></pre>
+  <p>Commands scroll to the matching section, arrow keys walk through history, and
+  unknown commands fail like real bash. It is playful, but it also says something true:
+  I live in terminals.</p>
+
+  <h2>Three languages, four themes</h2>
+  <p>The site speaks English, မြန်မာ and 日本語 — a nav dropdown swaps every string on
+  the page and remembers your choice. A theme button cycles Green, Amber, Dracula and
+  Light. (Dracula is a developer classic; recruiters get the calm default.)</p>
+
+  <h2>Live GitHub stats</h2>
+  <p>The Projects section pulls live data from the GitHub API — repo count, followers,
+  stars, and my most recently updated repositories. As I publish DevOps labs, the
+  portfolio updates itself. Proof of work, not promises.</p>
+
+  <h2>What I learned</h2>
+  <p>Shipping beats perfecting. This site went live in one evening and grew feature by
+  feature — gallery, roadmap, languages, stats, SEO — each one a small push, each push
+  deployed in under a minute. That loop is exactly the DevOps mindset I want to bring
+  to a team in Japan: check first, change carefully, always know the rollback.</p>
+
+  <p class="mono" style="color:#93a4b8">win@linux:~$ echo "next: Phase 0 — home lab + Git" 🐧</p>
+</div>
+</body>
+</html>
