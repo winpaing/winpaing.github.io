@@ -200,6 +200,10 @@ body,header,.card,.job,.stat,.badge,.btn{transition:background-color .35s ease,c
 #themeBtn{position:fixed;left:222px;bottom:18px;z-index:40;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:9px 16px;font-size:13px;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.4)}
 #themeBtn:hover{border-color:var(--green);color:var(--green)}
 @media(max-width:560px){#themeBtn{left:202px;bottom:12px;padding:8px 12px}}
+
+#fabBar{position:fixed;left:16px;bottom:16px;z-index:40;display:flex;gap:8px;flex-wrap:wrap;max-width:calc(100vw - 90px)}
+#fabBar button{position:static!important;left:auto!important;bottom:auto!important;white-space:nowrap}
+@media(max-width:560px){#fabBar{left:10px;bottom:10px;gap:6px}#fabBar button{padding:7px 11px;font-size:12px}}
 @media(min-width:900px){
   .wrap{max-width:1160px}
   .nav{flex-wrap:nowrap}
@@ -620,7 +624,6 @@ body,header,.card,.job,.stat,.badge,.btn{transition:background-color .35s ease,c
   body.addEventListener("click",function(){input.focus();});
 })();
 </script>
-<button id="matrixBtn" class="mono" aria-pressed="false" title="Toggle matrix rain">▦ matrix</button>
 <script>
 (function(){
   var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -698,8 +701,11 @@ body,header,.card,.job,.stat,.badge,.btn{transition:background-color .35s ease,c
   }
 })();
 </script>
-<button id="themeBtn" class="mono" aria-label="Switch theme">🎨 <span id="themeName">Green</span></button>
-<button id="animeBtn" class="mono" aria-pressed="true" title="Toggle anime effects">🌸 anime: on</button>
+<div id="fabBar">
+  <button id="matrixBtn" class="mono" aria-pressed="false" title="Toggle matrix rain">▦ matrix</button>
+  <button id="animeBtn" class="mono" aria-pressed="true" title="Toggle anime effects">🌸 anime: on</button>
+  <button id="themeBtn" class="mono" aria-label="Switch theme">🎨 <span id="themeName">Green</span></button>
+</div>
 <button id="mascot" aria-label="Penguin mascot — tap me">🐧</button>
 <div id="bubble" role="status"></div>
 <script>
