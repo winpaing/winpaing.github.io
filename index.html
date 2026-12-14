@@ -138,6 +138,20 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--green);outline-offs
 .skillbar{height:6px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;margin-top:14px;overflow:hidden}
 .skillbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--green),var(--cyan));transition:width 1.2s cubic-bezier(.22,1,.36,1)}
 .card{transform-style:preserve-3d;will-change:transform}
+.roadmap{position:relative;margin-left:10px;padding-left:34px}
+.roadmap::before{content:"";position:absolute;left:9px;top:8px;bottom:8px;width:2px;background:linear-gradient(180deg,var(--green),var(--cyan),var(--line))}
+.phase{position:relative;padding:14px 0}
+.phase::before{content:"";position:absolute;left:-34px;top:22px;width:20px;height:20px;border-radius:50%;background:var(--panel);border:2px solid var(--line)}
+.phase.done::before{background:var(--green);border-color:var(--green);box-shadow:0 0 12px rgba(63,185,80,.6)}
+.phase.now::before{border-color:var(--cyan);box-shadow:0 0 0 5px rgba(57,197,207,.18);animation:pulse 1.8s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 9px rgba(57,197,207,.05)}}
+.phase h3{font-size:16.5px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.phase p{color:var(--muted);font-size:14.5px;margin-top:3px;max-width:640px}
+.st{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:2px 10px;border:1px solid var(--line);color:var(--muted)}
+.st.done{color:#06130a;background:var(--green);border-color:var(--green)}
+.st.now{color:var(--cyan);border-color:var(--cyan)}
+.st.next{color:var(--amber);border-color:var(--amber)}
+.phase .when2{color:var(--amber);font-size:12.5px}
 </style>
 </head>
 <body>
@@ -154,6 +168,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--green);outline-offs
       <a href="#experience">Experience</a>
       <a href="#skills">Skills</a>
       <a href="#projects">Projects</a>
+      <a href="#roadmap">Roadmap</a>
       <a href="#contact">Contact</a>
     </nav>
   </div>
@@ -304,17 +319,31 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--green);outline-offs
   </section>
 
   <section id="roadmap">
-    <h2><span class="hash mono">#</span> Currently Building</h2>
-    <p class="sub">Where I am heading — learning in public, one lab at a time.</p>
-    <div class="grid">
-      <div class="card"><h3><span class="ic">🇯🇵</span> Japanese — JLPT N2</h3><p>Daily kanji and vocabulary study, aiming to work and communicate in Japanese.</p>
-        <div class="tags"><span class="tag">N2 Kanji</span><span class="tag">N2 Vocabulary</span><span class="tag">Daily study</span></div></div>
-      <div class="card"><h3><span class="ic">☁️</span> AWS &amp; Cloud Depth</h3><p>Deepening AWS architecture skills toward Solutions Architect level, building on DigitalOcean and Azure experience.</p>
-        <div class="tags"><span class="tag">AWS</span><span class="tag">Architecture</span><span class="tag">FinOps basics</span></div></div>
-      <div class="card"><h3><span class="ic">⚙️</span> DevOps Toolchain</h3><p>Hands-on labs with the modern platform stack — infrastructure as code, GitOps-style delivery, observability.</p>
-        <div class="tags"><span class="tag">Terraform</span><span class="tag">Ansible</span><span class="tag">GitHub Actions</span><span class="tag">Prometheus</span><span class="tag">Grafana</span></div></div>
-      <div class="card"><h3><span class="ic">🎯</span> The Goal</h3><p>Cloud / DevOps / SRE role in Japan — ideally fintech, where banking domain knowledge and reliability mindset matter most.</p>
-        <div class="tags"><span class="tag">Japan</span><span class="tag">Fintech</span><span class="tag">SRE</span><span class="tag">Platform</span></div></div>
+    <h2><span class="hash mono">#</span> My Roadmap</h2>
+    <p class="sub">The plan, in public — a 26-week DevOps path running alongside daily JLPT N2 study, aimed at a Cloud / DevOps / SRE role in Japan 🇯🇵</p>
+    <div class="roadmap">
+      <div class="phase done"><h3>🐧 Foundation — Linux in Production <span class="st done">Done</span></h3>
+        <p>4+ years running Linux for core banking (Temenos T24, Oracle) and cloud infrastructure. LFCS certified. Troubleshooting is home turf.</p></div>
+      <div class="phase now"><h3>🇯🇵 Japanese — JLPT N2 <span class="st now">In progress</span> <span class="when2 mono">daily study</span></h3>
+        <p>Kanji Master + vocabulary, every day — flashcards, Anki, weekly tests. Built my own <a href="kanji/">Kanji flashcard app</a> to study with 🌸</p></div>
+      <div class="phase next"><h3>Phase 0 — Home Lab + Git <span class="st next">Up next</span></h3>
+        <p>Vagrant lab on my MacBook (Ubuntu master + worker VMs), Git workflow, and lab projects published to GitHub as proof of work.</p></div>
+      <div class="phase"><h3>Phase 1 — Linux SysAdmin, Deep <span class="st">Planned</span></h3>
+        <p>Systematic administration beyond troubleshooting: users, permissions, systemd, networking, disk &amp; RAID, shell scripting.</p></div>
+      <div class="phase"><h3>Phase 2 — Docker <span class="st">Planned</span></h3>
+        <p>Images, containers, volumes, Compose — containerize real services and ship them.</p></div>
+      <div class="phase"><h3>Phase 3 — CI/CD <span class="st">Planned</span></h3>
+        <p>GitHub Actions pipelines: build, test, scan, deploy. This very site already auto-deploys to GitHub Pages + Cloudflare Pages on every push ⚡</p></div>
+      <div class="phase"><h3>Phase 4 — Kubernetes <span class="st">Planned</span></h3>
+        <p>kubeadm cluster in the home lab — Pods, Deployments, Services, self-healing, rolling updates.</p></div>
+      <div class="phase"><h3>Phase 5 — AWS <span class="st">Planned</span></h3>
+        <p>EC2, VPC, IAM, S3, RDS, EKS, CloudWatch — toward Solutions Architect level, Tokyo region mindset.</p></div>
+      <div class="phase"><h3>Phase 6 — Terraform + Ansible <span class="st">Planned</span></h3>
+        <p>Infrastructure as Code: Terraform provisions, Ansible configures. No more snowflake servers.</p></div>
+      <div class="phase"><h3>Phase 7 — Observability + Capstone <span class="st">Planned</span></h3>
+        <p>Prometheus, Grafana, Alertmanager — then a full capstone platform tying it all together.</p></div>
+      <div class="phase"><h3>🎯 The Goal — Japan <span class="st next">2027</span></h3>
+        <p>Cloud / DevOps / SRE role in Japan, ideally fintech — where banking domain knowledge, Linux depth, and Japanese all compound.</p></div>
     </div>
   </section>
 
@@ -451,7 +480,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--green);outline-offs
     "projects":"🌸 Kanji Mastery — N2 flashcards app  → type 'kanji'\n☸️ Kubernetes_Local_Lab · 🔁 demo-cicd · 🖥️ sysadm · 📦 vagrant KVM lab\nscrolling to projects…",
     "contact":"email:    winpaingsoe010@gmail.com\ngithub:   github.com/winpaing\nlinkedin: linkedin.com/in/win-paing-soe-b53183100",
     "whoami":"win-paing-soe — linux system administrator, linux-crazy 🐧",
-    "ls":"about/  experience/  skills/  projects/  cv.html  kanji/",
+    "ls":"about/  experience/  skills/  projects/  roadmap/  cv.html  kanji/",
+    "roadmap":"Phase 0 lab+Git → 1 Linux → 2 Docker → 3 CI/CD → 4 Kubernetes → 5 AWS → 6 Terraform/Ansible → 7 Observability → 🎯 Japan. N2 daily in parallel 🇯🇵",
     "neofetch":"win@production\n--------------\nOS: Linux (always)\nUptime: 4+ years in production\nShell: bash\nCerts: LFCS · OCI Foundations ×2 · OWASP\nMotto: check first · change carefully · always have a rollback",
     "sudo hire win":"[sudo] permission granted ✅\nExcellent choice. Redirecting to contact…",
     "exit":"nice try 😄 this shell never exits — like a good production server.",
@@ -474,6 +504,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--green);outline-offs
     if(cmd==="about")go("about");
     if(cmd==="skills")go("skills");
     if(cmd==="experience")go("experience");
+    if(cmd==="roadmap")go("roadmap");
   }
   form.addEventListener("submit",function(e){
     e.preventDefault();
