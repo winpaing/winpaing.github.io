@@ -130,10 +130,20 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--green);outline-offs
 .term-hint{display:flex;gap:6px;flex-wrap:wrap;padding:0 18px 14px;background:#05080c}
 .term-hint button{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:3px 11px;font-size:12px;cursor:pointer;font-family:inherit}
 .term-hint button:hover{color:var(--green);border-color:var(--green)}
+#matrix{position:fixed;inset:0;z-index:-1;opacity:.16;pointer-events:none;display:none}
+#matrix.on{display:block}
+#glow{position:fixed;width:420px;height:420px;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(circle,rgba(63,185,80,.13),transparent 65%);transform:translate(-50%,-50%);left:-500px;top:-500px}
+#matrixBtn{position:fixed;left:18px;bottom:18px;z-index:40;background:var(--panel);border:1px solid var(--line);color:var(--green);border-radius:999px;padding:9px 16px;font-size:13px;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+#matrixBtn:hover{border-color:var(--green)}
+.skillbar{height:6px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;margin-top:14px;overflow:hidden}
+.skillbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--green),var(--cyan));transition:width 1.2s cubic-bezier(.22,1,.36,1)}
+.card{transform-style:preserve-3d;will-change:transform}
 </style>
 </head>
 <body>
 <div id="progress"></div>
+<canvas id="matrix" aria-hidden="true"></canvas>
+<div id="glow" aria-hidden="true"></div>
 <a class="skip" href="#about">Skip to content</a>
 
 <header>
@@ -479,6 +489,84 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--green);outline-offs
     b.addEventListener("click",function(){run(b.getAttribute("data-cmd"));input.focus();});
   });
   body.addEventListener("click",function(){input.focus();});
+})();
+</script>
+<button id="matrixBtn" class="mono" aria-pressed="false" title="Toggle matrix rain">▦ matrix</button>
+<script>
+(function(){
+  var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* --- Matrix rain --- */
+  var cv=document.getElementById("matrix"),ctx=cv.getContext("2d"),btn=document.getElementById("matrixBtn");
+  var cols,drops,raf=null,chars="アイウエオカキクケコサシスセソ01<>/\\$#*+=ﾊﾐﾋｰｳｼﾅﾓﾆｻﾜﾂｵﾘ";
+  function size(){cv.width=innerWidth;cv.height=innerHeight;cols=Math.floor(cv.width/16);drops=[];for(var i=0;i<cols;i++)drops[i]=Math.random()*cv.height/16;}
+  function draw(){
+    ctx.fillStyle="rgba(11,15,20,.08)";ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.font="15px monospace";
+    for(var i=0;i<cols;i++){
+      var ch=chars[Math.floor(Math.random()*chars.length)];
+      ctx.fillStyle=Math.random()>.97?"#b7f5c4":"#3fb950";
+      ctx.fillText(ch,i*16,drops[i]*16);
+      if(drops[i]*16>cv.height&&Math.random()>.976)drops[i]=0;
+      drops[i]++;
+    }
+    raf=requestAnimationFrame(draw);
+  }
+  var matrixOn=false;
+  function setMatrix(on){
+    matrixOn=on;cv.classList.toggle("on",on);btn.setAttribute("aria-pressed",on);
+    btn.textContent=on?"▦ matrix: on":"▦ matrix";
+    if(on){size();ctx.fillStyle="#0b0f14";ctx.fillRect(0,0,cv.width,cv.height);draw();}
+    else if(raf){cancelAnimationFrame(raf);raf=null;}
+    try{localStorage.setItem("matrix",on?"1":"0");}catch(e){}
+  }
+  btn.addEventListener("click",function(){setMatrix(!matrixOn);});
+  addEventListener("resize",function(){if(matrixOn)size();});
+  var saved=null;try{saved=localStorage.getItem("matrix");}catch(e){}
+  if(!reduce&&saved!=="0")setMatrix(true);
+  /* --- Cursor glow --- */
+  var glow=document.getElementById("glow");
+  if(matchMedia("(pointer:fine)").matches&&!reduce){
+    addEventListener("mousemove",function(e){glow.style.left=e.clientX+"px";glow.style.top=e.clientY+"px";},{passive:true});
+  }else{glow.style.display="none";}
+  /* --- Count-up stats --- */
+  function countUp(el){
+    var m=el.textContent.trim().match(/^(\d+)(\+?)$/);if(!m)return;
+    var target=+m[1],suffix=m[2],start=null;
+    function step(t){if(!start)start=t;var p=Math.min((t-start)/1100,1);
+      el.textContent=Math.round(target*(1-Math.pow(1-p,3)))+suffix;
+      if(p<1)requestAnimationFrame(step);}
+    requestAnimationFrame(step);
+  }
+  /* --- Skill bars --- */
+  var levels={"Linux":92,"Banking":86,"Databases":76,"Cloud":72,"Containers":66,"Reliability":82};
+  document.querySelectorAll("#skills .card").forEach(function(card){
+    var h=card.querySelector("h3").textContent,lv=70;
+    Object.keys(levels).forEach(function(k){if(h.indexOf(k)>-1)lv=levels[k];});
+    var bar=document.createElement("div");bar.className="skillbar";
+    bar.innerHTML='<i data-w="'+lv+'"></i>';card.appendChild(bar);
+  });
+  if("IntersectionObserver" in window){
+    var io=new IntersectionObserver(function(en){en.forEach(function(x){
+      if(!x.isIntersecting)return;io.unobserve(x.target);
+      if(x.target.classList.contains("num"))countUp(x.target);
+      x.target.querySelectorAll&&x.target.querySelectorAll(".skillbar i").forEach(function(i){i.style.width=i.dataset.w+"%";});
+    });},{threshold:.35});
+    document.querySelectorAll(".stat .num").forEach(function(e){io.observe(e);});
+    document.querySelectorAll("#skills .card").forEach(function(e){io.observe(e);});
+  }else{
+    document.querySelectorAll(".skillbar i").forEach(function(i){i.style.width=i.dataset.w+"%";});
+  }
+  /* --- 3D tilt --- */
+  if(matchMedia("(pointer:fine)").matches&&!reduce){
+    document.querySelectorAll(".card,.job").forEach(function(card){
+      card.addEventListener("mousemove",function(e){
+        var r=card.getBoundingClientRect();
+        var x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+        card.style.transform="perspective(700px) rotateX("+(-y*6)+"deg) rotateY("+(x*6)+"deg) translateY(-3px)";
+      });
+      card.addEventListener("mouseleave",function(){card.style.transform="";});
+    });
+  }
 })();
 </script>
 <button id="topBtn" aria-label="Back to top" title="Back to top">↑</button>
