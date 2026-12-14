@@ -182,6 +182,21 @@ h1 .thin{-webkit-text-fill-color:var(--muted)}
 .logo:hover{animation:glitch .35s steps(2) 2}
 @keyframes glitch{25%{transform:translate(1px,-1px);text-shadow:2px 0 #f85149,-2px 0 var(--cyan)}75%{transform:translate(-1px,1px);text-shadow:-2px 0 #f85149,2px 0 var(--cyan)}}
 @media(prefers-reduced-motion:reduce){h1,.marquee-track{animation:none}}
+html[data-theme="amber"]{--bg:#171208;--panel:#241a0d;--panel2:#1d150a;--line:#3d2f16;--text:#f5e9d3;--muted:#c2ab84;--green:#ffb000;--cyan:#ffd166;--amber:#ff8c42;--accent:#ffb000}
+html[data-theme="dracula"]{--bg:#282a36;--panel:#343746;--panel2:#2e303e;--line:#44475a;--text:#f8f8f2;--muted:#b6b8d0;--green:#50fa7b;--cyan:#8be9fd;--amber:#f1fa8c;--accent:#bd93f9}
+html[data-theme="light"]{--bg:#f4f7fa;--panel:#ffffff;--panel2:#edf2f7;--line:#d7e0ea;--text:#15222f;--muted:#55687c;--green:#1a7f37;--cyan:#0b7285;--amber:#9a6700;--accent:#0969da}
+html[data-theme="light"] header{background:rgba(244,247,250,.92)}
+html[data-theme="light"] body,html[data-theme="light"]{background-color:var(--bg)}
+html[data-theme="light"] .term-body,html[data-theme="light"] .term-input,html[data-theme="light"] .term-hint{background:#0b1220}
+html[data-theme="light"] .term-body .o{color:#93a4b8}
+html[data-theme="light"] .term-body .p{color:#3fb950}
+html[data-theme="light"] .term-body .c{color:#39c5cf}
+html[data-theme="light"] .fkanji{color:rgba(21,34,47,.08)}
+#themeBtn{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+#themeBtn:hover{border-color:var(--green);color:var(--green)}
+body,header,.card,.job,.stat,.badge,.btn{transition:background-color .35s ease,color .35s ease,border-color .35s ease}
+@media(max-width:560px){#matrixBtn{left:12px;bottom:12px;padding:8px 12px}#animeBtn{left:104px;bottom:12px;padding:8px 12px}#mascot{bottom:70px;font-size:34px}}
+
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
 .gitem{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);cursor:zoom-in;background:var(--panel)}
 .gitem img{width:100%;height:230px;object-fit:cover;display:block;transition:transform .45s ease,filter .45s ease;filter:saturate(.92)}
@@ -215,6 +230,7 @@ h1 .thin{-webkit-text-fill-color:var(--muted)}
       <a href="#roadmap">Roadmap</a>
       <a href="#gallery">Gallery</a>
       <a href="#contact">Contact</a>
+      <button id="themeBtn" class="mono" aria-label="Switch theme">🎨 <span id="themeName">Green</span></button>
     </nav>
   </div>
 </header>
@@ -807,6 +823,22 @@ h1 .thin{-webkit-text-fill-color:var(--muted)}
   function close(){lb.classList.remove("open");document.body.style.overflow="";}
   lb.addEventListener("click",close);
   document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
+})();
+</script>
+
+<script>
+(function(){
+  var themes=[["green","Green"],["amber","Amber"],["dracula","Dracula"],["light","Light"]];
+  var cur=0;try{var s=localStorage.getItem("theme");themes.forEach(function(t,i){if(t[0]===s)cur=i;});}catch(e){}
+  function apply(){
+    document.documentElement.setAttribute("data-theme",themes[cur][0]);
+    document.getElementById("themeName").textContent=themes[cur][1];
+    try{localStorage.setItem("theme",themes[cur][0]);}catch(e){}
+  }
+  apply();
+  document.getElementById("themeBtn").addEventListener("click",function(){
+    cur=(cur+1)%themes.length;apply();
+  });
 })();
 </script>
 <button id="topBtn" aria-label="Back to top" title="Back to top">↑</button>
