@@ -182,6 +182,18 @@ h1 .thin{-webkit-text-fill-color:var(--muted)}
 .logo:hover{animation:glitch .35s steps(2) 2}
 @keyframes glitch{25%{transform:translate(1px,-1px);text-shadow:2px 0 #f85149,-2px 0 var(--cyan)}75%{transform:translate(-1px,1px);text-shadow:-2px 0 #f85149,2px 0 var(--cyan)}}
 @media(prefers-reduced-motion:reduce){h1,.marquee-track{animation:none}}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.gitem{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);cursor:zoom-in;background:var(--panel)}
+.gitem img{width:100%;height:230px;object-fit:cover;display:block;transition:transform .45s ease,filter .45s ease;filter:saturate(.92)}
+.gitem:hover img{transform:scale(1.07);filter:saturate(1.1)}
+.gitem figcaption{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 11px;background:linear-gradient(transparent,rgba(5,8,12,.88));color:#e6edf3;font-size:13.5px;font-weight:600}
+.gitem figcaption small{display:block;color:#b9c7d8;font-weight:400;font-size:12px}
+#lightbox{position:fixed;inset:0;z-index:80;background:rgba(4,6,10,.93);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:22px}
+#lightbox.open{display:flex}
+#lightbox img{max-width:min(94vw,980px);max-height:80vh;border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+#lightbox .cap{color:#e6edf3;font-weight:600;text-align:center}
+#lightbox button{position:absolute;top:18px;right:20px;background:var(--panel);border:1px solid var(--line);color:var(--text);width:44px;height:44px;border-radius:50%;font-size:19px;cursor:pointer}
+
 
 </style>
 </head>
@@ -201,6 +213,7 @@ h1 .thin{-webkit-text-fill-color:var(--muted)}
       <a href="#skills">Skills</a>
       <a href="#projects">Projects</a>
       <a href="#roadmap">Roadmap</a>
+      <a href="#gallery">Gallery</a>
       <a href="#contact">Contact</a>
     </nav>
   </div>
@@ -400,6 +413,23 @@ h1 .thin{-webkit-text-fill-color:var(--muted)}
           <li><b>English</b> — Fluent</li>
           <li><b>Japanese</b> — Studying toward JLPT N2 🇯🇵</li>
         </ul></div>
+    </div>
+  </section>
+
+  <section id="gallery">
+    <h2><span class="hash mono">#</span> Gallery</h2>
+    <p class="sub">Moments along the way — university, banking days, and life outside the terminal. Tap a photo to enlarge.</p>
+    <div class="gallery">
+      <figure class="gitem"><img src="images/bank-office.jpg" alt="In the bank office" loading="lazy"><figcaption>In the bank office<small>Core banking days — terminal always open</small></figcaption></figure>
+      <figure class="gitem"><img src="images/redhat-hoodie.jpg" alt="Red Hat hoodie" loading="lazy"><figcaption>Red Hat hoodie<small>Linux crazy, literally wearing it 🐧</small></figcaption></figure>
+      <figure class="gitem"><img src="images/office-terminal.jpg" alt="Production mode" loading="lazy"><figcaption>Production mode<small>Hood up, logs flowing</small></figcaption></figure>
+      <figure class="gitem"><img src="images/graduation.jpg" alt="Graduation day" loading="lazy"><figcaption>Graduation day<small>Technological University of Mawlamyine 🎓</small></figcaption></figure>
+      <figure class="gitem"><img src="images/university-group.jpg" alt="University days" loading="lazy"><figcaption>University days<small>With classmates in longyi</small></figcaption></figure>
+      <figure class="gitem"><img src="images/longyi-hall.jpg" alt="Traditional style" loading="lazy"><figcaption>Traditional style<small>Longyi at the university hall</small></figcaption></figure>
+      <figure class="gitem"><img src="images/podium.jpg" alt="On stage" loading="lazy"><figcaption>On stage<small>Speaking at a university event</small></figcaption></figure>
+      <figure class="gitem"><img src="images/cafe.jpg" alt="Coffee & phone" loading="lazy"><figcaption>Coffee & phone<small>Off-duty mode</small></figcaption></figure>
+      <figure class="gitem"><img src="images/portrait-cap.jpg" alt="Portrait" loading="lazy"><figcaption>Portrait<small>Cap backwards, watch on</small></figcaption></figure>
+      <figure class="gitem"><img src="images/guitar-night.jpg" alt="Guitar nights" loading="lazy"><figcaption>Guitar nights<small>Music with friends 🎸</small></figcaption></figure>
     </div>
   </section>
 
@@ -760,6 +790,23 @@ h1 .thin{-webkit-text-fill-color:var(--muted)}
     });},{threshold:.5});
     document.querySelectorAll("section h2").forEach(function(h){io.observe(h);});
   }
+})();
+</script>
+
+<div id="lightbox" role="dialog" aria-label="Photo viewer"><button aria-label="Close">✕</button><img alt=""><div class="cap"></div></div>
+<script>
+(function(){
+  var lb=document.getElementById("lightbox"),img=lb.querySelector("img"),cap=lb.querySelector(".cap");
+  document.querySelectorAll(".gitem").forEach(function(g){
+    g.addEventListener("click",function(){
+      var i=g.querySelector("img");img.src=i.src;img.alt=i.alt;
+      cap.textContent=g.querySelector("figcaption").firstChild.textContent;
+      lb.classList.add("open");document.body.style.overflow="hidden";
+    });
+  });
+  function close(){lb.classList.remove("open");document.body.style.overflow="";}
+  lb.addEventListener("click",close);
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
 })();
 </script>
 <button id="topBtn" aria-label="Back to top" title="Back to top">↑</button>
