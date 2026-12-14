@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kanji Mastery 🌸 N2 Flashcards</title>
+<meta name="theme-color" content="#fff5f7">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Hiragino Maru Gothic ProN",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:linear-gradient(160deg,#fff5f7,#fdf6ec 45%,#eefaf3);min-height:100vh;color:#4a3f4d;padding:26px 16px 44px}
+.wrap{max-width:460px;margin:0 auto}
+header{text-align:center;margin-bottom:20px;position:relative}
+header::before{content:"🌸";position:absolute;left:6px;top:2px;font-size:24px}
+header::after{content:"🌿";position:absolute;right:6px;top:2px;font-size:21px}
+.logo{width:64px;height:64px;margin:0 auto 10px;background:linear-gradient(145deg,#ffb7cd,#ff8fab);border-radius:21px;display:flex;align-items:center;justify-content:center;font-size:33px;color:#fff;font-weight:800;box-shadow:0 12px 26px rgba(255,143,171,.45);transform:rotate(-4deg)}
+h1{font-size:26px;color:#5b4356}h1 .pink{color:#f06a93}
+.tag{color:#a58a97;font-size:14px;margin-top:5px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px}
+.chip{background:#ffe3ec;color:#d14d7c;font-weight:800;font-size:13px;padding:7px 14px;border-radius:999px}
+.chip.mint{background:#e7f7ee;color:#2e8b62}
+.progress{height:12px;background:#fbe3ec;border-radius:999px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb7cd,#ff8fab);border-radius:999px;transition:width .4s ease}
+.ptext{font-size:12.5px;color:#a58a97;text-align:right;margin:7px 0 16px;font-weight:600}
+.flip{perspective:1000px;height:360px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.inner{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.4,.1,.2,1);transform-style:preserve-3d}
+.flip.flipped .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center}
+.front{background:linear-gradient(160deg,#fff,#fff5f8);border:2px solid #ffd6e2;box-shadow:0 18px 42px rgba(214,140,170,.24)}
+.back{background:linear-gradient(160deg,#f2fbf5,#eefaf3);border:2px solid #bfe8d2;transform:rotateY(180deg)}
+.word{font-size:76px;font-weight:800;color:#5b4356;line-height:1.2}
+.word.small{font-size:56px}
+.hint{color:#c4a7b4;font-size:13.5px;font-weight:600;margin-top:16px}
+.reading{font-size:30px;font-weight:800;color:#2e8b62}
+.meaning{font-size:21px;font-weight:700;color:#5b4356;margin-top:10px;line-height:1.6}
+.en{color:#a58a97;font-size:14.5px;margin-top:4px}
+.actions{display:flex;gap:12px;margin-top:22px}
+.btn{flex:1;padding:17px 8px;border-radius:19px;font-size:16px;font-weight:800;cursor:pointer;border:none;transition:transform .15s;font-family:inherit}
+.btn:active{transform:scale(.97)}
+.again{background:#ffe3ec;color:#d14d7c}
+.know{background:linear-gradient(135deg,#7fd8a4,#3cb371);color:#fff;box-shadow:0 12px 26px rgba(60,179,113,.35)}
+.tools{display:flex;gap:10px;justify-content:center;margin-top:18px}
+.tool{background:#fff;border:2px solid #f3dce5;color:#8a5a72;font-weight:700;font-size:13.5px;padding:10px 18px;border-radius:999px;cursor:pointer;font-family:inherit}
+.done{display:none;text-align:center;background:#fff;border:2px solid #ffd6e2;border-radius:30px;padding:44px 28px;box-shadow:0 18px 42px rgba(214,140,170,.22)}
+.done .big{font-size:64px}
+.done h2{color:#5b4356;margin:12px 0 8px;font-size:24px}
+.done p{color:#a58a97;line-height:1.7;margin-bottom:22px}
+.done .btn{width:100%}
+.keys{text-align:center;color:#c4a7b4;font-size:12.5px;margin-top:20px}
+@media(max-width:420px){.word{font-size:60px}.word.small{font-size:44px}.flip{height:320px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">漢</div>
+    <h1>Kanji <span class="pink">Mastery</span></h1>
+    <p class="tag">JLPT N2 · တစ်နေ့ နည်းနည်း၊ အမြဲ မှတ်မိ 🌸</p>
+  </header>
+
+  <div id="study">
+    <div class="top">
+      <span class="chip">N2 · Review Deck</span>
+      <span class="chip mint" id="streak">🔥 0 day streak</span>
+    </div>
+    <div class="progress"><i id="bar"></i></div>
+    <p class="ptext" id="ptext"></p>
+
+    <div class="flip" id="flip" role="button" aria-label="Flashcard — tap to flip" tabindex="0">
+      <div class="inner">
+        <div class="face front">
+          <div class="word" id="word"></div>
+          <p class="hint">👆 နှိပ်ပြီး အဖြေ ကြည့်ပါ</p>
+        </div>
+        <div class="face back">
+          <div class="reading" id="reading"></div>
+          <div class="meaning" id="meaning"></div>
+          <div class="en" id="en"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn again" id="againBtn">😅 မရသေးဘူး</button>
+      <button class="btn know" id="knowBtn">😊 ရပြီ!</button>
+    </div>
+    <div class="tools">
+      <button class="tool" id="shuffleBtn">🔀 Shuffle</button>
+      <button class="tool" id="resetBtn">↺ အစက ပြန်စ</button>
+    </div>
+    <p class="keys">Keyboard: Space = flip · ← မရသေးဘူး · → ရပြီ</p>
+  </div>
+
+  <div class="done" id="done">
+    <div class="big">🎉🌸</div>
+    <h2>ပြီးသွားပြီ bro!</h2>
+    <p id="doneText"></p>
+    <button class="btn know" id="againAllBtn">🔁 တစ်ခေါက် ထပ်ကျက်မယ်</button>
+  </div>
+</div>
+
+<script>
+var CARDS=[
+ {w:"贈り物",r:"おくりもの",m:"လက်ဆောင်",e:"gift / present"},
+ {w:"料理",r:"りょうり",m:"ဟင်းချက်ခြင်း၊ အစားအစာ",e:"cooking / dish"},
+ {w:"引っ越し",r:"ひっこし",m:"အိမ်ပြောင်းခြင်း",e:"moving house"},
+ {w:"雑誌",r:"ざっし",m:"မဂ္ဂဇင်း",e:"magazine"},
+ {w:"掃除",r:"そうじ",m:"သန့်ရှင်းရေး လုပ်ခြင်း",e:"cleaning"},
+ {w:"溶ける",r:"とける",m:"အရည်ပျော်သည် (အလိုအလျောက်)",e:"to melt (intransitive)"},
+ {w:"溶かす",r:"とかす",m:"အရည်ပျော်အောင် လုပ်သည်",e:"to melt (transitive)"},
+ {w:"詰める",r:"つめる",m:"ထည့်သွင်းသည်၊ ပြည့်အောင် ဖြည့်သည်",e:"to pack / stuff in"},
+ {w:"詰まる",r:"つまる",m:"ပိတ်ဆို့သည်၊ ပြည့်သွားသည်",e:"to be blocked / full"},
+ {w:"渡る",r:"わたる",m:"ကူးဖြတ်သည်",e:"to cross over"},
+ {w:"渡す",r:"わたす",m:"လက်ဆင့်ကမ်း ပေးသည်",e:"to hand over"},
+ {w:"沸く",r:"わく",m:"ရေဆူသည် (အလိုအလျောက်)",e:"to boil (intransitive)"},
+ {w:"沸かす",r:"わかす",m:"ရေဆူအောင် ကျိုသည်",e:"to boil (transitive)"},
+ {w:"含む",r:"ふくむ",m:"ပါဝင်သည်",e:"to include / contain"},
+ {w:"含める",r:"ふくめる",m:"ပါဝင်အောင် ထည့်သည်",e:"to include (something)"},
+ {w:"桜",r:"さくら",m:"ချယ်ရီပန်း",e:"cherry blossom"},
+ {w:"誕生日",r:"たんじょうび",m:"မွေးနေ့",e:"birthday"},
+ {w:"約束",r:"やくそく",m:"ကတိ၊ ချိန်းဆိုချက်",e:"promise / appointment"}
+];
+var queue=[],known=0,total=CARDS.length,current=null;
+var flipEl=document.getElementById('flip');
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function streak(){
+  var today=new Date().toDateString(),last=localStorage.getItem('km_last'),n=parseInt(localStorage.getItem('km_streak')||'0',10);
+  if(last!==today){
+    var y=new Date(Date.now()-864e5).toDateString();
+    n=(last===y)?n+1:1;
+    localStorage.setItem('km_last',today);localStorage.setItem('km_streak',String(n));
+  }
+  document.getElementById('streak').textContent='🔥 '+n+' day streak';
+}
+function show(){
+  if(!queue.length){finish();return}
+  current=queue[0];
+  flipEl.classList.remove('flipped');
+  var w=document.getElementById('word');
+  w.textContent=current.w;
+  w.className='word'+(current.w.length>3?' small':'');
+  document.getElementById('reading').textContent=current.r;
+  document.getElementById('meaning').textContent=current.m;
+  document.getElementById('en').textContent=current.e;
+  document.getElementById('bar').style.width=(known/total*100)+'%';
+  document.getElementById('ptext').textContent='ရပြီး '+known+' / '+total+' · ကျန်သေး '+queue.length+' ကတ်';
+}
+function answer(ok){
+  if(!current)return;
+  queue.shift();
+  if(ok){known++}else{queue.push(current)}
+  show();
+}
+function finish(){
+  document.getElementById('study').style.display='none';
+  var d=document.getElementById('done');d.style.display='block';
+  document.getElementById('doneText').textContent='ကတ် '+total+' ကတ်လုံး ရသွားပြီ 🌸 မနက်ဖြန် ထပ်ကျက်ရင် streak ဆက်တက်မယ် bro!';
+}
+function start(shuf){
+  queue=CARDS.slice();if(shuf)shuffle(queue);
+  known=0;
+  document.getElementById('done').style.display='none';
+  document.getElementById('study').style.display='block';
+  show();
+}
+flipEl.addEventListener('click',function(){flipEl.classList.toggle('flipped')});
+document.getElementById('knowBtn').addEventListener('click',function(){answer(true)});
+document.getElementById('againBtn').addEventListener('click',function(){answer(false)});
+document.getElementById('shuffleBtn').addEventListener('click',function(){start(true)});
+document.getElementById('resetBtn').addEventListener('click',function(){start(false)});
+document.getElementById('againAllBtn').addEventListener('click',function(){start(true)});
+document.addEventListener('keydown',function(e){
+  if(e.code==='Space'){e.preventDefault();flipEl.classList.toggle('flipped')}
+  else if(e.key==='ArrowRight'){answer(true)}
+  else if(e.key==='ArrowLeft'){answer(false)}
+});
+streak();start(true);
+</script>
+</body>
+</html>
