@@ -122,6 +122,14 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--green);outline-offs
 #topBtn:hover{transform:translateY(-3px)}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}.card,.job,.stat,.btn{transition:none}}
 @media(max-width:560px){.hero{padding:44px 0 40px}.nav nav{gap:14px}.term-body{min-height:230px;font-size:12.5px}}
+.term-body{max-height:340px;overflow-y:auto;scrollbar-width:thin}
+.term-input{display:flex;align-items:center;gap:8px;padding:10px 18px;border-top:1px solid var(--line);background:#05080c}
+.term-input .p{color:var(--green);font-size:13px;white-space:nowrap}
+.term-input input{flex:1;background:transparent;border:none;outline:none;color:var(--cyan);font:inherit;font-size:13.5px;caret-color:var(--green);min-width:0}
+.term-input input::placeholder{color:#4a5a6d}
+.term-hint{display:flex;gap:6px;flex-wrap:wrap;padding:0 18px 14px;background:#05080c}
+.term-hint button{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:3px 11px;font-size:12px;cursor:pointer;font-family:inherit}
+.term-hint button:hover{color:var(--green);border-color:var(--green)}
 </style>
 </head>
 <body>
@@ -166,6 +174,17 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--green);outline-offs
     <div class="term" aria-label="Terminal introduction">
       <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title mono">win@production: ~</span></div>
       <div class="term-body mono" id="term"></div>
+      <form class="term-input mono" id="termForm">
+        <span class="p">win@production:~$</span>
+        <input id="termCmd" type="text" placeholder="type 'help' and press Enter…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal command input">
+      </form>
+      <div class="term-hint mono">
+        <button type="button" data-cmd="help">help</button>
+        <button type="button" data-cmd="skills">skills</button>
+        <button type="button" data-cmd="projects">projects</button>
+        <button type="button" data-cmd="contact">contact</button>
+        <button type="button" data-cmd="sudo hire win">sudo hire win</button>
+      </div>
     </div>
   </div>
 
@@ -352,10 +371,10 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--green);outline-offs
     if(partial){ html += partial; }
     el.innerHTML = html + '<span class="cursor"></span>';
   }
-  if(reduce){ render(lines.length); return; }
+  if(reduce){ render(lines.length); document.dispatchEvent(new Event("term-ready")); return; }
   var li = 0;
   function typeLine(){
-    if(li >= lines.length){ render(lines.length); return; }
+    if(li >= lines.length){ render(lines.length); document.dispatchEvent(new Event("term-ready")); return; }
     var L = lines[li];
     if(L.length===2){
       setTimeout(function(){ li++; render(li); setTimeout(typeLine, 260); }, 200);
@@ -397,6 +416,69 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--green);outline-offs
   }
   document.addEventListener("scroll",onScroll,{passive:true});onScroll();
   btn.addEventListener("click",function(){window.scrollTo({top:0,behavior:reduce?"auto":"smooth"})});
+})();
+</script>
+<script>
+(function(){
+  var body=document.getElementById("term"),form=document.getElementById("termForm"),input=document.getElementById("termCmd");
+  var ready=false,history=[],hpos=-1;
+  document.addEventListener("term-ready",function(){ready=true;print("o","— interactive shell ready. Type 'help' to explore 👇");});
+  setTimeout(function(){if(!ready){ready=true;}},9000);
+  function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  function print(cls,text){
+    var cur=body.querySelector(".cursor");if(cur)cur.remove();
+    var span=document.createElement("span");span.className=cls;span.textContent=text+"\n";
+    body.appendChild(span);
+    var c=document.createElement("span");c.className="cursor";body.appendChild(c);
+    body.scrollTop=body.scrollHeight;
+  }
+  function go(id){var el=document.getElementById(id);if(el)el.scrollIntoView({behavior:"smooth"});}
+  var cmds={
+    "help":"available commands:\n  about       who is Win?\n  skills      tech stack\n  experience  work history\n  projects    labs & apps\n  contact     get in touch\n  cv          download CV\n  kanji       open Kanji flashcards 🌸\n  neofetch    system info\n  clear       clear terminal\n  sudo hire win   😉",
+    "about":"Win Paing Soe — Linux System Administrator.\n4+ years keeping banking core systems (Temenos T24, Oracle) alive,\nplus cloud infrastructure, monitoring, backup & DR.\nTarget: Cloud / DevOps / SRE in Japan 🇯🇵 (JLPT N2 studying)",
+    "skills":"linux:    RHEL · Ubuntu · CentOS · AlmaLinux\nbanking:  Temenos T24 · JBoss · Oracle DB\ncloud:    AWS · Azure · DigitalOcean\ndevops:   Docker · Kubernetes · Ansible · CI/CD · Git\nscript:   Bash · Python",
+    "experience":"2019–2023  CHID Bank — System & Application Support (T24, Linux, Oracle)\n2023–2024  MPSS Co. — Cloud Infrastructure Engineer (monitoring, DR, backup)",
+    "projects":"🌸 Kanji Mastery — N2 flashcards app  → type 'kanji'\n☸️ Kubernetes_Local_Lab · 🔁 demo-cicd · 🖥️ sysadm · 📦 vagrant KVM lab\nscrolling to projects…",
+    "contact":"email:    winpaingsoe010@gmail.com\ngithub:   github.com/winpaing\nlinkedin: linkedin.com/in/win-paing-soe-b53183100",
+    "whoami":"win-paing-soe — linux system administrator, linux-crazy 🐧",
+    "ls":"about/  experience/  skills/  projects/  cv.html  kanji/",
+    "neofetch":"win@production\n--------------\nOS: Linux (always)\nUptime: 4+ years in production\nShell: bash\nCerts: LFCS · OCI Foundations ×2 · OWASP\nMotto: check first · change carefully · always have a rollback",
+    "sudo hire win":"[sudo] permission granted ✅\nExcellent choice. Redirecting to contact…",
+    "exit":"nice try 😄 this shell never exits — like a good production server.",
+    "date":function(){return new Date().toString();}
+  };
+  function run(raw){
+    var cmd=raw.trim().toLowerCase().replace(/\s+/g," ");
+    print("p","win@production:~$ ");
+    var last=body.querySelectorAll("span.p");last[last.length-1].textContent="win@production:~$ "+raw;
+    if(!cmd)return;
+    if(cmd==="clear"){body.innerHTML='<span class="cursor"></span>';return;}
+    if(cmd.indexOf("echo ")===0){print("o",raw.trim().slice(5));return;}
+    if(cmd==="cv"){print("o","opening CV…");window.open("cv.html","_blank");return;}
+    if(cmd==="kanji"){print("o","opening Kanji Mastery 🌸");window.open("kanji/","_blank");return;}
+    var out=cmds[cmd];
+    if(out){print("o",typeof out==="function"?out():out);}
+    else{print("o","bash: "+cmd.split(" ")[0]+": command not found — try 'help'");}
+    if(cmd==="projects")go("projects");
+    if(cmd==="contact"||cmd==="sudo hire win")go("contact");
+    if(cmd==="about")go("about");
+    if(cmd==="skills")go("skills");
+    if(cmd==="experience")go("experience");
+  }
+  form.addEventListener("submit",function(e){
+    e.preventDefault();
+    var v=input.value;input.value="";
+    if(v.trim()){history.unshift(v);hpos=-1;}
+    if(!ready){setTimeout(function(){run(v);},600);}else{run(v);}
+  });
+  input.addEventListener("keydown",function(e){
+    if(e.key==="ArrowUp"){e.preventDefault();if(hpos<history.length-1){hpos++;input.value=history[hpos];}}
+    if(e.key==="ArrowDown"){e.preventDefault();if(hpos>0){hpos--;input.value=history[hpos];}else{hpos=-1;input.value="";}}
+  });
+  document.querySelectorAll(".term-hint button").forEach(function(b){
+    b.addEventListener("click",function(){run(b.getAttribute("data-cmd"));input.focus();});
+  });
+  body.addEventListener("click",function(){input.focus();});
 })();
 </script>
 <button id="topBtn" aria-label="Back to top" title="Back to top">↑</button>
