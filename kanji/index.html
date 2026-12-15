@@ -9,6 +9,7 @@
 
 
 <link rel="stylesheet" href="kanji.css">
+<link rel="manifest" href="manifest.json">
 </head>
 <body>
 <div class="wrap">
@@ -43,6 +44,19 @@
       <span class="chip mint" id="streak">🔥 0 day streak</span>
     </div>
     <div class="tools" id="deckPicker" style="margin-bottom:12px"></div>
+    
+    <div class="tools" style="margin-bottom:12px;flex-wrap:wrap">
+      <button class="tool" id="modeCards">📇 Cards</button>
+      <button class="tool" id="modeQuiz">🎯 Quiz</button>
+      <button class="tool" id="modeWrong">❌ မှားတာပဲ</button>
+      <span class="chip" id="dueChip">🧠 SRS due: 0</span>
+    </div>
+    <div id="quizBox" style="display:none;background:#0d1510;border:2px solid #22d3ee;border-radius:18px;padding:24px;text-align:center">
+      <div class="word" id="quizWord" style="font-size:56px"></div>
+      <p class="hint" id="quizQ">အဓိပ္ပာယ် ရွေးပါ</p>
+      <div id="quizOpts" style="display:flex;flex-direction:column;gap:10px;margin-top:16px"></div>
+      <p class="ptext" id="quizScore" style="text-align:center"></p>
+    </div>
     <div class="progress"><i id="bar"></i></div>
     <p class="ptext" id="ptext"></p>
 
@@ -73,6 +87,18 @@
     <p class="keys">Keyboard: Space = flip · ← မရသေးဘူး · → ရပြီ</p>
   </div>
 
+  
+  <div style="margin-top:26px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <input id="searchBox" placeholder="🔍 Kanji / reading / meaning ရှာပါ" style="flex:2;min-width:180px;padding:11px 14px;background:#0d1510;border:1px solid #1e3a26;border-radius:10px;color:#e6f2e8;font:inherit">
+      <select id="filterSel" style="flex:1;min-width:120px;padding:11px;background:#0d1510;border:1px solid #1e3a26;border-radius:10px;color:#e6f2e8;font:inherit">
+        <option value="all">အကုန်</option>
+        <option value="known">✅ ရပြီး</option>
+        <option value="unknown">❌ မရသေး</option>
+      </select>
+    </div>
+    <ul id="searchList" style="list-style:none;padding:0;line-height:2.1;margin-top:12px;font-size:15px"></ul>
+  </div>
   <div class="done" id="done">
     <div class="big">🎉🌸</div>
     <h2>ပြီးသွားပြီ bro!</h2>
