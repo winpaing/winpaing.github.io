@@ -1,0 +1,16 @@
+var CACHE='kanji-v1';
+var ASSETS=['./','./index.html','./kanji.css','./kanji.js','./manifest.json'];
+self.addEventListener('install',function(e){
+  e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS)}).then(function(){return self.skipWaiting()}));
+});
+self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim())});
+self.addEventListener('fetch',function(e){
+  if(e.request.method!=='GET')return;
+  e.respondWith(
+    fetch(e.request).then(function(r){
+      var copy=r.clone();
+      caches.open(CACHE).then(function(c){c.put(e.request,copy)});
+      return r;
+    }).catch(function(){return caches.match(e.request)})
+  );
+});
