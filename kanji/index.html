@@ -57,6 +57,25 @@ h1{font-size:26px;color:#5b4356}h1 .pink{color:#f06a93}
     <p class="tag">JLPT N2 · တစ်နေ့ နည်းနည်း၊ အမြဲ မှတ်မိ 🌸</p>
   </header>
 
+  <div id="authBox" style="background:#fff;border:2px solid #ffd6e2;border-radius:20px;padding:14px;margin-bottom:14px">
+    <div id="authLoggedOut" style="display:flex;flex-direction:column;gap:8px">
+      <strong style="color:#5b4356">🔐 Login ဝင်ရင် progress sync ဖြစ်မယ်</strong>
+      <input id="authEmail" type="email" placeholder="Email" autocomplete="email" style="padding:11px;border:2px solid #f3dce5;border-radius:12px;font:inherit">
+      <input id="authPass" type="password" placeholder="Password (6+)" autocomplete="current-password" style="padding:11px;border:2px solid #f3dce5;border-radius:12px;font:inherit">
+      <div style="display:flex;gap:8px">
+        <button class="tool" id="authLogin" style="flex:1">Login</button>
+        <button class="tool" id="authSignup" style="flex:1">Sign up</button>
+      </div>
+    </div>
+    <div id="authLoggedIn" style="display:none">
+      <span>✅ <span id="authWho"></span></span>
+      <button class="tool" id="authLogout" style="float:right">Logout</button>
+      <div style="clear:both"></div>
+    </div>
+    <p id="authMsg" style="color:#d14d7c;font-size:13.5px;font-weight:700;margin-top:8px"></p>
+    <p id="savedMsg" style="color:#2e8b62;font-size:13.5px;font-weight:700"></p>
+  </div>
+
   <div id="study">
     <div class="top">
       <span class="chip" id="deckName">N2 · Day 4</span>
@@ -86,6 +105,7 @@ h1{font-size:26px;color:#5b4356}h1 .pink{color:#f06a93}
     </div>
     <div class="tools">
       <button class="tool" id="speakBtn">🔊 အသံထွက်</button>
+      <button class="tool" id="autoBtn">🔊 Auto: ON</button>
       <button class="tool" id="shuffleBtn">🔀 Shuffle</button>
       <button class="tool" id="resetBtn">↺ အစက ပြန်စ</button>
     </div>
@@ -169,11 +189,25 @@ Object.keys(DECKS).concat(['All']).forEach(function(name){
   });
   picker.appendChild(b);
 });
-document.getElementById('speakBtn').addEventListener('click',function(){
-  if(!current)return;
-  var u=new SpeechSynthesisUtterance(current.w);u.lang='ja-JP';u.rate=0.85;
-  speechSynthesis.cancel();speechSynthesis.speak(u);
+var autoSpeak=localStorage.getItem('km_auto')!=='0';
+var autoBtn=document.getElementById('autoBtn');
+function paintAuto(){autoBtn.textContent=autoSpeak?'🔊 Auto: ON':'🔇 Auto: OFF'}
+paintAuto();
+autoBtn.addEventListener('click',function(){
+  autoSpeak=!autoSpeak;localStorage.setItem('km_auto',autoSpeak?'1':'0');paintAuto();
+  if(autoSpeak)speakCurrent();
 });
+function speakCurrent(){
+  if(!current||!('speechSynthesis' in window))return;
+  var u=new SpeechSynthesisUtterance(current.w);u.lang='ja-JP';u.rate=0.85;
+  var v=speechSynthesis.getVoices().find(function(x){return x.lang&&x.lang.indexOf('ja')===0});
+  if(v)u.voice=v;
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+document.getElementById('speakBtn').addEventListener('click',speakCurrent);
+var _show=show;
+show=function(){_show();if(autoSpeak&&current)setTimeout(speakCurrent,250);};
+flipEl.addEventListener('click',function(){if(autoSpeak&&flipEl.classList.contains('flipped'))speakCurrent();});
 document.getElementById('deckName').textContent='N2 · Day 4 ('+total+')';
 streak();start(true);
 </script>
@@ -198,14 +232,22 @@ var _answer=answer;
 answer=function(ok){ if(current)sbSave(current.w,ok); _answer(ok); };
 document.getElementById('knowBtn').onclick=function(){answer(true)};
 document.getElementById('againBtn').onclick=function(){answer(false)};
-fetch(SB_URL+'/rest/v1/card_progress?device_id=eq.'+deviceId+'&known=eq.true&select=word',{
-  headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}
-}).then(function(r){return r.json()}).then(function(rows){
-  if(Array.isArray(rows)&&rows.length){
-    var chip=document.getElementById('streak');
-    chip.textContent+=' · ☁️ '+rows.length+' saved';
-  }
-}).catch(function(){});
+function restoreProgress(){
+  var deckFilter=curDeck==='All'?'':'&deck=eq.'+encodeURIComponent(curDeck);
+  fetch(SB_URL+'/rest/v1/card_progress?device_id=eq.'+encodeURIComponent(deviceId)+'&known=eq.true'+deckFilter+'&select=word',{
+    headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}
+  }).then(function(r){return r.json()}).then(function(rows){
+    if(!Array.isArray(rows))return;
+    var saved=document.getElementById('savedMsg');
+    if(saved)saved.textContent=rows.length?'☁️ ဒီ deck မှာ ရပြီး '+rows.length+' ကတ် sync ဖြစ်နေပြီ':'';
+    if(!rows.length||!queue.length)return;
+    var done={};rows.forEach(function(r){done[r.word]=true});
+    var before=queue.length;
+    queue=queue.filter(function(c){return !done[c.w]});
+    known=Math.min(total,known+(before-queue.length));
+    show();
+  }).catch(function(){});
+}
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -216,7 +258,7 @@ fetch(SB_URL+'/rest/v1/card_progress?device_id=eq.'+deviceId+'&known=eq.true&sel
   function show(user){
     document.getElementById('authLoggedOut').style.display=user?'none':'flex';
     document.getElementById('authLoggedIn').style.display=user?'block':'none';
-    if(user){document.getElementById('authWho').textContent=user.email;deviceId='user-'+user.id;}
+    if(user){document.getElementById('authWho').textContent=user.email;deviceId='user-'+user.id;restoreProgress();}else{deviceId=localStorage.getItem('km_device');}
   }
   sb.auth.getSession().then(function(r){show(r.data.session?r.data.session.user:null)});
   sb.auth.onAuthStateChange(function(e,session){show(session?session.user:null)});
