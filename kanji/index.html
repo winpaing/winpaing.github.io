@@ -207,5 +207,34 @@ fetch(SB_URL+'/rest/v1/card_progress?device_id=eq.'+deviceId+'&known=eq.true&sel
   }
 }).catch(function(){});
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+  var sb=window.supabase.createClient(SB_URL,SB_KEY);
+  var msg=document.getElementById('authMsg');
+  function show(user){
+    document.getElementById('authLoggedOut').style.display=user?'none':'flex';
+    document.getElementById('authLoggedIn').style.display=user?'block':'none';
+    if(user){document.getElementById('authWho').textContent=user.email;deviceId='user-'+user.id;}
+  }
+  sb.auth.getSession().then(function(r){show(r.data.session?r.data.session.user:null)});
+  sb.auth.onAuthStateChange(function(e,session){show(session?session.user:null)});
+  document.getElementById('authSignup').onclick=function(){
+    var em=document.getElementById('authEmail').value.trim(),pw=document.getElementById('authPass').value;
+    if(!em||pw.length<6){msg.textContent='email + password (6+) ထည့်ပါ';return}
+    sb.auth.signUp({email:em,password:pw}).then(function(r){
+      msg.textContent=r.error?r.error.message:'Account ရပြီ 🎉 login ဝင်လို့ရပြီ';
+    });
+  };
+  document.getElementById('authLogin').onclick=function(){
+    var em=document.getElementById('authEmail').value.trim(),pw=document.getElementById('authPass').value;
+    sb.auth.signInWithPassword({email:em,password:pw}).then(function(r){
+      msg.textContent=r.error?r.error.message:'Welcome back bro 🌸';
+    });
+  };
+  document.getElementById('authLogout').onclick=function(){sb.auth.signOut();msg.textContent='';};
+})();
+</script>
 </body>
 </html>
