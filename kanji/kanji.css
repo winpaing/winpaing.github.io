@@ -1,0 +1,76 @@
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Hiragino Maru Gothic ProN",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:linear-gradient(160deg,#fff5f7,#fdf6ec 45%,#eefaf3);min-height:100vh;color:#4a3f4d;padding:26px 16px 44px}
+.wrap{max-width:460px;margin:0 auto}
+header{text-align:center;margin-bottom:20px;position:relative}
+header::before{content:"🌸";position:absolute;left:6px;top:2px;font-size:24px}
+header::after{content:"🌿";position:absolute;right:6px;top:2px;font-size:21px}
+.logo{width:64px;height:64px;margin:0 auto 10px;background:linear-gradient(145deg,#ffb7cd,#ff8fab);border-radius:21px;display:flex;align-items:center;justify-content:center;font-size:33px;color:#fff;font-weight:800;box-shadow:0 12px 26px rgba(255,143,171,.45);transform:rotate(-4deg)}
+h1{font-size:26px;color:#5b4356}h1 .pink{color:#f06a93}
+.tag{color:#a58a97;font-size:14px;margin-top:5px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px}
+.chip{background:#ffe3ec;color:#d14d7c;font-weight:800;font-size:13px;padding:7px 14px;border-radius:999px}
+.chip.mint{background:#e7f7ee;color:#2e8b62}
+.progress{height:12px;background:#fbe3ec;border-radius:999px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb7cd,#ff8fab);border-radius:999px;transition:width .4s ease}
+.ptext{font-size:12.5px;color:#a58a97;text-align:right;margin:7px 0 16px;font-weight:600}
+.flip{perspective:1000px;height:360px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.inner{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.4,.1,.2,1);transform-style:preserve-3d}
+.flip.flipped .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center}
+.front{background:linear-gradient(160deg,#fff,#fff5f8);border:2px solid #ffd6e2;box-shadow:0 18px 42px rgba(214,140,170,.24)}
+.back{background:linear-gradient(160deg,#f2fbf5,#eefaf3);border:2px solid #bfe8d2;transform:rotateY(180deg)}
+.word{font-size:76px;font-weight:800;color:#5b4356;line-height:1.2}
+.word.small{font-size:56px}
+.hint{color:#c4a7b4;font-size:13.5px;font-weight:600;margin-top:16px}
+.reading{font-size:30px;font-weight:800;color:#2e8b62}
+.meaning{font-size:21px;font-weight:700;color:#5b4356;margin-top:10px;line-height:1.6}
+.en{color:#a58a97;font-size:14.5px;margin-top:4px}
+.actions{display:flex;gap:12px;margin-top:22px}
+.btn{flex:1;padding:17px 8px;border-radius:19px;font-size:16px;font-weight:800;cursor:pointer;border:none;transition:transform .15s;font-family:inherit}
+.btn:active{transform:scale(.97)}
+.again{background:#ffe3ec;color:#d14d7c}
+.know{background:linear-gradient(135deg,#7fd8a4,#3cb371);color:#fff;box-shadow:0 12px 26px rgba(60,179,113,.35)}
+.tools{display:flex;gap:10px;justify-content:center;margin-top:18px}
+.tool{background:#fff;border:2px solid #f3dce5;color:#8a5a72;font-weight:700;font-size:13.5px;padding:10px 18px;border-radius:999px;cursor:pointer;font-family:inherit}
+.done{display:none;text-align:center;background:#fff;border:2px solid #ffd6e2;border-radius:30px;padding:44px 28px;box-shadow:0 18px 42px rgba(214,140,170,.22)}
+.done .big{font-size:64px}
+.done h2{color:#5b4356;margin:12px 0 8px;font-size:24px}
+.done p{color:#a58a97;line-height:1.7;margin-bottom:22px}
+.done .btn{width:100%}
+.keys{text-align:center;color:#c4a7b4;font-size:12.5px;margin-top:20px}
+@media(max-width:420px){.word{font-size:60px}.word.small{font-size:44px}.flip{height:320px}}
+
+
+/* Dark terminal theme */
+body{background:#070b08!important;color:#e6f2e8!important;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace!important;
+background-image:radial-gradient(ellipse at top,rgba(34,197,94,.14),transparent 55%)!important}
+header::before{content:"🐧"!important}header::after{content:"$_"!important;color:#22c55e;font-weight:800}
+.logo{background:#0d1510!important;border:2px solid #22c55e!important;color:#22c55e!important;box-shadow:0 0 24px rgba(34,197,94,.35)!important;transform:none!important;border-radius:14px!important}
+h1{color:#e6f2e8!important}h1 .pink{color:#22c55e!important}
+.tag{color:#8aa893!important}
+.chip{background:#0d2013!important;color:#22c55e!important;border:1px solid #1e3a26}
+.chip.mint{background:#0a1a20!important;color:#22d3ee!important;border-color:#16404d}
+.progress{background:#122016!important;border:1px solid #1e2d22}
+.progress i{background:linear-gradient(90deg,#22c55e,#22d3ee)!important}
+.ptext{color:#8aa893!important}
+.face{border-radius:18px!important}
+.front{background:linear-gradient(160deg,#0d1510,#0a120c)!important;border:2px solid #22c55e!important;box-shadow:0 0 32px rgba(34,197,94,.22)!important}
+.back{background:linear-gradient(160deg,#0a1418,#0d1510)!important;border:2px solid #22d3ee!important;box-shadow:0 0 32px rgba(34,211,238,.18)!important}
+.word{color:#e6f2e8!important;text-shadow:0 0 22px rgba(34,197,94,.45)}
+.hint{color:#5f7a68!important}
+.reading{color:#22d3ee!important}
+.meaning{color:#e6f2e8!important}
+.en{color:#8aa893!important}
+.btn{border-radius:12px!important;font-family:inherit!important}
+.again{background:#2a1215!important;color:#f87171!important;border:1px solid #5b2126!important}
+.know{background:linear-gradient(135deg,#16a34a,#22c55e)!important;color:#04120a!important;box-shadow:0 0 22px rgba(34,197,94,.4)!important}
+.tool{background:#0d1510!important;border:1px solid #1e3a26!important;color:#a7d7b5!important;border-radius:10px!important;font-family:inherit!important}
+.tool:active{background:#122a18!important}
+.done{background:#0d1510!important;border:2px solid #22c55e!important;border-radius:18px!important;box-shadow:0 0 32px rgba(34,197,94,.22)!important}
+.done h2{color:#e6f2e8!important}.done p{color:#8aa893!important}
+.keys{color:#5f7a68!important}
+#authBox{background:#0d1510!important;border:1px solid #1e3a26!important;border-radius:14px!important}
+#authBox strong{color:#e6f2e8!important}
+#authBox input{background:#070b08!important;border:1px solid #1e3a26!important;color:#e6f2e8!important;border-radius:10px!important;font-family:inherit!important}
+#authMsg{color:#f87171!important}#savedMsg{color:#22c55e!important}
