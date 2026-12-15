@@ -82,3 +82,15 @@ h1{color:#e6f2e8!important}h1 .pink{color:#22c55e!important}
 #searchList li{border-bottom:1px solid #122016;padding:4px 2px}
 #searchList .r{color:#22d3ee}
 #searchList .m{color:#8aa893}
+
+/* Minimal layout */
+.wrap{max-width:520px!important}
+body{padding:18px 14px 36px!important}
+.top{justify-content:flex-end!important;margin-bottom:8px!important}
+.tools{gap:8px!important;margin-top:14px!important}
+.tool{padding:8px 14px!important;font-size:13px!important}
+.flip{height:340px!important}
+.actions{margin-top:16px!important}
+.btn{padding:18px 8px!important;font-size:17px!important}
+.progress{height:8px!important}
+.ptext{margin:6px 0 12px!important}
