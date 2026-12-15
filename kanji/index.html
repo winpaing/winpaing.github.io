@@ -13,10 +13,8 @@
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div class="logo">漢</div>
-    <h1>Kanji <span class="pink">Mastery</span></h1>
-    <p class="tag">JLPT N2 · $ ./study --every-day 🐧</p>
+  <header style="margin-bottom:10px">
+    <h1 style="font-size:20px">🐧 Kanji <span class="pink">N2</span></h1>
   </header>
 
   <div style="text-align:right;margin-bottom:8px"><button class="tool" id="authToggle">🔐 Login</button></div>
@@ -41,7 +39,7 @@
 
   <div id="study">
     <div class="top">
-      <span class="chip" id="deckName">N2 · Day 4</span>
+      <span class="chip" id="deckName" style="display:none">N2 · Day 4</span>
       <span class="chip mint" id="streak">🔥 0 day streak</span>
     </div>
     <div class="tools" id="deckPicker" style="margin-bottom:12px"></div>
@@ -50,7 +48,7 @@
       <button class="tool" id="modeCards">📇 Cards</button>
       <button class="tool" id="modeQuiz">🎯 Quiz</button>
       <button class="tool" id="modeWrong">❌ မှားတာပဲ</button>
-      <span class="chip" id="dueChip">🧠 SRS due: 0</span>
+      <span class="chip" id="dueChip" style="display:none">🧠 SRS due: 0</span>
     </div>
     <div id="quizBox" style="display:none;background:#0d1510;border:2px solid #22d3ee;border-radius:18px;padding:24px;text-align:center">
       <div class="word" id="quizWord" style="font-size:56px"></div>
@@ -65,7 +63,7 @@
       <div class="inner">
         <div class="face front">
           <div class="word" id="word"></div>
-          <p class="hint">👆 နှိပ်ပြီး အဖြေ ကြည့်ပါ</p>
+          
         </div>
         <div class="face back">
           <div class="reading" id="reading"></div>
@@ -85,7 +83,7 @@
       <button class="tool" id="shuffleBtn">🔀 Shuffle</button>
       <button class="tool" id="resetBtn">↺ အစက ပြန်စ</button>
     </div>
-    <p class="keys">Keyboard: Space = flip · ← မရသေးဘူး · → ရပြီ</p>
+    
   </div>
 
   
