@@ -74,3 +74,11 @@ h1{color:#e6f2e8!important}h1 .pink{color:#22c55e!important}
 #authBox strong{color:#e6f2e8!important}
 #authBox input{background:#070b08!important;border:1px solid #1e3a26!important;color:#e6f2e8!important;border-radius:10px!important;font-family:inherit!important}
 #authMsg{color:#f87171!important}#savedMsg{color:#22c55e!important}
+
+/* Quiz + search */
+#quizOpts .tool{padding:14px;font-size:16px;text-align:left}
+#quizOpts .tool.right{background:#0d2013!important;border-color:#22c55e!important;color:#22c55e!important}
+#quizOpts .tool.wrong{background:#2a1215!important;border-color:#f87171!important;color:#f87171!important}
+#searchList li{border-bottom:1px solid #122016;padding:4px 2px}
+#searchList .r{color:#22d3ee}
+#searchList .m{color:#8aa893}
