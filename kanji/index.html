@@ -177,5 +177,35 @@ document.getElementById('speakBtn').addEventListener('click',function(){
 document.getElementById('deckName').textContent='N2 · Day 4 ('+total+')';
 streak();start(true);
 </script>
+
+<script>
+var SB_URL='https://gwwcukneqambfnznijgz.supabase.co';
+var SB_KEY='sb_publishable__EPognvT3U2dH6AGfdnhGQ_xJu2rks3';
+var deviceId=localStorage.getItem('km_device');
+if(!deviceId){deviceId='dev-'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('km_device',deviceId);}
+var curDeck='Day 4';
+document.getElementById('deckPicker').addEventListener('click',function(e){
+  if(e.target.tagName==='BUTTON')curDeck=e.target.textContent;
+});
+function sbSave(word,known){
+  fetch(SB_URL+'/rest/v1/card_progress?on_conflict=device_id,deck,word',{
+    method:'POST',
+    headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},
+    body:JSON.stringify({device_id:deviceId,deck:curDeck,word:word,known:known,updated_at:new Date().toISOString()})
+  }).catch(function(){});
+}
+var _answer=answer;
+answer=function(ok){ if(current)sbSave(current.w,ok); _answer(ok); };
+document.getElementById('knowBtn').onclick=function(){answer(true)};
+document.getElementById('againBtn').onclick=function(){answer(false)};
+fetch(SB_URL+'/rest/v1/card_progress?device_id=eq.'+deviceId+'&known=eq.true&select=word',{
+  headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}
+}).then(function(r){return r.json()}).then(function(rows){
+  if(Array.isArray(rows)&&rows.length){
+    var chip=document.getElementById('streak');
+    chip.textContent+=' · ☁️ '+rows.length+' saved';
+  }
+}).catch(function(){});
+</script>
 </body>
 </html>
