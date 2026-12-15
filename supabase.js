@@ -48,3 +48,11 @@
     }
   }).catch(function(){});
 })();
+
+(function(){
+  var foot=document.querySelector('footer .wrap')||document.querySelector('footer');
+  if(!foot)return;
+  var p=document.createElement('p');
+  p.innerHTML='<a href="stats/" style="color:var(--green)">📊 Live Stats</a> · <a href="kanji/" style="color:var(--pink)">🌸 Kanji App</a> · <a href="blog/" style="color:var(--cyan)">✍️ Blog</a>';
+  foot.appendChild(p);
+})();
