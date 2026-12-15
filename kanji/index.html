@@ -19,7 +19,8 @@
     <p class="tag">JLPT N2 · $ ./study --every-day 🐧</p>
   </header>
 
-  <div id="authBox" style="background:#fff;border:2px solid #ffd6e2;border-radius:20px;padding:14px;margin-bottom:14px">
+  <div style="text-align:right;margin-bottom:8px"><button class="tool" id="authToggle">🔐 Login</button></div>
+  <div id="authBox" style="display:none" style="background:#0d1510;border:1px solid #1e3a26;border-radius:14px;padding:14px;margin-bottom:14px">
     <div id="authLoggedOut" style="display:flex;flex-direction:column;gap:8px">
       <strong style="color:#5b4356">🔐 Login ဝင်ရင် progress sync ဖြစ်မယ်</strong>
       <input id="authEmail" type="email" placeholder="Email" autocomplete="email" style="padding:11px;border:2px solid #f3dce5;border-radius:12px;font:inherit">
@@ -88,7 +89,8 @@
   </div>
 
   
-  <div style="margin-top:26px">
+  <div style="text-align:center;margin-top:22px"><button class="tool" id="searchToggle">🔍 Search</button></div>
+  <div id="searchSection" style="margin-top:16px;display:none">
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <input id="searchBox" placeholder="🔍 Kanji / reading / meaning ရှာပါ" style="flex:2;min-width:180px;padding:11px 14px;background:#0d1510;border:1px solid #1e3a26;border-radius:10px;color:#e6f2e8;font:inherit">
       <select id="filterSel" style="flex:1;min-width:120px;padding:11px;background:#0d1510;border:1px solid #1e3a26;border-radius:10px;color:#e6f2e8;font:inherit">
