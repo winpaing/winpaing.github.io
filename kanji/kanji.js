@@ -262,3 +262,22 @@ function restoreProgress(){
   dueCount();
   if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
 })();
+
+/* Simplify: collapsible auth + search */
+(function(){
+  var ab=document.getElementById('authBox');
+  document.getElementById('authToggle').onclick=function(){
+    ab.style.display=ab.style.display==='none'?'block':'none';
+  };
+  var ss=document.getElementById('searchSection');
+  document.getElementById('searchToggle').onclick=function(){
+    ss.style.display=ss.style.display==='none'?'block':'none';
+    if(ss.style.display==='block')document.getElementById('searchBox').focus();
+  };
+  /* If already logged in, show who in toggle */
+  setInterval(function(){
+    var who=document.getElementById('authWho');
+    var t=document.getElementById('authToggle');
+    if(who&&who.textContent)t.textContent='✅ '+who.textContent;
+  },2000);
+})();
