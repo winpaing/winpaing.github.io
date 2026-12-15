@@ -154,3 +154,111 @@ function restoreProgress(){
   };
   document.getElementById('authLogout').onclick=function(){sb.auth.signOut();msg.textContent='';};
 })();
+
+/* ===== SRS + Wrong-only + Quiz + Search + PWA ===== */
+(function(){
+  var srs=JSON.parse(localStorage.getItem('km_srs')||'{}');
+  var wrongSet=JSON.parse(localStorage.getItem('km_wrong')||'{}');
+  var knownSet=JSON.parse(localStorage.getItem('km_known')||'{}');
+  function save(){localStorage.setItem('km_srs',JSON.stringify(srs));localStorage.setItem('km_wrong',JSON.stringify(wrongSet));localStorage.setItem('km_known',JSON.stringify(knownSet));}
+  function dueCount(){
+    var now=Date.now(),n=0;
+    CARDS.forEach(function(c){if(!srs[c.w]||srs[c.w].due<=now)n++});
+    document.getElementById('dueChip').textContent='🧠 SRS due: '+n;
+  }
+  var _ans=answer;
+  answer=function(ok){
+    if(current){
+      var now=Date.now(),s=srs[current.w]||{iv:0};
+      if(ok){s.iv=s.iv?s.iv*2.2:1;knownSet[current.w]=1;delete wrongSet[current.w];}
+      else{s.iv=0;wrongSet[current.w]=1;delete knownSet[current.w];}
+      s.due=now+(ok?s.iv*864e5:600000);
+      srs[current.w]=s;save();dueCount();
+    }
+    _ans(ok);
+  };
+  document.getElementById('knowBtn').onclick=function(){answer(true)};
+  document.getElementById('againBtn').onclick=function(){answer(false)};
+
+  function showCards(){document.getElementById('quizBox').style.display='none';document.getElementById('flip').style.display='block';}
+  document.getElementById('modeCards').onclick=function(){showCards();start(true);};
+  document.getElementById('modeWrong').onclick=function(){
+    showCards();
+    var wrong=CARDS.filter(function(c){return wrongSet[c.w]});
+    if(!wrong.length){alert('မှားထားတဲ့ ကတ် မရှိသေးဘူး bro 🎉');return}
+    queue=shuffle(wrong.slice());known=0;total=queue.length;
+    document.getElementById('done').style.display='none';
+    document.getElementById('study').style.display='block';
+    show();
+  };
+
+  /* Quiz */
+  var quizScore=0,quizTotal=0,quizCard=null;
+  function nextQuiz(){
+    quizCard=CARDS[Math.floor(Math.random()*CARDS.length)];
+    document.getElementById('quizWord').textContent=quizCard.w;
+    var askReading=Math.random()<0.5;
+    document.getElementById('quizQ').textContent=askReading?'အသံထွက် ရွေးပါ':'အဓိပ္ပာယ် ရွေးပါ';
+    var correct=askReading?quizCard.r:quizCard.m;
+    var opts=[correct];
+    while(opts.length<4){
+      var c=CARDS[Math.floor(Math.random()*CARDS.length)];
+      var v=askReading?c.r:c.m;
+      if(opts.indexOf(v)<0)opts.push(v);
+    }
+    shuffle(opts);
+    var box=document.getElementById('quizOpts');box.innerHTML='';
+    opts.forEach(function(o){
+      var b=document.createElement('button');b.className='tool';b.textContent=o;
+      b.onclick=function(){
+        quizTotal++;
+        if(o===correct){quizScore++;b.classList.add('right');knownSet[quizCard.w]=1;delete wrongSet[quizCard.w];}
+        else{b.classList.add('wrong');wrongSet[quizCard.w]=1;
+          Array.prototype.forEach.call(box.children,function(x){if(x.textContent===correct)x.classList.add('right')});}
+        save();
+        document.getElementById('quizScore').textContent='🎯 '+quizScore+' / '+quizTotal;
+        current=quizCard;if(typeof speakCurrent==='function')speakCurrent();
+        setTimeout(nextQuiz,1100);
+      };
+      box.appendChild(b);
+    });
+  }
+  document.getElementById('modeQuiz').onclick=function(){
+    document.getElementById('flip').style.display='none';
+    document.getElementById('quizBox').style.display='block';
+    quizScore=0;quizTotal=0;
+    document.getElementById('quizScore').textContent='';
+    nextQuiz();
+  };
+
+  /* Search + filter */
+  function renderSearch(){
+    var q=document.getElementById('searchBox').value.trim().toLowerCase();
+    var f=document.getElementById('filterSel').value;
+    var ul=document.getElementById('searchList');ul.innerHTML='';
+    if(!q&&f==='all'){return}
+    var hits=CARDS.filter(function(c){
+      if(f==='known'&&!knownSet[c.w])return false;
+      if(f==='unknown'&&!wrongSet[c.w])return false;
+      if(!q)return true;
+      return c.w.toLowerCase().indexOf(q)>=0||c.r.toLowerCase().indexOf(q)>=0||c.m.toLowerCase().indexOf(q)>=0;
+    }).slice(0,50);
+    if(!hits.length){ul.innerHTML='<li class="m">မတွေ့ဘူး bro</li>';return}
+    hits.forEach(function(c){
+      var li=document.createElement('li');
+      var b=document.createElement('b');b.textContent=c.w;li.appendChild(b);
+      li.appendChild(document.createTextNode(' '));
+      var r=document.createElement('span');r.className='r';r.textContent=c.r;li.appendChild(r);
+      li.appendChild(document.createTextNode(' — '));
+      var m=document.createElement('span');m.className='m';m.textContent=c.m;li.appendChild(m);
+      if(knownSet[c.w])li.appendChild(document.createTextNode(' ✅'));
+      if(wrongSet[c.w])li.appendChild(document.createTextNode(' ❌'));
+      ul.appendChild(li);
+    });
+  }
+  document.getElementById('searchBox').addEventListener('input',renderSearch);
+  document.getElementById('filterSel').addEventListener('change',renderSearch);
+
+  dueCount();
+  if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+})();
