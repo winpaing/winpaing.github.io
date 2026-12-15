@@ -544,6 +544,16 @@ body,header,.card,.job,.stat,.badge,.btn{transition:background-color .35s ease,c
 
 </main>
 
+
+    <div class="card" style="margin-top:22px;text-align:left">
+      <h3>📖 Guestbook</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+        <input id="gbName" maxlength="40" placeholder="Name" style="flex:1;min-width:120px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--text)">
+        <input id="gbMsg" maxlength="280" placeholder="Say hello… 👋" style="flex:3;min-width:200px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--text)">
+        <button class="btn primary" id="gbSend" type="button">Sign</button>
+      </div>
+      <ul class="plain" id="gbList"><li class="mono" style="color:var(--muted)">loading…</li></ul>
+    </div>
 <footer>
   <div class="wrap mono">win@linux:~$ echo "Built with HTML, CSS &amp; a love of Linux 🐧"</div>
 </footer>
@@ -983,6 +993,37 @@ body,header,.card,.job,.stat,.badge,.btn{transition:background-color .35s ease,c
 document.getElementById("fabToggle").addEventListener("click",function(){
   document.getElementById("fabBar").classList.toggle("open");
 });
+</script>
+
+<script>
+(function(){
+  var SB_URL='https://gwwcukneqambfnznijgz.supabase.co';
+  var SB_KEY='sb_publishable__EPognvT3U2dH6AGfdnhGQ_xJu2rks3';
+  var H={'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json'};
+  function load(){
+    fetch(SB_URL+'/rest/v1/guestbook?select=name,message,created_at&order=created_at.desc&limit=10',{headers:H})
+    .then(function(r){return r.json()}).then(function(rows){
+      var ul=document.getElementById('gbList');ul.innerHTML='';
+      if(!rows.length){ul.innerHTML='<li class="mono" style="color:var(--muted)">Be the first to sign ✍️</li>';return}
+      rows.forEach(function(r){
+        var li=document.createElement('li');
+        var b=document.createElement('b');b.textContent=r.name;li.appendChild(b);
+        li.appendChild(document.createTextNode(' — '+r.message+' '));
+        var s=document.createElement('span');s.className='mono';s.style.cssText='font-size:11px;color:var(--muted)';
+        s.textContent=new Date(r.created_at).toLocaleDateString();li.appendChild(s);
+        ul.appendChild(li);
+      });
+    }).catch(function(){});
+  }
+  document.getElementById('gbSend').addEventListener('click',function(){
+    var name=document.getElementById('gbName').value.trim();
+    var msg=document.getElementById('gbMsg').value.trim();
+    if(!name||!msg)return;
+    fetch(SB_URL+'/rest/v1/guestbook',{method:'POST',headers:H,body:JSON.stringify({name:name,message:msg})})
+    .then(function(){document.getElementById('gbMsg').value='';load();});
+  });
+  load();
+})();
 </script>
 <button id="topBtn" aria-label="Back to top" title="Back to top">↑</button>
 </body>
