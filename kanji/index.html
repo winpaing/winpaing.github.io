@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kanji Mastery 🌸 N2 Flashcards</title>
-<meta name="theme-color" content="#fff5f7">
+<title>Kanji Mastery 🐧 N2 Flashcards</title>
+<meta name="theme-color" content="#070b08">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:"Hiragino Maru Gothic ProN",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:linear-gradient(160deg,#fff5f7,#fdf6ec 45%,#eefaf3);min-height:100vh;color:#4a3f4d;padding:26px 16px 44px}
@@ -48,13 +48,48 @@ h1{font-size:26px;color:#5b4356}h1 .pink{color:#f06a93}
 .keys{text-align:center;color:#c4a7b4;font-size:12.5px;margin-top:20px}
 @media(max-width:420px){.word{font-size:60px}.word.small{font-size:44px}.flip{height:320px}}
 </style>
+
+<style>
+/* Dark terminal theme */
+body{background:#070b08!important;color:#e6f2e8!important;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace!important;
+background-image:radial-gradient(ellipse at top,rgba(34,197,94,.14),transparent 55%)!important}
+header::before{content:"🐧"!important}header::after{content:"$_"!important;color:#22c55e;font-weight:800}
+.logo{background:#0d1510!important;border:2px solid #22c55e!important;color:#22c55e!important;box-shadow:0 0 24px rgba(34,197,94,.35)!important;transform:none!important;border-radius:14px!important}
+h1{color:#e6f2e8!important}h1 .pink{color:#22c55e!important}
+.tag{color:#8aa893!important}
+.chip{background:#0d2013!important;color:#22c55e!important;border:1px solid #1e3a26}
+.chip.mint{background:#0a1a20!important;color:#22d3ee!important;border-color:#16404d}
+.progress{background:#122016!important;border:1px solid #1e2d22}
+.progress i{background:linear-gradient(90deg,#22c55e,#22d3ee)!important}
+.ptext{color:#8aa893!important}
+.face{border-radius:18px!important}
+.front{background:linear-gradient(160deg,#0d1510,#0a120c)!important;border:2px solid #22c55e!important;box-shadow:0 0 32px rgba(34,197,94,.22)!important}
+.back{background:linear-gradient(160deg,#0a1418,#0d1510)!important;border:2px solid #22d3ee!important;box-shadow:0 0 32px rgba(34,211,238,.18)!important}
+.word{color:#e6f2e8!important;text-shadow:0 0 22px rgba(34,197,94,.45)}
+.hint{color:#5f7a68!important}
+.reading{color:#22d3ee!important}
+.meaning{color:#e6f2e8!important}
+.en{color:#8aa893!important}
+.btn{border-radius:12px!important;font-family:inherit!important}
+.again{background:#2a1215!important;color:#f87171!important;border:1px solid #5b2126!important}
+.know{background:linear-gradient(135deg,#16a34a,#22c55e)!important;color:#04120a!important;box-shadow:0 0 22px rgba(34,197,94,.4)!important}
+.tool{background:#0d1510!important;border:1px solid #1e3a26!important;color:#a7d7b5!important;border-radius:10px!important;font-family:inherit!important}
+.tool:active{background:#122a18!important}
+.done{background:#0d1510!important;border:2px solid #22c55e!important;border-radius:18px!important;box-shadow:0 0 32px rgba(34,197,94,.22)!important}
+.done h2{color:#e6f2e8!important}.done p{color:#8aa893!important}
+.keys{color:#5f7a68!important}
+#authBox{background:#0d1510!important;border:1px solid #1e3a26!important;border-radius:14px!important}
+#authBox strong{color:#e6f2e8!important}
+#authBox input{background:#070b08!important;border:1px solid #1e3a26!important;color:#e6f2e8!important;border-radius:10px!important;font-family:inherit!important}
+#authMsg{color:#f87171!important}#savedMsg{color:#22c55e!important}
+</style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <div class="logo">漢</div>
     <h1>Kanji <span class="pink">Mastery</span></h1>
-    <p class="tag">JLPT N2 · တစ်နေ့ နည်းနည်း၊ အမြဲ မှတ်မိ 🌸</p>
+    <p class="tag">JLPT N2 · $ ./study --every-day 🐧</p>
   </header>
 
   <div id="authBox" style="background:#fff;border:2px solid #ffd6e2;border-radius:20px;padding:14px;margin-bottom:14px">
