@@ -68,5 +68,44 @@ pre code{background:none;border:none;padding:0;color:#e6edf3}
 
   <p class="mono" style="color:#93a4b8">win@linux:~$ echo "next: Phase 0 — home lab + Git" 🐧</p>
 </div>
+
+<section style="max-width:760px;margin:40px auto;padding:0 20px">
+  <h2>💬 Comments</h2>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0">
+    <input id="cmName" maxlength="40" placeholder="Name" style="flex:1;min-width:120px;padding:10px 12px;border:1px solid #2a3a2f;border-radius:10px;background:#0d1510;color:#e6f2e8">
+    <input id="cmMsg" maxlength="500" placeholder="Write a comment…" style="flex:3;min-width:200px;padding:10px 12px;border:1px solid #2a3a2f;border-radius:10px;background:#0d1510;color:#e6f2e8">
+    <button id="cmSend" type="button" style="padding:10px 20px;border:none;border-radius:10px;background:#22c55e;color:#04120a;font-weight:700;cursor:pointer">Post</button>
+  </div>
+  <ul id="cmList" style="list-style:none;padding:0;line-height:1.9"><li style="color:#8aa893">loading…</li></ul>
+</section>
+<script>
+(function(){
+  var SB_URL='https://gwwcukneqambfnznijgz.supabase.co';
+  var SB_KEY='sb_publishable__EPognvT3U2dH6AGfdnhGQ_xJu2rks3';
+  var H={'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json'};
+  var POST='building-this-site';
+  function load(){
+    fetch(SB_URL+'/rest/v1/comments?post=eq.'+POST+'&select=name,message,created_at&order=created_at.desc&limit=20',{headers:H})
+    .then(function(r){return r.json()}).then(function(rows){
+      var ul=document.getElementById('cmList');ul.innerHTML='';
+      if(!Array.isArray(rows)||!rows.length){ul.innerHTML='<li style="color:#8aa893">No comments yet — be the first ✍️</li>';return}
+      rows.forEach(function(r){
+        var li=document.createElement('li');
+        var b=document.createElement('b');b.textContent=r.name;li.appendChild(b);
+        li.appendChild(document.createTextNode(' — '+r.message));
+        ul.appendChild(li);
+      });
+    }).catch(function(){});
+  }
+  document.getElementById('cmSend').addEventListener('click',function(){
+    var name=document.getElementById('cmName').value.trim();
+    var msg=document.getElementById('cmMsg').value.trim();
+    if(!name||!msg)return;
+    fetch(SB_URL+'/rest/v1/comments',{method:'POST',headers:H,body:JSON.stringify({post:POST,name:name,message:msg})})
+    .then(function(){document.getElementById('cmMsg').value='';load();});
+  });
+  load();
+})();
+</script>
 </body>
 </html>
