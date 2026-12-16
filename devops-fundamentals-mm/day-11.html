@@ -6,6 +6,9 @@
 <title>Day 11 — Building Container Image (Cont.) · DevOps Fundamentals မြန်မာ Notes</title>
 <meta name="description" content="Day 11 — Building Container Image (Cont.) မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -160,7 +163,23 @@ ls -la /app</pre></div>
 <li>ကူးယူပြီးသား copy ကိုပဲ ပြင်တယ်</li>
 <li>အောက် layer က မူရင်း file က လုံးဝ မပြောင်းဘူး</li>
 </ol>
-<figure><svg viewBox="0 0 860 170" xmlns="http://www.w3.org/2000/svg" role="img" style="width:100%;height:auto;background:#0f172a;border:1px solid #243044;border-radius:14px"><text x="24" y="34" fill="#4ade80" font-size="19" font-weight="bold" font-family="sans-serif">OverlayFS - layer stack</text><rect x="20" y="55" width="179" height="86" rx="13" fill="#111827" stroke="#22d3ee" stroke-width="2"/><text x="109" y="87" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">Base layer</text><text x="109" y="107" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">read-only</text><text x="109" y="129" fill="#9fb0c3" font-size="12.5" text-anchor="middle" font-family="monospace">file1 file2</text><line x1="202" y1="98" x2="230" y2="98" stroke="#4ade80" stroke-width="3"/><polygon points="234,98 222,92 222,104" fill="#4ade80"/><rect x="233" y="55" width="179" height="86" rx="13" fill="#111827" stroke="#4ade80" stroke-width="2"/><text x="322" y="87" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">Image layers</text><text x="322" y="107" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">read-only</text><text x="322" y="129" fill="#9fb0c3" font-size="12.5" text-anchor="middle" font-family="monospace">COPY / RUN</text><line x1="415" y1="98" x2="443" y2="98" stroke="#4ade80" stroke-width="3"/><polygon points="447,98 435,92 435,104" fill="#4ade80"/><rect x="446" y="55" width="179" height="86" rx="13" fill="#111827" stroke="#a78bfa" stroke-width="2"/><text x="535" y="87" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">Working layer</text><text x="535" y="107" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">writable</text><text x="535" y="129" fill="#9fb0c3" font-size="12.5" text-anchor="middle" font-family="monospace">copy-on-write</text><line x1="628" y1="98" x2="656" y2="98" stroke="#4ade80" stroke-width="3"/><polygon points="660,98 648,92 648,104" fill="#4ade80"/><rect x="659" y="55" width="179" height="86" rx="13" fill="#111827" stroke="#fbbf24" stroke-width="2"/><text x="748" y="87" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">Container</text><text x="748" y="107" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">merged view</text><text x="748" y="129" fill="#9fb0c3" font-size="12.5" text-anchor="middle" font-family="monospace">overlayfs</text></svg>
+<figure><svg viewBox="0 0 820 330" xmlns="http://www.w3.org/2000/svg" role="img" style="width:100%;height:auto;background:#0d1526;border:1px solid #243044;border-radius:16px"><text x="24" y="36" fill="#4ade80" font-size="20" font-weight="bold" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">OverlayFS - layer stack</text>
+<g font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" text-anchor="middle">
+<rect x="150" y="58" width="400" height="66" rx="13" fill="#111827" stroke="#a78bfa" stroke-width="2"/>
+<text x="350" y="86" fill="#e5edf7" font-size="17" font-weight="bold">Working layer (writable)</text>
+<text x="350" y="110" fill="#9fb0c3" font-size="13" font-family="ui-monospace,Menlo,Consolas,monospace,'Noto Sans Myanmar','Pyidaungsu',sans-serif">copy-on-write - changes land here</text>
+<rect x="150" y="132" width="400" height="66" rx="13" fill="#111827" stroke="#4ade80" stroke-width="2"/>
+<text x="350" y="160" fill="#e5edf7" font-size="17" font-weight="bold">Image layers (read-only)</text>
+<text x="350" y="184" fill="#9fb0c3" font-size="13" font-family="ui-monospace,Menlo,Consolas,monospace,'Noto Sans Myanmar','Pyidaungsu',sans-serif">COPY / RUN</text>
+<rect x="150" y="206" width="400" height="66" rx="13" fill="#111827" stroke="#22d3ee" stroke-width="2"/>
+<text x="350" y="234" fill="#e5edf7" font-size="17" font-weight="bold">Base layer (read-only)</text>
+<text x="350" y="258" fill="#9fb0c3" font-size="13" font-family="ui-monospace,Menlo,Consolas,monospace,'Noto Sans Myanmar','Pyidaungsu',sans-serif">file1 file2 ...</text>
+<path d="M575 58 H592 V272 H575" fill="none" stroke="#fbbf24" stroke-width="3"/>
+<text x="688" y="148" fill="#fbbf24" font-size="17" font-weight="bold">Container =</text>
+<text x="688" y="174" fill="#fbbf24" font-size="17" font-weight="bold">merged view</text>
+<text x="688" y="198" fill="#9fb0c3" font-size="13" font-family="ui-monospace,Menlo,Consolas,monospace,'Noto Sans Myanmar','Pyidaungsu',sans-serif">(overlayfs)</text>
+<text x="350" y="306" fill="#9fb0c3" font-size="13.5">top layer is writable - everything below stays read-only</text>
+</g></svg>
 <figcaption>ပုံ — OverlayFS workflow: read-only base/image layer တွေပေါ်မှာ writable working layer တင်ထားပြီး၊ ပြင်သမျှက အပေါ်ဆုံးမှာပဲ ဖြစ်ပုံ။</figcaption></figure>
 <p>ဒီ design ကြောင့် အကျိုးသုံးခု ရတယ်။ ပထမ — container အများကြီးက image layer တူတူကို မျှသုံးနိုင်တယ်၊ disk မှာ တစ်ခါပဲ သိမ်းရတယ်။ ဒုတိယ — container စတာ မြန်တယ်၊ filesystem တစ်ခုလုံး ကူးစရာ မလိုဘူး။ တတိယ — container ဖျက်လိုက်ရင် writable layer ပဲ ပျောက်သွားပြီး image က မူလအတိုင်း ကျန်တယ်။ ဒါကြောင့်ပဲ container ထဲ လက်နဲ့ ပြင်ထားတာတွေ container ပျောက်ရင် ပျောက်သွားတာ ဖြစ်တယ်။</p>
 <p>Video မှာ storage folder အတွင်းပိုင်းကိုပါ ဖွင့်ပြတယ် — rootless Podman ဆိုရင် <code>~/.local/share/containers/storage/overlay/</code> အောက်မှာ layer တစ်ခုချင်းစီအတွက် folder တွေ ရှိပြီး၊ <code>diff/</code> က အဲဒီ layer ရဲ့ ပြောင်းလဲမှု၊ <code>merged/</code> က layer အားလုံး ပေါင်းမြင်ရတဲ့ view ဖြစ်တယ်။ <code>podman inspect</code> ထဲက GraphDriver အပိုင်းမှာ UpperDir၊ WorkDir ဆိုပြီး ဒီ path တွေကို မြင်ရတယ်။ လက်တွေ့မှာ ဒီ folder တွေကို လက်နဲ့ သွားမပြင်ရဘူး — ဒါပေမယ့် “layer ဆိုတာ disk ပေါ်မှာ တကယ်ရှိတဲ့ folder တွေ” ဆိုတာ သိထားရင် disk ပြည့်တဲ့ ပြဿနာတွေကို နားလည်ရ လွယ်သွားတယ်။</p>
