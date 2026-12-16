@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 19 — Logical Volume Manager (LVM) — PV, VG, LV နဲ့ Online Resize | Linux Bootcamp မြန်မာ Notes</title>
+<meta name="description" content="Linux Bootcamp Day 19 မြန်မာ notes — Logical Volume Manager (LVM): PV/VG/LV အလွှာများ, wipefs, pvcreate, vgcreate, lvcreate, mkfs.xfs, mount, vgextend, lvextend, xfs_growfs, pvmove, vgreduce လက်တွေ့ အဆင့်ဆင့်။">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>
+    <span class="brand-text"><span class="brand-name">Linux Bootcamp</span><span class="brand-sub"><b>မြန်မာ</b> Notes · Ubuntu Server</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <h4>စတင်ရန်</h4>
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-1.html">Day 1 — Linux အခြေခံနဲ့ History <span class="badge done">Ready</span></a>
+  <a href="day-2.html">Day 2 — Install နဲ့ FHS <span class="badge done">Ready</span></a>
+  <a href="day-3.html">Day 3 — SSH နဲ့ Key Authentication <span class="badge done">Ready</span></a>
+  <a href="day-4.html">Day 4 — SSH Agent, Tunnel နဲ့ Shell <span class="badge done">Ready</span></a>
+  <a href="day-5.html">Day 5 — Redirection နဲ့ Filters <span class="badge done">Ready</span></a>
+  <a href="day-6.html">Day 6 — VIM မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-7.html">Day 7 — VIM နဲ့ File Permissions <span class="badge done">Ready</span></a>
+  <a href="day-8.html">Day 8 — Special Permissions နဲ့ umask <span class="badge done">Ready</span></a>
+  <a href="day-9.html">Day 9 — Users နဲ့ Groups <span class="badge done">Ready</span></a>
+  <a href="day-10.html">Day 10 — su, sudo နဲ့ Shared Folder <span class="badge done">Ready</span></a>
+  <a href="day-11.html">Day 11 — Permissions Lab နဲ့ ACL <span class="badge done">Ready</span></a>
+  <a href="day-12.html">Day 12 — Netplan နဲ့ DNS <span class="badge done">Ready</span></a>
+  <a href="day-13.html">Day 13 — Package Management (apt) <span class="badge done">Ready</span></a>
+  <a href="day-14.html">Day 14 — Compile from Source <span class="badge done">Ready</span></a>
+  <a href="day-15.html">Day 15 — Firewall (iptables) <span class="badge done">Ready</span></a>
+  <a href="day-16.html">Day 16 — Port Forwarding နဲ့ NFTables <span class="badge done">Ready</span></a>
+  <a href="day-17.html">Day 17 — Storage Management <span class="badge done">Ready</span></a>
+  <a href="day-18.html">Day 18 — Mount, fstab နဲ့ SWAP <span class="badge done">Ready</span></a>
+  <a href="day-19.html" class="active">Day 19 — LVM — PV / VG / LV <span class="badge done">Ready</span></a>
+  <h4>နောက်နေ့များ</h4>
+  <a href="./#roadmap">Day 20–24 <span class="badge">Soon</span></a>
+</nav>
+<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol><symbol id="i-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol><symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol><symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></symbol><symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol><symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol><symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="9" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/><rect x="9" y="2" width="6" height="6" rx="1"/></symbol><symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/></symbol><symbol id="i-package" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol><symbol id="i-harddrive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/></symbol><symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol><symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></symbol><symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol><symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol><symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol><symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M9 2v2M9 20v2M2 15h2M2 9h2M20 15h2M20 9h2"/></symbol><symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol><symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol><symbol id="i-container" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7"/><path d="M2 7h20"/><path d="M7 7v12M12 7v12M17 7v12"/></symbol><symbol id="i-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol><symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol><symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></symbol><symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol></defs></svg>
+<p class="eyebrow">Day 19 · Ubuntu Server Administration</p>
+<h1>Logical Volume Manager (LVM) — PV, VG, LV နဲ့ Online Resize</h1>
+<p class="lead">Partition အသေခွဲထားတဲ့ နေရာကို နောက်မှ ချဲ့ရခက်တဲ့ ပြဿနာကနေ စပြီး၊ disk တွေကို PV အဖြစ် မှတ်ပုံတင်၊ VG pool တစ်ခုလို ပေါင်း၊ LV တွေ ခွဲထုတ်၊ xfs format ချ mount လုပ်၊ LV ကို online ချဲ့၊ နောက်ဆုံး disk တစ်ခုကို data မပျောက်ဘဲ pvmove နဲ့ ရွှေ့ထုတ်တဲ့ အထိ လက်တွေ့ လိုက်လုပ်မယ်။</p>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit — မူရင်း creator ကို ကျေးဇူးတင်ပါတယ်</span></h3>
+  <p>ဒီ page က အောက်ပါ မူရင်း video series ကို အခြေခံပြီး ကိုယ်ပိုင်စကားလုံးနဲ့ ပြန်ရေးထားတဲ့ <strong>မြန်မာ study notes</strong> ဖြစ်ပါတယ်။ Transcript ကို အတိအကျ ကူးထားတာ မဟုတ်ပါ၊ diagram တွေကလည်း ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ။</p>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration) ထဲက <strong>“Linux Bootcamp [Day 19]”</strong> video</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=70n9EwNBUY8" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 19 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/70n9EwNBUY8/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">1:54:10</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 19]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <a class="playlist-row" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">
+    <span class="pl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h11M3 10h11M3 15h7"/><path d="m16 13 5 3-5 3z"/></svg></span>
+    <span><span class="pl-t">Linux Bootcamp — Playlist အပြည့်အစုံ</span><br><span class="pl-s">Ubuntu Server Administration · Day 1–24 · Know Your Linux</span></span>
+    <span class="pl-go">ကြည့်မယ် ↗</span>
+  </a>
+  <p class="thanks">ဒီလို အခမဲ့ သင်ကြားပေးတဲ့ မူရင်း creator ကို အထူးကျေးဇူးတင်ပါတယ်။ အပြည့်အစုံ နားထောင်ချင်ရင် မူရင်း video ကို သွားကြည့်ပါ။</p>
+</section>
+
+<div class="card">
+  <strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong>
+  <ul>
+    <li>Partition အသေခွဲထားရင် နောက်မှ size ပြောင်းရခက်ပုံနဲ့ <strong>LVM</strong> က disk နဲ့ filesystem ကြားမှာ အလွှာတစ်ခု ခံပြီး ဒီပြဿနာကို ဖြေရှင်းပုံ</li>
+    <li><strong>PV</strong> (Physical Volume) → <strong>VG</strong> (Volume Group) → <strong>LV</strong> (Logical Volume) သုံးလွှာ ဘယ်လို ဆက်စပ်လဲ — LV တစ်ခုက disk နှစ်ခုပေါ် ဖြန့်နေနိုင်ပုံ၊ mirror LV ဆိုတာ ဘာလဲ</li>
+    <li><code>wipefs -a</code> နဲ့ disk အဟောင်း signature ရှင်း၊ <code>pvcreate</code> နဲ့ PV လုပ်၊ <code>pvs</code> / <code>pvdisplay</code> နဲ့ စစ်ပုံ</li>
+    <li><code>vgcreate</code> နဲ့ VG ဆောက်၊ <code>lvcreate -L 2G -n data-lv1 data-vg</code> နဲ့ LV ခွဲထုတ်၊ <code>mkfs.xfs</code> format ချ၊ <code>/data</code> မှာ mount လုပ်ပုံ — <code>-t</code> test mode နဲ့ အရင် စမ်းတဲ့ အလေ့အကျင့် အပါအဝင်</li>
+    <li>VG နေရာမလောက်ရင် <code>vgextend</code> နဲ့ disk အသစ် ထည့်ပြီး LV အကြီး ထပ်ခွဲပုံ</li>
+    <li><code>lvextend</code> နဲ့ LV ကို 2G ကနေ 5G ချဲ့ပေမယ့် <code>df</code> မှာ 2G ပဲ ပြနေသေးတဲ့ အကြောင်းနဲ့ <code>xfs_growfs</code> နဲ့ filesystem ကိုပါ ချဲ့ရပုံ</li>
+    <li>Disk တစ်လုံးကို VG ကနေ ထုတ်ချင်ရင် <code>vgreduce</code> တန်းမရဘဲ <code>pvmove</code> နဲ့ data အရင် ရွှေ့ရပုံ</li>
+  </ul>
+</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-layers"/></svg>1. ဘာလို့ LVM လိုတာလဲ — Partition အသေရဲ့ ပြဿနာ <a class="ts" href="https://www.youtube.com/watch?v=70n9EwNBUY8&amp;t=135s" target="_blank" rel="noopener">[video 0:02:15–0:18:00 ဝန်းကျင် ↗]</a></h2>
+<p>အရင်ရက်တွေမှာ disk ကို partition ခွဲ၊ filesystem တင်၊ mount လုပ်တာ လုပ်ခဲ့ပြီ။ ပြဿနာက partition size ကို <strong>အစမှာ ဆုံးဖြတ်ပြီး အသေချထားရတာ</strong>ပဲ။ Whiteboard မှာ ဥပမာ ဆွဲပြတယ် — <code>/</code> (root) အောက်မှာ <code>/data</code> နဲ့ <code>/archived_data</code> ဆိုတဲ့ folder နှစ်ခု ရှိတယ်။ <code>/archived_data</code> ကို 1TB disk တစ်ခုမှာ mount ထားပြီး <code>/data</code> ကို 2TB disk တစ်ခုမှာ mount ထားတယ် ဆိုပါစို့။</p>
+<p><code>/data</code> ပြည့်လာရင် ဘာလုပ်မလဲ? Disk အကြီး အသစ်လဲပြီး data အကုန် ကူးရမယ်၊ ဒါမှမဟုတ် partition ကို ပြန်ခွဲရမယ် — အလုပ်ရှုပ်ပြီး downtime လည်း ရှိတယ်။ တစ်ဖက်မှာလည်း <code>/archived_data</code> ဘက်မှာ နေရာလွတ် ပိုနေရင်တောင် အဲဒီနေရာကို <code>/data</code> ဘက် လွှဲပေးလို့ မရဘူး — disk နှစ်လုံးက သပ်သပ်စီ ဖြစ်နေတာကိုး။</p>
+<p><strong>LVM (Logical Volume Manager)</strong> က ဒီနေရာမှာ ဝင်လာတယ်။ Video ထဲမှာ Wikipedia ရဲ့ LVM စာမျက်နှာကို ဖွင့်ကြည့်တယ် — အဲဒီမှာ LVM ကို "hard disk နဲ့ partition တွေအပေါ်က ပါးလွှာတဲ့ software အလွှာတစ်ခု" လို့ ဖော်ပြထားပြီး disk လဲတာ၊ partition ပြန်ခွဲတာ၊ backup လုပ်တာတွေကို လွယ်အောင် လုပ်ပေးတယ်လို့ ဆိုတယ်။ အဓိက feature တွေက:</p>
+<ul>
+  <li><strong>VG ကို online resize လုပ်လို့ရတယ်</strong> — PV အသစ် ထည့်ပြီး ချဲ့တာ၊ PV အဟောင်း ထုတ်ပစ်တာ၊ စက်ပိတ်စရာ မလိုဘူး။</li>
+  <li><strong>LV ကို online resize လုပ်လို့ရတယ်</strong> — extent တွေ ထပ်ပေါင်းပြီး ချဲ့တာ၊ ဖြတ်ထုတ်ပြီး ကျုံ့တာ။</li>
+  <li><strong>LV ကို PV တစ်ခုကနေ နောက်တစ်ခုကို ရွှေ့လို့ရတယ်</strong> — ဒီနေ့ နောက်ဆုံးပိုင်းမှာ <code>pvmove</code> နဲ့ လက်တွေ့ လုပ်ပြမယ်။</li>
+  <li><strong>Snapshot</strong> ယူလို့ရတယ် — LV ရဲ့ အချိန်တစ်ခုက အခြေအနေကို မိတ္တူကူးထားတာ (အသေးစိတ်က နောက်နေ့ Day 20 မှာ လာမယ်)။</li>
+  <li>အဆင့်မြင့် feature တွေအနေနဲ့ SSD ကို cache အဖြစ် သုံးတဲ့ <strong>hybrid volume</strong>၊ လိုသလောက်ပဲ တကယ် နေရာယူတဲ့ <strong>thin-provisioned LV</strong>၊ LV ထဲမှာပဲ <strong>RAID 1 / 5 / 6</strong> ထည့်တာမျိုးတွေလည်း ရှိတယ်လို့ စာမျက်နှာမှာ ပြထားတယ်။</li>
+</ul>
+<p>အတွင်းပိုင်း အလုပ်လုပ်ပုံကိုလည်း ဖြတ်ကြည့်တယ် — LVM က kernel ရဲ့ <strong>device mapper</strong> ဆိုတဲ့ စနစ်အပေါ်မှာ အလုပ်လုပ်တယ်။ ဆိုလိုတာက LV ဆိုတာ တကယ့် disk အပိုင်း မဟုတ်ဘဲ device mapper က ဖန်တီးပေးတဲ့ <strong>virtual block device</strong> တစ်ခုပဲ — OS က သူ့ကို disk/partition တစ်ခုလို မြင်ပြီး filesystem တင်၊ mount လုပ်လို့ရတယ်၊ ဒါပေမယ့် အထဲမှာတော့ data က PV တွေရဲ့ ဘယ်နေရာတွေမှာ ရှိနေလဲဆိုတဲ့ မြေပုံ (mapping) ကို LVM က ကိုင်ထားတယ်။ PV တစ်ခုချင်းစီရဲ့ အစပိုင်းမှာ LVM header/metadata သိမ်းထားပြီး VG တစ်ခုလုံးရဲ့ layout ကို အဲဒီထဲမှာ မှတ်ထားတယ်။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> Ubuntu ကို default install လုပ်ရင် root filesystem က LVM ပေါ်မှာပဲ ရှိနေတတ်တယ်။ ဒီနေ့ VM မှာလည်း <code>sda3</code> partition ထဲမှာ <code>ubuntu-vg</code> ဆိုတဲ့ VG ရှိပြီး <code>ubuntu-lv</code> က <code>/</code> ဖြစ်နေတာ <code>lsblk</code> မှာ မြင်ရမယ်။ ဆိုတော့ LVM က အဝေးကြီးက နည်းပညာ မဟုတ်ဘူး — ကိုယ့်စက်မှာ အစကတည်းက သုံးနေပြီးသားပဲ။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-database"/></svg>2. PV → VG → LV — Whiteboard ပုံနဲ့ နားလည်မယ် <a class="ts" href="https://www.youtube.com/watch?v=70n9EwNBUY8&amp;t=1125s" target="_blank" rel="noopener">[video 0:18:45–0:57:00 ဝန်းကျင် ↗]</a></h2>
+<p>Video ရဲ့ အချိန်အများစုကို whiteboard ပုံတစ်ပုံကို တဖြည်းဖြည်း ဆွဲရင်း ရှင်းပြတယ်။ အလွှာ သုံးလွှာ ရှိတယ်:</p>
+<table>
+  <tr><th>အလွှာ</th><th>အဓိပ္ပာယ်</th><th>Whiteboard ဥပမာ</th></tr>
+  <tr><td><strong>PV</strong> — Physical Volume</td><td>LVM သုံးဖို့ မှတ်ပုံတင်ထားတဲ့ disk တစ်လုံးလုံး ဒါမှမဟုတ် partition တစ်ခု</td><td>disk1, disk2, disk3 တစ်လုံးစီက PV တစ်ခု၊ disk4 ကတော့ partition တစ်ခုပိုင်းကိုပဲ PV လုပ်ထားတဲ့ ပုံ (<code>part: PV</code>)</td></tr>
+  <tr><td><strong>VG</strong> — Volume Group</td><td>PV တွေကို ပေါင်းထားတဲ့ နေရာလွတ် <strong>pool</strong> တစ်ခု</td><td>disk သုံးလုံး ပေါင်းပြီး <code>Volume Group 3TB</code></td></tr>
+  <tr><td><strong>LV</strong> — Logical Volume</td><td>VG pool ထဲက ခွဲထုတ်လိုက်တဲ့ virtual partition — filesystem တင်ပြီး mount လုပ်ရတာ ဒီကောင်</td><td><code>/data</code> အတွက် 1.5TB LV တစ်ခု၊ နောက် 750GB LV တစ်ခု</td></tr>
+</table>
+<p>ဒီပုံမှာ အရေးကြီးတဲ့ အချက်တွေ အများကြီး ပါတယ်:</p>
+<ul>
+  <li><strong>LV က disk တစ်ခုတည်းပေါ်မှာ ရှိစရာ မလိုဘူး။</strong> 1.5TB LV က disk1 တစ်ခုလုံးနဲ့ disk2 ရဲ့ တစ်စိတ်တစ်ပိုင်းပေါ်မှာ ဖြန့်နေတယ်။ VG pool ထဲက နေရာကို ခွဲထုတ်တာမို့ LV size က disk တစ်လုံးရဲ့ size နဲ့ မဆိုင်တော့ဘူး။</li>
+  <li><strong>LV ကို နောက်မှ ချဲ့လို့ရတယ်။</strong> ပုံထဲမှာ <code>/data</code> LV ကို 1.5TB ကနေ 500GB ထပ်ပေါင်းပြီး <strong>2TB</strong> ဖြစ်သွားအောင် ဆွဲပြတယ်။ VG ထဲမှာ နေရာလွတ် ရှိနေသရွေ့ ဒါက command တစ်ခုတည်းနဲ့ ပြီးတယ်။</li>
+  <li><strong>Mirror LV</strong> — <code>/shares</code> အတွက် 500GB LV ကို မိတ္တူနှစ်စုံ (500GB + 500GB) နဲ့ ဆွဲပြတယ်။ Data ကို နေရာနှစ်ခုမှာ တူညီစွာ ရေးထားတာမို့ disk တစ်လုံး ပျက်ရင်တောင် ကျန်တစ်စုံက ဆက်အလုပ်လုပ်နိုင်တယ်။ သုံးရတဲ့ နေရာကတော့ နှစ်ဆပဲ။</li>
+  <li><strong>Filesystem က LV အပေါ်မှာ တင်ရတယ်</strong> — ပုံထဲမှာ <code>Filesystem_format</code> လို့ LV အပေါ်မှာ မှတ်ထားပြီး အဲဒီကနေမှ <code>/data</code> mount point ကို မြှားထိုးပြထားတယ်။ အစီအစဉ်က <strong>PV → VG → LV → filesystem → mount point</strong> ပဲ။</li>
+  <li><strong>PV ရဲ့ အောက်မှာ RAID ရှိနေနိုင်တယ်</strong> — disk1 အောက်မှာ 1T + 1T <code>RAID-1</code> အတွဲကို ဆွဲပြထားတယ်။ ဆိုလိုတာက LVM က RAID array တစ်ခုကို PV အဖြစ် သုံးနိုင်တယ် — အလွှာတွေ ထပ်ဆင့်လို့ရတဲ့ သဘောပေါ့။</li>
+</ul>
+<figure><img src="diagram-day19-pv-vg-lv.svg" alt="PV နှစ်ခုကို VG data-vg pool အဖြစ် ပေါင်းပြီး data-lv1 5G /data နဲ့ data-lv2 10G /data2 LV များ ခွဲထုတ်ထားသော diagram"><figcaption>ပုံ ၁ — PV → VG → LV အလွှာများ (ဒီနေ့ လက်တွေ့ နောက်ဆုံးအခြေအနေ — ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption></figure>
+<div class="note"><strong>မှတ်ထားရန်:</strong> VG ဆိုတာ <strong>နေရာလွတ် pool</strong> ပဲ၊ file သိမ်းတဲ့ နေရာ မဟုတ်ဘူး။ File တကယ် သိမ်းတာက LV ပေါ်က filesystem ထဲမှာပါ။ VG ထဲမှာ မခွဲရသေးတဲ့ နေရာလွတ် (VFree) ကျန်နေတာက ကောင်းတဲ့ အခြေအနေပဲ — နောက်မှ LV ချဲ့ဖို့ သုံးလို့ရတယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-harddrive"/></svg>3. Disk ပြင်ဆင်မယ် — wipefs, Partition Type 8e, pvcreate <a class="ts" href="https://www.youtube.com/watch?v=70n9EwNBUY8&amp;t=3465s" target="_blank" rel="noopener">[video 0:57:45–1:05:15 ဝန်းကျင် ↗]</a></h2>
+<p>လက်တွေ့ စတော့ အရင် <code>lsblk</code> နဲ့ အခြေအနေ စစ်တယ်။ VM မှာ system disk <code>sda</code> 40G (<code>sda2</code> က <code>/boot</code>၊ <code>sda3</code> ထဲမှာ <code>ubuntu-vg-ubuntu-lv</code> 19G က <code>/</code>) အပြင် 10G စီ disk သုံးလုံး — <code>sdb</code>, <code>sdc</code>, <code>sdd</code> ရှိတယ်။ <code>sdb</code> ပေါ်မှာ အရင်ရက်က လက်တွေ့က partition သုံးခု (<code>sdb1</code> 2G, <code>sdb2</code> 2G, <code>sdb3</code> 1G) ကျန်နေသေးတယ်။</p>
+<p>Disk တစ်ခုကို LVM အတွက် အသစ်က ပြန်စသုံးချင်ရင် အဟောင်း partition table / filesystem လက်မှတ် (signature) တွေကို အရင် ရှင်းပစ်ရတယ်။ <code>wipefs --help</code> ကို ဖွင့်ကြည့်ပြီး:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>lsblk
+sudo wipefs -a /dev/sdb
+# /dev/sdb: 2 bytes were erased at offset 0x000001fe (dos): 55 aa
+# /dev/sdb: calling ioctl to re-read partition table: Success
+sudo fdisk -l /dev/sdb
+lsblk
+# sdb  10G disk     &lt;-- partition တွေ မရှိတော့ဘူး</code></pre></div>
+<div class="note"><strong>သတိ — <code>wipefs -a</code> က အန္တရာယ်ရှိတယ်:</strong> <code>-a</code> (--all) က disk ပေါ်က magic signature အားလုံးကို ဖျက်ပစ်တယ် — help ထဲမှာကိုက "(BE CAREFUL!)" လို့ ရေးထားတယ်။ Partition table ပျောက်သွားရင် အထဲက data ကို ပုံမှန်နည်းနဲ့ ပြန်ဖတ်လို့ မရတော့ဘူး။ <strong>Blank disk / VM disk အသစ်ပေါ်မှာပဲ</strong> သုံးပါ၊ disk နာမည်ကို <code>lsblk</code> နဲ့ အမြဲ အရင် စစ်ပါ။</div>
+<p>နောက် <code>sudo fdisk /dev/sdb</code> ဝင်ပြီး partition တစ်ခု စမ်းခွဲပြတယ် — <code>n</code> နဲ့ primary partition ကို <code>+5G</code> ခွဲပြီး <code>t</code> (type ပြောင်း) နှိပ်၊ <code>L</code> နဲ့ type စာရင်း ဖွင့်ကြည့်တယ်။ အဲဒီစာရင်းထဲမှာ <code>8e Linux LVM</code> ဆိုတာ ရှိတယ် — partition ကို LVM အတွက် သုံးမယ်ဆိုရင် type ကို <code>8e</code> လို့ မှတ်ထားတဲ့ အလေ့အကျင့်ပေါ့။ ဒါပေမယ့် ဒီနေ့ လက်တွေ့မှာတော့ အဲဒီ partition ကို <strong>disk ပေါ် မရေးဘဲ</strong> ထွက်လိုက်ပြီး (နောက် <code>lsblk</code> မှာ <code>sdb1</code> မပေါ်တော့ဘူး) disk တစ်လုံးလုံးကိုပဲ PV လုပ်လိုက်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo pvcreate /dev/sdb
+# WARNING: dos signature detected on /dev/sdb at offset 510. Wipe it? [y/n]: y
+#   Wiping dos signature on /dev/sdb.
+#   Physical volume "/dev/sdb" successfully created.
+sudo pvs
+#   PV         VG        Fmt  Attr PSize   PFree
+#   /dev/sda3  ubuntu-vg lvm2 a--  &lt;38.00g 19.00g
+#   /dev/sdb             lvm2 ---   10.00g 10.00g
+sudo pvdisplay</code></pre></div>
+<p><code>pvcreate</code> က disk အစပိုင်းမှာ LVM label နဲ့ metadata ရေးပြီး ဒီ disk ကို LVM PV အဖြစ် မှတ်ပုံတင်လိုက်တာပဲ။ <code>dos signature</code> warning က အဟောင်း partition table လက်မှတ် ကျန်နေသေးလို့ မေးတာ — <code>y</code> နှိပ်မှ ဖျက်ပြီး ဆက်လုပ်တယ်။ <code>pvs</code> က PV စာရင်းကို အကျဉ်းပြတယ် — <code>/dev/sdb</code> က VG ကော်လံ အလွတ် ဖြစ်နေတာ သတိထားမိမယ်၊ ဆိုလိုတာက PV ဖြစ်ပြီးပေမယ့် VG တစ်ခုထဲကို မထည့်ရသေးဘူး။ <code>pvdisplay</code> ကတော့ အသေးစိတ် ပြတယ် — <code>/dev/sdb</code> အတွက် "is a new physical volume of 10.00 GiB"၊ Allocatable: NO (VG ထဲ မရောက်သေးလို့ နေရာခွဲပေးလို့ မရသေးဘူး) စသည်ပေါ့။</p>
+<div class="note"><strong>သတိ — <code>pvcreate</code> က data ဖျက်တယ်:</strong> ရွေးလိုက်တဲ့ disk/partition ပေါ်က အဟောင်း filesystem နဲ့ data ကို သုံးလို့မရအောင် လုပ်ပစ်တယ်။ Enter မနှိပ်ခင် device နာမည် (<code>/dev/sdb</code> လား၊ system disk <code>/dev/sda</code> လား) ကို အသံထွက် ဖတ်ပြီး စစ်ပါ။ Warning မှာ signature နာမည် ပေါ်လာရင် ရပ်ပြီး ကိုယ် တကယ် ဖျက်ချင်တဲ့ disk ဟုတ်မဟုတ် ပြန်စဉ်းစားပါ။</div>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> PV ကို disk တစ်လုံးလုံးပေါ်မှာလည်း လုပ်လို့ရတယ်၊ partition တစ်ခုပေါ်မှာလည်း လုပ်လို့ရတယ်။ Ubuntu official docs ကတော့ partition ခွဲပြီး type ကို LVM (<code>8e</code>) မှတ်တဲ့ နည်းကို ပြထားတယ် — disk ပေါ်မှာ ဘာရှိလဲ မြင်သာလို့ပေါ့။ VM lab မှာတော့ disk တစ်လုံးလုံး PV လုပ်တာ ပိုရိုးရှင်းတယ်။ နှစ်နည်းလုံး အလုပ်လုပ်တယ်၊ အရေးကြီးတာက ဘယ် device ကို ရွေးထားလဲ သေချာ သိဖို့ပဲ။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-box"/></svg>4. VG ဆောက်ပြီး LV1 ခွဲထုတ် — data-vg / data-lv1 / /data <a class="ts" href="https://www.youtube.com/watch?v=70n9EwNBUY8&amp;t=3960s" target="_blank" rel="noopener">[video 1:06:00–1:17:15 ဝန်းကျင် ↗]</a></h2>
+<p>PV ရပြီဆိုရင် VG ဆောက်မယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo vgcreate data-vg /dev/sdb
+#   Volume group "data-vg" successfully created
+vgs
+# WARNING: Running as a non-root user. Functionality may be unavailable.
+# /run/lock/lvm/P_global:aux: open failed: Permission denied
+sudo vgs
+#   VG        #PV #LV #SN Attr   VSize   VFree
+#   data-vg     1   0   0 wz--n- &lt;10.00g &lt;10.00g
+#   ubuntu-vg   1   1   0 wz--n- &lt;38.00g  19.00g
+sudo vgdisplay</code></pre></div>
+<p><code>vgs</code> ကို <code>sudo</code> မပါဘဲ ပြေးမိတော့ permission warning ထွက်လာတာ မြင်ရတယ် — LVM command အများစုက root အခွင့် လိုတယ်။ <code>sudo vgs</code> မှာ <code>data-vg</code> က PV ၁ ခု၊ LV ၀ ခု၊ VSize <code>&lt;10.00g</code>၊ VFree လည်း <code>&lt;10.00g</code> — နေရာအကုန် လွတ်နေသေးတယ်။ <code>&lt;</code> သင်္ကေတက metadata အတွက် နေရာအနည်းငယ် ဖယ်ထားလို့ 10G အတိအကျ မဟုတ်ဘူးလို့ ဆိုလိုတာပါ။ <code>vgdisplay</code> အသေးစိတ်မှာ <strong>PE Size 4.00 MiB</strong>၊ Total PE 2559 ဆိုတာ တွေ့ရမယ် — VG နေရာကို 4 MiB အပိုင်းသေးလေးတွေ (Physical Extent) အဖြစ် ခွဲပြီး စီမံတာပေါ့ (PE အကြောင်း အသေးစိတ်က Day 20)။</p>
+<p>အခု LV ခွဲထုတ်မယ်။ <code>sudo lvcreate --help</code> ကို အရင် ဖွင့်ကြည့်ပြီး linear LV, striped LV, RAID LV စတဲ့ ပုံစံတွေ ရှိတာ တွေ့ရတယ်။ ဒီနေ့ သုံးတာက အရိုးရှင်းဆုံး linear LV ပဲ။ အရေးကြီးတဲ့ အလေ့အကျင့်တစ်ခု ပြတယ် — <strong><code>-t</code> (test mode) နဲ့ အရင် စမ်းတာ</strong>:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo lvcreate -L 2G -n data-lv1 data-vg -t
+# TEST MODE: Metadata will NOT be updated and volumes will not be (de)activated.
+#   Logical volume "data-lv1" created.
+sudo lvcreate -L 2G -n data-lv1 data-vg
+# WARNING: ext4 signature detected on /dev/data-vg/data-lv1 at offset 1080. Wipe it? [y/n]: y
+#   Wiping ext4 signature on /dev/data-vg/data-lv1.
+#   Logical volume "data-lv1" created.
+lsblk
+# sdb                 10G disk
+# └─data--vg-data--lv1  2G lvm</code></pre></div>
+<ul>
+  <li><code>-L 2G</code> — LV size 2 GiB။ <code>-n data-lv1</code> — LV နာမည်။ နောက်ဆုံးက <code>data-vg</code> — ဘယ် VG ထဲက ခွဲမလဲ။</li>
+  <li><code>-t</code> test mode မှာ command က တကယ် ဘာမှ မပြောင်းဘဲ "လုပ်ရင် ဒီလို ဖြစ်မယ်" ဆိုတာပဲ ပြတယ်။ Size မှားတာ၊ VG နေရာ မလောက်တာမျိုးကို တကယ် မလုပ်ခင် စမ်းကြည့်ဖို့ အရမ်း အသုံးဝင်တယ်။</li>
+  <li>ext4 signature warning က အရင် partition အဟောင်းက လက်မှတ် ကျန်နေသေးလို့ — LV အသစ်ပေါ်မှာ အဟောင်း filesystem အကြွင်းအကျန် ရှိနေတာ။ <code>y</code> နှိပ်ပြီး ရှင်းလိုက်တယ်။</li>
+  <li><code>lsblk</code> မှာ LV က <code>data--vg-data--lv1</code> လို့ ပေါ်တယ် — နာမည်ထဲက hyphen (<code>-</code>) ကို device mapper က <code>--</code> လို့ နှစ်ထပ် ရေးတဲ့ စည်းမျဉ်းကြောင့်ပါ။</li>
+</ul>
+<p>LV ရပြီဆိုရင် filesystem တင်ပြီး mount လုပ်ရုံပဲ — partition တုန်းကလိုပဲ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo mkfs.xfs /dev/data-vg/data-lv1
+sudo mount /dev/data-vg/data-lv1 /data
+sudo lvs
+#   LV        VG        Attr       LSize
+#   data-lv1  data-vg   -wi-ao----  2.00g
+#   ubuntu-lv ubuntu-vg -wi-ao---- &lt;19.00g
+sudo vgs
+#   data-vg   1 1 0 wz--n- &lt;10.00g &lt;8.00g    &lt;-- VFree &lt;8G ကျန်သေးတယ်</code></pre></div>
+<p>ဒီနေ့မှာ filesystem အဖြစ် ext4 အစား <strong>xfs</strong> ကို ရွေးသုံးတယ် — နောက်ပိုင်း <code>xfs_growfs</code> နဲ့ ချဲ့ပြဖို့ပါ။ LV ရဲ့ device path က <code>/dev/data-vg/data-lv1</code> (VG နာမည် / LV နာမည်) ပုံစံ ဖြစ်ပြီး <code>/dev/mapper/data--vg-data--lv1</code> လို့လည်း ပေါ်တယ် — နှစ်ခုလုံး LV တစ်ခုတည်းကိုပဲ ညွှန်းတာပါ။ <code>vgs</code> မှာ VFree <code>&lt;8.00g</code> ကျန်နေသေးတာ မှတ်ထားပါ — နောက်အပိုင်းမှာ ဒီနေရာလွတ်က မလောက်တဲ့ ပြဿနာ ဖြစ်လာမယ်။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-refresh"/></svg>5. VG နေရာမလောက်ရင် — vgextend နဲ့ Disk ထည့်၊ LV2 ခွဲ <a class="ts" href="https://www.youtube.com/watch?v=70n9EwNBUY8&amp;t=4680s" target="_blank" rel="noopener">[video 1:18:00–1:23:15 ဝန်းကျင် ↗]</a></h2>
+<p>နောက် LV တစ်ခုကို 10G ခွဲချင်တယ် ဆိုပါစို့။ ဒါပေမယ့် <code>data-vg</code> မှာ VFree က <code>&lt;8.00g</code> ပဲ ကျန်တယ် — 10G LV ခွဲဖို့ မလောက်ဘူး။ Partition အသေစနစ်မှာဆို ဒီနေရာမှာ လမ်းဆုံးပြီ။ LVM မှာတော့ disk အသစ် တစ်လုံး ထပ်ထည့်လိုက်ရုံပဲ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo vgextend data-vg /dev/sdc
+#   Physical volume "/dev/sdc" successfully created.
+#   Volume group "data-vg" successfully extended
+sudo lvcreate -L 10G -n data-lv2 data-vg -t
+sudo lvcreate -L 10G -n data-lv2 data-vg
+#   Logical volume "data-lv2" created.
+lsblk
+# sdb                   10G disk
+# ├─data--vg-data--lv1   2G lvm  /data
+# └─data--vg-data--lv2  10G lvm
+# sdc                   10G disk
+# └─data--vg-data--lv2  10G lvm</code></pre></div>
+<p>သတိထားမိစရာ နှစ်ခု ရှိတယ်။ ပထမတစ်ခုက <code>vgextend</code> က <code>/dev/sdc</code> ကို PV အဖြစ် <strong>အလိုအလျောက် ဖန်တီးပေးလိုက်တာ</strong>ပဲ — output မှာ "Physical volume successfully created" လို့ ပါလာတယ်၊ <code>pvcreate</code> သပ်သပ် ပြေးစရာ မလိုခဲ့ဘူး။ (ဒါပေမယ့် <code>sdc</code> ပေါ်က data အဟောင်း ပျက်သွားမှာကတော့ အတူတူပဲနော် — blank disk ဖြစ်မှ လုပ်ပါ။)</p>
+<p>ဒုတိယတစ်ခုက <code>lsblk</code> output — <code>data--vg-data--lv2</code> က <code>sdb</code> အောက်မှာရော <code>sdc</code> အောက်မှာပါ ပေါ်နေတယ်။ ဆိုလိုတာက 10G LV2 က disk နှစ်လုံးပေါ်မှာ <strong>ဖြန့်နေတယ်</strong> — whiteboard ပုံထဲက 1.5TB LV လိုမျိုးပဲ။ LV က VG pool ထဲက နေရာကို ယူတာမို့ ဘယ် PV ပေါ်က နေရာတွေ ရမလဲဆိုတာ LVM က ဆုံးဖြတ်တယ်။</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>ls /dev/data-vg/
+# data-lv1  data-lv2
+sudo mkfs.xfs /dev/data-vg/data-lv2
+mkdir /data2
+# mkdir: cannot create directory '/data2': Permission denied
+sudo mkdir /data2
+sudo mount /dev/data-vg/data-lv2 /data2/
+df -h
+# /dev/mapper/data--vg-data--lv1  xfs  2.0G   47M  2.0G  3% /data
+# /dev/mapper/data--vg-data--lv2  xfs   10G  104M  9.9G  2% /data2</code></pre></div>
+<p><code>mkdir /data2</code> က permission denied ဖြစ်တာက <code>/</code> အောက်မှာ folder ဆောက်ဖို့ root အခွင့် လိုလို့ပဲ — <code>sudo</code> နဲ့ ပြန်လုပ်ရတယ်။ <code>df -h</code> မှာ LV နှစ်ခုလုံး xfs filesystem နဲ့ <code>/data</code> (2.0G) နဲ့ <code>/data2</code> (10G) မှာ mount ဖြစ်နေတာ အတည်ပြုလို့ရပြီ။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> ဒီ mount တွေက ယာယီပဲ — reboot လုပ်ရင် ပျောက်သွားမယ်။ အမြဲတမ်း mount ဖြစ်ချင်ရင် <code>/etc/fstab</code> မှာ LV path (ဥပမာ <code>/dev/data-vg/data-lv1</code>) ဒါမှမဟုတ် filesystem UUID နဲ့ တစ်ကြောင်း ထည့်ရတယ်။ LV နာမည်က ကိုယ်ပေးထားတာမို့ disk နာမည် (<code>sdb</code>) လို ပြောင်းသွားမှာ မပူရဘူး။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-activity"/></svg>6. LV ကို Online ချဲ့မယ် — lvextend ပြီးရင် xfs_growfs <a class="ts" href="https://www.youtube.com/watch?v=70n9EwNBUY8&amp;t=5040s" target="_blank" rel="noopener">[video 1:24:00–1:32:15 ဝန်းကျင် ↗]</a></h2>
+<p>အခု <code>/data</code> (data-lv1, 2G) ကို 5G အထိ ချဲ့မယ်။ <code>lvextend --help</code> ကို အရင် ကြည့်ပြီး <code>-t</code> test mode နဲ့ size ရေးပုံ သုံးမျိုးကို စမ်းပြတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal — test mode နဲ့ အရင် စမ်း</span></div><pre><code>sudo lvextend /dev/data-vg/data-lv1 -L 5G -t
+# Size of logical volume data-vg/data-lv1 changed from 2.00 GiB (512 extents) to 5.00 GiB (1280 extents).
+sudo lvextend /dev/data-vg/data-lv1 -L +5G -t
+# Size ... changed from 2.00 GiB (512 extents) to 7.00 GiB (1792 extents).
+sudo lvextend /dev/data-vg/data-lv1 -L +3G -t
+# Size ... changed from 2.00 GiB (512 extents) to 5.00 GiB (1280 extents).</code></pre></div>
+<ul>
+  <li><code>-L 5G</code> — <strong>နောက်ဆုံး size</strong> က 5G ဖြစ်အောင် ချဲ့ (2G → 5G)။</li>
+  <li><code>-L +5G</code> — <strong>5G ထပ်ပေါင်း</strong> (2G → 7G)။ <code>+</code> ပါမပါက ရလဒ် အများကြီး ကွာတယ် — test mode နဲ့ အရင် စမ်းတာ ဒါကြောင့်ပဲ။</li>
+  <li><code>-L +3G</code> — 3G ထပ်ပေါင်းရင်လည်း 2G → 5G ပဲ။ နှစ်နည်းလုံး ရတယ်၊ ကိုယ် ရှင်းတဲ့ နည်းကို သုံးပါ။</li>
+</ul>
+<p>သေချာပြီဆိုမှ <code>-t</code> ဖြုတ်ပြီး တကယ် ချဲ့တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo lvextend /dev/data-vg/data-lv1 -L 5G
+# Size of logical volume data-vg/data-lv1 changed from 2.00 GiB (512 extents) to 5.00 GiB (1280 extents).
+#   Logical volume data-vg/data-lv1 successfully resized.
+df -hT
+# /dev/mapper/data--vg-data--lv1  xfs  2.0G  47M  2.0G  3% /data    &lt;-- df မှာ 2.0G ပဲ ရှိနေသေးတယ်!</code></pre></div>
+<p>ဒါက LVM သင်ယူသူတိုင်း တစ်ခါတော့ တွေ့ရတဲ့ အံ့အားသင့်စရာပဲ — LV က 5G ဖြစ်သွားပြီ (<code>lsblk</code> မှာ 5G လို့ ပြတယ်) ဒါပေမယ့် <code>df</code> မှာ filesystem က 2.0G ပဲ ရှိနေသေးတယ်။ အကြောင်းက <strong>LV နဲ့ filesystem က သပ်သပ်စီ</strong> ဖြစ်လို့ပဲ။ <code>lvextend</code> က အောက်ခံ virtual disk ကို ကြီးအောင် လုပ်ပေးလိုက်ပေမယ့် အပေါ်က xfs filesystem က သူ့ size အဟောင်း 2G ကိုပဲ သိနေသေးတယ်။ Filesystem ကိုပါ ချဲ့ပေးရမယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo xfs_growfs /data
+# data blocks changed from 524288 to 1310720
+df -hT
+# /dev/mapper/data--vg-data--lv1  xfs  5.0G  69M  5.0G  2% /data    &lt;-- အခု 5.0G ဖြစ်ပြီ
+# /dev/mapper/data--vg-data--lv2  xfs   10G 104M  9.9G  2% /data2</code></pre></div>
+<p><code>xfs_growfs</code> ကို mount point (<code>/data</code>) ပေးပြီး ပြေးလိုက်တာနဲ့ xfs filesystem က LV ရဲ့ နေရာအသစ်အထိ ချဲ့သွားတယ် — mount ဖြုတ်စရာ မလို၊ စက် restart လုပ်စရာ မလိုဘူး။ ဒါက LVM ရဲ့ အဓိက အားသာချက်ပဲ — <strong>အလုပ်လုပ်နေတဲ့ စနစ်ကို မရပ်ဘဲ storage ချဲ့လို့ရတာ</strong>။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> အဆင့်နှစ်ဆင့်ကို တစ်ခါတည်း လုပ်ချင်ရင် <code>lvextend -r</code> (--resizefs) option ရှိတယ် — LV ချဲ့ပြီးတာနဲ့ filesystem resize tool ကို အလိုအလျောက် ခေါ်ပေးတယ်။ Filesystem အလိုက် tool ကွာတယ် — xfs ဆို <code>xfs_growfs</code>၊ ext4 ဆို <code>resize2fs</code>။ Video ထဲမှာတော့ အဆင့်နှစ်ဆင့်ကို သပ်သပ်စီ လုပ်ပြထားလို့ ဘယ်အလွှာက ဘာဖြစ်သွားလဲ ရှင်းရှင်း မြင်ရတယ်။ မှတ်ထားရန် — xfs က ချဲ့လို့ပဲ ရတယ်၊ <strong>ကျုံ့လို့ မရဘူး</strong>။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-swap"/></svg>7. Disk တစ်လုံး ထုတ်မယ် — vgreduce မရရင် pvmove <a class="ts" href="https://www.youtube.com/watch?v=70n9EwNBUY8&amp;t=5580s" target="_blank" rel="noopener">[video 1:33:00–1:47:15 ဝန်းကျင် ↗]</a></h2>
+<p>နောက်ဆုံးလက်တွေ့က disk လဲတဲ့ အခြေအနေကို တုပထားတာပဲ — <code>/dev/sdb</code> ကို VG ကနေ ထုတ်ချင်တယ် ဆိုပါစို့ (disk ပျက်ခါနီးလို့ လဲချင်တာမျိုး)။ တန်းပြီး ထုတ်ကြည့်တော့:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo vgreduce data-vg /dev/sdb
+#   Physical volume "/dev/sdb" still in use</code></pre></div>
+<p>LVM က ငြင်းလိုက်တယ် — <code>sdb</code> ပေါ်မှာ LV data တွေ ရှိနေသေးလို့ပဲ (LV1 ရဲ့ တစ်စိတ်တစ်ပိုင်းနဲ့ LV2 ရဲ့ တစ်စိတ်တစ်ပိုင်းက <code>sdb</code> ပေါ်မှာ ရှိနေတယ်)။ ဒီအတိုင်း အတင်း ထုတ်လိုက်ရင် data ပျောက်သွားမယ်။ မှန်တဲ့ အစီအစဉ်က — အရင် disk အသစ် ထည့်၊ data ကို ရွှေ့၊ ပြီးမှ အဟောင်း ထုတ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo vgextend data-vg /dev/sdd
+#   Physical volume "/dev/sdd" successfully created.
+#   Volume group "data-vg" successfully extended
+sudo pvs
+#   /dev/sdb  data-vg lvm2 a--  &lt;10.00g  4.99g
+#   /dev/sdc  data-vg lvm2 a--  &lt;10.00g      0
+#   /dev/sdd  data-vg lvm2 a--  &lt;10.00g &lt;10.00g
+sudo vgs
+#   data-vg  3 2 0 wz--n- &lt;29.99g &lt;14.99g
+sudo vgreduce data-vg /dev/sdb
+#   Physical volume "/dev/sdb" still in use     &lt;-- disk အသစ် ထည့်ရုံနဲ့ မရသေးဘူး
+sudo pvmove /dev/sdb
+# /dev/sdb: Moved: 0.47%
+# /dev/sdb: Moved: 39.97%
+# /dev/sdb: Moved: 99.92%
+# /dev/sdb: Moved: 100.00%</code></pre></div>
+<p><code>pvs</code> ကို ဖတ်ကြည့်ရင် <code>sdb</code> မှာ PFree 4.99g ပဲ ရှိတယ် — ဆိုလိုတာက 5G ဝန်းကျင် data က <code>sdb</code> ပေါ်မှာ ရှိနေသေးတယ်။ <code>sdc</code> က PFree 0 (အပြည့် သုံးထားတယ်)၊ <code>sdd</code> အသစ်ကတော့ အကုန် လွတ်နေတယ်။ <code>pvmove /dev/sdb</code> က <code>sdb</code> ပေါ်က data အားလုံးကို VG ထဲက တခြား PV တွေပေါ်ကို <strong>online ရွှေ့ပေးတယ်</strong> — LV တွေ mount ဖြစ်နေဆဲ၊ အလုပ်လုပ်နေဆဲမှာပဲ ရွှေ့လို့ရတယ်။</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo pvs
+#   /dev/sdb  data-vg lvm2 a--  &lt;10.00g &lt;10.00g    &lt;-- PFree အကုန် လွတ်သွားပြီ
+#   /dev/sdc  data-vg lvm2 a--  &lt;10.00g      0
+#   /dev/sdd  data-vg lvm2 a--  &lt;10.00g  4.99g
+sudo vgreduce data-vg /dev/sdb
+#   Removed "/dev/sdb" from volume group "data-vg"
+sudo vgs
+#   data-vg  2 2 0 wz--n- 19.99g 4.99g
+lsblk -fs</code></pre></div>
+<p><code>pvmove</code> ပြီးသွားတော့ <code>sdb</code> ရဲ့ PFree က <code>&lt;10.00g</code> အပြည့် ဖြစ်သွားပြီ — data တစ်စက်မှ မကျန်တော့ဘူး။ အဲဒီတော့မှ <code>vgreduce</code> က အောင်မြင်တယ်။ နောက်ဆုံး <code>lsblk -fs</code> နဲ့ စစ်ပြတယ် — <code>sdc</code>/<code>sdd</code> က <code>LVM2_member</code>၊ <code>data-lv1</code> က xfs <code>/data</code>၊ <code>data-lv2</code> က xfs <code>/data2</code> ဆိုပြီး filesystem type နဲ့ UUID တွေပါ မြင်ရတယ်။ Video အဆုံးမှာ whiteboard ပုံကို ပြန်ကြည့်ပြီး ဒီနေ့ သင်ခဲ့တဲ့ အလွှာတွေကို ပြန်ချုပ်ပြတယ်။</p>
+<div class="note"><strong>သတိ — <code>vgreduce</code> နဲ့ <code>lvremove</code>:</strong> <code>vgreduce</code> က PV ကို VG ကနေ ထုတ်တာပဲ၊ data ရှိနေသေးရင် LVM ကိုယ်တိုင်က ငြင်းပေးတယ် — ဒီကာကွယ်မှုကို <code>--force</code> နဲ့ ကျော်ဖို့ မကြိုးစားပါနဲ့။ <code>lvremove</code> ကတော့ LV တစ်ခုလုံးနဲ့ အထဲက data အားလုံးကို ဖျက်ပစ်တာ ဖြစ်လို့ ပိုတောင် အန္တရာယ်ရှိတယ် — ဒီနေ့ video မှာ <code>lvremove</code> ကို လက်တွေ့ မလုပ်ပြထားဘူး။ သုံးရမယ်ဆိုရင် အရင် <code>umount</code> လုပ်၊ LV နာမည်ကို <code>lvs</code> နဲ့ ပြန်စစ်၊ backup ရှိမှ လုပ်ပါ။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-flask"/></svg>Lab — VM ထဲ PV → VG → LV ဆောက်၊ ချဲ့၊ Disk ရွှေ့ထုတ်မယ်</h2>
+<div class="note"><strong>သတိ:</strong> ဒီ Lab ကို Ubuntu VM ထဲမှာပဲ လုပ်ပါ၊ စမလုပ်ခင် <strong>VM snapshot</strong> ယူထားပါ။ Blank virtual disk သုံးလုံး (10G စီ) လိုတယ်။ <code>wipefs -a</code>, <code>pvcreate</code>, <code>mkfs.xfs</code> တွေက ရွေးလိုက်တဲ့ disk ပေါ်က data ကို ဖျက်ပစ်တယ် — အဆင့်တိုင်းမှာ disk နာမည်ကို <code>lsblk</code> နဲ့ ပြန်စစ်ပြီး system disk ကို ဘယ်တော့မှ မရွေးပါနဲ့။ အောက်က <code>sdb/sdc/sdd</code> နာမည်တွေကို ကိုယ့် VM မှာ ပေါ်တဲ့ နာမည်နဲ့ အစားထိုးပါ။</div>
+<ol>
+  <li><strong>Disk တွေ စစ်ပါ</strong> — <code>lsblk</code> ပြေးပြီး system disk ( <code>/</code> mount ထားတဲ့ disk) နဲ့ blank disk သုံးလုံးကို ခွဲခြားပါ။ <em>မျှော်လင့်ရလဒ်:</em> partition/mount point မရှိတဲ့ 10G disk သုံးလုံး ပေါ်လာမယ်။</li>
+  <li><strong>PV လုပ်ပါ</strong> — <code>sudo pvcreate /dev/sdb</code> (signature warning ပေါ်ရင် disk မှန်မမှန် ပြန်စစ်ပြီးမှ <code>y</code>)၊ ပြီးရင် <code>sudo pvs</code> နဲ့ စစ်ပါ။ <em>ဘာဖြစ်သွားလဲ:</em> disk ပေါ်မှာ LVM metadata ရေးပြီးသွားပြီ၊ ဒါပေမယ့် VG ထဲ မရောက်သေးလို့ နေရာခွဲလို့ မရသေးဘူး။</li>
+  <li><strong>VG ဆောက်ပါ</strong> — <code>sudo vgcreate data-vg /dev/sdb</code>၊ <code>sudo vgs</code> နဲ့ <code>sudo vgdisplay data-vg</code> စစ်ပါ။ <em>မျှော်လင့်ရလဒ်:</em> VSize <code>&lt;10.00g</code>၊ VFree အကုန် လွတ်၊ PE Size 4.00 MiB။</li>
+  <li><strong>LV1 ခွဲပြီး mount လုပ်ပါ</strong> — အရင် <code>sudo lvcreate -L 2G -n data-lv1 data-vg -t</code> test mode နဲ့ စမ်း၊ မှန်မှ <code>-t</code> ဖြုတ်ပြီး တကယ် လုပ်ပါ။ ပြီးရင် <code>sudo mkfs.xfs /dev/data-vg/data-lv1</code>၊ <code>sudo mkdir -p /data</code>၊ <code>sudo mount /dev/data-vg/data-lv1 /data</code>၊ <code>df -hT</code> နဲ့ စစ်ပါ။</li>
+  <li><strong>VG ချဲ့ပြီး LV2 ခွဲပါ</strong> — <code>sudo vgextend data-vg /dev/sdc</code> (PV အလိုအလျောက် ဖန်တီးပေးတာ output မှာ ကြည့်ပါ)၊ <code>sudo lvcreate -L 10G -n data-lv2 data-vg</code>၊ <code>lsblk</code> မှာ LV2 က disk နှစ်လုံးအောက်မှာ ပေါ်နေတာ သတိထားကြည့်ပါ။ <code>sudo mkfs.xfs /dev/data-vg/data-lv2</code>၊ <code>sudo mkdir -p /data2</code>၊ <code>sudo mount /dev/data-vg/data-lv2 /data2</code> လုပ်ပါ။</li>
+  <li><strong>LV1 ကို online ချဲ့ပါ</strong> — <code>sudo lvextend /dev/data-vg/data-lv1 -L 5G -t</code> နဲ့ <code>-L +5G -t</code> နှစ်ခု စမ်းပြီး ရလဒ် ကွာခြားချက် ကြည့်ပါ။ ပြီးရင် <code>sudo lvextend /dev/data-vg/data-lv1 -L 5G</code> တကယ် ချဲ့၊ <code>df -hT</code> မှာ filesystem က 2.0G ပဲ ရှိနေသေးတာ စစ်၊ <code>sudo xfs_growfs /data</code> လုပ်ပြီး <code>df -hT</code> မှာ 5.0G ဖြစ်သွားတာ အတည်ပြုပါ။ <em>ဘာဖြစ်သွားလဲ:</em> LV အလွှာနဲ့ filesystem အလွှာ နှစ်ခုလုံးကို ချဲ့ပြီးမှ နေရာအသစ်ကို တကယ် သုံးလို့ရတယ်။</li>
+  <li><strong>Disk တစ်လုံး ရွှေ့ထုတ်ပါ</strong> — <code>sudo vgreduce data-vg /dev/sdb</code> အရင် စမ်းကြည့်ပါ (still in use လို့ ငြင်းလိမ့်မယ်)။ ပြီးရင် <code>sudo vgextend data-vg /dev/sdd</code>၊ <code>sudo pvmove /dev/sdb</code>၊ <code>sudo pvs</code> မှာ <code>sdb</code> PFree အပြည့် လွတ်သွားတာ စစ်၊ နောက်ဆုံး <code>sudo vgreduce data-vg /dev/sdb</code> လုပ်ပါ။ <em>မျှော်လင့်ရလဒ်:</em> <code>sudo vgs</code> မှာ data-vg က PV ၂ ခု၊ LV ၂ ခု၊ VFree 4.99g ဝန်းကျင်။</li>
+  <li><strong>(ထပ်ဖြည့် — video မှာ မပါတဲ့ သန့်ရှင်းရေး)</strong> Lab ပြီးလို့ အကုန် ပြန်ဖျက်ချင်ရင် အရင် <code>sudo umount /data /data2</code> လုပ်ပြီးမှ LV တွေကို ဖျက်ရတယ်။ <strong>သတိ:</strong> <code>sudo lvremove data-vg/data-lv1</code> လို command က LV နဲ့ အထဲက data အားလုံးကို အပြီးတိုင် ဖျက်ပစ်တယ် — နာမည်မှားရင် ပြန်ဆယ်လို့ မရဘူး။ မသေချာရင် VM snapshot ကို ပြန်သွားတာ အလုံခြုံဆုံးပဲ။</li>
+</ol>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-check"/></svg>Check Questions — ပြန်စစ်မေးခွန်းများ</h2>
+<details><summary>1. PV, VG, LV သုံးခု ဘာကွာလဲ? File တကယ် သိမ်းတာက ဘယ်အလွှာမှာလဲ?</summary><p>PV (Physical Volume) က LVM သုံးဖို့ မှတ်ပုံတင်ထားတဲ့ disk/partition၊ VG (Volume Group) က PV တွေကို ပေါင်းထားတဲ့ နေရာလွတ် pool၊ LV (Logical Volume) က VG ထဲက ခွဲထုတ်တဲ့ virtual partition ဖြစ်တယ်။ File တကယ် သိမ်းတာက LV ပေါ်မှာ တင်ထားတဲ့ filesystem ထဲမှာပါ — VG ကိုယ်တိုင်က file မသိမ်းဘူး၊ နေရာပဲ စီမံပေးတာ။ အစီအစဉ်က PV → VG → LV → filesystem → mount point ဖြစ်တယ်။</p></details>
+<details><summary>2. lvcreate မှာ -t option က ဘာလုပ်ပေးလဲ? ဘာလို့ အရင် စမ်းသင့်တာလဲ?</summary><p><code>-t</code> က test mode — metadata ကို တကယ် မပြောင်းဘဲ command လုပ်ရင် ဘာဖြစ်မလဲဆိုတာပဲ ပြတယ်။ Size ရေးပုံ မှားတာ (<code>-L 5G</code> နဲ့ <code>-L +5G</code> ကွာခြားချက်)၊ VG နေရာ မလောက်တာမျိုးကို တကယ် မလုပ်ခင် ဖမ်းမိနိုင်လို့ <code>lvcreate</code>/<code>lvextend</code> လို command တွေမှာ အရင် <code>-t</code> နဲ့ စမ်းတာ ကောင်းတဲ့ အလေ့အကျင့်ပဲ။</p></details>
+<details><summary>3. VG မှာ VFree &lt;8G ပဲ ကျန်တဲ့အချိန် 10G LV ခွဲချင်ရင် ဘာလုပ်ရမလဲ?</summary><p>Disk အသစ် တစ်လုံးကို <code>sudo vgextend data-vg /dev/sdc</code> နဲ့ VG ထဲ ထည့်ရမယ် — <code>vgextend</code> က အဲဒီ disk ကို PV အဖြစ် အလိုအလျောက် ဖန်တီးပေးတယ် (blank disk ဖြစ်ရမယ်၊ data အဟောင်း ပျက်သွားမယ်)။ VG pool ကြီးသွားမှ <code>lvcreate -L 10G</code> ခွဲလို့ရပြီး LV က disk နှစ်လုံးပေါ် ဖြန့်နေနိုင်တယ် — <code>lsblk</code> မှာ LV နာမည်က disk နှစ်ခုအောက်မှာ ပေါ်နေတာ မြင်ရမယ်။</p></details>
+<details><summary>4. lvextend နဲ့ LV ကို 2G ကနေ 5G ချဲ့ပြီးပေမယ့် df မှာ 2.0G ပဲ ပြနေရင် ဘာကျန်သေးတာလဲ?</summary><p>Filesystem ကို မချဲ့ရသေးတာပါ။ <code>lvextend</code> က အောက်ခံ LV (virtual disk) ကိုပဲ ကြီးအောင် လုပ်ပေးတယ်၊ အပေါ်က filesystem က သူ့ size အဟောင်းကိုပဲ သိနေသေးတယ်။ xfs ဆိုရင် <code>sudo xfs_growfs /data</code> (mount point ပေးပြီး) ပြေးရမယ်၊ ပြီးမှ <code>df -hT</code> မှာ 5.0G လို့ ပြမယ်။ ext4 ဆိုရင် <code>resize2fs</code> သုံးရတယ်။ <code>lvextend -r</code> option က ဒီနှစ်ဆင့်ကို တစ်ခါတည်း လုပ်ပေးနိုင်တယ်။</p></details>
+<details><summary>5. vgreduce က "still in use" လို့ ငြင်းရင် disk ကို ဘယ်လို ထုတ်ရမလဲ?</summary><p>အဲဒီ PV ပေါ်မှာ LV data ရှိနေသေးလို့ ငြင်းတာပါ။ မှန်တဲ့ အစီအစဉ်က — (၁) disk အသစ်ကို <code>vgextend</code> နဲ့ VG ထဲ ထည့်၊ (၂) <code>sudo pvmove /dev/sdb</code> နဲ့ အဟောင်း PV ပေါ်က data အားလုံးကို တခြား PV တွေပေါ် online ရွှေ့၊ (၃) <code>sudo pvs</code> မှာ အဟောင်း PV ရဲ့ PFree အပြည့် လွတ်သွားတာ စစ်၊ (၄) အဲဒီတော့မှ <code>sudo vgreduce data-vg /dev/sdb</code> နဲ့ ထုတ်ပါ။ <code>--force</code> နဲ့ အတင်း ထုတ်ရင် data ပျောက်သွားမယ်။</p></details>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-link"/></svg>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>မူရင်း video</h3>
+<ul class="refs">
+  <li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">Linux Bootcamp playlist — Know Your Linux</a> — မူရင်း series တစ်ခုလုံး<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW</span></li>
+  <li><a href="https://www.youtube.com/watch?v=70n9EwNBUY8" target="_blank" rel="noopener">Linux Bootcamp [Day 19] — Logical Volume Manager</a> — ဒီနေ့ chapter ရဲ့ မူရင်း video (1:54:10)<br><span class="ref-url">youtube.com/watch?v=70n9EwNBUY8</span></li>
+</ul>
+<h3>Ubuntu / Red Hat official documentation</h3>
+<ul class="refs">
+  <li><a href="https://ubuntu.com/server/docs/how-to/storage/manage-logical-volumes" target="_blank" rel="noopener">Ubuntu Server — How to manage logical volumes</a> — pvcreate/vgcreate/lvcreate/lvextend/pvmove အဆင့်ဆင့် Ubuntu နည်းလမ်း<br><span class="ref-url">ubuntu.com/server/docs/how-to/storage/manage-logical-volumes</span></li>
+  <li><a href="https://docs.redhat.com/en/documentation/Red_Hat_Enterprise_Linux/9/html/configuring_and_managing_logical_volumes/basic-logical-volume-management_configuring-and-managing-logical-volumes" target="_blank" rel="noopener">Red Hat Enterprise Linux 9 — Basic logical volume management</a> — LV ဖန်တီး/ချဲ့/ကျုံ့/ဖျက် အသေးစိတ် RHEL docs<br><span class="ref-url">docs.redhat.com/en/documentation/Red_Hat_Enterprise_Linux/9/html/configuring_and_managing_logical_volumes</span></li>
+</ul>
+<h3>Man pages (LVM / XFS)</h3>
+<ul class="refs">
+  <li><a href="https://www.man7.org/linux/man-pages/man8/lvm.8.html" target="_blank" rel="noopener">lvm(8)</a> — LVM tools အားလုံးရဲ့ အကျဉ်းချုပ်၊ PV/VG/LV အဓိပ္ပာယ်များ<br><span class="ref-url">man7.org/linux/man-pages/man8/lvm.8.html</span></li>
+  <li><a href="https://www.man7.org/linux/man-pages/man8/pvcreate.8.html" target="_blank" rel="noopener">pvcreate(8)</a> — disk/partition ကို PV အဖြစ် initialize လုပ်တဲ့ command<br><span class="ref-url">man7.org/linux/man-pages/man8/pvcreate.8.html</span></li>
+  <li><a href="http://man7.org/linux/man-pages/man8/vgcreate.8.html" target="_blank" rel="noopener">vgcreate(8)</a> — Volume Group ဖန်တီးတဲ့ command<br><span class="ref-url">man7.org/linux/man-pages/man8/vgcreate.8.html</span></li>
+  <li><a href="https://www.man7.org/linux/man-pages/man8/lvcreate.8.html" target="_blank" rel="noopener">lvcreate(8)</a> — LV ဖန်တီးတဲ့ command (linear/striped/RAID/snapshot ပုံစံများ)<br><span class="ref-url">man7.org/linux/man-pages/man8/lvcreate.8.html</span></li>
+  <li><a href="https://www.man7.org/linux/man-pages/man8/xfs_growfs.8.html" target="_blank" rel="noopener">xfs_growfs(8)</a> — XFS filesystem ကို ချဲ့တဲ့ command<br><span class="ref-url">man7.org/linux/man-pages/man8/xfs_growfs.8.html</span></li>
+</ul>
+
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card prev" href="day-18.html"><span class="pn-k">← အရင် Chapter</span><span class="pn-t">Day 18 — Mount, fstab နဲ့ SWAP</span></a><span class="pn-card empty"></span></nav>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit &amp; Source</span></h3>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration)</span></div>
+    <div class="credit-row"><span class="k">ဒီ Chapter</span><span class="v"><strong>“Linux Bootcamp [Day 19]”</strong> video ကို အခြေခံထားတဲ့ မြန်မာ study notes · Diagram တွေက ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=70n9EwNBUY8" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 19 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/70n9EwNBUY8/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">1:54:10</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 19]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <p class="thanks">မူရင်း creator ကို ကျေးဇူးအထူးတင်ပါတယ် — အပြည့်အစုံကိုတော့ မူရင်း video မှာ သွားနားထောင်ပါ။</p>
+</section>
+<p><a href="./">← Roadmap သို့ ပြန်သွားမယ်</a></p>
+</main>
+</div>
+<footer>Linux Bootcamp မြန်မာ Notes — Know Your Linux channel ရဲ့ Linux Bootcamp series ကို အခြေခံထားတဲ့ study notes။ မူရင်း creator: Naing Ye Min ကို ကျေးဇူးတင်ပါတယ်။</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+</script>
+</body>
+</html>

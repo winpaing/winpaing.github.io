@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 21 — Ubuntu Pro — ESM, Livepatch နဲ့ USG Compliance | Linux Bootcamp မြန်မာ Notes</title>
+<meta name="description" content="Linux Bootcamp Day 21 မြန်မာ notes — Ubuntu Pro: LTS support timeline, ESM (esm-infra/esm-apps), Livepatch, pro security-status/attach/status, apt upgrade, CIS Benchmark, Ubuntu Security Guide (USG) enable, usg audit cis_level1_server, OpenSCAP report, usg fix, reboot နဲ့ re-audit။">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>
+    <span class="brand-text"><span class="brand-name">Linux Bootcamp</span><span class="brand-sub"><b>မြန်မာ</b> Notes · Ubuntu Server</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <h4>စတင်ရန်</h4>
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-1.html">Day 1 — Linux အခြေခံနဲ့ History <span class="badge done">Ready</span></a>
+  <a href="day-2.html">Day 2 — Install နဲ့ FHS <span class="badge done">Ready</span></a>
+  <a href="day-3.html">Day 3 — SSH နဲ့ Key Authentication <span class="badge done">Ready</span></a>
+  <a href="day-4.html">Day 4 — SSH Agent, Tunnel နဲ့ Shell <span class="badge done">Ready</span></a>
+  <a href="day-5.html">Day 5 — Redirection နဲ့ Filters <span class="badge done">Ready</span></a>
+  <a href="day-6.html">Day 6 — VIM မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-7.html">Day 7 — VIM နဲ့ File Permissions <span class="badge done">Ready</span></a>
+  <a href="day-8.html">Day 8 — Special Permissions နဲ့ umask <span class="badge done">Ready</span></a>
+  <a href="day-9.html">Day 9 — Users နဲ့ Groups <span class="badge done">Ready</span></a>
+  <a href="day-10.html">Day 10 — su, sudo နဲ့ Shared Folder <span class="badge done">Ready</span></a>
+  <a href="day-11.html">Day 11 — Permissions Lab နဲ့ ACL <span class="badge done">Ready</span></a>
+  <a href="day-12.html">Day 12 — Netplan နဲ့ DNS <span class="badge done">Ready</span></a>
+  <a href="day-13.html">Day 13 — Package Management (apt) <span class="badge done">Ready</span></a>
+  <a href="day-14.html">Day 14 — Compile from Source <span class="badge done">Ready</span></a>
+  <a href="day-15.html">Day 15 — Firewall (iptables) <span class="badge done">Ready</span></a>
+  <a href="day-16.html">Day 16 — Port Forwarding နဲ့ NFTables <span class="badge done">Ready</span></a>
+  <a href="day-17.html">Day 17 — Storage Management <span class="badge done">Ready</span></a>
+  <a href="day-18.html">Day 18 — Mount, fstab နဲ့ SWAP <span class="badge done">Ready</span></a>
+  <a href="day-19.html">Day 19 — LVM — PV / VG / LV <span class="badge done">Ready</span></a>
+  <a href="day-20.html">Day 20 — LVM PE နဲ့ Snapshot <span class="badge done">Ready</span></a>
+  <a href="day-21.html" class="active">Day 21 — Ubuntu Pro <span class="badge done">Ready</span></a>
+  <h4>နောက်နေ့များ</h4>
+  <a href="./#roadmap">Day 22–24 <span class="badge">Soon</span></a>
+</nav>
+<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol><symbol id="i-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol><symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol><symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></symbol><symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol><symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol><symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="9" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/><rect x="9" y="2" width="6" height="6" rx="1"/></symbol><symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/></symbol><symbol id="i-package" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol><symbol id="i-harddrive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/></symbol><symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol><symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></symbol><symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol><symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol><symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol><symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M9 2v2M9 20v2M2 15h2M2 9h2M20 15h2M20 9h2"/></symbol><symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol><symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol><symbol id="i-container" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7"/><path d="M2 7h20"/><path d="M7 7v12M12 7v12M17 7v12"/></symbol><symbol id="i-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol><symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol><symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></symbol><symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol></defs></svg>
+<p class="eyebrow">Day 21 · Ubuntu Server Administration</p>
+<h1>Ubuntu Pro — ESM, Livepatch နဲ့ USG Compliance</h1>
+<p class="lead">Ubuntu LTS ရဲ့ standard support ကုန်သွားရင် ဘာဖြစ်မလဲ ဆိုတာကနေ စပြီး Ubuntu Pro ကို free personal subscription နဲ့ attach လုပ်၊ ESM နဲ့ Livepatch ဖွင့်၊ နောက်ဆုံး Ubuntu Security Guide (USG) နဲ့ CIS Level 1 Server audit လုပ်ပြီး fix လုပ်တဲ့ အဆင့်ဆင့်ကို လိုက်လုပ်မယ်။</p>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit — မူရင်း creator ကို ကျေးဇူးတင်ပါတယ်</span></h3>
+  <p>ဒီ page က အောက်ပါ မူရင်း video series ကို အခြေခံပြီး ကိုယ်ပိုင်စကားလုံးနဲ့ ပြန်ရေးထားတဲ့ <strong>မြန်မာ study notes</strong> ဖြစ်ပါတယ်။ Transcript ကို အတိအကျ ကူးထားတာ မဟုတ်ပါ၊ diagram တွေကလည်း ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ။</p>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration) ထဲက <strong>“Linux Bootcamp [Day 21]”</strong> video</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=tOrKe1aupRE" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 21 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/tOrKe1aupRE/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">1:49:24</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 21]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <a class="playlist-row" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">
+    <span class="pl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h11M3 10h11M3 15h7"/><path d="m16 13 5 3-5 3z"/></svg></span>
+    <span><span class="pl-t">Linux Bootcamp — Playlist အပြည့်အစုံ</span><br><span class="pl-s">Ubuntu Server Administration · Day 1–24 · Know Your Linux</span></span>
+    <span class="pl-go">ကြည့်မယ် ↗</span>
+  </a>
+  <p class="thanks">ဒီလို အခမဲ့ သင်ကြားပေးတဲ့ မူရင်း creator ကို အထူးကျေးဇူးတင်ပါတယ်။ အပြည့်အစုံ နားထောင်ချင်ရင် မူရင်း video ကို သွားကြည့်ပါ။</p>
+</section>
+
+<div class="card">
+  <strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong>
+  <ul>
+    <li>Ubuntu LTS ရဲ့ <strong>standard support</strong> နဲ့ <strong>End of Life</strong> ကွာခြားချက် — 22.04 LTS ဆို standard support 2027၊ Ubuntu Pro ESM နဲ့ဆို 2032 အထိ</li>
+    <li>Ubuntu Pro ဆိုတာ Ubuntu အသစ်တစ်ခု မဟုတ်ဘဲ LTS အပေါ် ထပ်တင်တဲ့ security / compliance subscription ဖြစ်ပုံ</li>
+    <li><strong>ESM</strong> (Expanded Security Maintenance) — <code>esm-infra</code> က Main/Restricted၊ <code>esm-apps</code> က Universe/Multiverse package တွေအတွက်</li>
+    <li><strong>Livepatch</strong> — reboot မလုပ်ဘဲ running kernel ကို critical/high CVE patch တင်ပုံ၊ ပုံမှန် kernel update နဲ့ ကွာခြားချက်</li>
+    <li><code>pro --version</code>, <code>pro security-status</code>, <code>sudo pro attach</code>, <code>sudo pro status</code> တို့ကို ဖတ်တတ်ပုံ</li>
+    <li>Attach ပြီးရင် <code>apt update</code> မှာ ESM repository တွေ ပေါ်လာပြီး <code>apt upgrade</code> နဲ့ update တွေ တကယ် ရပုံ</li>
+    <li><strong>CIS Benchmark</strong> profile တွေ (Level 1/2 × Server/Workstation) နဲ့ <strong>USG</strong> (Ubuntu Security Guide) ကို <code>pro enable usg</code> နဲ့ ဖွင့်ပုံ</li>
+    <li><code>sudo usg audit cis_level1_server</code> → OpenSCAP report ဖတ် → <code>sudo usg fix cis_level1_server</code> → reboot → re-audit ဆိုတဲ့ အဆင့်ဆင့်နဲ့ score 69.01% ကနေ 95% တက်လာပုံ</li>
+  </ul>
+</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-clock"/></svg>1. LTS Support နာရီ — Standard Support ကုန်ရင် ဘာဖြစ်မလဲ <a class="ts" href="https://www.youtube.com/watch?v=tOrKe1aupRE&amp;t=180s" target="_blank" rel="noopener">[video 0:03:00–0:19:30 ဝန်းကျင် ↗]</a></h2>
+<p>Video က Ubuntu Wiki ရဲ့ <strong>Releases</strong> စာမျက်နှာကို ဖွင့်ပြီး စတယ်။ အဲဒီမှာ version တိုင်းအတွက် Release ရက်၊ <strong>End of Standard Support</strong> နဲ့ <strong>End of Life</strong> ဆိုပြီး ကော်လံနှစ်ခု ခွဲပြထားတယ်။ ဒီနေ့ ဥပမာယူတဲ့ <strong>Ubuntu 22.04 LTS (Jammy Jellyfish)</strong> ဆိုရင် standard support က <strong>June 2027</strong> အထိ၊ End of Life က <strong>April 2032</strong> အထိပါ။ 20.04 LTS ဆို standard support April 2025၊ End of Life April 2030 ဆိုပြီး ပုံစံတူပဲ — LTS တစ်ခုမှာ support သက်တမ်း နှစ်ဆင့် ရှိတယ်။</p>
+<p>အဓိပ္ပာယ်က ဒီလိုပါ — standard support ကာလအတွင်းမှာ security update တွေကို လူတိုင်း အခမဲ့ ရတယ်။ အဲဒီကာလ ကုန်သွားရင်တော့ update တွေ ရပ်သွားမယ်၊ ဒါပေမယ့် machine က ဆက်အလုပ်လုပ်နေဦးမှာပဲ — လုံခြုံရေး အပေါက်တွေ ပေါ်လာရင် patch မရတော့တဲ့ အန္တရာယ်ပဲ ရှိလာတာ။ Server တွေကို LTS version အဟောင်းမှာပဲ နှစ်ရှည် ထားရတဲ့ အလုပ်တွေမှာ ဒါက တကယ့် ပြဿနာ ဖြစ်လာတယ် — upgrade လုပ်ဖို့က application တွေ ပြန်စစ်ရမှာ၊ downtime ယူရမှာမို့ လွယ်လွယ် မလုပ်နိုင်ဘူး။</p>
+<p>အဲဒီနေရာမှာ <strong>Ubuntu Pro</strong> ဝင်လာတယ်။ Video ထဲက ubuntu.com/pro စာမျက်နှာရဲ့ ခေါင်းစဉ်က ဒီလိုရေးထားတယ်:</p>
+<div class="codeblock"><div class="head"><span>ubuntu.com/pro</span></div><pre><code>Security and compliance on top of Ubuntu LTS:
+10 years of coverage for over 25,000 packages</code></pre></div>
+<p>အရေးကြီးတဲ့ စကားလုံးက <strong>"on top of Ubuntu LTS"</strong> ပဲ — Ubuntu Pro ဆိုတာ operating system အသစ် မဟုတ်ဘူး၊ ကိုယ့်မှာ ရှိနေပြီးသား Ubuntu LTS အပေါ်မှာ ထပ်တင်တဲ့ <strong>subscription</strong> တစ်ခုပါ။ ရလာတာက အဓိက နှစ်ပိုင်းရှိတယ်:</p>
+<table>
+  <tr><th>အပိုင်း</th><th>ဘာတွေ ပါလဲ</th></tr>
+  <tr><td><strong>Security patching</strong></td><td>Package 25,000 ကျော်အတွက် 10 နှစ် coverage — စာမျက်နှာမှာ Ansible, Docker, NGINX, MySQL, PostgreSQL, Node.js, OpenJDK, Redis စတဲ့ application တွေရဲ့ logo တွေ ပြထားတယ်။ ဆိုလိုတာက OS core တင်မကဘဲ အပေါ်က application stack တစ်ခုလုံးပါ patch ရတယ်</td></tr>
+  <tr><td><strong>Compliance</strong></td><td>DISA-STIG, CIS, Common Criteria, FedRAMP, PCI, NIST, ISO 27001, FIPS 140, HIPAA, SOX စတဲ့ စံနှုန်းတွေ — အဖွဲ့အစည်းကြီးတွေက audit စစ်ဆေးခံရတဲ့အခါ ဒီစံတွေနဲ့ ကိုက်ညီကြောင်း ပြနိုင်ဖို့</td></tr>
+</table>
+<p>စာမျက်နှာမှာ ကိန်းဂဏန်း သုံးခုလည်း ပြထားတယ် — <strong>1,800+</strong> additional high/critical patch (Ubuntu Pro မှာပဲ ရတာ)၊ <strong>10 years</strong> maintenance၊ <strong>24/7</strong> optional enterprise support။ နောက်ပြီး CVE exposure ကို ပျမ်းမျှ 98 ရက်ကနေ 1 ရက်အထိ လျှော့ချနိုင်တယ်လို့ ဆိုထားတယ်။</p>
+<p>Compliance ဆိုတဲ့ စကားလုံးကို နားလည်ဖို့ video က ဘေးလမ်းနှစ်ခု ခဏဝင်ကြည့်တယ်။ ပထမတစ်ခုက <strong>CIS (Center for Internet Security)</strong> ရဲ့ website — CIS ဆိုတာ system တွေကို လုံခြုံအောင် configure လုပ်ဖို့ <strong>Benchmark</strong> ဆိုတဲ့ လမ်းညွှန်စာအုပ်တွေ ထုတ်တဲ့ အဖွဲ့အစည်းဖြစ်ပြီး Amazon Linux, CentOS, Oracle Linux, MongoDB, Kubernetes စသည်တို့အတွက် benchmark PDF တွေ download ဆွဲလို့ရတာ ပြထားတယ်။ ဒုတိယတစ်ခုက Red Hat ရဲ့ documentation ထဲက <strong>FIPS</strong> နဲ့ system-wide cryptographic policy အကြောင်း — LEGACY / FUTURE / FIPS ဆိုတဲ့ policy အဆင့်တွေမှာ ဘယ် algorithm တွေ ခွင့်ပြုတယ်၊ RSA key အနည်းဆုံး ဘယ်လောက် bit ရှိရမယ် ဆိုတာမျိုး သတ်မှတ်ထားပုံကို ကြည့်တယ်။ ဒီနှစ်ခုစလုံးက "compliance" ဆိုတာ စာရွက်ပေါ်က စံတစ်ခုတည်း မဟုတ်ဘဲ system configuration ကို တကယ် ပြောင်းလဲပစ်တဲ့ အရာဖြစ်ကြောင်း ပြဖို့ပါ — video နောက်ပိုင်းမှာ USG နဲ့ တကယ် လုပ်ပြလိမ့်မယ်။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> FIPS 140 ဆိုတာ cryptographic module တွေအတွက် အမေရိကန် အစိုးရ စံနှုန်းပါ။ Ubuntu Pro ရဲ့ service စာရင်းထဲမှာ <code>fips</code> နဲ့ <code>fips-updates</code> ဆိုပြီး NIST-certified core package တွေ သပ်သပ် ပါလာတာ နောက်အပိုင်းမှာ တွေ့ရမယ်။ Video ထဲမှာတော့ ဒီ service တွေကို enable မလုပ်ဘဲ disabled အတိုင်းပဲ ထားခဲ့တယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-shield"/></svg>2. ESM, Live Kernel Updates နဲ့ Compliance — Pro ရဲ့ အဓိက Feature သုံးခု <a class="ts" href="https://www.youtube.com/watch?v=tOrKe1aupRE&amp;t=1170s" target="_blank" rel="noopener">[video 0:19:30–0:30:45 ဝန်းကျင် ↗]</a></h2>
+<p>Ubuntu Pro စာမျက်နှာကို အောက်ဆက်ဆွဲရင် feature သုံးခု အစဉ်လိုက် ပေါ်လာတယ်:</p>
+<table>
+  <tr><th>Feature</th><th>စာမျက်နှာမှာ ရေးထားပုံ</th><th>အဓိပ္ပာယ်</th></tr>
+  <tr><td><strong>Expanded Security Maintenance (ESM)</strong></td><td>10 years of vulnerability management for critical, high and selected medium CVEs for all software packages shipped with Ubuntu</td><td>ကိုယ့်အရှိန်နဲ့ကိုယ် upgrade လုပ်နိုင်အောင် stack တစ်ခုလုံးကို လုံခြုံအောင် ဆက်ထားပေးတာ</td></tr>
+  <tr><td><strong>Live kernel updates</strong></td><td>Minimise downtime and unplanned reboots with patches for critical and high-severity kernel vulnerabilities</td><td>Kernel CVE တွေကို reboot မလုပ်ဘဲ patch တင်တာ (Livepatch)</td></tr>
+  <tr><td><strong>Compliance and hardening</strong></td><td>Certified automation tools for hardening and compliance profiles, including CIS, DISA-STIG, FIPS 140, and Common Criteria</td><td>USG လို tool နဲ့ စံနှုန်းအတိုင်း audit / fix လုပ်တာ</td></tr>
+</table>
+<p><strong>Livepatch</strong> ကို နားလည်ဖို့ whiteboard မှာ ပုံဆွဲပြတယ် — <code>/boot</code> folder ထဲမှာ <code>kernel5.1</code> နဲ့ <code>kernel5.2</code> ဆိုပြီး kernel နှစ်ခု ရှိပြီး၊ အပေါ်မှာ လက်ရှိ run နေတဲ့ <code>kernel5.1</code> ကို အစက်လိုင်းဘောင်နဲ့ ခွဲပြထားတယ်။ ပုံမှန် kernel update ဆိုတာ ဒီလိုပါ — <code>apt upgrade</code> က kernel အသစ် (ဥပမာ 5.2) ကို <code>/boot</code> ထဲ ထည့်ပေးတယ်၊ ဒါပေမယ့် လက်ရှိ run နေတာက အဟောင်း (5.1) ပဲ ဆက်ဖြစ်နေတယ်။ အသစ်ကို တကယ် သုံးချင်ရင် <strong>reboot</strong> လုပ်ရတယ်။ Server မှာ reboot ဆိုတာ downtime ဖြစ်ပြီး၊ စီစဉ်မထားတဲ့ reboot တွေက အလုပ်အများကြီး ပိုစေတယ်လို့ စာမျက်နှာမှာ ကိန်းဂဏန်းနဲ့ ပြထားတယ်။</p>
+<p>Livepatch က အဲဒီကြားကာလကို ဖြည့်ပေးတာ — kernel အသစ်ကို boot မလုပ်သေးခင်၊ လက်ရှိ run နေတဲ့ kernel ကိုပဲ critical/high CVE patch တွေ တိုက်ရိုက် တင်ပေးတယ်။ ဒါကြောင့် "live" လို့ ခေါ်တာ။ ဒါပေမယ့် သတိထားရမှာက Livepatch က reboot ကို လုံးဝ ဖျက်ပစ်တာ မဟုတ်ဘူး — maintenance window ရောက်တဲ့အခါ ပုံမှန် kernel update + reboot ကို လုပ်ရဦးမှာပဲ၊ ကြားထဲမှာ အပေါက်ပွင့်နေတဲ့ အချိန်ကို ပိတ်ပေးတာသာ ဖြစ်တယ်။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> Livepatch က kernel ကိုပဲ patch လုပ်တာပါ။ OpenSSL, glibc လို userspace library တွေရဲ့ update ကတော့ ပုံမှန် <code>apt upgrade</code> / unattended-upgrades လမ်းကြောင်းကပဲ သွားတယ်။ နှစ်ခုစလုံး ပေါင်းမှ system တစ်ခုလုံး လုံခြုံတယ်။</div>
+<p>Feature တွေအောက်မှာ add-on နှစ်ခုလည်း ပြထားတယ် — <strong>24/7 phone &amp; ticket support</strong> နဲ့ <strong>managed services</strong> (Canonical အဖွဲ့ကိုယ်တိုင် ကိုယ့် infrastructure ကို စီမံပေးတာ)။ ဒါတွေက ပိုက်ဆံပေးရတဲ့ အပိုင်းတွေပါ။</p>
+<p>နောက်ဆုံး အရေးကြီးဆုံးက စျေးနှုန်း အပိုင်းပဲ:</p>
+<table>
+  <tr><th>အမျိုးအစား</th><th>အခြေအနေ</th></tr>
+  <tr><td>Enterprise</td><td>30 ရက် trial၊ expert နဲ့ စကားပြောရမယ်</td></tr>
+  <tr><td><strong>Personal</strong></td><td><strong>ဘယ်သူမဆို machine 5 လုံးအထိ အခမဲ့</strong>၊ official Ubuntu Community member ဆိုရင် 50 လုံးအထိ</td></tr>
+  <tr><td>Education / Research / Academia</td><td>အတည်ပြုထားတဲ့ အဖွဲ့အစည်းတွေအတွက် discount</td></tr>
+</table>
+<p>ဒီနေ့ lab က အဲဒီ free personal subscription ကိုပဲ သုံးသွားမှာ ဖြစ်တယ် — ကိုယ့် VM တွေမှာ စမ်းဖို့ ပိုက်ဆံ မလိုဘူး။</p>
+
+<figure><img src="diagram-day21-ubuntu-pro.svg" alt="Ubuntu Pro diagram — standard support နဲ့ ESM timeline, ESM/Livepatch/USG service သုံးခု, attach ကနေ re-audit အထိ အဆင့်ဆင့်"><figcaption>ပုံ ၁ — Ubuntu Pro က LTS အပေါ် ထပ်တင်တဲ့ အလွှာ ဖြစ်ပုံနဲ့ video ထဲက attach → audit → report → fix → re-audit အဆင့်ဆင့် (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption></figure>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-terminal"/></svg>3. Attach မလုပ်ခင် စစ်မယ် — pro --version နဲ့ pro security-status <a class="ts" href="https://www.youtube.com/watch?v=tOrKe1aupRE&amp;t=1845s" target="_blank" rel="noopener">[video 0:30:45–0:37:30 ဝန်းကျင် ↗]</a></h2>
+<p>လက်တွေ့အပိုင်းက Ubuntu Pro ရဲ့ <strong>"Get started with Ubuntu Pro"</strong> tutorial စာမျက်နှာကို ဘေးမှာဖွင့်ပြီး တစ်ဆင့်ချင်း လိုက်လုပ်တဲ့ ပုံစံပါ။ Tutorial ရဲ့ အဆင့်တွေက — (1) Pro ဆိုတာ ဘာလဲ၊ (2) install လုပ်ထားတဲ့ package တွေရဲ့ source repository ကို စစ်မယ်၊ (3) free personal subscription ယူမယ်၊ (4) machine ကို attach လုပ်မယ်၊ (5) security update တွေ စစ်ပြီး တင်မယ် ဆိုပြီး ရှိတယ်။</p>
+<p>အရင်ဆုံး <code>pro</code> client ရှိမရှိ၊ version ဘယ်လောက်လဲ စစ်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>pro --version
+# video ထဲက machine မှာ: 28.1~22.04</code></pre></div>
+<p><code>pro</code> ဆိုတာ Ubuntu Pro Client ရဲ့ command ပါ — subscription attach လုပ်တာ၊ service တွေ enable/disable လုပ်တာ၊ status ကြည့်တာတွေ အကုန် ဒီ command တစ်ခုတည်းက လုပ်တယ်။ Tutorial မှာ client အဟောင်း ဖြစ်နေရင် <code>sudo apt install ubuntu-advantage-tools</code> နဲ့ အသစ်တင်ဖို့ ရေးထားတယ်။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> Package နာမည်က အချိန်နဲ့အမျှ ပြောင်းလာခဲ့တယ် — အရင်က <code>ubuntu-advantage-tools</code> (Ubuntu Advantage ဆိုတဲ့ နာမည်အဟောင်းက လာတာ)၊ အခု version အသစ်တွေမှာတော့ <code>ubuntu-pro-client</code> လို့ ခေါ်တယ်။ Video နောက်ပိုင်း <code>apt upgrade</code> output ထဲမှာ <code>ubuntu-pro-client</code> package အသစ် ဝင်လာတာ တွေ့ရမယ်။ Command ကတော့ <code>pro</code> ပဲ ဆက်ဖြစ်တယ်။</div>
+<p>ပြီးရင် ဒီနေ့ရဲ့ အသုံးဝင်ဆုံး command တစ်ခု လာတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>pro security-status</code></pre></div>
+<p>Video ထဲက machine (Ubuntu 22.04 server VM) မှာ output က ဒီလိုထွက်တယ်:</p>
+<div class="codeblock"><div class="head"><span>output (အကျဉ်းချုပ်)</span></div><pre><code>660 packages installed:
+    660 packages from Ubuntu Main/Restricted repository
+
+This machine is receiving security patching for Ubuntu Main/Restricted
+repository until 2027.
+This machine is NOT attached to an Ubuntu Pro subscription.
+
+Ubuntu Pro with 'esm-infra' enabled provides security updates for
+Main/Restricted packages until 2032.
+
+Try Ubuntu Pro with a free personal subscription on up to 5 machines.</code></pre></div>
+<p>ဒီ output တစ်ခုတည်းနဲ့ အချက်အလက် အများကြီး ရတယ် — install လုပ်ထားတဲ့ package အရေအတွက်၊ ဘယ် repository က လာတာလဲ၊ လက်ရှိ security patching ဘယ်နှစ်အထိ ရနေလဲ၊ Pro attach လုပ်ထားသလား၊ attach လုပ်ရင် ဘယ်နှစ်အထိ တိုးသွားမလဲ ဆိုတာတွေပေါ့။ Package တွေကို repository အလိုက် ခွဲပြတာက အကြောင်းရှိတယ် — Ubuntu repository တွေမှာ support အဆင့် မတူဘူး:</p>
+<table>
+  <tr><th>Repository</th><th>ဘယ်သူ ထိန်းသိမ်းလဲ</th><th>Pro service</th></tr>
+  <tr><td><strong>Main / Restricted</strong></td><td>Canonical ကိုယ်တိုင်</td><td><code>esm-infra</code> — standard support ကုန်ပြီးနောက် ဆက်ရဖို့</td></tr>
+  <tr><td><strong>Universe / Multiverse</strong></td><td>Community (MOTU) အဓိက</td><td><code>esm-apps</code> — LTS ကာလအတွင်းမှာတောင် Canonical က security fix ပေးဖို့</td></tr>
+</table>
+<p>နောက်တစ်ဆင့် <code>pro security-status --esm-apps</code> လို့ ရိုက်ကြည့်တော့ ဒီ machine မှာ Universe/Multiverse package <strong>0 ခု</strong> ပဲ ရှိတယ်လို့ ထွက်တယ် — server အသန့်လေး ဖြစ်နေလို့ပါ။ ဒါပေမယ့် <code>esm-apps</code> enable လုပ်ရင် Universe/Multiverse package တွေအတွက် 2032 အထိ update ရမယ်ဆိုတာ ပြထားတယ်။</p>
+<p>Tutorial ထဲမှာတော့ ဥပမာအနေနဲ့ Ansible ရဲ့ CVE တစ်ခုကို <code>pro fix CVE-2021-3583</code> နဲ့ စစ်ပြထားတယ် — <code>pro fix</code> က CVE နံပါတ်ပေးလိုက်ရင် ကိုယ့် machine ထိခိုက်သလား၊ fix ရှိသလား၊ ဘယ် service enable လုပ်မှ ရမလဲ ဆိုတာ ပြောပြပေးတယ်။ အဲဒီဥပမာမှာ fix က <code>esm-apps</code> ထဲမှာ ရှိပြီး subscription မရှိလို့ မတင်နိုင်သေးဘူးလို့ ထွက်တယ်။ ဒါက attach လုပ်ဖို့ လိုအပ်ချက်ကို လက်တွေ့ ပြလိုက်တာပဲ။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-key"/></svg>4. Free Personal Subscription ယူပြီး Attach လုပ်မယ် <a class="ts" href="https://www.youtube.com/watch?v=tOrKe1aupRE&amp;t=2250s" target="_blank" rel="noopener">[video 0:37:30–0:46:30 ဝန်းကျင် ↗]</a></h2>
+<p>Attach လုပ်ဖို့ အရင်ဆုံး Ubuntu One account လိုတယ် — video ထဲမှာ "One account for everything on Ubuntu" ဆိုတဲ့ စာမျက်နှာကနေ account အသစ် ဖွင့်တာ ပြထားတယ်။ Account ရပြီးရင် subscription ကို machine နဲ့ ချိတ်ဖို့ နည်းနှစ်နည်း ရှိတယ်:</p>
+<table>
+  <tr><th>နည်း</th><th>command</th><th>ဘယ်အချိန် သုံးလဲ</th></tr>
+  <tr><td>Token နဲ့ attach</td><td><code>sudo pro attach [YOUR_TOKEN]</code></td><td>Dashboard က token ကို ကူးယူထားပြီးရင်၊ script/automation နဲ့ machine အများကြီး attach လုပ်ရင်</td></tr>
+  <tr><td>Code နဲ့ attach</td><td><code>sudo pro attach</code> (token မပါဘဲ)</td><td>Terminal က ထုတ်ပေးတဲ့ code တိုလေးကို browser မှာ ထည့်ပြီး confirm လုပ်တာ — video ထဲမှာ သုံးတဲ့ နည်း</td></tr>
+</table>
+<p>မလုပ်ခင် <code>sudo pro attach --help</code> နဲ့ help အရင် ကြည့်တယ်။ Help ထဲမှာ အရေးကြီးတဲ့ flag နှစ်ခု ပါတယ် — <code>--no-auto-enable</code> (attach လုပ်တဲ့အခါ recommended service တွေကို အလိုအလျောက် မဖွင့်ဘဲ ထားဖို့) နဲ့ <code>--attach-config</code> (token ကို command line မှာ မရိုက်ဘဲ config file ကနေ ပေးဖို့)။</p>
+<div class="note"><strong>သတိ — token ကို လျှို့ဝှက်ထားပါ:</strong> Ubuntu Pro token ဆိုတာ ကိုယ့် subscription ရဲ့ သော့ပါပဲ။ Screenshot ရိုက်တာ၊ chat မှာ ပို့တာ၊ GitHub မှာ တင်တာ လုံးဝ မလုပ်ပါနဲ့။ ဒီ notes ထဲမှာလည်း token/code အစစ်အမှန်တွေကို မထည့်ဘဲ <code>[YOUR_TOKEN]</code>၊ <code>XXXXXX</code> ဆိုတဲ့ placeholder တွေပဲ သုံးထားတယ်။</div>
+<p>တကယ် attach လုပ်တော့ ဒီလိုသွားတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo pro attach
+# Initiating attach operation...
+# Please sign in to your Ubuntu Pro account at this link:
+# https://ubuntu.com/pro/attach
+# And provide the following code: XXXXXX</code></pre></div>
+<p>Terminal က code ခြောက်လုံး ထုတ်ပေးပြီး browser မှာ ubuntu.com/pro/attach ကို ဖွင့်၊ sign in လုပ်၊ code ထည့်၊ ဘယ် subscription နဲ့ ချိတ်မလဲ ရွေး (Free Personal Token — 5 machines)၊ Submit နှိပ်လိုက်ရင် terminal ဘက်မှာ ဆက်သွားတယ်:</p>
+<div class="codeblock"><div class="head"><span>output (အကျဉ်းချုပ်)</span></div><pre><code>Attaching the machine...
+Enabling default service esm-apps
+Updating package lists
+Ubuntu Pro: ESM Apps enabled
+Enabling default service esm-infra
+Updating package lists
+Ubuntu Pro: ESM Infra enabled
+Enabling default service livepatch
+Installing canonical-livepatch snap
+Canonical Livepatch enabled
+This machine is now attached to 'Ubuntu Pro - free personal subscription'</code></pre></div>
+<p>သတိထားကြည့်ပါ — attach လုပ်လိုက်တာနဲ့ default service သုံးခု (<code>esm-apps</code>, <code>esm-infra</code>, <code>livepatch</code>) က အလိုအလျောက် enable ဖြစ်သွားတယ်။ Livepatch အတွက် <code>canonical-livepatch</code> snap ကိုပါ install လုပ်ပေးသွားတယ်။</p>
+<p>ပြီးရင် service စာရင်း အပြည့်အစုံ ပေါ်လာတယ်။ နောက်ပိုင်း <code>sudo pro status</code> ရိုက်ကြည့်တဲ့အခါမှာလည်း ဒီပုံစံပဲ ထွက်တယ်:</p>
+<table>
+  <tr><th>SERVICE</th><th>ENTITLED</th><th>STATUS</th><th>DESCRIPTION</th></tr>
+  <tr><td><code>anbox-cloud</code></td><td>yes</td><td>disabled</td><td>Scalable Android in the cloud</td></tr>
+  <tr><td><code>esm-apps</code></td><td>yes</td><td><strong>enabled</strong></td><td>Expanded Security Maintenance for Applications</td></tr>
+  <tr><td><code>esm-infra</code></td><td>yes</td><td><strong>enabled</strong></td><td>Expanded Security Maintenance for Infrastructure</td></tr>
+  <tr><td><code>fips-preview</code></td><td>yes</td><td>disabled</td><td>Preview of FIPS crypto packages undergoing certification with NIST</td></tr>
+  <tr><td><code>fips-updates</code></td><td>yes</td><td>disabled</td><td>FIPS compliant crypto packages with stable security updates</td></tr>
+  <tr><td><code>livepatch</code></td><td>yes</td><td><strong>enabled</strong></td><td>Canonical Livepatch service</td></tr>
+  <tr><td><code>realtime-kernel</code></td><td>yes</td><td>disabled</td><td>Ubuntu kernel with PREEMPT_RT patches integrated</td></tr>
+  <tr><td><code>usg</code></td><td>yes</td><td>disabled</td><td>Security compliance and audit tools</td></tr>
+</table>
+<p>ကော်လံနှစ်ခုကို ခွဲဖတ်တတ်ဖို့ လိုတယ် — <strong>ENTITLED</strong> ဆိုတာ ကိုယ့် subscription မှာ ဒီ service သုံးခွင့် ပါသလား၊ <strong>STATUS</strong> ဆိုတာ ဒီ machine မှာ တကယ် ဖွင့်ထားသလား။ Free personal မှာတောင် service အကုန် entitled ဖြစ်နေပြီး လိုတာကိုပဲ ရွေးဖွင့်ရတဲ့ ပုံစံပါ။ ဖွင့်ချင်ရင် <code>pro enable &lt;service&gt;</code>၊ ပိတ်ချင်ရင် <code>pro disable &lt;service&gt;</code>၊ အကုန်လုံး ပြန်ဖြုတ်ချင်ရင် <code>pro detach</code> ရှိတယ်။ <code>pro status --all</code> ဆိုရင် variant တွေပါတဲ့ စာရင်း အပြည့် ထွက်တယ်။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> <code>pro disable</code> / <code>pro detach</code> က service သုံးခွင့်ကိုပဲ ပိတ်တာပါ — install လုပ်ပြီးသား package တွေကို ပြန်ဖျက်ပေးတာ မဟုတ်သလို၊ USG fix နဲ့ ပြောင်းထားတဲ့ configuration တွေကိုလည်း ပြန်မပြောင်းပေးဘူး။ ဒါကြောင့် fix လုပ်မယ်ဆိုရင် snapshot အရင် ယူထားဖို့ အရေးကြီးတယ် (Lab အပိုင်းမှာ ပြန်ပြောမယ်)။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-download"/></svg>5. Attach ပြီးရင် apt update / upgrade — ESM Repository တွေ ပေါ်လာပြီ <a class="ts" href="https://www.youtube.com/watch?v=tOrKe1aupRE&amp;t=2790s" target="_blank" rel="noopener">[video 0:46:30–0:58:30 ဝန်းကျင် ↗]</a></h2>
+<p>Attach လုပ်ရုံနဲ့ update တွေ အလိုအလျောက် တင်သွားတာ မဟုတ်ဘူး — repository အသစ်တွေကို သုံးခွင့် ရသွားတာပဲ ရှိသေးတယ်။ တကယ် တင်ဖို့က ပုံမှန် apt လမ်းကြောင်းပဲ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>uname -r
+# 5.15.0-97-generic   ← လက်ရှိ run နေတဲ့ kernel
+
+sudo apt update</code></pre></div>
+<p><code>apt update</code> output မှာ repository စာရင်း ရှည်လာတာ သတိထားမိမယ် — ပုံမှန် <code>jammy</code>, <code>jammy-updates</code>, <code>jammy-backports</code>, <code>jammy-security</code> အပြင် အသစ်လေးခု ထပ်ပေါ်လာတယ်:</p>
+<div class="codeblock"><div class="head"><span>output (အကျဉ်းချုပ်)</span></div><pre><code>Hit:1 http://mm.archive.ubuntu.com/ubuntu jammy InRelease
+Hit:2 http://mm.archive.ubuntu.com/ubuntu jammy-updates InRelease
+Hit:3 http://mm.archive.ubuntu.com/ubuntu jammy-backports InRelease
+Hit:4 http://mm.archive.ubuntu.com/ubuntu jammy-security InRelease
+Hit:5 https://esm.ubuntu.com/apps/ubuntu jammy-apps-security InRelease
+Hit:6 https://esm.ubuntu.com/apps/ubuntu jammy-apps-updates InRelease
+Hit:7 https://esm.ubuntu.com/infra/ubuntu jammy-infra-security InRelease
+Hit:8 https://esm.ubuntu.com/infra/ubuntu jammy-infra-updates InRelease
+75 packages can be upgraded.</code></pre></div>
+<p>ဒါပဲ — <code>esm.ubuntu.com</code> ကနေ apps နဲ့ infra repository တွေ ဝင်လာတာ မြင်ရတယ်။ Attach လုပ်တာက apt source ထဲကို ဒီ repository တွေနဲ့ သူတို့ရဲ့ authentication ကို ထည့်ပေးလိုက်တာပါ။</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo apt upgrade</code></pre></div>
+<p>Upgrade စာရင်းမှာ package <strong>75 ခု</strong> upgrade ဖြစ်ပြီး အသစ် 7 ခု install ဖြစ်မယ်၊ အဲဒီထဲမှာ kernel အသစ် <code>linux-image-5.15.0-101-generic</code> နဲ့ <code>ubuntu-pro-client</code> လည်း ပါတယ်။ "11 standard LTS security updates" ဆိုတဲ့ စာကြောင်းလည်း ပေါ်တယ်။ Download အရွယ်က 417 MB လောက် ရှိပြီး အချိန်အတော်ကြာ စောင့်ရတယ် — video မှာ upgrade run နေတုန်း ဘေးမှာ USG documentation တွေ ဖတ်ပြီး စောင့်နေတာ တွေ့ရမယ်။ Upgrade ပြီးခါနီးမှာ "Daemons using outdated libraries — Which services should be restarted?" ဆိုတဲ့ dialog ပေါ်လာပြီး service တွေ restart လုပ်ဖို့ ရွေးခိုင်းတာလည်း ပါတယ်။</p>
+<p>ဒီနေရာမှာ whiteboard ပုံကို ပြန်သတိရပါ — kernel အသစ် <code>5.15.0-101</code> က <code>/boot</code> ထဲ ရောက်သွားပြီ၊ ဒါပေမယ့် run နေတာက <code>5.15.0-97</code> ပဲ ရှိသေးတယ်။ Reboot လုပ်မှ အသစ်ကို သုံးရမယ်။ Livepatch က အဲဒီကြားကာလမှာ အဟောင်း kernel ကို patch တင်ပေးထားမှာ ဖြစ်တယ်။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-book"/></svg>6. CIS Benchmark ဖတ်မယ်၊ USG ကို Enable လုပ်မယ် <a class="ts" href="https://www.youtube.com/watch?v=tOrKe1aupRE&amp;t=3510s" target="_blank" rel="noopener">[video 0:58:30–1:11:15 ဝန်းကျင် ↗]</a></h2>
+<p>Upgrade စောင့်နေတုန်းနဲ့ ပြီးသွားပြီးနောက်မှာ video က <strong>CIS Ubuntu Linux 22.04 LTS Benchmark</strong> PDF ကြီးကို ဖွင့်ဖတ်ပြတယ် — စာမျက်နှာ 865 မျက်နှာ ရှိတဲ့ စာအုပ်ကြီးပါ။ အထဲမှာ profile လေးမျိုး သတ်မှတ်ထားတယ်:</p>
+<table>
+  <tr><th>Profile</th><th>အဓိပ္ပာယ်</th><th>USG နာမည်</th></tr>
+  <tr><td><strong>Level 1 - Server</strong></td><td>လက်တွေ့ကျပြီး သတိရှိတဲ့ အခြေခံ — လုံခြုံရေး အကျိုးရှိတယ်၊ system သုံးရခက်အောင် မလုပ်ဘူး</td><td><code>cis_level1_server</code></td></tr>
+  <tr><td><strong>Level 2 - Server</strong></td><td>Level 1 အပေါ် ထပ်တိုးထားတာ — လုံခြုံရေး အရေးအကြီးဆုံး ပတ်ဝန်းကျင်အတွက်၊ performance ထိခိုက်နိုင်တယ်</td><td><code>cis_level2_server</code></td></tr>
+  <tr><td><strong>Level 1 - Workstation</strong></td><td>Server မဟုတ်တဲ့ desktop/workstation အတွက် Level 1</td><td><code>cis_level1_workstation</code></td></tr>
+  <tr><td><strong>Level 2 - Workstation</strong></td><td>Workstation အတွက် Level 2</td><td><code>cis_level2_workstation</code></td></tr>
+</table>
+<p>Benchmark ထဲက rule တစ်ခုချင်းစီမှာ Profile Applicability (ဘယ် profile မှာ ပါလဲ)၊ Description၊ Rationale (ဘာကြောင့် လုပ်ရလဲ)၊ Impact (လုပ်လိုက်ရင် ဘာထိခိုက်နိုင်လဲ) ဆိုပြီး ရေးထားတယ်။ Video မှာ ဥပမာကြည့်တဲ့ rule တွေက <code>cramfs</code> နဲ့ <code>squashfs</code> filesystem တွေ mount လုပ်ခွင့် ပိတ်ထားဖို့ ဆိုတာမျိုးတွေပါ — မသုံးတဲ့ filesystem type တွေကို ပိတ်ထားရင် တိုက်ခိုက်လို့ရတဲ့ မျက်နှာပြင် (attack surface) လျော့သွားတယ် ဆိုတဲ့ အကြောင်းပြချက်နဲ့ပေါ့။ Squashfs ကို ပိတ်ရင် Snap package တွေ ထိခိုက်နိုင်တယ်ဆိုတဲ့ Impact ကိုလည်း ရေးထားတယ် — rule တိုင်းမှာ အပေးအယူ ရှိတယ်ဆိုတာ ဒါပဲ။</p>
+<p>ဒီလို rule ရာနဲ့ချီကို လက်နဲ့ တစ်ခုချင်း လိုက်စစ်ဖို့ မဖြစ်နိုင်ဘူး။ အဲဒီအတွက် <strong>USG (Ubuntu Security Guide)</strong> ရှိတယ် — CIS နဲ့ DISA-STIG profile တွေအတိုင်း audit လုပ်တာ၊ fix လုပ်တာကို အလိုအလျောက် လုပ်ပေးတဲ့ tool ပါ။ အရင်ဆုံး Pro service ကို ဖွင့်ပြီး package install လုပ်ရတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo pro enable usg
+# One moment, checking your subscription first
+# Updating Ubuntu Security Guide package lists
+# Ubuntu Security Guide enabled
+
+sudo apt install usg</code></pre></div>
+<p>Video ထဲမှာ ပထမတစ်ခါ <code>sudo enable usg</code> လို့ <code>pro</code> ကျန်ခဲ့ပြီး "command not found" ဖြစ်သွားတာလည်း ပြထားတယ် — <code>enable</code> ဆိုတာ shell builtin တစ်ခုဖြစ်လို့ ဒီလိုအမှားမျိုး ဖြစ်တတ်တယ်၊ <code>pro enable</code> လို့ အပြည့်ရိုက်ရမှာ။</p>
+<p>Install ပြီးရင် <code>sudo usg --help</code> နဲ့ command တွေ ကြည့်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo usg --help
+# Usage: usg &lt; audit | fix | generate-fix | generate-tailoring &gt; [options]
+#   audit              Audits the current system
+#   fix                Audits and attempts to fix failed rules
+#   generate-fix       Creates a bash script containing the fixes
+#   generate-tailoring Create a tailoring file based on a profile</code></pre></div>
+<table>
+  <tr><th>command</th><th>ဘာလုပ်လဲ</th><th>system ကို ပြောင်းသလား</th></tr>
+  <tr><td><code>usg audit &lt;PROFILE&gt;</code></td><td>Rule တွေနဲ့ စစ်ပြီး pass/fail report ထုတ်တယ်</td><td>မပြောင်းဘူး — စစ်ရုံပဲ</td></tr>
+  <tr><td><code>usg fix &lt;PROFILE&gt;</code></td><td>Audit လုပ်ပြီး fail ဖြစ်တဲ့ rule တွေကို ပြင်ဖို့ ကြိုးစားတယ်</td><td><strong>ပြောင်းတယ်</strong> — config တွေ တကယ် ပြင်ပစ်တယ်</td></tr>
+  <tr><td><code>usg generate-fix &lt;PROFILE&gt; --output fix.sh</code></td><td>Fix လုပ်မယ့် bash script ကို ထုတ်ပေးတယ် (မ� run သေးဘူး)</td><td>မပြောင်းဘူး — script ကို အရင် ဖတ်ကြည့်လို့ရတယ်</td></tr>
+  <tr><td><code>usg generate-tailoring</code></td><td>Profile ကို ကိုယ့်ပတ်ဝန်းကျင်နဲ့ ကိုက်အောင် ပြင်ဖို့ tailoring file ထုတ်တယ်</td><td>မပြောင်းဘူး</td></tr>
+</table>
+<p>အစဉ်က အရေးကြီးတယ် — <strong>audit အရင်၊ report ဖတ်၊ ပြီးမှ fix</strong>။ ဘာတွေ fail ဖြစ်နေလဲ မသိဘဲ fix တန်းလုပ်ရင် ကိုယ့် service တွေ ပျက်သွားနိုင်တယ်။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-search"/></svg>7. usg audit — CIS Level 1 Server နဲ့ စစ်ပြီး Report ဖတ်မယ် <a class="ts" href="https://www.youtube.com/watch?v=tOrKe1aupRE&amp;t=4275s" target="_blank" rel="noopener">[video 1:11:15–1:24:00 ဝန်းကျင် ↗]</a></h2>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo usg audit cis_level1_server</code></pre></div>
+<p>USG က နောက်ကွယ်မှာ <strong>OpenSCAP</strong> (<code>oscap xccdf eval</code>) ကို run ပေးတာဖြစ်ပြီး terminal မှာ rule တစ်ခုချင်းစီရဲ့ Title, Rule ID, Result (pass/fail) တွေ အစဉ်လိုက် ထွက်လာတယ်။ ဥပမာ — "Verify Only Root Has UID 0", "Ensure SSH MaxSessions limit", "Use Only Strong Ciphers", "Remove ufw Package", "Verify Permissions on /etc/audit/auditd.conf" စသည်ဖြင့်ပေါ့။ SSH, firewall, file permission, account policy စတဲ့ နယ်ပယ်အစုံ ပါတယ်။</p>
+<p>ပြီးသွားရင် report နှစ်မျိုး (HTML နဲ့ XML) ကို <code>/var/lib/usg/</code> အောက်မှာ သိမ်းပေးတယ်:</p>
+<div class="codeblock"><div class="head"><span>output (အကျဉ်းချုပ်)</span></div><pre><code>USG audit scan completed. The scan results are available in
+/var/lib/usg/usg-report-YYYYMMDD.HHMM.html report or in
+/var/lib/usg/usg-results-YYYYMMDD.HHMM.xml</code></pre></div>
+<p>HTML report ကို browser မှာ ကြည့်ဖို့ video မှာ ဒီလို လုပ်ပြတယ် — report ကို ကိုယ့် <code>~/www/</code> folder ထဲ ကူးထည့်၊ ပိုင်ရှင်ပြောင်း၊ Python http server လေး ထောင်ပြီး browser ကနေ ဖွင့်ကြည့်တာ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo cp /var/lib/usg/usg-report-YYYYMMDD.HHMM.html .
+sudo chown sysadm:sysadm usg-report-YYYYMMDD.HHMM.html
+mv usg-report-YYYYMMDD.HHMM.html www/
+cd www/
+python3 -m http.server
+# Serving HTTP on 0.0.0.0 port 8000</code></pre></div>
+<div class="note"><strong>သတိ:</strong> Audit report ထဲမှာ ကိုယ့် system ရဲ့ အားနည်းချက်စာရင်း အကုန် ပါတဲ့အတွက် public network ပေါ် ဒီအတိုင်း တင်ထားဖို့ မသင့်ဘူး။ Video ထဲက VM lab network ထဲမှာ စမ်းပြတာဖြစ်ပြီး၊ တကယ့်အလုပ်မှာဆိုရင် report ကို လုံခြုံတဲ့ နေရာမှာပဲ သိမ်းပြီး လိုအပ်တဲ့သူပဲ ကြည့်ခွင့်ပေးရမယ်။ စမ်းပြီးရင် http server ကို <code>Ctrl+C</code> နဲ့ ပိတ်ဖို့ မမေ့ပါနဲ့။</div>
+<p>Report က <strong>OpenSCAP Evaluation Report</strong> ပုံစံဖြစ်ပြီး အဓိက ကြည့်ရမှာတွေက:</p>
+<ul>
+  <li><strong>Compliance and Scoring</strong> — ပထမ audit မှာ score <strong>69.01%</strong>၊ rule <strong>139 pass / 108 fail</strong></li>
+  <li><strong>Severity of failed rules</strong> — fail တွေရဲ့ အန္တရာယ်အဆင့် (low / medium / high) ခွဲပြထားတယ်</li>
+  <li><strong>Rule Overview</strong> — pass/fail အလိုက် filter လုပ်ပြီး rule တစ်ခုချင်းကို နှိပ်ကြည့်ရင် Description, Rationale, fix လုပ်နည်း အသေးစိတ် ပါတယ်</li>
+</ul>
+<p>Video မှာ fail ဖြစ်တဲ့ rule အချို့ကို နှိပ်ကြည့်ပြတယ် — ဥပမာ AIDE (file integrity checking tool) configure မလုပ်ထားတာ၊ <code>/tmp</code> ကို သီးသန့် partition ခွဲမထားတာ၊ audit log permission စတာတွေပါ။ ဒီနေရာမှာ သဘောပေါက်ရမှာက — <strong>69% ဆိုတာ system ပျက်နေတာ မဟုတ်ဘူး</strong>၊ CIS Level 1 စံနဲ့ တိုင်းတာရင် ပြင်စရာ 108 ချက် ရှိတယ်လို့ ဆိုလိုတာပါ။ Rule အချို့က ကိုယ့်ပတ်ဝန်းကျင်နဲ့ မကိုက်တာလည်း ရှိနိုင်တယ် — ဥပမာ partition ပြန်ခွဲဖို့ ဆိုတာမျိုးက fix tool က အလိုအလျောက် လုပ်ပေးလို့ မရဘူး။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-wrench"/></svg>8. usg fix → Reboot → Re-audit — 69% ကနေ 95% အထိ <a class="ts" href="https://www.youtube.com/watch?v=tOrKe1aupRE&amp;t=5040s" target="_blank" rel="noopener">[video 1:24:00–1:49:24 ဝန်းကျင် ↗]</a></h2>
+<p>Report ဖတ်ပြီးမှ fix လုပ်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo usg fix cis_level1_server</code></pre></div>
+<div class="note"><strong>အရေးကြီး သတိပေးချက်:</strong> <code>usg fix</code> က SSH setting, firewall, account policy, file permission စတဲ့ system configuration တွေကို တကယ် ပြောင်းပစ်တယ်။ မှားသွားရင် SSH နဲ့ ပြန်ဝင်လို့ မရတော့တာမျိုး ဖြစ်နိုင်တယ်။ <strong>VM မှာ snapshot အရင် ယူထားပါ</strong>၊ console access (VirtualBox window ကနေ တိုက်ရိုက်ဝင်နိုင်တာ) ရှိမှ လုပ်ပါ၊ production server မှာ စမ်းသပ်မလုပ်ပါနဲ့။</div>
+<p>Fix run နေတုန်း terminal မှာ "Remediating rule N/291" ဆိုပြီး rule တစ်ခုချင်း ပြင်သွားတာ တွေ့ရတယ်။ အချို့ rule တွေမှာ error ထွက်တာလည်း ပါတယ် — package install လုပ်မရတာ၊ service unit မရှိတာ စတာတွေပါ။ ဒါက ပုံမှန်ပဲ — fix tool က ပြင်လို့ရတာ အကုန် ပြင်ပေးပြီး မရတာကို error အနေနဲ့ ကျန်ခဲ့တယ်၊ နောက်မှ လူက လိုက်ကြည့်ရမှာ။</p>
+<p>Fix ပြီးရင် <strong>reboot</strong> လုပ်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo reboot
+# SSH connection ပြတ်သွားမယ် — ပုံမှန်ပဲ
+ssh sysadm@&lt;VM-IP&gt;
+# Welcome to Ubuntu 22.04.4 LTS (GNU/Linux 5.15.0-101-generic x86_64)
+# Expanded Security Maintenance for Applications is enabled.
+# 0 updates can be applied immediately.</code></pre></div>
+<p>Login banner မှာ အချက်နှစ်ခု သတိထားမိမယ် — kernel က <code>5.15.0-101</code> ဖြစ်သွားပြီ (reboot လုပ်လိုက်လို့ အသစ်ကို တကယ် သုံးနေပြီ)၊ ပြီးတော့ "Expanded Security Maintenance for Applications is enabled" ဆိုတဲ့ စာကြောင်း ပေါ်လာတယ်။ Attach လုပ်ထားတာ အလုပ်လုပ်နေကြောင်း banner ကနေပါ မြင်ရတယ်။</p>
+<p>ပြီးရင် audit ထပ်လုပ်ပြီး report အသစ် ထပ်ကြည့်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo usg audit cis_level1_server
+# report အသစ်ကို www/ ထဲ ကူးပြီး browser မှာ ထပ်ဖွင့်ကြည့်</code></pre></div>
+<p>ဒုတိယ report ရဲ့ ရလဒ်က — score <strong>95%</strong>၊ rule <strong>239 pass / 5 fail</strong> ပဲ ကျန်တော့တယ်။ Fail ကျန်တဲ့ 5 ခုထဲမှာ high severity 1 ခု၊ medium 2 ခု ပါတယ်။ ဥပမာ "Ensure Authentication Required for Single User Mode" လို rule မျိုးက root password သတ်မှတ်ထားဖို့ လိုတာမျိုး — လူက ဆုံးဖြတ်ပြီး လုပ်ရမယ့် အရာတွေပါ။ 100% မရတာက ကျရှုံးတာ မဟုတ်ဘူး — ကျန်တဲ့ rule တွေကို တစ်ခုချင်း ဖတ်ပြီး ကိုယ့်ပတ်ဝန်းကျင်နဲ့ ကိုက်မကိုက် ဆုံးဖြတ်ရမှာ ဖြစ်တယ်။ လိုအပ်ရင် <strong>tailoring file</strong> နဲ့ rule အချို့ကို ပိတ်ထားတာ၊ တန်ဖိုးပြောင်းတာမျိုး လုပ်လို့ရတယ်လို့ documentation မှာ ပြထားတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal (documentation ထဲက ပုံစံ)</span></div><pre><code>sudo usg generate-tailoring cis_level1_server tailor.xml
+# tailor.xml ကို ပြင် (rule ပိတ်ချင်ရင် selected="true" ကို "false" ပြောင်း)
+usg audit --tailoring-file tailor.xml
+usg fix --tailoring-file tailor.xml</code></pre></div>
+<p>နောက်ဆုံးပိုင်းမှာ <code>/var/log/</code> အောက်က log file တွေ (<code>auth.log</code>, <code>syslog</code>, <code>ubuntu-advantage.log</code> စသည်) ကို <code>ls</code> နဲ့ ကြည့်ပြီး <code>tail -f /var/log/auth.log</code> လို လိုက်ကြည့်ဖို့ စတာနဲ့ <code>systemctl status auditd</code> စစ်တာတွေ ပြထားတယ် — auditd service unit မတွေ့ဘူးလို့ ထွက်လာတာက fix ပြီးပေမယ့် အချို့ အပိုင်းတွေ လူက ဆက်လုပ်ရဦးမယ်ဆိုတဲ့ သဘောပဲ။ Video က tutorial စာမျက်နှာကို ပြန်လှန်ပြီး အဆုံးသတ်တယ် — attach လုပ်ပြီး၊ update တင်ပြီး၊ USG နဲ့ audit/fix လုပ်ပြီးတဲ့ machine တစ်လုံး ရသွားပြီ။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-flask"/></svg>Lab — ကိုယ့် Ubuntu VM မှာ Ubuntu Pro Attach လုပ်ပြီး USG Audit လုပ်မယ်</h2>
+<p><strong>လိုအပ်ချက်:</strong> Ubuntu LTS (22.04 သို့မဟုတ် 24.04) VM တစ်လုံး၊ internet connection၊ Ubuntu One account။ <strong>အရင်ဆုံး VM snapshot ယူထားပါ</strong> — အထူးသဖြင့် အဆင့် 6 (fix) ကို လုပ်မယ်ဆိုရင် မဖြစ်မနေပါ။</p>
+<ol>
+  <li><strong>လက်ရှိ အခြေအနေ စစ်မယ်</strong>
+    <div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>pro --version
+pro security-status
+sudo pro status</code></pre></div>
+    <p><em>မျှော်လင့်ရလဒ်:</em> package အရေအတွက်၊ repository ခွဲခြားမှု၊ security patching ဘယ်နှစ်အထိ ရနေလဲ၊ "NOT attached" လို့ ပေါ်နေလား ဆိုတာ မြင်ရမယ်။ <em>ဘာဖြစ်သွားလဲ:</em> ဘာမှ မပြောင်းသေးဘူး — စစ်ဆေးရုံပဲ။ ဒီ output ကို မှတ်ထားပါ၊ attach ပြီးရင် နှိုင်းယှဉ်ဖို့။</p>
+  </li>
+  <li><strong>Free personal subscription နဲ့ attach လုပ်မယ်</strong> — ubuntu.com/pro မှာ sign in လုပ်ပြီး token ယူတာ ဒါမှမဟုတ် code နည်း သုံးတာ တစ်ခုခု ရွေးပါ။
+    <div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo pro attach
+# browser မှာ https://ubuntu.com/pro/attach ဖွင့်၊ code XXXXXX ထည့်၊
+# Free Personal Token ရွေးပြီး Submit
+# — ဒါမှမဟုတ် —
+sudo pro attach [YOUR_TOKEN]</code></pre></div>
+    <p><em>မျှော်လင့်ရလဒ်:</em> <code>esm-apps</code>, <code>esm-infra</code>, <code>livepatch</code> သုံးခု enabled ဖြစ်ပြီး "now attached to 'Ubuntu Pro - free personal subscription'" လို့ ထွက်မယ်။ <em>ဘာဖြစ်သွားလဲ:</em> apt source ထဲ ESM repository တွေ ဝင်သွားပြီး Livepatch snap install ဖြစ်သွားတယ်။ Token/code ကို ဘယ်သူ့ကိုမှ မပြပါနဲ့။</p>
+  </li>
+  <li><strong>Status ပြန်စစ်မယ်</strong>
+    <div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo pro status
+pro security-status</code></pre></div>
+    <p><em>မျှော်လင့်ရလဒ်:</em> ENTITLED / STATUS ကော်လံတွေ ပေါ်လာပြီး security patching သက်တမ်း တိုးသွားတာ (22.04 ဆို 2032 အထိ) မြင်ရမယ်။</p>
+  </li>
+  <li><strong>Update တင်မယ်</strong>
+    <div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>uname -r
+sudo apt update
+sudo apt upgrade</code></pre></div>
+    <p><em>မျှော်လင့်ရလဒ်:</em> <code>apt update</code> မှာ <code>esm.ubuntu.com</code> repository တွေ ပေါ်လာမယ်။ Kernel အသစ် ပါလာရင် reboot လုပ်ပြီးမှ <code>uname -r</code> ပြောင်းမယ် — reboot မလုပ်ခင် Livepatch က အဟောင်း kernel ကို ကာကွယ်ထားပေးတယ်။</p>
+  </li>
+  <li><strong>USG ဖွင့်ပြီး audit ပဲ အရင် လုပ်မယ်</strong> (system ကို မပြောင်းသေးဘူး)
+    <div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo pro enable usg
+sudo apt install usg
+sudo usg audit cis_level1_server
+ls -l /var/lib/usg/</code></pre></div>
+    <p><em>မျှော်လင့်ရလဒ်:</em> rule တွေ pass/fail ထွက်လာပြီး HTML/XML report တွေ <code>/var/lib/usg/</code> မှာ ရောက်နေမယ်။ Report ကို VM ထဲက browser နဲ့ ဖွင့်ကြည့်ပါ (ဒါမှမဟုတ် file ကို ကိုယ့် computer ဆီ လုံခြုံတဲ့ နည်းနဲ့ ကူးယူပါ)။ Score နဲ့ fail အရေအတွက်ကို မှတ်ထားပါ။</p>
+  </li>
+  <li><strong>(Snapshot ယူထားပြီးမှ) Fix လုပ်ပြီး re-audit လုပ်မယ်</strong>
+    <div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo usg fix cis_level1_server
+sudo reboot
+# ပြန် login ဝင်ပြီးရင်
+sudo usg audit cis_level1_server</code></pre></div>
+    <p><em>မျှော်လင့်ရလဒ်:</em> score တက်လာပြီး fail အရေအတွက် လျော့သွားမယ်။ <em>သတိ:</em> SSH setting တွေ ပြောင်းသွားနိုင်လို့ VirtualBox console ကနေ ဝင်နိုင်အောင် အရင် စီစဉ်ထားပါ။ တစ်ခုခု မှားသွားရင် snapshot ကနေ ပြန်ယူပါ။ ကျန်တဲ့ fail rule တွေကို တစ်ခုချင်း ဖတ်ပြီး ဘာကြောင့် ကျန်နေလဲ နားလည်အောင် လုပ်ပါ — 100% ရဖို့က ရည်ရွယ်ချက် မဟုတ်ဘူး။</p>
+  </li>
+</ol>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-check"/></svg>Check Questions — ပြန်စစ်မေးခွန်းများ</h2>
+<details><summary>1. Ubuntu 22.04 LTS ရဲ့ standard support က 2027 မှာ ကုန်သွားရင် machine က ဘာဖြစ်သွားမလဲ? Ubuntu Pro က ဘာကို ပြောင်းပေးလဲ?</summary><p>Machine က ဆက်အလုပ်လုပ်နေဦးမှာပဲ၊ ဒါပေမယ့် security update တွေ မရတော့ဘူး။ Ubuntu Pro က OS အသစ် မဟုတ်ဘဲ LTS အပေါ် ထပ်တင်တဲ့ subscription ဖြစ်ပြီး ESM နဲ့ security patching ကို 2032 အထိ (10 နှစ် coverage) တိုးပေးတယ်။ Video ထဲက <code>pro security-status</code> output မှာ attach မလုပ်ခင် 2027၊ <code>esm-infra</code> enable လုပ်ရင် 2032 ဆိုပြီး တိုက်ရိုက် ပြထားတယ်။</p></details>
+<details><summary>2. esm-infra နဲ့ esm-apps ဘာကွာလဲ?</summary><p><code>esm-infra</code> က Main/Restricted repository က package တွေ (Canonical ကိုယ်တိုင် ထိန်းသိမ်းတဲ့ OS core) အတွက် ဖြစ်ပြီး standard support ကုန်ပြီးနောက် ဆက်ရဖို့ သုံးတယ်။ <code>esm-apps</code> က Universe/Multiverse repository က application package တွေ အတွက် ဖြစ်ပြီး LTS ကာလအတွင်းမှာတောင် Canonical က security fix ပေးတယ်။ Tutorial ထဲက Ansible CVE ဥပမာမှာ fix က <code>esm-apps</code> ထဲမှာ ရှိခဲ့တယ်။</p></details>
+<details><summary>3. Kernel update တင်ပြီးပေမယ့် reboot မလုပ်သေးရင် ဘာဖြစ်နေလဲ? Livepatch က ဘယ်နေရာမှာ ကူညီလဲ?</summary><p><code>apt upgrade</code> က kernel အသစ်ကို <code>/boot</code> ထဲ ထည့်ပေးရုံပဲ — run နေတာက အဟောင်း kernel ပဲ ဆက်ဖြစ်နေပြီး reboot လုပ်မှ အသစ်ကို သုံးရတယ်။ Livepatch က အဲဒီကြားကာလမှာ run နေတဲ့ kernel ကိုပဲ critical/high CVE patch တွေ reboot မလိုဘဲ တင်ပေးတယ်။ ဒါပေမယ့် maintenance window မှာ ပုံမှန် kernel update + reboot လုပ်ရတာကိုတော့ အစားမထိုးဘူး၊ userspace library တွေကိုလည်း patch မလုပ်ဘူး။</p></details>
+<details><summary>4. sudo pro attach လုပ်လိုက်တာနဲ့ ဘာတွေ အလိုအလျောက် ဖြစ်သွားလဲ? usg က ဘာလို့ disabled ကျန်နေတာလဲ?</summary><p>Default service သုံးခု — <code>esm-apps</code>, <code>esm-infra</code>, <code>livepatch</code> — က အလိုအလျောက် enable ဖြစ်ပြီး <code>canonical-livepatch</code> snap install ဖြစ်တယ်၊ apt source ထဲ ESM repository တွေ ဝင်သွားတယ်။ <code>usg</code>, <code>fips-updates</code>, <code>realtime-kernel</code> စတာတွေက entitled ဖြစ်ပေမယ့် disabled ကျန်နေတယ် — လိုအပ်မှ <code>pro enable &lt;service&gt;</code> နဲ့ ကိုယ်တိုင် ဖွင့်ရတဲ့ ပုံစံပါ။ <code>--no-auto-enable</code> flag သုံးရင် default သုံးခုကိုပါ မဖွင့်ဘဲ attach လုပ်လို့ရတယ်။</p></details>
+<details><summary>5. usg audit နဲ့ usg fix ဘာကွာလဲ? Video ထဲမှာ score ဘယ်လို ပြောင်းသွားလဲ? Fix မလုပ်ခင် ဘာတွေ အရင် လုပ်ထားရမလဲ?</summary><p><code>usg audit cis_level1_server</code> က စစ်ရုံပဲ စစ်ပြီး <code>/var/lib/usg/</code> မှာ HTML/XML report ထုတ်ပေးတယ်၊ system ကို မပြောင်းဘူး။ <code>usg fix cis_level1_server</code> က fail ဖြစ်တဲ့ rule တွေရဲ့ configuration ကို တကယ် ပြင်ပစ်တယ်။ Video ထဲမှာ ပထမ audit score 69.01% (139 pass / 108 fail) ကနေ fix + reboot + re-audit ပြီးတော့ 95% (239 pass / 5 fail) ဖြစ်သွားတယ်။ Fix မလုပ်ခင် VM snapshot ယူထားရမယ်၊ console access ရှိရမယ်၊ report ကို အရင် ဖတ်ထားရမယ် — SSH/firewall setting ပြောင်းသွားပြီး ပြန်ဝင်မရတာ ဖြစ်နိုင်လို့ပါ။ ကျန်တဲ့ fail တွေက လူက ဆုံးဖြတ်ရမယ့် အရာတွေ ဖြစ်နိုင်ပြီး 100% က ရည်ရွယ်ချက် မဟုတ်ဘူး။</p></details>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-link"/></svg>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>မူရင်း video</h3>
+<ul class="refs">
+  <li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">Linux Bootcamp playlist (Know Your Linux)</a> — မူရင်း series တစ်ခုလုံး<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW</span></li>
+  <li><a href="https://www.youtube.com/watch?v=tOrKe1aupRE" target="_blank" rel="noopener">Linux Bootcamp Day 21 — Ubuntu Pro</a> — ဒီ chapter ရဲ့ မူရင်း video (1:49:24)<br><span class="ref-url">youtube.com/watch?v=tOrKe1aupRE</span></li>
+</ul>
+<h3>Ubuntu Pro official</h3>
+<ul class="refs">
+  <li><a href="https://ubuntu.com/pro" target="_blank" rel="noopener">Ubuntu Pro</a> — ESM, Livepatch, compliance feature တွေနဲ့ free personal subscription (5 machines) အကြောင်း<br><span class="ref-url">ubuntu.com/pro</span></li>
+  <li><a href="https://ubuntu.com/pro/tutorial" target="_blank" rel="noopener">Get started with Ubuntu Pro (tutorial)</a> — video ထဲမှာ လိုက်လုပ်တဲ့ tutorial စာမျက်နှာ<br><span class="ref-url">ubuntu.com/pro/tutorial</span></li>
+  <li><a href="https://documentation.ubuntu.com/pro/pro-client/basic_commands/" target="_blank" rel="noopener">Ubuntu Pro Client — basic commands</a> — <code>pro status / attach / enable / disable / detach</code> အသုံးပြုနည်း<br><span class="ref-url">documentation.ubuntu.com/pro/pro-client/basic_commands</span></li>
+  <li><a href="https://wiki.ubuntu.com/Releases" target="_blank" rel="noopener">Ubuntu Releases (Wiki)</a> — version တိုင်းရဲ့ End of Standard Support နဲ့ End of Life ရက်စွဲများ<br><span class="ref-url">wiki.ubuntu.com/Releases</span></li>
+</ul>
+<h3>Livepatch / USG / CIS</h3>
+<ul class="refs">
+  <li><a href="https://ubuntu.com/security/livepatch" target="_blank" rel="noopener">Canonical Livepatch</a> — reboot မလိုဘဲ kernel patch တင်ပုံနဲ့ enable လုပ်နည်း<br><span class="ref-url">ubuntu.com/security/livepatch</span></li>
+  <li><a href="https://documentation.ubuntu.com/security/compliance/usg" target="_blank" rel="noopener">Ubuntu Security Guide (USG) documentation</a> — CIS / DISA-STIG profile တွေ၊ audit / fix / tailoring အသုံးပြုနည်း<br><span class="ref-url">documentation.ubuntu.com/security/compliance/usg</span></li>
+  <li><a href="https://ubuntu.com/security/cis" target="_blank" rel="noopener">CIS Benchmark on Ubuntu</a> — USG နဲ့ CIS compliance audit လုပ်ပုံ အကျဉ်းချုပ်<br><span class="ref-url">ubuntu.com/security/cis</span></li>
+  <li><a href="https://www.cisecurity.org/" target="_blank" rel="noopener">Center for Internet Security (CIS)</a> — CIS Benchmark တွေ ထုတ်တဲ့ အဖွဲ့အစည်း<br><span class="ref-url">cisecurity.org</span></li>
+</ul>
+
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card prev" href="day-20.html"><span class="pn-k">← အရင် Chapter</span><span class="pn-t">Day 20 — LVM PE နဲ့ Snapshot</span></a><span class="pn-card empty"></span></nav>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit &amp; Source</span></h3>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration)</span></div>
+    <div class="credit-row"><span class="k">ဒီ Chapter</span><span class="v"><strong>“Linux Bootcamp [Day 21]”</strong> video ကို အခြေခံထားတဲ့ မြန်မာ study notes · Diagram တွေက ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=tOrKe1aupRE" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 21 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/tOrKe1aupRE/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">1:49:24</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 21]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <p class="thanks">မူရင်း creator ကို ကျေးဇူးအထူးတင်ပါတယ် — အပြည့်အစုံကိုတော့ မူရင်း video မှာ သွားနားထောင်ပါ။</p>
+</section>
+<p><a href="./">← Roadmap သို့ ပြန်သွားမယ်</a></p>
+</main>
+</div>
+<footer>Linux Bootcamp မြန်မာ Notes — Know Your Linux channel ရဲ့ Linux Bootcamp series ကို အခြေခံထားတဲ့ study notes။ မူရင်း creator: Naing Ye Min ကို ကျေးဇူးတင်ပါတယ်။</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+</script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" role="img" aria-label="Ubuntu Pro ESM Livepatch and USG audit fix flow">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101a2e"/><stop offset="1" stop-color="#0a101d"/></linearGradient>
+  <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity="0.05"/></pattern>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker>
+</defs>
+<style>
+  text{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#e5edf7}
+  .h{font-size:31px;font-weight:800}.hsub{font-size:17px;fill:#9fb0c3}
+  .t{font-size:22px;font-weight:800}.s{font-size:16px;fill:#9fb0c3}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px}
+  .pill{font-size:15px;font-weight:800}
+  .ic{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<rect width="960" height="620" rx="24" fill="url(#bg)"/><rect width="960" height="620" rx="24" fill="url(#dots)"/>
+<rect x="1" y="1" width="958" height="618" rx="23" fill="none" stroke="#243044" stroke-width="2"/>
+<text x="480" y="50" text-anchor="middle" class="h">Ubuntu Pro — LTS အပေါ် ထပ်တင်တဲ့ Security အလွှာ</text>
+<text x="480" y="80" text-anchor="middle" class="hsub">standard support ပြီးလည်း ESM နဲ့ ဆက်ရ · kernel ကို reboot မလိုဘဲ patch · USG နဲ့ audit / fix</text>
+
+<!-- support timeline -->
+<rect x="36" y="105" width="888" height="92" rx="18" fill="#0d1626" stroke="#243044" stroke-width="2"/>
+<text x="60" y="138" class="t">Ubuntu 22.04 LTS ဥပမာ</text>
+<rect x="60" y="152" width="390" height="30" rx="15" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".6"/>
+<text x="255" y="173" text-anchor="middle" class="pill" fill="#7dd3fc">Standard support · 2027 အထိ</text>
+<rect x="462" y="152" width="390" height="30" rx="15" fill="#06281c" stroke="#34d399" stroke-opacity=".6"/>
+<text x="657" y="173" text-anchor="middle" class="pill" fill="#6ee7b7">Ubuntu Pro ESM · 2032 အထိ</text>
+
+<!-- three services -->
+<rect x="36" y="222" width="282" height="168" rx="20" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="177" cy="268" r="29" fill="#06281c" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#6ee7b7" transform="translate(159 250) scale(1.5)"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></g>
+<text x="177" y="325" text-anchor="middle" class="t">ESM</text>
+<text x="177" y="351" text-anchor="middle" class="mono">esm-infra · esm-apps</text>
+<text x="177" y="375" text-anchor="middle" class="s">Main/Restricted + Universe</text>
+
+<rect x="339" y="222" width="282" height="168" rx="20" fill="#2a1e08" stroke="#fbbf24" stroke-opacity=".65" stroke-width="2"/>
+<circle cx="480" cy="268" r="29" fill="#3a2a08" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#fcd34d" transform="translate(462 250) scale(1.5)"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></g>
+<text x="480" y="325" text-anchor="middle" class="t">Livepatch</text>
+<text x="480" y="351" text-anchor="middle" class="mono">canonical-livepatch snap</text>
+<text x="480" y="375" text-anchor="middle" class="s">running kernel ကို patch</text>
+
+<rect x="642" y="222" width="282" height="168" rx="20" fill="#2a1030" stroke="#e879f9" stroke-opacity=".55" stroke-width="2"/>
+<circle cx="783" cy="268" r="29" fill="#3b123f" stroke="#e879f9" stroke-opacity=".55" stroke-width="2"/>
+<g class="ic" stroke="#f0abfc" transform="translate(765 250) scale(1.5)"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 11l2 2 4-4"/></g>
+<text x="783" y="325" text-anchor="middle" class="t">USG</text>
+<text x="783" y="351" text-anchor="middle" class="mono">usg audit · usg fix</text>
+<text x="783" y="375" text-anchor="middle" class="s">CIS / DISA-STIG compliance</text>
+
+<!-- bottom flow -->
+<text x="36" y="438" class="t">Video ထဲက လက်တွေ့ အဆင့်ဆင့်</text>
+<g class="s">
+<rect x="36" y="458" width="150" height="86" rx="16" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".55" stroke-width="2"/>
+<text x="111" y="492" text-anchor="middle" class="t">Attach</text>
+<text x="111" y="518" text-anchor="middle" class="mono">pro attach</text>
+<path d="M192 501h28" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" marker-end="url(#arr)"/>
+<rect x="228" y="458" width="150" height="86" rx="16" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".55" stroke-width="2"/>
+<text x="303" y="492" text-anchor="middle" class="t">Audit</text>
+<text x="303" y="518" text-anchor="middle" class="mono">usg audit</text>
+<path d="M384 501h28" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" marker-end="url(#arr)"/>
+<rect x="420" y="458" width="150" height="86" rx="16" fill="#2a1e08" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+<text x="495" y="492" text-anchor="middle" class="t">Report</text>
+<text x="495" y="518" text-anchor="middle" class="s">69.01% · fail 108</text>
+<path d="M576 501h28" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" marker-end="url(#arr)"/>
+<rect x="612" y="458" width="150" height="86" rx="16" fill="#2a1030" stroke="#e879f9" stroke-opacity=".55" stroke-width="2"/>
+<text x="687" y="492" text-anchor="middle" class="t">Fix</text>
+<text x="687" y="518" text-anchor="middle" class="mono">usg fix</text>
+<path d="M768 501h28" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" marker-end="url(#arr)"/>
+<rect x="804" y="458" width="120" height="86" rx="16" fill="#06281c" stroke="#34d399" stroke-opacity=".7" stroke-width="2"/>
+<text x="864" y="492" text-anchor="middle" class="t">Re-audit</text>
+<text x="864" y="518" text-anchor="middle" class="s">95% · fail 5</text>
+</g>
+<rect x="36" y="562" width="888" height="40" rx="14" fill="#2a0f14" stroke="#f87171" stroke-opacity=".6" stroke-width="2"/>
+<text x="480" y="588" text-anchor="middle" class="pill" fill="#fca5a5">သတိ — usg fix က system config တွေ တကယ် ပြောင်းတယ် · VM snapshot အရင် ယူပါ</text>
+</svg>

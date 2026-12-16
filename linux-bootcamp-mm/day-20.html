@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 20 — LVM Physical Extent (PE), LVM1 vs LVM2 နဲ့ Snapshot | Linux Bootcamp မြန်မာ Notes</title>
+<meta name="description" content="Linux Bootcamp Day 20 မြန်မာ notes — LVM Physical Extents (PE 4 MiB), vgdisplay Total/Alloc/Free PE, lvcreate -l extents/%VG/%FREE, size rounding up, LVM1 vs LVM2 (65534 × extent size), vgcreate -s, LVM snapshot copy-on-write, mount -o nouuid,ro (XFS duplicate UUID), Data%, lvconvert --merge revert, lvchange activate, dm-cache/dm-writecache။">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>
+    <span class="brand-text"><span class="brand-name">Linux Bootcamp</span><span class="brand-sub"><b>မြန်မာ</b> Notes · Ubuntu Server</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <h4>စတင်ရန်</h4>
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-1.html">Day 1 — Linux အခြေခံနဲ့ History <span class="badge done">Ready</span></a>
+  <a href="day-2.html">Day 2 — Install နဲ့ FHS <span class="badge done">Ready</span></a>
+  <a href="day-3.html">Day 3 — SSH နဲ့ Key Authentication <span class="badge done">Ready</span></a>
+  <a href="day-4.html">Day 4 — SSH Agent, Tunnel နဲ့ Shell <span class="badge done">Ready</span></a>
+  <a href="day-5.html">Day 5 — Redirection နဲ့ Filters <span class="badge done">Ready</span></a>
+  <a href="day-6.html">Day 6 — VIM မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-7.html">Day 7 — VIM နဲ့ File Permissions <span class="badge done">Ready</span></a>
+  <a href="day-8.html">Day 8 — Special Permissions နဲ့ umask <span class="badge done">Ready</span></a>
+  <a href="day-9.html">Day 9 — Users နဲ့ Groups <span class="badge done">Ready</span></a>
+  <a href="day-10.html">Day 10 — su, sudo နဲ့ Shared Folder <span class="badge done">Ready</span></a>
+  <a href="day-11.html">Day 11 — Permissions Lab နဲ့ ACL <span class="badge done">Ready</span></a>
+  <a href="day-12.html">Day 12 — Netplan နဲ့ DNS <span class="badge done">Ready</span></a>
+  <a href="day-13.html">Day 13 — Package Management (apt) <span class="badge done">Ready</span></a>
+  <a href="day-14.html">Day 14 — Compile from Source <span class="badge done">Ready</span></a>
+  <a href="day-15.html">Day 15 — Firewall (iptables) <span class="badge done">Ready</span></a>
+  <a href="day-16.html">Day 16 — Port Forwarding နဲ့ NFTables <span class="badge done">Ready</span></a>
+  <a href="day-17.html">Day 17 — Storage Management <span class="badge done">Ready</span></a>
+  <a href="day-18.html">Day 18 — Mount, fstab နဲ့ SWAP <span class="badge done">Ready</span></a>
+  <a href="day-19.html">Day 19 — LVM — PV / VG / LV <span class="badge done">Ready</span></a>
+  <a href="day-20.html" class="active">Day 20 — LVM PE နဲ့ Snapshot <span class="badge done">Ready</span></a>
+  <h4>နောက်နေ့များ</h4>
+  <a href="./#roadmap">Day 21–24 <span class="badge">Soon</span></a>
+</nav>
+<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol><symbol id="i-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol><symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol><symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></symbol><symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol><symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol><symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="9" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/><rect x="9" y="2" width="6" height="6" rx="1"/></symbol><symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/></symbol><symbol id="i-package" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol><symbol id="i-harddrive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/></symbol><symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol><symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></symbol><symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol><symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol><symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol><symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M9 2v2M9 20v2M2 15h2M2 9h2M20 15h2M20 9h2"/></symbol><symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol><symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol><symbol id="i-container" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7"/><path d="M2 7h20"/><path d="M7 7v12M12 7v12M17 7v12"/></symbol><symbol id="i-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol><symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol><symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></symbol><symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol></defs></svg>
+<p class="eyebrow">Day 20 · Ubuntu Server Administration</p>
+<h1>LVM Physical Extent (PE), LVM1 vs LVM2 နဲ့ Snapshot</h1>
+<p class="lead">VG ကို 4 MiB Physical Extent (PE) အတုံးလေးတွေအဖြစ် ခွဲမြင်ပြီး LV size ကို extent အရေအတွက်နဲ့ တွက်ပုံ၊ LVM1 ရဲ့ 65534 extent ကန့်သတ်ချက်နဲ့ LVM2 ကွာခြားပုံကို ကြည့်မယ်။ နောက် snapshot ဖန်တီး၊ XFS duplicate UUID ကြောင့် nouuid,ro နဲ့ mount လုပ်၊ origin မှာ ဖျက်မိတာကို lvconvert --merge နဲ့ ပြန်လှည့်တဲ့ လက်တွေ့ကို လိုက်လုပ်ပြီး အဆုံးမှာ LVM cache (dm-cache / dm-writecache) အကြောင်း docs ဖတ်ကြည့်မယ်။</p>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit — မူရင်း creator ကို ကျေးဇူးတင်ပါတယ်</span></h3>
+  <p>ဒီ page က အောက်ပါ မူရင်း video series ကို အခြေခံပြီး ကိုယ်ပိုင်စကားလုံးနဲ့ ပြန်ရေးထားတဲ့ <strong>မြန်မာ study notes</strong> ဖြစ်ပါတယ်။ Transcript ကို အတိအကျ ကူးထားတာ မဟုတ်ပါ၊ diagram တွေကလည်း ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ။</p>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration) ထဲက <strong>“Linux Bootcamp [Day 20]”</strong> video</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=TblQxeareTg" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 20 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/TblQxeareTg/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">1:48:50</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 20]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <a class="playlist-row" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">
+    <span class="pl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h11M3 10h11M3 15h7"/><path d="m16 13 5 3-5 3z"/></svg></span>
+    <span><span class="pl-t">Linux Bootcamp — Playlist အပြည့်အစုံ</span><br><span class="pl-s">Ubuntu Server Administration · Day 1–24 · Know Your Linux</span></span>
+    <span class="pl-go">ကြည့်မယ် ↗</span>
+  </a>
+  <p class="thanks">ဒီလို အခမဲ့ သင်ကြားပေးတဲ့ မူရင်း creator ကို အထူးကျေးဇူးတင်ပါတယ်။ အပြည့်အစုံ နားထောင်ချင်ရင် မူရင်း video ကို သွားကြည့်ပါ။</p>
+</section>
+
+<div class="card">
+  <strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong>
+  <ul>
+    <li><code>pvs / vgs / lvs / vgdisplay</code> နဲ့ လက်ရှိ LVM အခြေအနေကို ပြန်စစ်ပြီး <code>PE Size</code>, <code>Total PE</code>, <code>Alloc PE</code>, <code>Free PE</code> ကို ဖတ်တတ်ပုံ</li>
+    <li><strong>Physical Extent (PE)</strong> ဆိုတာ VG ကို ခွဲထားတဲ့ ပုံသေအရွယ် အတုံးလေးတွေ ဖြစ်ပြီး default 4 MiB ဖြစ်ပုံ — 100 MiB ဆို PE 25 တုံး၊ 16 MiB LV ဆို PE 4 တုံး</li>
+    <li><code>lvcreate -l</code> နဲ့ LV size ကို extent အရေအတွက် (<code>-l 800</code> = 3.12 GiB)၊ <code>%VG</code>၊ <code>%FREE</code> တို့နဲ့ သတ်မှတ်ပုံနဲ့ <code>-t</code> test mode ရဲ့ အသုံးဝင်ပုံ</li>
+    <li>LV size က PE အတုံးပြည့်အောင် <strong>rounding up</strong> လုပ်ခံရပုံ — 110M / 109M တောင်းရင် 112 MiB ရပြီး 108M ကတော့ အတိအကျ ရပုံ</li>
+    <li><strong>LVM1 vs LVM2</strong> — LVM1 မှာ LV အကြီးဆုံးက <code>65534 × extent size</code> (4 MiB ဆို 256 GB ဝန်းကျင်)၊ LVM2 မှာတော့ kernel နဲ့ disk space ကပဲ ကန့်သတ်ပုံ</li>
+    <li><code>lvcreate -s</code> နဲ့ snapshot ဖန်တီးပုံ၊ XFS <strong>duplicate UUID</strong> ကြောင့် mount မရတဲ့အခါ <code>-o nouuid,ro</code> သုံးပုံ၊ <code>lvs</code> ရဲ့ <code>Origin</code> နဲ့ <code>Data%</code> ကို စောင့်ကြည့်ပုံ</li>
+    <li><code>lvconvert --merge</code> နဲ့ origin ကို snapshot ယူထားချိန် အခြေအနေဆီ ပြန်လှည့်ပုံ (revert)၊ origin open ဖြစ်နေရင် merge က next activation အထိ စောင့်ပုံ၊ <code>lvchange -a n/y</code> နဲ့ LV activate/deactivate လုပ်ပုံ</li>
+    <li>အပိုအနေနဲ့ <strong>LVM cache</strong> — <code>dm-cache</code> (read+write) နဲ့ <code>dm-writecache</code> (write သက်သက်) ကွာခြားချက်နဲ့ cachepool/cachevol attach/detach command ပုံစံတွေ (docs ဖတ်ရုံသာ၊ လက်တွေ့ မလုပ်ခဲ့ပါ)</li>
+  </ul>
+</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-layers"/></svg>1. အရင်နေ့က LVM အခြေအနေကို ပြန်စစ်မယ် — pvs, vgs, lvs, vgdisplay <a class="ts" href="https://www.youtube.com/watch?v=TblQxeareTg&amp;t=90s" target="_blank" rel="noopener">[video 0:01:30–0:08:15 ဝန်းကျင် ↗]</a></h2>
+<p>Day 19 မှာ ဆောက်ခဲ့တဲ့ LVM ကို ဒီနေ့ ဆက်သုံးမယ်။ စစချင်း <code>lsblk</code> နဲ့ disk တွေကို ကြည့်တယ် — system disk <code>sda</code> 40G (အထဲမှာ <code>ubuntu-vg-ubuntu--lv</code> 19G က <code>/</code>)၊ နောက် 10G disk သုံးလုံး <code>sdb / sdc / sdd</code>။ အဲဒီ disk သုံးလုံးပေါ်မှာ <code>data-vg</code> ဆိုတဲ့ Volume Group ရှိပြီး LV နှစ်ခု ခွဲထားတယ် — <code>data-lv1</code> 5G နဲ့ <code>data-lv2</code> 10G။</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>lsblk
+sudo pvs
+# PV         VG        Fmt  Attr PSize   PFree
+# /dev/sda3  ubuntu-vg lvm2 a--  &lt;38.00g 19.00g
+# /dev/sdb             lvm2 ---  10.00g  10.00g
+# /dev/sdc   data-vg   lvm2 a--  &lt;10.00g      0
+# /dev/sdd   data-vg   lvm2 a--  &lt;10.00g  4.99g
+
+sudo vgs
+# VG        #PV #LV #SN Attr   VSize   VFree
+# data-vg     3   2   0 wz--n- &lt;29.99g &lt;14.99g
+# ubuntu-vg   1   1   0 wz--n- &lt;38.00g  19.00g
+
+sudo lvs
+# LV        VG        Attr       LSize
+# data-lv1  data-vg   -wi-a-----  5.00g
+# data-lv2  data-vg   -wi-a----- 10.00g
+# ubuntu-lv ubuntu-vg -wi-ao---- &lt;19.00g</code></pre></div>
+<p><code>pvs</code> က Physical Volume တစ်လုံးချင်းစီရဲ့ size နဲ့ လွတ်နေတဲ့နေရာ (<code>PFree</code>) ကို ပြတယ်။ <code>/dev/sdc</code> က <code>PFree 0</code> — အပြည့် သုံးထားပြီ၊ <code>/dev/sdd</code> မှာ 4.99g လွတ်နေသေးတယ်။ <code>vgs</code> က VG အဆင့် အကျဉ်းချုပ် — <code>data-vg</code> မှာ PV 3 လုံး၊ LV 2 ခု၊ snapshot (<code>#SN</code>) 0 ခု၊ စုစုပေါင်း &lt;29.99g မှာ &lt;14.99g လွတ်နေတယ်။ <code>&lt;</code> သင်္ကေတက metadata အတွက် နည်းနည်း ဖယ်ထားလို့ အပြည့် 30g မရဘဲ နည်းနည်းလျော့နေတာ ပြတာပဲ။</p>
+<p>ဒီနေ့ အဓိက ကြည့်မယ့် command က <code>vgdisplay</code> ပဲ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo vgdisplay data-vg
+# --- Volume group ---
+# VG Name               data-vg
+# Format                lvm2
+# Metadata Areas        3
+# Metadata Sequence No  13
+# VG Access             read/write
+# VG Status             resizable
+# MAX LV                0
+# Cur LV                2
+# Open LV               0
+# Max PV                0
+# Cur PV                3
+# Act PV                3
+# VG Size               &lt;29.99 GiB
+# PE Size               4.00 MiB
+# Total PE              7677
+# Alloc PE / Size       3840 / 15.00 GiB
+# Free  PE / Size       3837 / &lt;14.99 GiB</code></pre></div>
+<ul>
+  <li><code>Format lvm2</code> — ဒီ VG က LVM2 format နဲ့ ဆောက်ထားတာ။ LVM1 နဲ့ ကွာခြားချက်ကို အပိုင်း 4 မှာ ကြည့်မယ်။</li>
+  <li><code>PE Size 4.00 MiB</code> — ဒီနေ့ ခေါင်းစဉ်ပဲ။ VG ကို 4 MiB အတုံးလေးတွေ ခွဲထားတယ်။</li>
+  <li><code>Total PE 7677</code> — 7677 × 4 MiB = 30708 MiB ≈ 29.99 GiB၊ <code>VG Size</code> နဲ့ ကိုက်တယ်။</li>
+  <li><code>Alloc PE 3840</code> — LV တွေကို ပေးထားပြီးသား အတုံး 3840 တုံး = 15 GiB (data-lv1 5G + data-lv2 10G အတိအကျပဲ)။</li>
+  <li><code>Free PE 3837</code> — ကျန်တဲ့ အတုံးတွေ၊ LV အသစ် ဆောက်ဖို့ ဒါမှမဟုတ် ရှိပြီးသား LV ချဲ့ဖို့ သုံးလို့ရတဲ့ နေရာ။</li>
+</ul>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> <code>pvs/vgs/lvs</code> က အကျဉ်းချုပ် report တွေ၊ <code>pvdisplay/vgdisplay/lvdisplay</code> က အသေးစိတ် report တွေ။ နေ့စဉ်အလုပ်မှာ <code>pvs; vgs; lvs</code> သုံးခုကို အရင် ပြေးကြည့်တဲ့ အလေ့အထက LVM ပြဿနာ ရှာတဲ့အခါ အမြန်ဆုံးပဲ — ဘယ် PV ပြည့်နေလဲ၊ VG မှာ နေရာလွတ် ဘယ်လောက်လဲ၊ LV တွေ ဘာရှိလဲ ဆိုတာ တစ်ခါတည်း မြင်ရတယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-box"/></svg>2. Physical Extent (PE) — VG ကို အတုံးလေးတွေ ခွဲထားခြင်း <a class="ts" href="https://www.youtube.com/watch?v=TblQxeareTg&amp;t=540s" target="_blank" rel="noopener">[video 0:09:00–0:14:15 ဝန်းကျင် ↗]</a></h2>
+<p>Whiteboard မှာ စာနှစ်ကြောင်းနဲ့ စတယ်:</p>
+<div class="codeblock"><div class="head"><span>whiteboard</span></div><pre><code>sector - 512 bytes
+PE - Physical Extent - 4 MiB</code></pre></div>
+<p>Disk ရဲ့ အသေးဆုံး ယူနစ်က <strong>sector</strong> (ဒီနေ့ ဥပမာမှာ 512 bytes) ဖြစ်ပေမယ့် LVM က sector တစ်ခုချင်းစီနဲ့ အလုပ်မလုပ်ဘူး။ VG ထဲက နေရာအားလုံးကို ပုံသေအရွယ်ရှိတဲ့ အတုံးလေးတွေ — <strong>Physical Extent (PE)</strong> တွေအဖြစ် ခွဲထားပြီး LV တစ်ခုကို ဆောက်တဲ့အခါ PE အတုံးတွေ အရေအတွက် တစ်ခုခုကို ပေးလိုက်တာပဲ။ Default PE size က <strong>4 MiB</strong> ဖြစ်တယ်။</p>
+<p>Whiteboard ပုံက ဒီလိုပဲ — 100 MiB အကျယ်ရှိတဲ့ သေတ္တာတစ်ခုကို 4 MiB အတုံးလေးတွေ စီထည့်ထားတယ်:</p>
+<div class="codeblock"><div class="head"><span>whiteboard — PE တွက်ပုံ</span></div><pre><code>100 MiB / 4 MiB = 25 PE        (အတုံး 25 တုံး)
+LV 16 MiB = 4 PE × 4 MiB       (အတုံး 1,2,3,4 ကို ပေးလိုက်ရင် 16 MiB LV ရတယ်)</code></pre></div>
+<figure><img src="diagram-day20-pe-snapshot.svg" alt="VG ကို 4 MiB Physical Extent အတုံးများအဖြစ် ခွဲထားပုံနှင့် snapshot copy-on-write၊ merge revert diagram"><figcaption>ပုံ ၁ — Physical Extent (PE) အတုံးများ၊ snapshot copy-on-write နဲ့ merge revert (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption></figure>
+<p>ဒီ အတုံးစနစ်ကြောင့် အကျိုးဆက် နှစ်ခု ရှိတယ်:</p>
+<ul>
+  <li><strong>LV size က PE အတုံးပြည့် အမြဲ ဖြစ်နေမယ်။</strong> 4 MiB PE နဲ့ဆို LV size တွေက 4, 8, 12, 16 MiB … ဆိုတဲ့ အဆင့်တွေနဲ့ပဲ ရမယ်။ ကြားထဲက size တောင်းရင် အပေါ်ဘက် အတုံးပြည့်အထိ rounding up လုပ်ခံရတယ် (အပိုင်း 4 မှာ လက်တွေ့ ပြတယ်)။</li>
+  <li><strong>LV ကို extent အရေအတွက်နဲ့ တိုက်ရိုက် သတ်မှတ်လို့ရတယ်။</strong> Size အစား အတုံးအရေအတွက် ပြောလိုက်တာပေါ့ — နောက်အပိုင်းမှာ <code>-l 800</code> နဲ့ လုပ်ပြတယ်။</li>
+</ul>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> LV ဘက်က အတုံးတွေကိုတော့ <strong>Logical Extent (LE)</strong> လို့ ခေါ်တယ် — LE တစ်ခုက PE တစ်ခုနဲ့ တစ်ထပ်တည်း ကိုက်ညီပြီး အရွယ်တူပဲ။ LV ကို ချဲ့တယ်ဆိုတာ LE/PE အတုံးတွေ ထပ်ပေးတာ၊ ကျုံ့တယ်ဆိုတာ အတုံးတွေ ပြန်ယူတာပဲ။ PE size ကြီးရင် အတုံးနည်းပြီး စီမံရတာ ပေါ့ပေမယ့် size အတိအကျ သတ်မှတ်နိုင်မှု လျော့သွားတယ် (rounding waste များတယ်)။ ဒါကြောင့် default 4 MiB ကို အများစုက ဒီအတိုင်းပဲ ထားကြတယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-terminal"/></svg>3. lvcreate -l — Extent အရေအတွက်၊ %VG၊ %FREE နဲ့ Size သတ်မှတ်မယ် <a class="ts" href="https://www.youtube.com/watch?v=TblQxeareTg&amp;t=1125s" target="_blank" rel="noopener">[video 0:18:45–0:30:45 ဝန်းကျင် ↗]</a></h2>
+<p>အရင်ဆုံး calculator နဲ့ တွက်ပြတယ် — Free PE 3837 တုံး × 4 MiB = 15348 MiB ≈ 14.99 GiB၊ <code>vgdisplay</code> က ပြတဲ့ Free size နဲ့ ကိုက်တယ်။ ပြီးတော့ extent အရေအတွက်နဲ့ LV ဆောက်ပြတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo lvcreate -n data-lv3 data-vg -l 800
+# Logical volume "data-lv3" created.
+sudo lvs
+# data-lv1  data-vg  5.00g
+# data-lv2  data-vg 10.00g
+# data-lv3  data-vg  3.12g
+# ubuntu-lv ubuntu-vg &lt;19.00g</code></pre></div>
+<p><code>-l</code> (အသေး L) က <strong>extents</strong> ကို ပြောတာ — 800 တုံး × 4 MiB = 3200 MiB = 3.125 GiB၊ <code>lvs</code> မှာ 3.12g လို့ ပေါ်လာတယ်။ <code>-L</code> (အကြီး L) ကတော့ size ကို တိုက်ရိုက် ပြောတာ (<code>-L 5G</code> လိုမျိုး)။ နှစ်ခုက size သတ်မှတ်တဲ့ နည်းလမ်း နှစ်ခုပဲ၊ တစ်ခုပဲ ရွေးရတယ်။</p>
+<p>ပြီးတော့ <code>man lvcreate</code> ထဲမှာ <code>-l|--extents</code> အကြောင်း ဖတ်ပြတယ် — extent အရေအတွက်အပြင် <strong>ရာခိုင်နှုန်း</strong> နဲ့လည်း ပြောလို့ရတယ်:</p>
+<table>
+  <tr><th>ပုံစံ</th><th>အဓိပ္ပာယ်</th></tr>
+  <tr><td><code>-l 800</code></td><td>PE အတုံး 800 တုံး အတိအကျ</td></tr>
+  <tr><td><code>-l 50%VG</code></td><td>VG စုစုပေါင်း size ရဲ့ 50%</td></tr>
+  <tr><td><code>-l 100%FREE</code></td><td>VG ထဲ လွတ်နေတဲ့ နေရာ အားလုံး</td></tr>
+  <tr><td><code>-l 20%ORIGIN</code></td><td>Snapshot ဆောက်တဲ့အခါ origin LV size ရဲ့ 20% (man page example မှာ ပါတယ်)</td></tr>
+</table>
+<p>ဒါတွေကို <strong>test mode</strong> (<code>-t</code>) နဲ့ အရင် စမ်းပြတယ် — တကယ် မဆောက်ဘဲ ဘာဖြစ်မလဲ ကြည့်တာပေါ့:</p>
+<div class="codeblock"><div class="head"><span>terminal — test mode (-t)</span></div><pre><code>sudo lvcreate -n data-lv3 data-vg -l 50%VG -t
+# TEST MODE: Metadata will NOT be updated and volumes will not be (de)activated.
+# Reducing 50%VG to remaining free space &lt;14.99 GiB in VG.
+# Logical volume "data-lv3" created.
+
+sudo lvcreate -n data-lv3 data-vg -l 60%VG -t
+# TEST MODE: Metadata will NOT be updated and volumes will not be (de)activated.
+# Reducing 60%VG to remaining free space &lt;14.99 GiB in VG.
+# Logical volume "data-lv3" created.
+
+sudo lvcreate -n data-lv3 data-vg -l 100%FREE -t
+# TEST MODE: Metadata will NOT be updated and volumes will not be (de)activated.
+# Logical volume "data-lv3" created.</code></pre></div>
+<p>သတိထားရမှာက <code>50%VG</code> ဆိုတာ VG စုစုပေါင်း 29.99 GiB ရဲ့ တစ်ဝက် ≈ 15 GiB ဖြစ်ပေမယ့် လွတ်နေတာက 14.99 GiB ပဲ ရှိလို့ <code>Reducing 50%VG to remaining free space</code> ဆိုပြီး လွတ်နေသလောက်ပဲ လျှော့ချပေးလိုက်တယ်။ <code>60%VG</code> လည်း အတူတူပဲ။ <code>%VG</code> က စုစုပေါင်းကို ကြည့်တာ၊ <code>%FREE</code> က လွတ်နေတာကိုပဲ ကြည့်တာ ဆိုတဲ့ ကွာခြားချက်ကို ဒီမှာ မြင်ရတယ်။</p>
+<p>နောက် <code>-l 800</code> နဲ့ ဆောက်ခဲ့တဲ့ data-lv3 ကို ဖျက်ပြီး <code>100%FREE</code> နဲ့ တကယ် ဆောက်ကြည့်၊ ပြီးတော့ ပြန်ဖျက်ပြတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo lvremove /dev/data-vg/data-lv3
+# Do you really want to remove and DISCARD active logical volume data-vg/data-lv3? [y/n]: y
+# Logical volume "data-lv3" successfully removed
+
+sudo lvcreate -n data-lv3 data-vg -l 100%FREE
+sudo lvs
+# data-lv3  data-vg  &lt;14.99g     &lt;-- လွတ်နေသမျှ အကုန် ယူသွားပြီ
+
+sudo lvremove /dev/data-vg/data-lv3
+# Logical volume "data-lv3" successfully removed
+sudo vgdisplay data-vg
+# PE Size 4.00 MiB / Total PE 7677 / Alloc PE 3840 / Free PE 3837</code></pre></div>
+<div class="note"><strong>သတိ:</strong> <code>lvremove</code> က LV ပေါ်က data အားလုံးကို ဖျက်ပစ်တယ် — prompt မှာ <code>DISCARD</code> လို့ အကြီးကြီး ရေးထားတာ အလကား မဟုတ်ဘူး။ <code>y</code> မနှိပ်ခင် LV နာမည်ကို သေချာ ပြန်ဖတ်ပါ။ မသေချာတဲ့ command ကို အရင် <code>-t</code> test mode နဲ့ စမ်းတဲ့ အလေ့အထက ဒီနေ့ video ထဲမှာ အကြိမ်ကြိမ် သုံးပြသွားတဲ့ ကောင်းတဲ့ အလေ့အထပဲ။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-scale"/></svg>4. LVM1 vs LVM2 — 65534 Extent ကန့်သတ်ချက်နဲ့ PE Size ရွေးချယ်မှု <a class="ts" href="https://www.youtube.com/watch?v=TblQxeareTg&amp;t=1890s" target="_blank" rel="noopener">[video 0:31:30–0:50:15 ဝန်းကျင် ↗]</a></h2>
+<p>PE size ကို ဘာလို့ ဂရုစိုက်ရလဲဆိုတဲ့ မေးခွန်းက <strong>LVM1</strong> ခေတ်က ကန့်သတ်ချက်ကနေ လာတယ်။ အရင် <code>man vgcreate</code> ထဲမှာ PE size သတ်မှတ်တဲ့ option ကို ဖတ်ပြတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal — man vgcreate</span></div><pre><code># -s|--physicalextentsize Size[m|UNIT]
+#   Sets the physical extent size of PVs in the VG. The value must be
+#   either a power of 2 of at least 1 sector ... or at least 128KiB.
+#   Once this value has been set, it is difficult to change without
+#   recreating the VG, unless no extents need moving.</code></pre></div>
+<p>ဆိုလိုတာက PE size ကို VG ဆောက်တဲ့အချိန်မှာ <code>vgcreate -s</code> နဲ့ သတ်မှတ်ရပြီး တန်ဖိုးက 2 ရဲ့ ထပ်ကိန်း (power of 2) ဖြစ်ရမယ်။ တစ်ခါ သတ်မှတ်ပြီးရင် ပြန်ပြောင်းဖို့ ခက်တယ် — VG ကို အသစ် ပြန်ဆောက်ရသလောက် ဖြစ်သွားနိုင်တယ်။ ဒါကြောင့် VG မဆောက်ခင် စဉ်းစားရတဲ့ ဆုံးဖြတ်ချက်ပဲ။</p>
+<p>နောက် SUSE support KB တစ်ခုကို ဖွင့်ဖတ်ပြတယ် — LVM1 နဲ့ LVM2 ရဲ့ LV အကြီးဆုံး size ကွာခြားချက်အကြောင်း:</p>
+<table>
+  <tr><th></th><th>LVM1</th><th>LVM2</th></tr>
+  <tr><td>LV အကြီးဆုံး size</td><td><code>65534 × extent size</code></td><td>Kernel limit နဲ့ disk space ကပဲ ကန့်သတ်</td></tr>
+  <tr><td>Default PE 4 MiB နဲ့ဆို</td><td>4 MiB × 65534 ≈ <strong>256 GB</strong></td><td>256 GB ထက် အများကြီး ကျော်လို့ရ</td></tr>
+  <tr><td>Extent size အတိုင်းအတာ</td><td>8 KB ကနေ 16 GB အထိ (power of 2)</td><td>—</td></tr>
+  <tr><td>အကြီးဆုံး extent 16 GB သုံးရင်</td><td>65534 × 16 GB = 1,048,544 GB ≈ <strong>1 petabyte</strong> ဝန်းကျင်</td><td>—</td></tr>
+  <tr><td>Snapshot</td><td>Read-only သာ</td><td>Read/write snapshot default (အပိုင်း 5 မှာ တွေ့မယ်)</td></tr>
+</table>
+<p>LVM1 မှာ LV တစ်ခုက extent 65534 တုံးထက် ပိုမရဘူး ဆိုတဲ့ ကန့်သတ်ချက် ရှိခဲ့တယ်။ ဒါကြောင့် ကြီးတဲ့ LV လိုချင်ရင် PE size ကို ကြီးကြီး ရွေးရတယ် — ဒါပေမယ့် PE ကြီးလေ rounding waste များလေပဲ ဆိုတဲ့ trade-off ရှိတယ်။ LVM2 မှာတော့ ဒီကန့်သတ်ချက် မရှိတော့ဘူး — LV size ကို kernel limit နဲ့ တကယ့် disk space ကပဲ ကန့်သတ်တော့တယ်။ ဒါကြောင့် ဒီနေ့ခေတ်မှာ default 4 MiB ကို စိတ်ချလက်ချ သုံးလို့ရတာပေါ့။</p>
+<ul>
+  <li>SUSE KB က သတိပေးထားတာတစ်ခု — <strong>LVM1 ကနေ convert လုပ်ထားတဲ့ LVM2 volume တွေက LVM1 ကန့်သတ်ချက်အောက်မှာပဲ ဆက်ရှိနေတယ်။</strong> Format ပြောင်းလိုက်ရုံနဲ့ ကန့်သတ်ချက် ပျောက်မသွားဘူး။</li>
+  <li>နောက်တစ်ခုက <strong>filesystem ကိုယ်တိုင်လည်း size ကို ထောက်ပံ့နိုင်ရမယ်။</strong> LV ကြီးကြီး ဆောက်လို့ရပေမယ့် အပေါ်က filesystem က အဲဒီ size ကို မထောက်ပံ့ရင် အသုံးမဝင်ဘူး။ Video ထဲမှာ XFS ရဲ့ maximum filesystem size နဲ့ byte unit တွေ (KB/KiB, GB/GiB ကွာခြားချက်) ကို Wikipedia မှာ ခဏ ဝင်ကြည့်သွားတယ်။</li>
+  <li>လက်ရှိ VG ရဲ့ extent size ကို သိချင်ရင် <code>vgdisplay</code> နဲ့ ကြည့်ရတယ် — အပိုင်း 1 မှာ လုပ်ခဲ့သလိုပေါ့။</li>
+</ul>
+<p>အပိုင်း 2 မှာ ပြောခဲ့တဲ့ rounding up ကို လက်တွေ့ ပြတယ် — test mode နဲ့ပဲ:</p>
+<div class="codeblock"><div class="head"><span>terminal — rounding up</span></div><pre><code>sudo lvcreate -n data-lv3 data-vg -L 110M -t
+# TEST MODE: Metadata will NOT be updated ...
+# Rounding up size to full physical extent 112.00 MiB
+# Logical volume "data-lv3" created.
+
+sudo lvcreate -n data-lv3 data-vg -L 109M -t
+# Rounding up size to full physical extent 112.00 MiB
+
+sudo lvcreate -n data-lv3 data-vg -L 108M -t
+# (rounding message မပေါ် — 108 = 27 × 4 MiB အတိအကျ)</code></pre></div>
+<p>110M တောင်းတော့ 27.5 တုံး ဖြစ်နေလို့ 28 တုံး = 112 MiB အထိ တင်ပေးလိုက်တယ်။ 109M လည်း အတူတူပဲ။ 108M ကတော့ 27 တုံး အတိအကျမို့ rounding message တောင် မပေါ်ဘူး။ ဒါက PE အတုံးစနစ်ရဲ့ တိုက်ရိုက် အကျိုးဆက်ပဲ — <strong>LV size ဆိုတာ အမြဲတမ်း PE အတုံးအရေအတွက် × PE size</strong> ဖြစ်နေမယ်။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> <code>-L 110M</code> မှာ <code>M</code> က MiB ကို ဆိုလိုတယ် (LVM unit တွေက default အနေနဲ့ binary — 1K = 1024 bytes)။ Disk ထုတ်လုပ်သူတွေ သုံးတဲ့ decimal GB (1000 အခြေခံ) နဲ့ မတူလို့ 10G disk က LVM မှာ &lt;10.00g လို့ ပေါ်နေတာရဲ့ အကြောင်းရင်း တစ်စိတ်တစ်ပိုင်းလည်း ဒါပဲ။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-save"/></svg>5. LVM Snapshot — Copy-on-Write နဲ့ အချိန်တစ်ခု၏ အခြေအနေကို ဖမ်းထားမယ် <a class="ts" href="https://www.youtube.com/watch?v=TblQxeareTg&amp;t=3195s" target="_blank" rel="noopener">[video 0:53:15–1:11:15 ဝန်းကျင် ↗]</a></h2>
+<p>အရင် <code>man lvcreate</code> ရဲ့ EXAMPLES အပိုင်းကို ဖတ်ပြတယ် — snapshot example နှစ်ခု ပါတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal — man lvcreate EXAMPLES</span></div><pre><code># Create a copy-on-write snapshot of an LV.
+lvcreate --snapshot --size 100m --name mysnap vg00/mylv
+
+# Create a copy-on-write snapshot with a size sufficient for
+# overwriting 20% of the size of the original LV.
+lvcreate -s -l 20%ORIGIN -n mysnap vg00/mylv</code></pre></div>
+<p><strong>Snapshot</strong> ဆိုတာ LV တစ်ခုရဲ့ အချိန်တစ်ခု (point in time) က အခြေအနေကို ဖမ်းထားတဲ့ volume အသစ်တစ်ခုပဲ။ အဓိက အချက်က <strong>copy-on-write (COW)</strong> — snapshot ဆောက်လိုက်တဲ့အချိန်မှာ data အားလုံးကို ကူးမထားဘူး။ Origin LV ပေါ်က block တစ်ခုကို ပထမဆုံး ပြင်ရေးတော့မယ်ဆိုမှ အဟောင်း block ကို snapshot နေရာထဲ အရင် ကူးသိမ်းထားလိုက်တယ်။ ဒါကြောင့် snapshot size ဆိုတာ origin တစ်ခုလုံးစာ မလိုဘူး — snapshot ရှိနေစဉ်အတွင်း <strong>ပြောင်းလဲသွားမယ့် data ပမာဏ</strong> စာပဲ လိုတယ်။</p>
+<p>လက်တွေ့ စတယ် — <code>data-lv1</code> ကို <code>/data</code> မှာ mount လုပ်ပြီး အထဲမှာ <code>/etc</code> copy တစ်ခု တင်ထားတယ် (<code>/data/etc</code> ထဲမှာ config file တွေ အပြည့်နဲ့):</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo mount /dev/data-vg/data-lv1 /data
+lsblk
+# sdd
+# ├─data-vg-data--lv1  5G lvm /data
+# └─data-vg-data--lv2 10G lvm
+ls /data/etc/     # fstab, passwd, hosts ... config file တွေ</code></pre></div>
+<p>ပြီးတော့ snapshot ဆောက်တယ် — origin 5G အတွက် snapshot နေရာ 100M ပဲ ပေးတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo lvcreate -s -L 100M -n datasnap1 data-vg/data-lv1
+# Logical volume "datasnap1" created.
+sudo lvs
+# LV        VG        Attr       LSize   Pool Origin   Data%
+# data-lv1  data-vg   owi-aos---  5.00g
+# data-lv2  data-vg   -wi-a----- 10.00g
+# datasnap1 data-vg   swi-a-s--- 100.00m        data-lv1 0.00
+# ubuntu-lv ubuntu-vg -wi-ao---- &lt;19.00g</code></pre></div>
+<ul>
+  <li><code>-s</code> က snapshot ဆိုတာ ပြောတာ၊ <code>-L 100M</code> က COW နေရာ အရွယ်၊ <code>-n datasnap1</code> က snapshot နာမည်၊ နောက်ဆုံးက origin LV လမ်းကြောင်း <code>data-vg/data-lv1</code>။</li>
+  <li><code>lvs</code> မှာ <code>datasnap1</code> ရဲ့ <code>Origin</code> column က <code>data-lv1</code> လို့ ပြပြီး <code>Data%</code> က 0.00 — COW နေရာ ဘာမှ မသုံးရသေးဘူး။ Attr အစစာလုံး <code>s</code> က snapshot၊ origin ဘက်မှာ <code>o</code> ပေါ်လာတယ်။</li>
+</ul>
+<p>Snapshot ကို mount လုပ်ကြည့်တော့ ပြဿနာ တက်တယ်။ <code>/data2</code> မှာ mount လုပ်ဖို့ ကြိုးစားတာ မရဘဲ <code>tail /var/log/syslog</code> နဲ့ စစ်တော့ kernel message တွေ့တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal — XFS duplicate UUID</span></div><pre><code>tail /var/log/syslog
+# kernel: XFS (dm-5): Filesystem has duplicate UUID a0ea58f4-... - can't mount</code></pre></div>
+<p>အကြောင်းရင်းက ရှင်းတယ် — snapshot က origin ရဲ့ ပုံတူ (point-in-time image) ဖြစ်လို့ အထဲက XFS filesystem ရဲ့ <strong>UUID က origin နဲ့ အတိအကျ တူနေတယ်</strong>။ XFS က UUID တူတဲ့ filesystem နှစ်ခုကို တစ်ပြိုင်နက် mount လုပ်ခွင့် မပေးဘူး။ TLDP LVM HOWTO စာမျက်နှာမှာလည်း ဒီအကြောင်း ရေးထားတာကို ဖွင့်ပြတယ် — XFS ဆိုရင် <code>nouuid</code> option ထည့်ရမယ်တဲ့။</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo mount -o nouuid,ro /dev/data-vg/datasnap1 /data2/
+ls /data2/etc/    # snapshot ယူထားချိန်က /etc အတိုင်း အပြည့်အစုံ ရှိနေတယ်</code></pre></div>
+<ul>
+  <li><code>nouuid</code> — XFS ကို UUID ထပ်နေတာ လျစ်လျူရှုခိုင်းတာ။</li>
+  <li><code>ro</code> — read-only mount။ Snapshot ကို ကြည့်ဖို့/backup ယူဖို့ပဲ သုံးမှာမို့ မတော်တဆ ပြင်မိတာ ကာကွယ်တယ်။ (LVM1 snapshot က read-only သက်သက်ပဲ ရခဲ့ပြီး LVM2 က read/write snapshot default ဖြစ်တယ်လို့ TLDP စာမျက်နှာမှာ ရေးထားတယ် — ဒါပေမယ့် ကြည့်ရုံဆိုရင် <code>ro</code> နဲ့ mount တာ ပိုလုံခြုံတယ်။)</li>
+</ul>
+<p>အခု စမ်းသပ်ချက်ရဲ့ အဓိက အပိုင်း — origin ဘက်မှာ file တွေ ဖျက်ပစ်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal — origin မှာ ဖျက်မယ် (VM lab သက်သက်)</span></div><pre><code>cd /data/etc
+find . -type d -exec rm -rf {} \;
+ls
+# directory တွေ ပျောက်သွားပြီး file တွေပဲ ကျန်တယ်
+sudo lvs
+# datasnap1 data-vg swi-a-s--- 100.00m  data-lv1 2.13
+ls /data2/etc/
+# snapshot ဘက်မှာတော့ directory တွေ အပြည့်အစုံ ရှိနေဆဲ</code></pre></div>
+<p><code>Data%</code> က 0.00 ကနေ 0.12၊ ပြီးတော့ 2.13 အထိ တက်သွားတယ် — ဖျက်လိုက်တဲ့ directory တွေရဲ့ အဟောင်း block တွေကို COW နေရာထဲ ကူးသိမ်းနေရလို့ပဲ။ ဒါပေမယ့် 100M ရဲ့ 2.13% ပဲ သုံးရသေးတယ်။ Snapshot ဘက် <code>/data2/etc/</code> မှာတော့ ဘာမှ မပျောက်ဘူး — snapshot ယူထားချိန်က အခြေအနေအတိုင်း ရှိနေတယ်။ ဒါက copy-on-write ရဲ့ အနှစ်သာရပဲ။</p>
+<div class="note"><strong>သတိ — Snapshot က backup မဟုတ်ဘူး:</strong> Snapshot က origin နဲ့ တူညီတဲ့ VG/disk ပေါ်မှာပဲ ရှိနေတယ်။ Disk ပျက်ရင် origin ရော snapshot ရော အတူ ပျောက်မယ်။ နောက်ပြီး COW နေရာ ပြည့်သွားရင် (<code>Data%</code> 100% ရောက်ရင်) snapshot က <strong>အလိုအလျောက် ပျက်ပြီး သုံးလို့ မရတော့ဘူး</strong> (TLDP စာမျက်နှာမှာ အနီရောင်နဲ့ သတိပေးထားတယ်)။ ဒါကြောင့် snapshot size ကို ပြောင်းလဲမှုပမာဏ ခန့်မှန်းပြီး လုံလောက်အောင် ပေးရတယ်၊ <code>Data%</code> ကို စောင့်ကြည့်ရတယ်။ Snapshot ရဲ့ တကယ့် အသုံးဝင်ပုံက — backup မယူခင် အခြေအနေကို ခဏ ဖမ်းထားပြီး တည်ငြိမ်တဲ့ image ကနေ backup ကူးတာ၊ ဒါမှမဟုတ် အန္တရာယ်ရှိတဲ့ ပြောင်းလဲမှု မလုပ်ခင် ပြန်လှည့်ဖို့ အမှတ်တစ်ခု ထားတာမျိုးပဲ။ Backup ကိုယ်တိုင်ကတော့ တခြားနေရာကို ကူးထားမှ ဖြစ်တယ်။</div>
+<div class="note"><strong>သတိ:</strong> အပေါ်က <code>find . -type d -exec rm -rf {} \;</code> က video ထဲက VM lab မှာ တမင် ဖျက်ပြတဲ့ command ပဲ။ ကိုယ့်စက်ရဲ့ တကယ့် <code>/etc</code> ထဲမှာ လုံးဝ မစမ်းပါနဲ့ — system ပျက်သွားမယ်။ Lab မှာတော့ ကိုယ်တိုင် ဆောက်ထားတဲ့ test file တွေနဲ့ပဲ စမ်းပါ။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-refresh"/></svg>6. Snapshot Merge — Origin ကို အရင်အခြေအနေဆီ ပြန်လှည့်မယ် <a class="ts" href="https://www.youtube.com/watch?v=TblQxeareTg&amp;t=4140s" target="_blank" rel="noopener">[video 1:09:00–1:29:15 ဝန်းကျင် ↗]</a></h2>
+<p>Origin မှာ directory တွေ ဖျက်မိသွားပြီ။ Snapshot ကနေ ပြန်ယူဖို့ နည်းလမ်းနှစ်ခု ရှိတယ် — snapshot ကို mount လုပ်ပြီး file တွေ လက်နဲ့ ပြန်ကူးတာ (အပိုင်း 5 မှာ <code>/data2</code> mount ထားပြီးသား)၊ ဒါမှမဟုတ် snapshot တစ်ခုလုံးကို origin ထဲ <strong>merge</strong> လုပ်ပြီး origin ကို snapshot ယူထားချိန် အခြေအနေဆီ တစ်ခုလုံး ပြန်လှည့် (revert) လိုက်တာ။ Video ထဲမှာ Red Hat docs ရဲ့ "Merging snapshot to its original volume" အပိုင်းကို ဖွင့်ဖတ်ပြီး merge နည်းကို လုပ်ပြတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo lvs
+# datasnap1 data-vg swi-a-s--- 100.00m  data-lv1 2.34
+sudo lvconvert --merge data-vg/datasnap1
+# Delaying merge since origin is open.
+# Merging of snapshot data-vg/datasnap1 will occur on next activation of data-vg/data-lv1.</code></pre></div>
+<p>Origin <code>data-lv1</code> က <code>/data</code> မှာ mount ဖြစ်နေပြီး open ဖြစ်နေလို့ merge က ချက်ချင်း မစဘူး — <strong>next activation</strong> အထိ စောင့်နေမယ်လို့ ပြောတယ်။ Red Hat docs မှာလည်း ဒီအတိုင်းပဲ ရေးထားတယ် — origin နဲ့ snapshot နှစ်ခုလုံး open မဖြစ်မှ merge ချက်ချင်း စတယ်၊ root filesystem လို ပိတ်လို့ မရတဲ့ origin ဆိုရင် နောက် activation (ဥပမာ reboot) အထိ ရွှေ့ထားတယ်။</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo umount /data
+sudo lvs
+# data-lv1  data-vg Ovi-a-s--- 5.00g
+# data-lv2  data-vg -wi-a----- 10.00g
+# ubuntu-lv ubuntu-vg -wi-ao---- &lt;19.00g
+# (datasnap1 မရှိတော့ဘူး — merge ပြီးသွားပြီ)
+
+sudo mount /dev/data-vg/data-lv1 /data
+ls /data/etc/
+# directory တွေ ပြန်ရောက်လာပြီ — ဖျက်မိတာတွေ ပြန်ရသွားပြီ</code></pre></div>
+<p><code>umount</code> လုပ်လိုက်တာနဲ့ origin ပိတ်သွားပြီး စောင့်နေတဲ့ merge က စလုပ်တယ်။ <code>lvs</code> မှာ snapshot ပျောက်သွားပြီး origin Attr က <code>Ovi-a-s---</code> ဖြစ်နေတာ တွေ့ရတယ်။ ပြန် mount လုပ်ပြီး <code>ls /data/etc/</code> ကြည့်တော့ ဖျက်ထားတဲ့ directory တွေ အကုန် ပြန်ရောက်နေပြီ — origin က snapshot ယူထားချိန် အခြေအနေဆီ ပြန်ရောက်သွားတာပေါ့။</p>
+<div class="note"><strong>သတိ — Merge က ပြန်ပြင်လို့ မရတဲ့ revert ပဲ:</strong> Merge လုပ်လိုက်ရင် snapshot ယူပြီးနောက် origin မှာ လုပ်ခဲ့တဲ့ ပြောင်းလဲမှုအားလုံး ပျောက်သွားမယ်၊ snapshot ကိုယ်တိုင်လည်း merge ပြီးတာနဲ့ ပျောက်သွားတယ် (ဒုတိယအကြိမ် ပြန်လှည့်ဖို့ မရှိတော့ဘူး)။ Merge မလုပ်ခင် — snapshot နောက်ပိုင်း ပြောင်းလဲမှုထဲမှာ သိမ်းထားချင်တာ ရှိမရှိ အရင် စစ်ပါ။ လိုအပ်ရင် အဲဒီ file တွေကို တခြားနေရာ အရင် ကူးထုတ်ထားပါ။ နောက်ပြီး merge စောင့်နေတဲ့ အခြေအနေ (delayed merge) မှာ reboot လုပ်မိရင်လည်း activation မှာ merge က အလိုအလျောက် စသွားမှာကို သတိရပါ။</div>
+<p>နောက်ဆုံး LV activation ကို လက်တွေ့ ပြတယ် — <code>lvchange</code> နဲ့ LV ကို deactivate/activate လုပ်တာပေါ့:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo umount /data
+sudo lvchange -a n data-vg/data-lv1
+sudo lvs
+# data-lv1 data-vg Owi---s--- 5.00g    &lt;-- 'a' မရှိတော့ဘူး = inactive
+
+sudo lvchange -a y data-vg/data-lv1
+sudo lvs
+# data-lv1 data-vg -wi-a----- 5.00g    &lt;-- active ပြန်ဖြစ်ပြီ
+
+sudo mount /dev/data-vg/data-lv1 /data
+ls /data/etc/    # အကုန် ပြန်ရှိနေတယ်</code></pre></div>
+<p><code>-a n</code> က deactivate — LV device ကို ပိတ်လိုက်တာ၊ mount လုပ်လို့ မရတော့ဘူး။ <code>-a y</code> က ပြန် activate လုပ်တာ။ Merge လို activation မှာ စတဲ့ အလုပ်တွေကို ကိုယ်တိုင် ထိန်းချုပ်ချင်တဲ့အခါ၊ ဒါမှမဟုတ် LV ကို ခဏ ပိတ်ထားချင်တဲ့အခါ သုံးတယ်။ Attr column မှာ <code>a</code> ပါမပါ ကြည့်ပြီး active ဖြစ်မဖြစ် သိနိုင်တယ်။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> Snapshot ကို သုံးပြီးရင် မလိုတော့ရင် ဖျက်ပစ်သင့်တယ် — <code>sudo umount /data2</code> ပြီးရင် <code>sudo lvremove data-vg/datasnap1</code> လိုမျိုးပေါ့ (TLDP စာမျက်နှာမှာလည်း backup ပြီးရင် snapshot ကို ဖယ်ပစ်ဖို့ ရေးထားတယ်)။ Snapshot ရှိနေသရွေ့ origin မှာ ရေးသမျှ block တိုင်းအတွက် COW copy အပို အလုပ် လုပ်နေရလို့ performance ထိတယ်၊ COW နေရာလည်း တဖြည်းဖြည်း ပြည့်လာနိုင်တယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-activity"/></svg>7. အပို — LVM Cache: dm-cache နဲ့ dm-writecache (Docs ဖတ်ရုံသာ) <a class="ts" href="https://www.youtube.com/watch?v=TblQxeareTg&amp;t=5355s" target="_blank" rel="noopener">[video 1:29:15–1:48:50 ဝန်းကျင် ↗]</a></h2>
+<p>နောက်ဆုံး အပိုင်းမှာ whiteboard မှာ block အကွက်တွေ ဆွဲပြီး cache အကြောင်း ရှင်းပြတယ်၊ ပြီးတော့ Red Hat docs ရဲ့ Chapter 12 "Enabling caching to improve logical volume performance" ကို ဖွင့်ဖတ်ပြတယ်။ <strong>ဒီအပိုင်းက လက်တွေ့ လုပ်ပြတာ မဟုတ်ဘူး — docs ဖတ်ပြီး concept ရှင်းပြတာပဲ</strong> ဆိုတာ မှတ်ထားပါ။</p>
+<p>အခြေခံ အတွေးက ဒီလိုပဲ — ကြီးပြီး နှေးတဲ့ disk (HDD) ပေါ်က LV ကို မြန်တဲ့ device (SSD) တစ်ခုနဲ့ cache လုပ်ပေးလိုက်ရင် အသုံးများတဲ့ data တွေက SSD ပေါ်ကနေ ရလာလို့ မြန်သွားတယ်။ Fast device ပေါ်မှာ special LV တစ်ခု ဆောက်ပြီး မူရင်း LV မှာ attach လုပ်ပေးရတယ်။ နည်းလမ်း နှစ်ခု ရှိတယ်:</p>
+<table>
+  <tr><th></th><th>dm-cache</th><th>dm-writecache</th></tr>
+  <tr><td>Cache လုပ်တာ</td><td>Read + write နှစ်မျိုးလုံး — အသုံးများတဲ့ data ကို fast volume ပေါ် တင်ထား</td><td>Write သက်သက် — write တွေကို fast volume မှာ အရင် လက်ခံပြီး နောက်ကွယ်မှာ slow disk ဆီ ရွှေ့ပေး</td></tr>
+  <tr><td>Fast device</td><td>SSD လိုမျိုး</td><td>SSD ဒါမှမဟုတ် persistent memory (PMEM)</td></tr>
+  <tr><td>ဖန်တီးတဲ့ LV type</td><td><code>cache</code></td><td><code>writecache</code></td></tr>
+</table>
+<p>Docs ထဲက command ပုံစံတွေက ဒီလိုပဲ (video ထဲမှာ ဖတ်ပြရုံသာ၊ run မပြခဲ့ပါ):</p>
+<div class="codeblock"><div class="head"><span>Red Hat docs — dm-cache (cachepool နည်း)</span></div><pre><code># fast device ပေါ်မှာ cachepool ဆောက်
+lvcreate --type cache-pool --size 5G --name fastpool vg /dev/sde
+
+# cachepool ကို မူရင်း LV မှာ attach လုပ်
+lvconvert --type cache --cachepool fastpool vg/main</code></pre></div>
+<div class="codeblock"><div class="head"><span>Red Hat docs — dm-writecache (cachevol နည်း)</span></div><pre><code># fast device ပေါ်မှာ deactivated cachevol ဆောက်
+lvcreate --activate n --size 5G --name fastvol vg /dev/sdf
+
+# cachevol ကို မူရင်း LV မှာ attach လုပ်
+lvconvert --type writecache --cachevol fastvol vg/main-lv</code></pre></div>
+<p>Cache ကို ပြန်ဖြုတ်ချင်ရင် (docs section 12.6):</p>
+<div class="codeblock"><div class="head"><span>Red Hat docs — caching ပိတ်ခြင်း</span></div><pre><code>lvchange --activate n vg/main-lv
+lvconvert --splitcache vg/main-lv
+lvs --all --options +devices vg    # attach မဖြစ်တော့တာ စစ်</code></pre></div>
+<div class="note"><strong>သတိ:</strong> Cache attach/detach က LV layout ကို ပြောင်းတဲ့ အလုပ်ဖြစ်လို့ production စက်မှာ တန်းမစမ်းပါနဲ့ — VM မှာ အရင် လေ့ကျင့်ပြီး backup ရှိမှ လုပ်ပါ။ အထူးသဖြင့် writecache က write တွေကို fast device မှာ ခဏ သိမ်းထားတာမို့ fast device ပျက်ရင် မရွှေ့ရသေးတဲ့ data ပျောက်နိုင်တယ် ဆိုတဲ့ အန္တရာယ်ကို နားလည်ပြီးမှ သုံးသင့်တယ်။ (ဒီ သတိပေးချက်က ထပ်ဖြည့်ရှင်းပြချက် ဖြစ်တယ်။)</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-flask"/></svg>Lab — PE တွက်ပြီး Snapshot ယူ၊ ဖျက်၊ Merge နဲ့ ပြန်လှည့်မယ်</h2>
+<div class="note"><strong>သတိ:</strong> ဒီ Lab ကို Ubuntu VM ထဲမှာပဲ လုပ်ပါ။ စမလုပ်ခင် VM snapshot ယူထားပါ။ Day 19 မှာ ဆောက်ခဲ့တဲ့ <code>data-vg</code> / <code>data-lv1</code> လို test VG/LV ရှိမှ ဆက်လုပ်ပါ — မရှိရင် blank virtual disk တွေနဲ့ အရင် ဆောက်ပါ။ System VG (<code>ubuntu-vg</code>) နဲ့ root LV ကို လုံးဝ မထိပါနဲ့။ <code>lvremove</code> နဲ့ merge က data ဖျက်တဲ့ အလုပ်တွေမို့ LV နာမည်ကို အဆင့်တိုင်းမှာ ပြန်စစ်ပါ။</div>
+<ol>
+  <li><strong>PE အခြေအနေ စစ်ပါ</strong> — <code>sudo pvs; sudo vgs; sudo lvs</code> နဲ့ <code>sudo vgdisplay data-vg</code> ပြေးပါ။ <em>မျှော်လင့်ရလဒ်:</em> <code>PE Size 4.00 MiB</code> နဲ့ Total/Alloc/Free PE ဂဏန်းတွေ မြင်ရမယ်။ <em>ဘာဖြစ်သွားလဲ:</em> Total PE × 4 MiB = VG Size ဖြစ်မဖြစ် ကိုယ်တိုင် တွက်စစ်ကြည့်ပါ။</li>
+  <li><strong>Extent နဲ့ LV ဆောက်ကြည့်ပါ</strong> — <code>sudo lvcreate -n test-lv data-vg -l 800</code> ပြီးရင် <code>sudo lvs</code>။ <em>မျှော်လင့်ရလဒ်:</em> <code>test-lv</code> က 3.12g ပေါ်လာမယ် (800 × 4 MiB = 3200 MiB)။ ပြီးရင် <code>sudo lvremove data-vg/test-lv</code> နဲ့ ပြန်ဖျက်ပါ (နာမည် သေချာ စစ်ပြီးမှ <code>y</code> နှိပ်ပါ)။</li>
+  <li><strong>Rounding နဲ့ % ကို test mode နဲ့ စမ်းပါ</strong> — <code>sudo lvcreate -n test-lv data-vg -L 110M -t</code>၊ <code>-L 108M -t</code>၊ <code>-l 50%VG -t</code>၊ <code>-l 100%FREE -t</code> တို့ကို တစ်ခုချင်း ပြေးပါ။ <em>မျှော်လင့်ရလဒ်:</em> 110M က 112 MiB အထိ rounding up message ပေါ်မယ်၊ 108M က မပေါ်ဘူး၊ %VG က free space ထက် ကြီးရင် reducing message ပေါ်မယ်။ <em>ဘာဖြစ်သွားလဲ:</em> <code>-t</code> မို့ တကယ် ဘာမှ မဆောက်ဘူး — <code>sudo lvs</code> မှာ test-lv မရှိတာ အတည်ပြုပါ။</li>
+  <li><strong>Test data တင်ပါ</strong> — <code>sudo mount /dev/data-vg/data-lv1 /data</code> (mount point မရှိရင် <code>sudo mkdir -p /data /data2</code> အရင် လုပ်ပါ)၊ ပြီးရင် <code>sudo mkdir -p /data/labtest</code> နဲ့ အထဲမှာ file အနည်းငယ် ဆောက်ပါ။ ဥပမာ <code>echo hello | sudo tee /data/labtest/file1.txt</code>။</li>
+  <li><strong>Snapshot ယူပါ</strong> — <code>sudo lvcreate -s -L 100M -n datasnap1 data-vg/data-lv1</code> ပြီးရင် <code>sudo lvs</code>။ <em>မျှော်လင့်ရလဒ်:</em> <code>datasnap1</code> 100.00m၊ Origin က <code>data-lv1</code>၊ <code>Data%</code> 0.00 ဝန်းကျင်။</li>
+  <li><strong>Snapshot ကို mount လုပ်ပါ</strong> — Filesystem က XFS ဆိုရင် <code>sudo mount -o nouuid,ro /dev/data-vg/datasnap1 /data2/</code>၊ ext4 ဆိုရင် <code>sudo mount -o ro /dev/data-vg/datasnap1 /data2/</code>။ <code>ls /data2/labtest/</code> မှာ file ရှိနေတာ စစ်ပါ။ <em>ဘာဖြစ်သွားလဲ:</em> XFS မှာ nouuid မပါဘဲ mount လုပ်ရင် duplicate UUID error ရတာ ကိုယ်တိုင် စမ်းကြည့်လို့လည်း ရတယ် — <code>tail /var/log/syslog</code> မှာ kernel message မြင်ရမယ်။</li>
+  <li><strong>Origin မှာ ဖျက်ပါ</strong> — <code>sudo rm -rf /data/labtest</code> (ကိုယ်တိုင် ဆောက်ထားတဲ့ test folder ကိုပဲ ဖျက်ပါ)။ <code>ls /data/</code> မှာ ပျောက်သွားပြီး <code>ls /data2/labtest/</code> မှာတော့ ရှိနေဆဲ ဖြစ်ရမယ်။ <code>sudo lvs</code> မှာ <code>Data%</code> တက်လာတာ ကြည့်ပါ။</li>
+  <li><strong>Merge နဲ့ ပြန်လှည့်ပါ</strong> — <code>sudo umount /data2</code>၊ ပြီးရင် <code>sudo lvconvert --merge data-vg/datasnap1</code>။ Origin mount ဖြစ်နေသေးရင် "Delaying merge since origin is open" message ပေါ်မယ်။ <code>sudo umount /data</code> လုပ်လိုက်ရင် merge စမယ်။ <code>sudo lvs</code> မှာ snapshot ပျောက်သွားတာ စစ်ပြီး <code>sudo mount /dev/data-vg/data-lv1 /data</code>၊ <code>ls /data/labtest/</code>။ <em>မျှော်လင့်ရလဒ်:</em> ဖျက်ထားတဲ့ folder/file ပြန်ရောက်နေမယ်။ <em>ဘာဖြစ်သွားလဲ:</em> Origin က snapshot ယူထားချိန် အခြေအနေဆီ ပြန်ရောက်သွားပြီး snapshot ကိုယ်တိုင် ပျောက်သွားပြီ — ဒါကြောင့် merge က တစ်ကြိမ်ပဲ ရတဲ့ revert ဖြစ်တယ်။</li>
+  <li><strong>Activation စမ်းပါ (optional)</strong> — <code>sudo umount /data</code>၊ <code>sudo lvchange -a n data-vg/data-lv1</code>၊ <code>sudo lvs</code> မှာ Attr ထဲ <code>a</code> ပျောက်နေတာ ကြည့်ပါ။ ပြီးရင် <code>sudo lvchange -a y data-vg/data-lv1</code> နဲ့ ပြန် activate လုပ်ပါ။</li>
+</ol>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-check"/></svg>Check Questions — ပြန်စစ်မေးခွန်းများ</h2>
+<details><summary>1. PE ဆိုတာ ဘာလဲ? VG Size &lt;29.99 GiB၊ PE Size 4 MiB ဆိုရင် Total PE ဘယ်လောက် ရှိမလဲ? LV 16 MiB ဆိုရင် PE ဘယ်နှတုံး သုံးထားလဲ?</summary><p>PE (Physical Extent) ဆိုတာ VG ကို ခွဲထားတဲ့ ပုံသေအရွယ် အတုံးလေးတွေ ဖြစ်ပြီး default 4 MiB ဖြစ်တယ်။ LV ဆောက်တယ်ဆိုတာ PE အတုံးတွေ ပေးလိုက်တာပဲ။ 29.99 GiB ဝန်းကျင်ဆိုရင် Total PE က 7677 တုံး (7677 × 4 MiB = 30708 MiB ≈ 29.99 GiB)။ 16 MiB LV က PE 4 တုံး (4 × 4 MiB) သုံးထားတယ်။ 100 MiB ဆိုရင် PE 25 တုံးပေါ့။</p></details>
+<details><summary>2. <code>lvcreate -l 800</code>၊ <code>-l 50%VG</code>၊ <code>-l 100%FREE</code> တို့ ဘာကွာလဲ? <code>-t</code> က ဘာလုပ်ပေးလဲ?</summary><p><code>-l</code> က size ကို extent နဲ့ သတ်မှတ်တာ။ <code>-l 800</code> က PE 800 တုံး = 3200 MiB = 3.12 GiB LV ရတယ်။ <code>-l 50%VG</code> က VG စုစုပေါင်းရဲ့ 50% — free space ထက် ကြီးနေရင် free space အထိ လျှော့ချပေးတယ် (Reducing message ပေါ်တယ်)။ <code>-l 100%FREE</code> က လွတ်နေတဲ့ နေရာ အားလုံးကို ယူတယ်။ <code>-t</code> က test mode — metadata ကို တကယ် မပြင်ဘဲ ဘာဖြစ်မလဲ ကြိုကြည့်တာ၊ မသေချာတဲ့ command ကို အရင် စမ်းဖို့ သုံးရတယ်။</p></details>
+<details><summary>3. LVM1 မှာ PE 4 MiB နဲ့ LV အကြီးဆုံး ဘယ်လောက် ရလဲ? LVM2 နဲ့ ဘာကွာလဲ? PE size ကို နောက်မှ ပြောင်းလို့ ရလား?</summary><p>LVM1 မှာ LV တစ်ခုက extent 65534 တုံးထက် ပိုမရလို့ အကြီးဆုံး size က <code>65534 × extent size</code> ဖြစ်တယ် — 4 MiB ဆို 256 GB ဝန်းကျင်၊ extent ကို 16 GB အထိ ကြီးရင် 1 petabyte ဝန်းကျင် အထိ ရတယ်။ LVM2 မှာတော့ ဒီကန့်သတ်ချက် မရှိဘဲ kernel limit နဲ့ disk space ကပဲ ကန့်သတ်တယ်။ LVM1 ကနေ convert လုပ်ထားတဲ့ volume တွေကတော့ LVM1 ကန့်သတ်ချက်အောက်မှာ ဆက်ရှိတယ်။ PE size ကို <code>vgcreate -s</code> နဲ့ VG ဆောက်ချိန်မှာ သတ်မှတ်ရပြီး (power of 2 ဖြစ်ရမယ်) နောက်မှ ပြောင်းဖို့ ခက်တယ် — VG ပြန်ဆောက်ရသလောက် ဖြစ်နိုင်တယ်။ နောက်ပြီး LV size က PE အတုံးပြည့်အောင် rounding up လုပ်ခံရတယ် — 110M တောင်းရင် 112 MiB ရတယ်။</p></details>
+<details><summary>4. Snapshot size 100M ပဲ ပေးထားတာ origin 5G ကို ဘယ်လို ဖမ်းထားနိုင်တာလဲ? <code>Data%</code> 100% ရောက်ရင် ဘာဖြစ်မလဲ? Snapshot က backup လား?</summary><p>Copy-on-write ကြောင့်ပဲ — snapshot ဆောက်ချိန်မှာ data အားလုံး ကူးမထားဘဲ origin block တစ်ခုကို ပြင်ရေးတော့မှ အဟောင်း block ကို snapshot နေရာထဲ ကူးသိမ်းတယ်။ ဒါကြောင့် snapshot size က ပြောင်းလဲသွားမယ့် data ပမာဏစာပဲ လိုတယ်။ <code>lvs</code> ရဲ့ <code>Data%</code> က COW နေရာ ဘယ်လောက် ပြည့်နေလဲ ပြတယ် — 100% ရောက်ရင် snapshot ပျက်ပြီး သုံးလို့ မရတော့ဘူး။ Snapshot က backup မဟုတ်ဘူး — origin နဲ့ တူညီတဲ့ disk/VG ပေါ်မှာပဲ ရှိလို့ disk ပျက်ရင် နှစ်ခုလုံး ပျောက်မယ်။ Backup အတွက် တခြားနေရာကို ကူးထားရတယ်။</p></details>
+<details><summary>5. XFS snapshot ကို mount လုပ်တာ duplicate UUID error ရတယ် — ဘာလို့လဲ၊ ဘယ်လို ဖြေရှင်းမလဲ? Merge လုပ်တဲ့အခါ "Delaying merge since origin is open" ပေါ်ရင် ဘာဆက်လုပ်ရမလဲ?</summary><p>Snapshot က origin ရဲ့ point-in-time ပုံတူ ဖြစ်လို့ XFS filesystem UUID က origin နဲ့ တူနေတယ်၊ XFS က UUID တူတဲ့ filesystem နှစ်ခု တစ်ပြိုင်နက် mount လုပ်ခွင့် မပေးဘူး။ <code>sudo mount -o nouuid,ro /dev/data-vg/datasnap1 /data2/</code> လို့ nouuid option ထည့်ပြီး read-only mount လုပ်ရတယ်။ Merge ကတော့ <code>lvconvert --merge data-vg/datasnap1</code> နဲ့ လုပ်ပြီး origin open/mount ဖြစ်နေရင် next activation အထိ စောင့်တယ် — <code>umount</code> လုပ်ပြီး origin ပိတ်လိုက်ရင် (လိုအပ်ရင် <code>lvchange -a n</code> နဲ့ deactivate လုပ်ပြီး <code>-a y</code> ပြန် activate လုပ်ရင်) merge စတယ်။ Merge ပြီးရင် origin က snapshot အခြေအနေဆီ ပြန်ရောက်ပြီး snapshot ပျောက်သွားတယ် — snapshot နောက်ပိုင်း ပြောင်းလဲမှုတွေ အကုန် ပျောက်မှာမို့ merge မလုပ်ခင် သေချာ စစ်ရတယ်။</p></details>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-link"/></svg>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>မူရင်း video</h3>
+<ul class="refs">
+  <li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">Linux Bootcamp playlist — Know Your Linux</a> — မူရင်း series တစ်ခုလုံး<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW</span></li>
+  <li><a href="https://www.youtube.com/watch?v=TblQxeareTg" target="_blank" rel="noopener">Linux Bootcamp [Day 20] — LVM Physical Extents (PE) / LVM1 vs LVM2 / LVM Snapshot</a> — ဒီနေ့ chapter ရဲ့ မူရင်း video (1:48:50)<br><span class="ref-url">youtube.com/watch?v=TblQxeareTg</span></li>
+</ul>
+<h3>Man pages (Ubuntu)</h3>
+<ul class="refs">
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man8/lvcreate.8.html" target="_blank" rel="noopener">lvcreate(8)</a> — LV ဆောက်ခြင်း၊ <code>-l</code> extents/%VG/%FREE/%ORIGIN၊ snapshot <code>-s</code> example များ<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man8/lvcreate.8.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man8/lvconvert.8.html" target="_blank" rel="noopener">lvconvert(8)</a> — snapshot merge (<code>--merge</code>)၊ cache attach/detach (<code>--type cache/writecache</code>, <code>--splitcache</code>)<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man8/lvconvert.8.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man8/vgcreate.8.html" target="_blank" rel="noopener">vgcreate(8)</a> — VG ဆောက်ခြင်း၊ <code>-s|--physicalextentsize</code> PE size သတ်မှတ်ပုံ<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man8/vgcreate.8.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man8/vgdisplay.8.html" target="_blank" rel="noopener">vgdisplay(8)</a> — PE Size, Total/Alloc/Free PE အပါအဝင် VG အသေးစိတ် report<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man8/vgdisplay.8.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man8/lvchange.8.html" target="_blank" rel="noopener">lvchange(8)</a> — LV activate/deactivate (<code>-a y/n</code>)<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man8/lvchange.8.html</span></li>
+</ul>
+<h3>Official documentation</h3>
+<ul class="refs">
+  <li><a href="https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/8/html/configuring_and_managing_logical_volumes/advanced-logical-volume-management_configuring-and-managing-logical-volumes" target="_blank" rel="noopener">Red Hat — Advanced logical volume management (snapshot merge)</a> — snapshot ကို origin ထဲ merge လုပ်ပြီး revert လုပ်ပုံ၊ activation စောင့်ရတဲ့ အခြေအနေများ<br><span class="ref-url">docs.redhat.com/en/documentation/red_hat_enterprise_linux/8/html/configuring_and_managing_logical_volumes</span></li>
+  <li><a href="https://www.suse.com/support/kb/doc/?id=000016146" target="_blank" rel="noopener">SUSE Support KB 000016146 — What is the maximum size of an LVM volume</a> — LVM1 ရဲ့ <code>65534 × extent size</code> ကန့်သတ်ချက်နဲ့ LVM2 ကွာခြားချက် (video ထဲမှာ ဖွင့်ဖတ်ပြခဲ့တဲ့ စာမျက်နှာ)<br><span class="ref-url">suse.com/support/kb/doc/?id=000016146</span></li>
+  <li><a href="https://tldp.org/HOWTO/LVM-HOWTO/snapshots_backup.html" target="_blank" rel="noopener">TLDP LVM HOWTO — Taking a backup using snapshots</a> — snapshot ဖန်တီး/mount/backup/ဖယ်ရှားပုံ၊ XFS <code>nouuid</code>၊ full snapshot ပျက်တတ်ပုံ (video ထဲမှာ ဖွင့်ဖတ်ပြခဲ့တဲ့ စာမျက်နှာ)<br><span class="ref-url">tldp.org/HOWTO/LVM-HOWTO/snapshots_backup.html</span></li>
+  <li><a href="https://documentation.ubuntu.com/server/explanation/storage/" target="_blank" rel="noopener">Ubuntu Server — Storage</a> — Ubuntu server storage ရှင်းလင်းချက် (LVM အပါအဝင်)<br><span class="ref-url">documentation.ubuntu.com/server/explanation/storage</span></li>
+</ul>
+
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card prev" href="day-19.html"><span class="pn-k">← အရင် Chapter</span><span class="pn-t">Day 19 — LVM — PV / VG / LV</span></a><span class="pn-card empty"></span></nav>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit &amp; Source</span></h3>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration)</span></div>
+    <div class="credit-row"><span class="k">ဒီ Chapter</span><span class="v"><strong>“Linux Bootcamp [Day 20]”</strong> video ကို အခြေခံထားတဲ့ မြန်မာ study notes · Diagram တွေက ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=TblQxeareTg" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 20 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/TblQxeareTg/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">1:48:50</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 20]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <p class="thanks">မူရင်း creator ကို ကျေးဇူးအထူးတင်ပါတယ် — အပြည့်အစုံကိုတော့ မူရင်း video မှာ သွားနားထောင်ပါ။</p>
+</section>
+<p><a href="./">← Roadmap သို့ ပြန်သွားမယ်</a></p>
+</main>
+</div>
+<footer>Linux Bootcamp မြန်မာ Notes — Know Your Linux channel ရဲ့ Linux Bootcamp series ကို အခြေခံထားတဲ့ study notes။ မူရင်း creator: Naing Ye Min ကို ကျေးဇူးတင်ပါတယ်။</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+</script>
+</body>
+</html>

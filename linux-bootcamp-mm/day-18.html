@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 18 — Partitioning, Persistent Mounting နဲ့ Linux SWAP | Linux Bootcamp မြန်မာ Notes</title>
+<meta name="description" content="Linux Bootcamp Day 18 မြန်မာ notes — Partitioning, Manual Mounting, Persistent Mounting (/etc/fstab, UUID, mount -a, noexec/nosuid/nodev/user), mkfs.xfs, fdisk swap partition (type 82), mkswap, swapon/swapoff, swap priority (pri=), dd နဲ့ swap file ဖန်တီးခြင်း။">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>
+    <span class="brand-text"><span class="brand-name">Linux Bootcamp</span><span class="brand-sub"><b>မြန်မာ</b> Notes · Ubuntu Server</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <h4>စတင်ရန်</h4>
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-1.html">Day 1 — Linux အခြေခံနဲ့ History <span class="badge done">Ready</span></a>
+  <a href="day-2.html">Day 2 — Install နဲ့ FHS <span class="badge done">Ready</span></a>
+  <a href="day-3.html">Day 3 — SSH နဲ့ Key Authentication <span class="badge done">Ready</span></a>
+  <a href="day-4.html">Day 4 — SSH Agent, Tunnel နဲ့ Shell <span class="badge done">Ready</span></a>
+  <a href="day-5.html">Day 5 — Redirection နဲ့ Filters <span class="badge done">Ready</span></a>
+  <a href="day-6.html">Day 6 — VIM မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-7.html">Day 7 — VIM နဲ့ File Permissions <span class="badge done">Ready</span></a>
+  <a href="day-8.html">Day 8 — Special Permissions နဲ့ umask <span class="badge done">Ready</span></a>
+  <a href="day-9.html">Day 9 — Users နဲ့ Groups <span class="badge done">Ready</span></a>
+  <a href="day-10.html">Day 10 — su, sudo နဲ့ Shared Folder <span class="badge done">Ready</span></a>
+  <a href="day-11.html">Day 11 — Permissions Lab နဲ့ ACL <span class="badge done">Ready</span></a>
+  <a href="day-12.html">Day 12 — Netplan နဲ့ DNS <span class="badge done">Ready</span></a>
+  <a href="day-13.html">Day 13 — Package Management (apt) <span class="badge done">Ready</span></a>
+  <a href="day-14.html">Day 14 — Compile from Source <span class="badge done">Ready</span></a>
+  <a href="day-15.html">Day 15 — Firewall (iptables) <span class="badge done">Ready</span></a>
+  <a href="day-16.html">Day 16 — Port Forwarding နဲ့ NFTables <span class="badge done">Ready</span></a>
+  <a href="day-17.html">Day 17 — Storage Management <span class="badge done">Ready</span></a>
+  <a href="day-18.html" class="active">Day 18 — Mount, fstab နဲ့ SWAP <span class="badge done">Ready</span></a>
+  <h4>နောက်နေ့များ</h4>
+  <a href="./#roadmap">Day 19–24 <span class="badge">Soon</span></a>
+</nav>
+<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol><symbol id="i-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol><symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol><symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></symbol><symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol><symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol><symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="9" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/><rect x="9" y="2" width="6" height="6" rx="1"/></symbol><symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/></symbol><symbol id="i-package" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol><symbol id="i-harddrive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/></symbol><symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol><symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></symbol><symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol><symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol><symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol><symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M9 2v2M9 20v2M2 15h2M2 9h2M20 15h2M20 9h2"/></symbol><symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol><symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol><symbol id="i-container" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7"/><path d="M2 7h20"/><path d="M7 7v12M12 7v12M17 7v12"/></symbol><symbol id="i-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol><symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol><symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></symbol><symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol></defs></svg>
+<p class="eyebrow">Day 18 · Ubuntu Server Administration</p>
+<h1>Partitioning, Persistent Mounting နဲ့ Linux SWAP</h1>
+<p class="lead">Manual mount က reboot မှာ ပျောက်သွားတာကို /etc/fstab နဲ့ persistent ဖြစ်အောင် လုပ်ပုံ၊ noexec/nosuid/nodev mount option တွေရဲ့ လုံခြုံရေး အဓိပ္ပာယ်၊ ပြီးတော့ swap partition နဲ့ swap file နှစ်မျိုးလုံးကို mkswap/swapon နဲ့ ဖွင့်၊ priority သတ်မှတ်ပြီး fstab မှာ မှတ်ပုံတင်ပုံကို လက်တွေ့ လိုက်လုပ်မယ်။</p>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit — မူရင်း creator ကို ကျေးဇူးတင်ပါတယ်</span></h3>
+  <p>ဒီ page က အောက်ပါ မူရင်း video series ကို အခြေခံပြီး ကိုယ်ပိုင်စကားလုံးနဲ့ ပြန်ရေးထားတဲ့ <strong>မြန်မာ study notes</strong> ဖြစ်ပါတယ်။ Transcript ကို အတိအကျ ကူးထားတာ မဟုတ်ပါ၊ diagram တွေကလည်း ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ။</p>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration) ထဲက <strong>“Linux Bootcamp [Day 18]”</strong> video</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=E7Ivhu5k7AE" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 18 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/E7Ivhu5k7AE/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:02:25</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 18]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <a class="playlist-row" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">
+    <span class="pl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h11M3 10h11M3 15h7"/><path d="m16 13 5 3-5 3z"/></svg></span>
+    <span><span class="pl-t">Linux Bootcamp — Playlist အပြည့်အစုံ</span><br><span class="pl-s">Ubuntu Server Administration · Day 1–24 · Know Your Linux</span></span>
+    <span class="pl-go">ကြည့်မယ် ↗</span>
+  </a>
+  <p class="thanks">ဒီလို အခမဲ့ သင်ကြားပေးတဲ့ မူရင်း creator ကို အထူးကျေးဇူးတင်ပါတယ်။ အပြည့်အစုံ နားထောင်ချင်ရင် မူရင်း video ကို သွားကြည့်ပါ။</p>
+</section>
+
+<div class="card">
+  <strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong>
+  <ul>
+    <li>Manual <code>mount</code> က ဘာလို့ reboot မှာ ပျောက်သွားလဲ၊ <code>/etc/fstab</code> နဲ့ persistent mounting ဘယ်လို လုပ်လဲ</li>
+    <li><code>fstab</code> တစ်ကြောင်းရဲ့ field ၆ ခု — file system, mount point, type, options, dump, pass — တစ်ခုချင်း အဓိပ္ပာယ်</li>
+    <li>Device နာမည် (<code>/dev/sdb1</code>) အစား UUID (<code>/dev/disk/by-uuid/…</code> / <code>UUID=…</code>) သုံးသင့်တဲ့ အကြောင်း၊ <code>lsblk -fs</code> နဲ့ UUID ရှာပုံ</li>
+    <li>Mount option တွေ — <code>defaults</code> ထဲမှာ ဘာပါလဲ၊ <code>noexec</code> / <code>nosuid</code> / <code>nodev</code> / <code>user</code> က ဘာကို တားပြီး ဘာကြောင့် လုံခြုံရေးအတွက် သုံးလဲ</li>
+    <li><code>mount -oremount,…</code> နဲ့ mount ဖြစ်နေဆဲ filesystem ရဲ့ option ကို umount မလုပ်ဘဲ ပြောင်းပုံ</li>
+    <li><code>fdisk</code> နဲ့ swap partition အသစ် ခွဲ၊ type ကို <code>82 Linux swap</code> ပြောင်းပုံ</li>
+    <li>Swap partition နဲ့ swap file — <code>mkswap</code>, <code>swapon</code>/<code>swapoff</code>, <code>swapon -s</code>, <code>free -m</code>, priority (<code>-p</code>, <code>pri=</code>) နဲ့ fstab မှာ persistent လုပ်ပုံ</li>
+  </ul>
+</div>
+
+<div class="note"><strong>သတိ — ဒီနေ့ အပိုင်းတွေက အန္တရာယ် ရှိတယ်:</strong> Partition ခွဲတာ၊ <code>mkfs</code>/<code>mkswap</code> ရိုက်တာက ရွေးထားတဲ့ partition/file ထဲက data ကို ဖျက်ပစ်တယ်။ <code>/etc/fstab</code> မှာ စာလုံးတစ်လုံး မှားရင် boot မတက်တာ / emergency mode ကျတာ ဖြစ်နိုင်တယ်။ ဒါကြောင့် <strong>VM ထဲမှာပဲ၊ snapshot ယူပြီးမှ</strong> လေ့ကျင့်ပါ၊ disk နာမည်ကို <code>lsblk</code> နဲ့ အရင် သေချာ စစ်ပါ။ Video ထဲမှာလည်း disk ကို သုံးနေဆဲ (mounted) ဖြစ်နေလို့ fdisk က “repartitioning is probably a bad idea” လို့ သတိပေးတာ မြင်ရမယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-harddrive"/></svg>1. Manual Mount ကနေ /etc/fstab — Persistent Mounting အစ <a class="ts" href="https://www.youtube.com/watch?v=E7Ivhu5k7AE&amp;t=0s" target="_blank" rel="noopener">[video 0:00:00–0:17:15 ဝန်းကျင် ↗]</a></h2>
+<p>Video က Day 17 မှာ ခွဲခဲ့တဲ့ partition ကို ပြန် mount လုပ်ပြရင်း စတယ်။ <code>/data</code> ဆိုတဲ့ folder (mount point) ပေါ်ကို <code>/dev/sdb1</code> partition ကို တပ်လိုက်ရင် အထဲက file တွေ ပေါ်လာတယ်၊ <code>umount</code> လုပ်လိုက်ရင် folder က အလွတ် ပြန်ဖြစ်သွားတယ် — file တွေ ပျောက်တာ မဟုတ်ဘူး၊ partition ပေါ်မှာ ရှိနေဆဲပဲ။</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>ls /
+sudo mount /dev/sdb1 /data/
+ls -l /data/        # file1.txt … file10.txt, lost+found ပေါ်လာမယ်
+sudo umount /data
+ls -l /data/        # total 0 — အလွတ် ပြန်ဖြစ်သွားမယ်
+sudo mount /dev/sdb1 /data/</code></pre></div>
+<p>ဒါပေမယ့် ဒီ <strong>manual mount</strong> က လက်ရှိ boot အတွက်ပဲ အသက်ဝင်တယ်။ Reboot ချလိုက်ရင် mount ပျောက်သွားပြီး လက်နဲ့ ပြန် mount ရမယ်။ Server မှာ ဒါက မဖြစ်သင့်ဘူး — boot တက်တိုင်း အလိုအလျောက် mount ဖြစ်နေဖို့ လိုတယ်။ အဲဒီအတွက် <code>/etc/fstab</code> (file system table) ထဲမှာ မှတ်ပုံတင်ထားရတယ်။ Video မှာ <code>cat /etc/fstab</code> နဲ့ <code>man fstab</code> ကို အသေးစိတ် ဖတ်ပြတယ်။</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>cat /etc/fstab
+man fstab</code></pre></div>
+<p>Ubuntu ရဲ့ မူလ fstab ထဲမှာ comment တွေနဲ့ ရှင်းထားပြီးသား ဖြစ်တယ် — အထူးသဖြင့် “Use 'blkid' to print the universally unique identifier for a device; this may be used with UUID= as a more robust way to name devices that works even if disks are added and removed” ဆိုတဲ့ အချက်ပဲ။ အောက်မှာ entry ၃ ကြောင်း ရှိတယ် — root (<code>/</code>)၊ <code>/boot</code> နဲ့ swap file (<code>/swap.img</code>)။</p>
+<div class="codeblock"><div class="head"><span>/etc/fstab (နမူနာ ပုံစံ)</span></div><pre><code># &lt;file system&gt; &lt;mount point&gt; &lt;type&gt; &lt;options&gt; &lt;dump&gt; &lt;pass&gt;
+/dev/disk/by-id/dm-uuid-LVM-…  /      ext4  defaults  0  1
+/dev/disk/by-uuid/8ae35a25-…   /boot  ext4  defaults  0  1
+/swap.img                      none   swap  sw        0  0</code></pre></div>
+<p>Field ၆ ခုကို တစ်ခုချင်း ကြည့်ရအောင် (<code>man fstab</code> ထဲက အတိုင်း):</p>
+<table>
+  <tr><th>Field</th><th>အဓိပ္ပာယ်</th><th>နမူနာ</th></tr>
+  <tr><td>1. file system (fs_spec)</td><td>ဘာ device/filesystem ကို mount လုပ်မှာလဲ။ Device နာမည်၊ <code>UUID=…</code>၊ <code>LABEL=…</code>၊ <code>/dev/disk/by-uuid/…</code> လမ်းကြောင်း တစ်ခုခု ဖြစ်နိုင်တယ်</td><td><code>/dev/disk/by-uuid/83ba0f4d-…</code></td></tr>
+  <tr><td>2. mount point (fs_file)</td><td>ဘယ် folder နေရာမှာ တပ်မှာလဲ။ Swap အတွက်ဆို <code>none</code> လို့ ရေးရတယ်</td><td><code>/data</code>, <code>/tmp</code>, <code>none</code></td></tr>
+  <tr><td>3. type (fs_vfstype)</td><td>Filesystem အမျိုးအစား။ Swap အတွက်ဆို <code>swap</code></td><td><code>ext4</code>, <code>xfs</code>, <code>swap</code></td></tr>
+  <tr><td>4. options (fs_mntops)</td><td>Mount option တွေ၊ comma နဲ့ ခွဲရေးတယ် (space မပါ)</td><td><code>defaults,nosuid,nodev,noexec</code></td></tr>
+  <tr><td>5. dump (fs_freq)</td><td><code>dump</code> backup tool အတွက်။ ပုံမှန်ဆို <code>0</code> (မလုပ်ဘူး)</td><td><code>0</code></td></tr>
+  <tr><td>6. pass (fs_passno)</td><td>Boot မှာ <code>fsck</code> စစ်တဲ့ အစဉ်လိုက်။ Root က <code>1</code>၊ တခြား filesystem က <code>2</code>၊ မစစ်ချင်ရင် <code>0</code></td><td><code>0</code>, <code>1</code>, <code>2</code></td></tr>
+</table>
+<p><strong>ဘာလို့ UUID သုံးရလဲ?</strong> <code>/dev/sdb</code> ဆိုတဲ့ နာမည်က disk တွေ ရှာတွေ့တဲ့ အစဉ်ပေါ် မူတည်တယ် — disk အသစ် ထပ်ထည့်တာ၊ ဖြုတ်တာလုပ်ရင် <code>sdb</code> က <code>sdc</code> ဖြစ်သွားနိုင်တယ်။ အဲဒီအခါ fstab က မှားတဲ့ disk ကို mount လုပ်မိမယ်။ UUID ကတော့ filesystem ဖန်တီးတုန်းက ပေးထားတဲ့ မပြောင်းတဲ့ မှတ်ပုံတင် နံပါတ်မို့ disk အစဉ် ပြောင်းလည်း မှန်တဲ့ partition ကိုပဲ ညွှန်းနေမယ်။</p>
+<p>UUID ရှာဖို့ video မှာ <code>lsblk -fs</code> သုံးပြတယ် — filesystem type, UUID, mount point တွေ တစ်ခါတည်း ပေါ်တယ်။ <code>/dev/disk/by-uuid/</code> အောက်မှာလည်း UUID နာမည်နဲ့ symlink တွေ ရှိတယ်။</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>lsblk -fs
+# sdb1  ext4  1.0   83ba0f4d-2a3a-4a46-88a1-87531b0be3ef
+# sdb2  (filesystem မရှိသေးရင် အလွတ် ပေါ်မယ်)
+ls -l /dev/disk/by-uuid/</code></pre></div>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> fstab comment ထဲမှာ ပြောထားတဲ့ <code>blkid</code> command နဲ့လည်း UUID ကြည့်လို့ရတယ် — <code>sudo blkid /dev/sdb1</code>။ ပြီးတော့ fstab မှာ <code>/dev/disk/by-uuid/&lt;uuid&gt;</code> လို့ ရေးတာနဲ့ <code>UUID=&lt;uuid&gt;</code> လို့ ရေးတာ နှစ်မျိုးလုံး အလုပ်လုပ်တယ်၊ video ထဲမှာတော့ <code>/dev/disk/by-uuid/…</code> ပုံစံကို သုံးပြသွားတယ်။</div>
+
+<figure><img src="diagram-day18-fstab-swap.svg" alt="Manual mount vs fstab persistent mount နဲ့ swap priority diagram"><figcaption>ပုံ ၁ — Manual mount က reboot မှာ ပျောက်တယ်၊ fstab က boot တိုင်း ပြန် mount ပေးတယ်။ အောက်မှာ swap priority အစဉ်လိုက် (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption></figure>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-shield"/></svg>2. Mount Options — defaults နဲ့ noexec <a class="ts" href="https://www.youtube.com/watch?v=E7Ivhu5k7AE&amp;t=1080s" target="_blank" rel="noopener">[video 0:18:00–0:34:30 ဝန်းကျင် ↗]</a></h2>
+<p>နောက်ထပ် <code>man mount</code> ကို ဖတ်ပြီး mount option တွေကို တစ်ခုချင်း စမ်းပြတယ်။ အရင်ဆုံး <code>defaults</code> ဆိုတာ ဘာလဲ — ဒါက option အစုတစ်ခုရဲ့ အတိုကောက်ပဲ:</p>
+<div class="codeblock"><div class="head"><span>man mount / man fstab</span></div><pre><code>defaults = rw, suid, dev, exec, auto, nouser, async</code></pre></div>
+<ul>
+  <li><code>rw</code> — read/write ရတယ် (ဖတ်လည်း ရေး)</li>
+  <li><code>suid</code> — SUID/SGID bit ကို အသိအမှတ်ပြုတယ် (နောက် section)</li>
+  <li><code>dev</code> — device file တွေကို အသုံးပြုခွင့် ပေးတယ်</li>
+  <li><code>exec</code> — program တွေ run လို့ရတယ်</li>
+  <li><code>auto</code> — <code>mount -a</code> / boot မှာ အလိုအလျောက် mount လုပ်တယ်</li>
+  <li><code>nouser</code> — သာမန် user က mount လုပ်လို့ မရဘူး (root/sudo ပဲ)</li>
+  <li><code>async</code> — disk write ကို asynchronous လုပ်တယ် (မြန်တယ်)</li>
+</ul>
+<p>ဒီ default တွေထဲက <code>exec</code>, <code>suid</code>, <code>dev</code> သုံးခုက လုံခြုံရေး အရ အန္တရာယ် ရှိနိုင်တဲ့ အရာတွေ ဖြစ်လို့၊ data သိမ်းဖို့ပဲ သုံးတဲ့ partition တွေ (ဥပမာ <code>/tmp</code>, <code>/data</code>) မှာ သူတို့ကို ပိတ်ထားလေ့ ရှိတယ် — <code>noexec</code>, <code>nosuid</code>, <code>nodev</code> ဆိုပြီး။</p>
+<p><strong>noexec စမ်းပြပုံ:</strong> <code>/bin/date</code> ကို <code>/data/mydate</code> လို့ copy ကူးပြီး run ကြည့်တယ် — ပုံမှန် mount ဆိုရင် အလုပ်လုပ်တယ်။ ပြီးတော့ umount မလုပ်ဘဲ <code>remount</code> နဲ့ option ပြောင်းလိုက်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>df -hT
+sudo mount /dev/sdb1 /data/
+sudo mount | grep data
+# /dev/sdb1 on /data type ext4 (rw,relatime)
+
+sudo cp /bin/date /data/mydate
+/data/mydate                 # အလုပ်လုပ်တယ် — date ပေါ်လာမယ်
+
+sudo mount -oremount,noexec /data
+mount | grep data
+# /dev/sdb1 on /data type ext4 (rw,noexec,relatime)
+/data/mydate
+# -bash: /data/mydate: Permission denied
+
+ls -l /data/mydate           # -rwxr-xr-x — execute permission ရှိဆဲပဲ
+sudo mount -oremount,exec /data   # ပြန်ဖွင့်ရင် ပြန် run လို့ရတယ်</code></pre></div>
+<p>အရေးကြီးတဲ့ အချက်က — file ရဲ့ permission မှာ <code>x</code> ရှိနေပေမယ့် mount option <code>noexec</code> က filesystem အဆင့်ကနေ တားထားလို့ run လို့ မရတော့ဘူး။ Permission က file တစ်ခုချင်းစီ အဆင့်၊ mount option က filesystem တစ်ခုလုံး အဆင့် — နှစ်လွှာ ခွဲပြီး ကာကွယ်ထားတဲ့ သဘောပဲ။ <code>/tmp</code> လို လူတိုင်း ရေးလို့ရတဲ့ နေရာမှာ noexec ထားရင် attacker က program တင်ပြီး run ဖို့ ခက်သွားတယ်။</p>
+<p><code>remount</code> ဆိုတာ mount ဖြစ်နေဆဲ filesystem ကို ဖြုတ်စရာ မလိုဘဲ option အသစ်နဲ့ ပြန်တပ်တာ။ <code>sudo mount -oremount /data</code> လို့ option မပါဘဲ ရိုက်ရင် အရင် option (<code>noexec</code>) က ကျန်နေဆဲပဲ ဆိုတာကိုလည်း video မှာ စမ်းပြတယ် — ပြောင်းချင်တဲ့ option ကို တိတိကျကျ ရေးပေးရတယ်။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-lock"/></svg>3. nosuid နဲ့ nodev — SUID အန္တရာယ်ကို Mount အဆင့်က ပိတ်ခြင်း <a class="ts" href="https://www.youtube.com/watch?v=E7Ivhu5k7AE&amp;t=2115s" target="_blank" rel="noopener">[video 0:35:15–0:55:30 ဝန်းကျင် ↗]</a></h2>
+<p>ဒီ အပိုင်းမှာ whiteboard နဲ့ SUID ကို အရင် ရှင်းပြတယ်။ SUID (Set User ID) bit တပ်ထားတဲ့ program ကို run ရင်၊ run တဲ့ user ရဲ့ အခွင့်နဲ့ မဟုတ်ဘဲ <strong>file ပိုင်ရှင် (များသောအားဖြင့် root) ရဲ့ အခွင့်နဲ့</strong> အလုပ်လုပ်တယ်။ ဥပမာ <code>passwd</code> command — သာမန် user က ကိုယ့် password ပြောင်းရင် root ပိုင်တဲ့ <code>/etc/shadow</code> ကို ပြင်ရတာမို့ SUID လိုအပ်တယ်။</p>
+<p>ဒါပေမယ့် ဒါက အန္တရာယ်လည်း ဖြစ်တယ်။ Video မှာ <code>tail</code> ကို <code>/data/mytail</code> လို့ copy ကူးပြီး SUID တပ်ပြတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal (VM ထဲမှာ နားလည်ဖို့ပဲ — တကယ့် server မှာ မလုပ်ရ)</span></div><pre><code>sudo cp /bin/tail /data/mytail
+mytail /etc/shadow
+# mytail: cannot open '/etc/shadow' for reading: Permission denied
+
+sudo chmod u+s /data/mytail
+ls -l /data/mytail
+# -rwsr-xr-x 1 root root … /data/mytail    ← s က SUID bit
+mytail /etc/shadow
+# အခု ဖတ်လို့ ရသွားပြီ — root အခွင့်နဲ့ run နေလို့</code></pre></div>
+<p>မြင်တဲ့အတိုင်းပဲ — SUID root program တစ်ခုရှိရင် သာမန် user က root ဖတ်လို့ရတဲ့ file မှန်သမျှ ဖတ်လို့ ရသွားတယ်။ ဒါကြောင့် data partition တွေကို <code>nosuid</code> နဲ့ mount ထားရင်၊ အဲဒီ filesystem ပေါ်က SUID bit တွေကို kernel က လျစ်လျူရှုလိုက်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo mount -oremount,nosuid /data
+mount | grep data
+# /dev/sdb1 on /data type ext4 (rw,nosuid,relatime)
+/data/mytail /etc/shadow
+# cannot open '/etc/shadow' for reading: Permission denied — ပြန် ပိတ်သွားပြီ</code></pre></div>
+<p>File မှာ <code>s</code> bit ရှိနေဆဲ ဖြစ်ပေမယ့် mount option က အနိုင်ယူသွားတယ်။ ဒါက <code>/tmp</code> လို နေရာတွေမှာ <code>nosuid</code> ထားရတဲ့ အကြောင်းပဲ။</p>
+<div class="note"><strong>သတိ:</strong> SUID root copy တွေကို လေ့ကျင့်ပြီးရင် ချက်ချင်း ပြန်ဖျက်ပါ (<code>sudo rm /data/mytail</code>)။ တကယ့် server ပေါ်မှာ ဒီလို file ချန်ထားတာက လုံခြုံရေး အပေါက် ဖြစ်တယ်။</div>
+<p><strong>nodev</strong> ကလည်း အလားတူပဲ။ Device file (<code>/dev/sdc</code> လို <code>b</code> နဲ့ စတဲ့ block device) ကို data partition ပေါ် ရွှေ့ထားရင်၊ အဲဒီကနေတဆင့် disk ကို တိုက်ရိုက် ဖတ်လို့ ရနိုင်တယ်။ Video မှာ device node ကို <code>/data</code> ပေါ် ရွှေ့ပြီး <code>fdisk -l</code> နဲ့ ဖတ်ပြတယ်၊ ပြီးတော့ <code>nodev</code> remount လုပ်လိုက်ရင် ဖတ်လို့ မရတော့ဘူး:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>lsblk
+ls -l /dev/sdc
+# brw-rw---- 1 root disk 8, 32 … /dev/sdc   ← b = block device, 8,32 = major,minor
+sudo mv /dev/sdc /data/
+sudo fdisk -l /data/sdc     # dev ခွင့်ပြုထားရင် disk ကို ဖတ်လို့ရတယ်
+sudo mount -oremount,nodev /data
+sudo fdisk -l /data/sdc     # nodev ဆိုရင် cannot open: Permission denied</code></pre></div>
+<p>ဒါကြောင့် <code>/tmp</code>, <code>/data</code> လို filesystem တွေအတွက် စံတွဲဖြစ်တဲ့ option က <code>defaults,nosuid,nodev,noexec</code> ပဲ — program run မရ၊ SUID အလုပ်မလုပ်၊ device file အသုံးမပြုရ။ နောက် section မှာ ဒီတွဲကို fstab ထဲ ထည့်ပြမယ်။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-save"/></svg>4. Persistent Mounting လက်တွေ့ — fstab ရေးပြီး Reboot စမ်းခြင်း <a class="ts" href="https://www.youtube.com/watch?v=E7Ivhu5k7AE&amp;t=3330s" target="_blank" rel="noopener">[video 0:55:30–1:32:15 ဝန်းကျင် ↗]</a></h2>
+<p>အရင်ဆုံး <code>man fstab</code> ရဲ့ နောက်ဆုံး field နှစ်ခု (dump နဲ့ pass) ကို ပြန်ကြည့်တယ် — dump က <code>0</code> (backup မလုပ်)၊ pass က root ဆို <code>1</code>၊ တခြား filesystem ဆို <code>2</code>၊ မစစ်ချင်ရင် <code>0</code>။ ပြီးတော့ တကယ် fstab ထဲ entry ထည့်ပြတယ် — <code>/dev/sdb1</code> ကို <code>/tmp</code> မှာ လုံခြုံရေး option တွဲနဲ့ mount လုပ်မယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo umount /data
+sudo vi /etc/fstab</code></pre></div>
+<div class="codeblock"><div class="head"><span>/etc/fstab — ထည့်လိုက်တဲ့ ကြောင်း</span></div><pre><code>/dev/sdb1  /tmp  ext4  defaults,nosuid,nodev,noexec  0  0</code></pre></div>
+<p>ပြီးတော့ <code>sudo reboot</code> ချပြီး ပြန်ဝင်ကြည့်တယ် — <code>mount | grep sdb1</code> မှာ <code>/dev/sdb1 on /tmp type ext4 (rw,nosuid,nodev,noexec,relatime)</code> လို့ ပေါ်လာတယ်။ Manual mount ဆိုရင် reboot မှာ ပျောက်သွားမှာ ဖြစ်ပေမယ့် fstab entry ကြောင့် boot တိုင်း အလိုအလျောက် ပြန် mount ဖြစ်နေပြီ — ဒါက <strong>persistent mounting</strong> ပဲ။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက် — fstab မပြင်ခင် အမြဲ လုပ်သင့်တာ:</strong> (၁) Backup အရင် ယူပါ — <code>sudo cp /etc/fstab /etc/fstab.bak</code>။ (၂) Reboot မချခင် <code>sudo mount -a</code> နဲ့ အရင် စမ်းပါ — ဒါက fstab ထဲက entry အားလုံးကို mount လုပ်ကြည့်တာမို့ စာလုံးမှားရင် reboot မချခင် error တန်းမြင်ရတယ်။ (၃) မရှိမဖြစ် မဟုတ်တဲ့ disk ဆိုရင် option မှာ <code>nofail</code> ထည့်ထားပါ — disk မရှိတဲ့နေ့ boot က ရပ်မသွားဘူး။ Video ထဲမှာ backup/nofail ကို မပြထားပေမယ့် <code>mount -a</code> ကိုတော့ နောက်ပိုင်းမှာ သုံးပြတယ်။ fstab မှားပြီး boot မတက်ရင် recovery/emergency mode ကနေ backup ပြန်တင်ရတာ ခက်ခဲလို့ ဒီအဆင့်တွေကို မကျော်ပါနဲ့။</div>
+<p>နောက်တစ်ဆင့်မှာ ဒုတိယ partition <code>/dev/sdb2</code> ကို <code>xfs</code> filesystem နဲ့ format ချပြတယ်။ <code>mkfs.xfs</code> က partition ထဲက data အဟောင်းကို ဖျက်ပစ်မှာ ဖြစ်လို့ disk နာမည် သေချာမှ ရိုက်ရမယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>lsblk
+sudo mkfs.xfs /dev/sdb2
+lsblk -fs
+# sdb1  ext4  83ba0f4d-2a3a-4a46-88a1-87531b0be3ef   /tmp
+# sdb2  xfs   f2e09c30-01a7-4c55-a736-51982fd75cb4</code></pre></div>
+<p>ပြီးတော့ fstab entry တွေကို device နာမည်အစား UUID လမ်းကြောင်းနဲ့ ပြောင်းရေးပြတယ် — <code>/dev/sdb1</code> ကြောင်းကို <code>/dev/disk/by-uuid/83ba0f4d-…</code> လို့ ပြင်ပြီး၊ <code>sdb2</code> အတွက် <code>/data</code> ကြောင်း အသစ် ထပ်ထည့်တယ်:</p>
+<div class="codeblock"><div class="head"><span>/etc/fstab</span></div><pre><code>/dev/disk/by-uuid/83ba0f4d-2a3a-4a46-88a1-87531b0be3ef  /tmp   ext4  defaults,nosuid,nodev,noexec  0  0
+/dev/disk/by-uuid/f2e09c30-01a7-4c55-a736-51982fd75cb4  /data  xfs   defaults                      0  0</code></pre></div>
+<p>ဒီနေရာမှာ သင်ခန်းစာ တစ်ခုလည်း ပါတယ် — ကြောင်းကို copy ကူးပြီး ပြင်တုန်းက type ကို <code>ext4</code> လို့ မှားကျန်ခဲ့လို့ mount လုပ်တဲ့အခါ error တက်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>mount /data
+# mount: /data: must be superuser to use mount.
+sudo mount /data
+# mount: /data: wrong fs type, bad option, bad superblock on /dev/sdb2,
+#        missing codepage or helper program, or other error.</code></pre></div>
+<p>Error က “wrong fs type” လို့ ပြောနေတာကို ကြည့်ပြီး fstab မှာ type ကို <code>xfs</code> လို့ ပြင်လိုက်မှ <code>sudo mount /data</code> အလုပ်လုပ်တယ်။ <code>df -hT</code> မှာ <code>/dev/sdb2 xfs 2.0G … /data</code> ပေါ်လာတယ်။ Mount point ပဲ ပေးပြီး device မပေးတဲ့ <code>mount /data</code> ပုံစံက fstab ထဲမှာ ရှာပြီး mount လုပ်ပေးတာ ဖြစ်တယ် — fstab entry ရှိမှ အလုပ်လုပ်တယ်။</p>
+<p>နောက်ဆုံး <code>user</code> option ကို စမ်းပြတယ်။ ပုံမှန်ဆို <code>nouser</code> (defaults ထဲမှာ ပါတယ်) မို့ သာမန် user က mount လုပ်လို့ မရဘူး။ fstab မှာ <code>defaults,user</code> လို့ ပြောင်းလိုက်ရင် sudo မပါဘဲ mount လုပ်လို့ ရသွားတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo mount -a          # fstab entry အားလုံး mount လုပ်ကြည့် (စမ်းသပ်ဖို့)
+df -hT
+sudo umount /data
+mount /data            # user option မရှိရင်: must be superuser
+# fstab မှာ defaults,user လို့ ပြင်ပြီးရင်
+mount /data            # sudo မပါဘဲ အလုပ်လုပ်တယ်
+df -hT</code></pre></div>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> <code>user</code> option က အဆင်ပြေပေမယ့် လုံခြုံရေး အရ သတိထားရတယ် — သာမန် user က mount လုပ်နိုင်ရင် nosuid/nodev/noexec ကို သူ့သဘောနဲ့ ရှောင်နိုင်ခြေ ရှိလို့ server တွေမှာ ပုံမှန် မဖွင့်ထားဘူး။ Video က concept နားလည်ဖို့ စမ်းပြတာပဲ ဖြစ်တယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-layers"/></svg>5. Partitioning — Swap Partition အသစ် ခွဲခြင်း <a class="ts" href="https://www.youtube.com/watch?v=E7Ivhu5k7AE&amp;t=5580s" target="_blank" rel="noopener">[video 1:33:00–1:39:00 ဝန်းကျင် ↗]</a></h2>
+<p>အခု Linux SWAP အပိုင်း စတယ်။ အရင်ဆုံး swap အတွက် partition သီးသန့် ခွဲဖို့ <code>fdisk</code> သုံးပြတယ်။ လက်ရှိ <code>/dev/sdb</code> (10G) မှာ <code>sdb1</code> 2G နဲ့ <code>sdb2</code> 2G ရှိပြီးသား၊ ကျန်နေတဲ့ နေရာလွတ်ထဲက 1G ကို partition အသစ် ခွဲမယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo fdisk -l /dev/sdb
+# Disklabel type: dos
+# /dev/sdb1  2G  83 Linux
+# /dev/sdb2  2G  83 Linux
+
+sudo fdisk /dev/sdb
+# Welcome to fdisk … Changes will remain in memory only,
+# until you decide to write them.
+# This disk is currently in use - repartitioning is probably a bad idea.</code></pre></div>
+<p>fdisk ရဲ့ သတိပေးချက်ကို သတိထားပါ — disk ကို သုံးနေဆဲ (partition တွေ mounted ဖြစ်နေတယ်) ဆိုရင် repartition လုပ်တာ အန္တရာယ် ရှိတယ်၊ umount အရင် လုပ်သင့်တယ်။ ပြီးတော့ fdisk ထဲက ပြောင်းလဲမှုတွေက <code>w</code> မနှိပ်မချင်း memory ထဲမှာပဲ ရှိသေးတယ် — မသေချာရင် <code>q</code> နဲ့ ဘာမှ မရေးဘဲ ထွက်လို့ရတယ်။</p>
+<div class="codeblock"><div class="head"><span>fdisk အတွင်း</span></div><pre><code>Command (m for help): p          # လက်ရှိ partition table ကြည့်
+Command (m for help): n          # partition အသစ်
+Partition type
+   p   primary (2 primary, 0 extended, 2 free)
+   e   extended (container for logical partitions)
+Select (default p):              # Enter — primary
+Partition number (3,4, default 3):   # Enter — 3
+First sector (…):                    # Enter — default
+Last sector, +/-sectors or +/-size{K,M,G,T,P} (…): +1G
+# Created a new partition 3 of type 'Linux' and of size 1 GiB.
+
+Command (m for help): t          # partition type ပြောင်း
+Partition number (1-3, default 3):   # Enter — 3
+Hex code or alias (type L to list all): swap
+# Changed type of partition 'Linux' to 'Linux swap / Solaris'.
+
+Command (m for help): p
+# /dev/sdb1  2G  83 Linux
+# /dev/sdb2  2G  83 Linux
+# /dev/sdb3  1G  82 Linux swap / Solaris
+Command (m for help): w          # disk ပေါ် တကယ် ရေးပြီး ထွက်</code></pre></div>
+<p>အချက်နှစ်ခု မှတ်ထားပါ — (၁) Size ကို <code>+1G</code> လို ရေးလို့ရတယ်၊ sector နံပါတ် တွက်စရာ မလိုဘူး။ (၂) Type ကို ဂဏန်း code <code>82</code> အစား alias နာမည် <code>swap</code> လို့ ရေးလို့ရတယ် (<code>L</code> နှိပ်ရင် စာရင်းအကုန် ပေါ်တယ် — <code>linux - 83</code>, <code>swap - 82</code>, <code>lvm - 8e</code> စသည်ဖြင့်)။ Partition type ဆိုတာ “ဒီနေရာကို ဘာအတွက် သုံးမယ်” ဆိုတဲ့ တံဆိပ်ပဲ ဖြစ်ပြီး၊ တကယ် swap အဖြစ် ပြင်ဆင်ဖို့ နောက်တစ်ဆင့် <code>mkswap</code> လိုသေးတယ်။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-swap"/></svg>6. Linux SWAP — Partition နဲ့ Priority <a class="ts" href="https://www.youtube.com/watch?v=E7Ivhu5k7AE&amp;t=5940s" target="_blank" rel="noopener">[video 1:39:00–1:53:00 ဝန်းကျင် ↗]</a></h2>
+<p><strong>Swap</strong> ဆိုတာ RAM ပြည့်လာတဲ့အခါ kernel က မသုံးတာ ကြာတဲ့ memory page တွေကို disk ပေါ် ခဏ ရွှေ့ထားဖို့ နေရာပဲ။ RAM ထက် အများကြီး နှေးပေမယ့် memory ကုန်ပြီး program တွေ အသတ်ခံရတာထက် စာရင် ကာကွယ်ပေးတယ်။ Swap က partition သီးသန့်လည်း ဖြစ်နိုင်တယ်၊ သာမန် file တစ်ခုလည်း ဖြစ်နိုင်တယ် — video မှာ နှစ်မျိုးလုံး ပြတယ်။</p>
+<p>လက်ရှိ စက်မှာ swap file <code>/swap.img</code> (3.9G) ရှိနေပြီးသား ဖြစ်တယ်။ အခြေအနေ စစ်ပုံ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>ls -lh /swap.img
+# -rw------- 1 root root 3.9G … /swap.img
+free -m
+#        total   used   free   shared  buff/cache  available
+# Mem:    3912    191   3419        1         301       3496
+# Swap:   3911      0   3911
+swapon -s
+# Filename    Type    Size     Used    Priority
+# /swap.img   file    4005884  0       -2</code></pre></div>
+<p><code>swapon -s</code> က အသက်ဝင်နေတဲ့ swap area တွေ၊ အမျိုးအစား (file/partition)၊ size၊ သုံးထားတဲ့ ပမာဏနဲ့ priority ကို ပြတယ်။ <code>free -m</code> က RAM နဲ့ swap စုစုပေါင်းကို MB နဲ့ ပြတယ်။</p>
+<p>အခု အသစ်ခွဲထားတဲ့ <code>/dev/sdb3</code> ကို swap အဖြစ် ပြင်ပြီး ဖွင့်ပြတယ်။ <code>mkswap</code> က partition/file ပေါ်မှာ swap signature ရေးပေးတာ ဖြစ်ပြီး <strong>အထဲက data အဟောင်းကို ဖျက်ပစ်တယ်</strong> — device နာမည် မှားရင် data ပျောက်မယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo swapoff /swap.img     # ရှိပြီးသား swap ကို ခဏ ပိတ်ကြည့်
+swapon -s                  # ဘာမှ မပေါ်တော့ဘူး
+free -m                    # Swap: 0
+
+sudo mkswap /dev/sdb3
+# Setting up swapspace version 1, size = 1024 MiB …
+# no label, UUID=8a579864-…
+sudo swapon /dev/sdb3
+swapon -s
+# /dev/sdb3   partition   1048572   0   -2</code></pre></div>
+<p><code>mkswap</code> နဲ့ <code>swapon</code> က အဆင့်နှစ်ခု သပ်သပ်စီနော် — mkswap က “ပြင်ဆင်” တာ၊ swapon က “ဖွင့်” တာ။ <code>swapoff</code> က ပြန်ပိတ်တာ။ <code>swapon -a</code> ဆိုရင် fstab ထဲမှာ မှတ်ထားတဲ့ swap အားလုံးကို ဖွင့်ပေးတယ် — ဒါကြောင့် <code>/swap.img</code> ကို swapoff လုပ်ထားပေမယ့် <code>sudo swapon -a</code> ရိုက်လိုက်ရင် ပြန်ပေါ်လာတယ်၊ fstab ထဲမှာ ရှိနေလို့ပဲ။</p>
+<p><strong>Priority:</strong> Swap area တစ်ခုထက် ပိုရှိရင် kernel က ဘယ်ဟာကို အရင် သုံးမလဲ ဆိုတာ priority က ဆုံးဖြတ်တယ် — ဂဏန်း ကြီးလေ အရင် သုံးလေပဲ။ Default က အနုတ်ဂဏန်း (<code>-2</code> လို) ဖြစ်ပြီး၊ <code>-p</code> နဲ့ ကိုယ်တိုင် သတ်မှတ်လို့ရတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo swapon -p 1 /dev/sdb3
+sudo swapon -p 1 /swap.img
+swapon -s
+# /dev/sdb3   partition   1048572   0   1
+# /swap.img   file        4005884   0   1
+sudo swapoff /swap.img
+sudo swapon -p 0 /swap.img   # priority 0 — sdb3 (1) က အရင် သုံးခံရမယ်</code></pre></div>
+<p>Priority တူရင် kernel က နှစ်ခုလုံးကို အလှည့်ကျ (round-robin) သုံးတယ်။ မြန်တဲ့ disk (SSD) ပေါ်က swap ကို priority မြင့်မြင့် ပေးတာမျိုး လုပ်လေ့ ရှိတယ်။</p>
+<p>နောက်ဆုံး swap ကို persistent ဖြစ်အောင် fstab ထဲ ထည့်ပြတယ်။ Swap entry ရဲ့ ပုံစံက — mount point နေရာမှာ <code>none</code>၊ type နေရာမှာ <code>swap</code>၊ option နေရာမှာ <code>sw</code> နဲ့ priority ဆိုရင် <code>pri=</code>:</p>
+<div class="codeblock"><div class="head"><span>/etc/fstab</span></div><pre><code>/swap.img   none   swap   sw,pri=1   0   0
+/dev/sdb3   none   swap   sw,pri=2   0   0</code></pre></div>
+<div class="codeblock"><div class="head"><span>terminal — fstab ကို စမ်းသပ်ပုံ</span></div><pre><code>sudo swapoff -a     # swap အားလုံး ပိတ်
+sudo swapon -a      # fstab ထဲက အတိုင်း ပြန်ဖွင့်
+swapon -s
+# /swap.img   file        4005884   0   1
+# /dev/sdb3   partition   1048572   0   2</code></pre></div>
+<p>ဒီ <code>swapoff -a</code> → <code>swapon -a</code> စမ်းသပ်မှုက reboot မချဘဲ fstab entry မှန်မမှန် စစ်တဲ့ နည်းပဲ — mount အတွက် <code>mount -a</code> လိုမျိုးပေါ့။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> Swap ကို ပိတ်တဲ့ <code>swapoff</code> က swap ထဲ ရောက်နေတဲ့ page တွေကို RAM ထဲ ပြန်သွင်းရတာမို့ RAM မလောက်ရင် နှေးတာ / fail ဖြစ်တာ ဖြစ်နိုင်တယ်။ Production server မှာ swapoff လုပ်မယ်ဆိုရင် <code>free -m</code> နဲ့ RAM လွတ်နေတာ အရင် စစ်ပါ။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-file"/></svg>7. Swap File — dd နဲ့ ဖန်တီးခြင်း <a class="ts" href="https://www.youtube.com/watch?v=E7Ivhu5k7AE&amp;t=6780s" target="_blank" rel="noopener">[video 1:53:00–2:02:25 ဝန်းကျင် ↗]</a></h2>
+<p>နောက်ဆုံး အပိုင်းမှာ partition မခွဲဘဲ သာမန် file တစ်ခုကို swap အဖြစ် သုံးပြတယ်။ <code>dd</code> နဲ့ zero တွေ ပြည့်နေတဲ့ file အလွတ် ဖန်တီးတယ် — <code>bs=1M count=512</code> ဆိုတာ 1 MiB အတုံးပေါင်း 512 တုံး = 512 MiB file ပဲ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo dd if=/dev/zero of=/data/swap2.img bs=1m count=512
+# dd: invalid number: '1m'          ← အသေး m က မရဘူး
+sudo dd if=/dev/zero of=/data/swap2.img bs=1M count=512
+# 512+0 records in / 512+0 records out
+# 536870912 bytes (537 MB, 512 MiB) copied …
+ls -lh /data/swap2.img
+# -rw-r--r-- 1 root root 512M … /data/swap2.img</code></pre></div>
+<div class="note"><strong>သတိ — dd က အန္တရာယ် အရှိဆုံး command တွေထဲက တစ်ခု:</strong> <code>of=</code> (output file) နေရာမှာ device နာမည် မှားရေးမိရင် အဲဒီ disk ကို zero တွေနဲ့ ဖျက်ပစ်လိုက်မှာ ဖြစ်တယ်။ <code>if=</code> (input) နဲ့ <code>of=</code> ကို မမှားအောင်၊ Enter မနှိပ်ခင် တစ်လုံးချင်း ပြန်ဖတ်ပါ။</div>
+<p>ပြီးတော့ <code>mkswap</code> ရိုက်တဲ့အခါ သတိပေးချက် ပေါ်လာတယ် — swap file ရဲ့ permission က <code>0644</code> (လူတိုင်း ဖတ်လို့ရ) ဖြစ်နေလို့ မလုံခြုံဘူးတဲ့၊ <code>chmod 0600</code> နဲ့ ပြင်ခိုင်းတယ်။ Swap ထဲမှာ memory ထဲက အချက်အလက်တွေ (password တွေပါ ပါနိုင်တယ်) ရောက်သွားနိုင်လို့ root ပဲ ဖတ်လို့ရအောင် ပိတ်ထားရတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo mkswap /data/swap2.img
+# mkswap: /data/swap2.img: insecure permissions 0644, fix with: chmod 0600 /data/swap2.img
+# Setting up swapspace version 1, size = 512 MiB …
+sudo chmod 0600 /data/swap2.img
+sudo swapon /data/swap2.img
+swapon -s
+# /swap.img        file       4005884   0   1
+# /dev/sdb3        partition  1048572   0   2
+# /data/swap2.img  file        524284   0  -2</code></pre></div>
+<p>နောက်ဆုံး ဒီ swap file ကိုလည်း fstab ထဲ priority 3 နဲ့ ထည့်ပြီး <code>swapoff -a</code> → <code>swapon -a</code> နဲ့ စမ်းပြရင်း video ဆုံးတယ်:</p>
+<div class="codeblock"><div class="head"><span>/etc/fstab</span></div><pre><code>/data/swap2.img   none   swap   sw,pri=3   0   0</code></pre></div>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo swapoff -a
+sudo swapon -a
+swapon -s
+# /swap.img        file       4005884   0   1
+# /dev/sdb3        partition  1048572   0   2
+# /data/swap2.img  file        524284   0   3</code></pre></div>
+<p>အနှစ်ချုပ်ရရင် ဒီနေ့ သင်ခန်းစာက တစ်ခုတည်းပဲ — <strong>manual လုပ်တာက ခဏပဲ၊ fstab ထဲ မှတ်ထားမှ boot တိုင်း ပြန်ဖြစ်တယ်</strong>။ Mount ပဲ ဖြစ်ဖြစ် swap ပဲ ဖြစ်ဖြစ် အတူတူပဲ။ ပြီးတော့ fstab ကို ပြင်တိုင်း reboot မချခင် <code>mount -a</code> / <code>swapon -a</code> နဲ့ အရင် စမ်းဖို့ မမေ့ပါနဲ့။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> Swap file ကို mount ဖြစ်နေတဲ့ filesystem ပေါ် (<code>/data/swap2.img</code> လို) ထားရင် အဲဒီ filesystem က boot မှာ အရင် mount ဖြစ်ဖို့ လိုတယ် — fstab အစဉ်လိုက် မှန်အောင် ထားပါ။ ပြီးတော့ swap file ရှိတဲ့ filesystem ကို <code>noexec</code> ထားတာက swap အလုပ်လုပ်တာကို မထိခိုက်ဘူး။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-flask"/></svg>Lab — ကိုယ်တိုင် လေ့ကျင့်ရန်</h2>
+<p><strong>ပြင်ဆင်မှု:</strong> Ubuntu VM တစ်ခုမှာ snapshot အရင် ယူထားပါ။ Disk အပို တစ်လုံး (ဥပမာ 5–10G) ထပ်ထည့်ထားပြီး partition အလွတ် တစ်ခု (သို့) နေရာလွတ် ရှိရမယ်။ အောက်က နမူနာမှာ partition ကို <code>/dev/sdb1</code> လို့ ယူဆထားတယ် — <strong>ကိုယ့် VM မှာ နာမည် မတူနိုင်လို့ <code>lsblk</code> နဲ့ အရင် စစ်ပြီး အစားထိုးပါ</strong>။ System disk (<code>/</code> mount ဖြစ်နေတဲ့ disk) ကို လုံးဝ မထိပါနဲ့။</p>
+<ol>
+  <li><strong>အခြေအနေ စစ်ပါ:</strong> <code>lsblk -fs</code> နဲ့ <code>cat /etc/fstab</code> ရိုက်ပြီး လက်ရှိ partition, UUID, fstab entry တွေ မှတ်ထားပါ။ <em>ဘာဖြစ်သွားလဲ:</em> ဘယ် disk က system disk လဲ၊ ဘယ်ဟာက လေ့ကျင့်ဖို့ disk လဲ ရှင်းရှင်းလင်းလင်း မြင်ရမယ်။</li>
+  <li><strong>Manual mount စမ်းပါ:</strong> <code>sudo mkdir -p /data</code>၊ <code>sudo mount /dev/sdb1 /data</code>၊ <code>df -hT | grep data</code>၊ <code>sudo touch /data/test.txt</code>။ ပြီးရင် <code>sudo umount /data</code> လုပ်ပြီး <code>ls /data/</code> ကြည့်ပါ။ <em>ဘာဖြစ်သွားလဲ:</em> Umount ပြီးရင် test.txt ပျောက်သွားသလို ပေါ်မယ် — file က partition ပေါ်မှာ ရှိနေပြီး mount ပြန်လုပ်ရင် ပြန်ပေါ်လာမယ်။</li>
+  <li><strong>noexec စမ်းပါ:</strong> <code>sudo mount /dev/sdb1 /data</code>၊ <code>sudo cp /bin/date /data/mydate</code>၊ <code>/data/mydate</code> (အလုပ်လုပ်မယ်)။ <code>sudo mount -oremount,noexec /data</code> လုပ်ပြီး ပြန် run ကြည့်ပါ။ <em>ဘာဖြစ်သွားလဲ:</em> Permission denied တက်မယ် — file permission မှာ x ရှိပေမယ့် mount option က တားထားလို့။ <code>sudo mount -oremount,exec /data</code> နဲ့ ပြန်ဖွင့်ပါ။</li>
+  <li><strong>fstab backup + entry ထည့်ပါ:</strong> <code>sudo cp /etc/fstab /etc/fstab.bak</code> အရင် လုပ်ပါ။ <code>lsblk -fs</code> ကနေ partition ရဲ့ UUID ကို ယူပြီး fstab မှာ ကြောင်းအသစ် ထည့်ပါ — <code>UUID=&lt;ကိုယ့်-uuid&gt; /data ext4 defaults,nosuid,nodev,noexec 0 2</code> (filesystem type က ကိုယ့် partition နဲ့ ကိုက်အောင် ပြင်ပါ)။ <em>သတိ:</em> UUID ကို လက်နဲ့ မရိုက်ဘဲ copy-paste လုပ်ပါ၊ တစ်လုံး မှားရင် boot ပြဿနာ တက်နိုင်တယ်။</li>
+  <li><strong>Reboot မချခင် စမ်းပါ:</strong> <code>sudo umount /data</code>၊ <code>sudo mount -a</code>၊ <code>df -hT | grep data</code>၊ <code>mount | grep data</code>။ <em>ဘာဖြစ်သွားလဲ:</em> Error မတက်ဘဲ /data ပြန် mount ဖြစ်ပြီး option တွေမှာ nosuid,nodev,noexec ပေါ်နေရင် fstab entry မှန်ပြီ။ Error တက်ရင် reboot လုံးဝ မချဘဲ fstab ကို အရင် ပြင်ပါ — လိုရင် <code>sudo cp /etc/fstab.bak /etc/fstab</code> နဲ့ ပြန်တင်ပါ။</li>
+  <li><strong>VM reboot စမ်းပါ (VM ထဲမှာပဲ):</strong> <code>sudo reboot</code> ချပြီး ပြန်ဝင်လာရင် <code>df -hT | grep data</code> နဲ့ စစ်ပါ။ <em>ဘာဖြစ်သွားလဲ:</em> လက်နဲ့ mount မလုပ်ဘဲ /data အလိုအလျောက် ပေါ်နေရင် persistent mounting အောင်မြင်ပြီ။</li>
+  <li><strong>Swap file ဖန်တီးပါ:</strong> <code>sudo dd if=/dev/zero of=/data/swap2.img bs=1M count=512</code> — <code>of=</code> လမ်းကြောင်းကို Enter မနှိပ်ခင် သေချာ ပြန်ဖတ်ပါ။ ပြီးရင် <code>sudo chmod 0600 /data/swap2.img</code>၊ <code>sudo mkswap /data/swap2.img</code>၊ <code>sudo swapon /data/swap2.img</code>၊ <code>swapon -s</code> နဲ့ <code>free -m</code> စစ်ပါ။ <em>ဘာဖြစ်သွားလဲ:</em> Swap စုစုပေါင်း 512 MiB လောက် တိုးလာမယ်။</li>
+  <li><strong>Swap ကို persistent လုပ်ပါ:</strong> fstab မှာ <code>/data/swap2.img none swap sw,pri=3 0 0</code> ထည့်ပြီး <code>sudo swapoff -a</code> → <code>sudo swapon -a</code> → <code>swapon -s</code> နဲ့ စမ်းပါ။ <em>ဘာဖြစ်သွားလဲ:</em> Swap file က priority 3 နဲ့ ပြန်ပေါ်လာရင် boot တိုင်း အလိုအလျောက် ဖွင့်ပေးမယ် ဆိုတာ သေချာပြီ။</li>
+  <li><strong>(အပို) Swap partition ခွဲကြည့်ပါ:</strong> နေရာလွတ် ရှိတဲ့ လေ့ကျင့် disk မှာ <code>sudo fdisk /dev/sdb</code> → <code>n</code> → primary → <code>+1G</code> → <code>t</code> → <code>swap</code> → <code>p</code> နဲ့ စစ် → သေချာမှ <code>w</code>။ ပြီးရင် <code>sudo mkswap /dev/sdb3</code> (နံပါတ် ကိုယ့်ဟာနဲ့ အစားထိုးပါ) နဲ့ <code>sudo swapon -p 2 /dev/sdb3</code>။ <em>သတိ:</em> Mount ဖြစ်နေတဲ့ partition ရှိတဲ့ disk ဆိုရင် fdisk က သတိပေးမယ် — အရင် umount လုပ်ပါ၊ မသေချာရင် <code>q</code> နဲ့ ထွက်ပါ။</li>
+</ol>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-check"/></svg>Check Questions — ပြန်စစ်မေးခွန်းများ</h2>
+<details><summary>1. Manual mount နဲ့ persistent mounting ဘာကွာလဲ? Persistent ဖြစ်အောင် ဘယ်မှာ ဘာရေးရလဲ?</summary><p>Manual mount (<code>sudo mount /dev/sdb1 /data</code>) က လက်ရှိ boot အတွက်ပဲ အသက်ဝင်ပြီး reboot ချရင် ပျောက်သွားတယ်။ Persistent ဖြစ်ဖို့ <code>/etc/fstab</code> ထဲမှာ entry တစ်ကြောင်း ရေးထားရတယ် — boot တက်တိုင်း system က အဲဒီကြောင်းအတိုင်း အလိုအလျောက် mount လုပ်ပေးတယ်။ Entry မှာ field ၆ ခု ပါတယ် — file system, mount point, type, options, dump, pass။</p></details>
+<details><summary>2. fstab မှာ /dev/sdb1 လို့ ရေးတာနဲ့ UUID သုံးတာ ဘာကွာလဲ? UUID ကို ဘယ်လို ရှာလဲ?</summary><p><code>/dev/sdb</code> ဆိုတဲ့ နာမည်က disk ရှာတွေ့တဲ့ အစဉ်ပေါ် မူတည်လို့ disk ထပ်ထည့်/ဖြုတ်ရင် ပြောင်းသွားနိုင်တယ် — fstab က မှားတဲ့ disk ကို mount လုပ်မိနိုင်တယ်။ UUID က filesystem ရဲ့ မပြောင်းတဲ့ မှတ်ပုံတင် နံပါတ်မို့ အစဉ် ပြောင်းလည်း မှန်တဲ့ partition ကိုပဲ ညွှန်းတယ်။ <code>lsblk -fs</code> (သို့) <code>sudo blkid /dev/sdb1</code> နဲ့ ရှာပြီး fstab မှာ <code>UUID=…</code> (သို့) <code>/dev/disk/by-uuid/…</code> လို့ ရေးရတယ်။</p></details>
+<details><summary>3. defaults,nosuid,nodev,noexec ဆိုတဲ့ option တွဲက ဘာတွေ တားလဲ? ဘယ်လို နေရာတွေမှာ သုံးသင့်လဲ?</summary><p><code>defaults</code> က rw,suid,dev,exec,auto,nouser,async အစုပဲ။ အဲဒီထဲက အန္တရာယ် ရှိတဲ့ သုံးခုကို ပြန်ပိတ်တာက — <code>noexec</code> program run မရ၊ <code>nosuid</code> SUID/SGID bit ကို လျစ်လျူရှု (root အခွင့်နဲ့ run တဲ့ အပေါက် ပိတ်)၊ <code>nodev</code> device file အသုံးမပြုရ။ <code>/tmp</code>, <code>/data</code> လို data သိမ်းဖို့ပဲ သုံးတဲ့၊ လူအများ ရေးလို့ရတဲ့ filesystem တွေမှာ သုံးသင့်တယ်။ File permission မှာ x/s ရှိနေပေမယ့် mount option က filesystem အဆင့်က အနိုင်ယူတယ်။</p></details>
+<details><summary>4. fstab ကို ပြင်ပြီးရင် reboot တန်းချသင့်လား? အရင် ဘာတွေ လုပ်သင့်လဲ?</summary><p>တန်းမချသင့်ဘူး — စာလုံးတစ်လုံး မှားရင် boot မတက်တာ ဖြစ်နိုင်တယ်။ အရင်ဆုံး ပြင်ခင် backup ယူထားရမယ် (<code>sudo cp /etc/fstab /etc/fstab.bak</code>)၊ ပြင်ပြီးရင် <code>sudo mount -a</code> (swap ဆိုရင် <code>sudo swapoff -a</code> → <code>sudo swapon -a</code>) နဲ့ စမ်းပြီး error မရှိမှ reboot ချရမယ်။ Type မှားရေးမိရင် “wrong fs type, bad option, bad superblock” error တက်တာကို video မှာ မြင်ခဲ့ရတယ်။</p></details>
+<details><summary>5. Swap partition နဲ့ swap file ဘယ်လို ဖန်တီးလဲ? Priority က ဘာလုပ်ပေးလဲ?</summary><p>Partition ဆိုရင် <code>fdisk</code> နဲ့ ခွဲပြီး type ကို <code>82 Linux swap</code> (alias <code>swap</code>) ပြောင်း၊ ပြီးရင် <code>sudo mkswap /dev/sdb3</code> နဲ့ ပြင်ဆင်ပြီး <code>sudo swapon /dev/sdb3</code> နဲ့ ဖွင့်ရတယ်။ File ဆိုရင် <code>sudo dd if=/dev/zero of=/data/swap2.img bs=1M count=512</code> နဲ့ file ဖန်တီး၊ <code>sudo chmod 0600</code> နဲ့ ပိတ်၊ <code>mkswap</code> + <code>swapon</code> လုပ်ရတယ်။ နှစ်မျိုးလုံးကို fstab မှာ <code>none swap sw,pri=N 0 0</code> လို့ မှတ်ထားရင် persistent ဖြစ်တယ်။ Priority ဂဏန်း ကြီးတဲ့ swap ကို kernel က အရင် သုံးတယ် (<code>swapon -p</code> / fstab မှာ <code>pri=</code>)၊ တူရင် အလှည့်ကျ သုံးတယ်။ အခြေအနေကို <code>swapon -s</code> နဲ့ <code>free -m</code> မှာ စစ်လို့ရတယ်။</p></details>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-link"/></svg>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>မူရင်း video</h3>
+<ul class="refs">
+  <li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">Linux Bootcamp playlist — Know Your Linux</a> — မူရင်း series တစ်ခုလုံး<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW</span></li>
+  <li><a href="https://www.youtube.com/watch?v=E7Ivhu5k7AE" target="_blank" rel="noopener">Linux Bootcamp [Day 18] — Partitioning, Manual/Persistent Mounting, Linux SWAP</a> — ဒီနေ့ chapter ရဲ့ မူရင်း video (2:02:25)<br><span class="ref-url">youtube.com/watch?v=E7Ivhu5k7AE</span></li>
+</ul>
+<h3>Man pages (Ubuntu)</h3>
+<ul class="refs">
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man5/fstab.5.html" target="_blank" rel="noopener">fstab(5)</a> — fstab field ၆ ခု၊ UUID/LABEL သုံးပုံ၊ dump/pass အဓိပ္ပာယ်<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man5/fstab.5.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man8/mount.8.html" target="_blank" rel="noopener">mount(8)</a> — mount option တွေ (defaults, noexec, nosuid, nodev, user, remount)<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man8/mount.8.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man8/fdisk.8.html" target="_blank" rel="noopener">fdisk(8)</a> — partition table စီမံမှု၊ partition type code များ<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man8/fdisk.8.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man8/lsblk.8.html" target="_blank" rel="noopener">lsblk(8)</a> — block device, filesystem, UUID စာရင်း (<code>-fs</code>)<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man8/lsblk.8.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man8/blkid.8.html" target="_blank" rel="noopener">blkid(8)</a> — device ရဲ့ UUID/LABEL/type ရှာတဲ့ command<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man8/blkid.8.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/man8/swapon.8.html" target="_blank" rel="noopener">swapon(8) / swapoff(8)</a> — swap ဖွင့်/ပိတ်၊ <code>-a</code>, <code>-s</code>, <code>-p</code> priority<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/man8/swapon.8.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/questing/en/man8/mkswap.8.html" target="_blank" rel="noopener">mkswap(8)</a> — swap area ပြင်ဆင်တဲ့ command၊ သတိပေးချက်များ<br><span class="ref-url">manpages.ubuntu.com/manpages/questing/en/man8/mkswap.8.html</span></li>
+</ul>
+<h3>Ubuntu official documentation</h3>
+<ul class="refs">
+  <li><a href="https://documentation.ubuntu.com/server/explanation/storage/" target="_blank" rel="noopener">Ubuntu Server — Storage</a> — Ubuntu server storage အကြောင်း ရှင်းလင်းချက်<br><span class="ref-url">documentation.ubuntu.com/server/explanation/storage</span></li>
+</ul>
+
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card prev" href="day-17.html"><span class="pn-k">← အရင် Chapter</span><span class="pn-t">Day 17 — Storage Management</span></a><span class="pn-card empty"></span></nav>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit &amp; Source</span></h3>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration)</span></div>
+    <div class="credit-row"><span class="k">ဒီ Chapter</span><span class="v"><strong>“Linux Bootcamp [Day 18]”</strong> video ကို အခြေခံထားတဲ့ မြန်မာ study notes · Diagram တွေက ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=E7Ivhu5k7AE" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 18 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/E7Ivhu5k7AE/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:02:25</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 18]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <p class="thanks">မူရင်း creator ကို ကျေးဇူးအထူးတင်ပါတယ် — အပြည့်အစုံကိုတော့ မူရင်း video မှာ သွားနားထောင်ပါ။</p>
+</section>
+<p><a href="./">← Roadmap သို့ ပြန်သွားမယ်</a></p>
+</main>
+</div>
+<footer>Linux Bootcamp မြန်မာ Notes — Know Your Linux channel ရဲ့ Linux Bootcamp series ကို အခြေခံထားတဲ့ study notes။ မူရင်း creator: Naing Ye Min ကို ကျေးဇူးတင်ပါတယ်။</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+</script>
+</body>
+</html>
