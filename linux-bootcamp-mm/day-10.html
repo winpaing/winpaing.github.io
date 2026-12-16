@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 10 — su vs sudo နဲ့ Permissions & Ownership လက်တွေ့ | Linux Bootcamp မြန်မာ Notes</title>
+<meta name="description" content="Linux Bootcamp Day 10 မြန်မာ notes — su vs su -, environment အမွေဆက်ခံပုံ၊ Ubuntu root locked ဖြစ်နေပုံ၊ sudo -i/-s/-u, /var/log/auth.log, /etc/sudoers နဲ့ sudoers.d/custom, NOPASSWD command ကန့်သတ်ချက်၊ groupadd/usermod, /opt/shares finance 775 audit 770, chown :group, SGID နဲ့ sticky bit 3775။">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>
+    <span class="brand-text"><span class="brand-name">Linux Bootcamp</span><span class="brand-sub"><b>မြန်မာ</b> Notes · Ubuntu Server</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <h4>စတင်ရန်</h4>
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-1.html">Day 1 — Linux အခြေခံနဲ့ History <span class="badge done">Ready</span></a>
+  <a href="day-2.html">Day 2 — Install နဲ့ FHS <span class="badge done">Ready</span></a>
+  <a href="day-3.html">Day 3 — SSH နဲ့ Key Authentication <span class="badge done">Ready</span></a>
+  <a href="day-4.html">Day 4 — SSH Agent, Tunnel နဲ့ Shell <span class="badge done">Ready</span></a>
+  <a href="day-5.html">Day 5 — Redirection နဲ့ Filters <span class="badge done">Ready</span></a>
+  <a href="day-6.html">Day 6 — VIM မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-7.html">Day 7 — VIM နဲ့ File Permissions <span class="badge done">Ready</span></a>
+  <a href="day-8.html">Day 8 — Special Permissions နဲ့ umask <span class="badge done">Ready</span></a>
+  <a href="day-9.html">Day 9 — Users နဲ့ Groups <span class="badge done">Ready</span></a>
+  <a href="day-10.html" class="active">Day 10 — su, sudo နဲ့ Shared Folder <span class="badge done">Ready</span></a>
+  <h4>နောက်နေ့များ</h4>
+  <a href="./#roadmap">Day 11–24 <span class="badge">Soon</span></a>
+</nav>
+<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol><symbol id="i-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol><symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol><symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></symbol><symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol><symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol><symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="9" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/><rect x="9" y="2" width="6" height="6" rx="1"/></symbol><symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/></symbol><symbol id="i-package" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol><symbol id="i-harddrive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/></symbol><symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol><symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></symbol><symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol><symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol><symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol><symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M9 2v2M9 20v2M2 15h2M2 9h2M20 15h2M20 9h2"/></symbol><symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol><symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol><symbol id="i-container" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7"/><path d="M2 7h20"/><path d="M7 7v12M12 7v12M17 7v12"/></symbol><symbol id="i-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol><symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol><symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></symbol><symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol></defs></svg>
+<p class="eyebrow">Day 10 · Ubuntu Server Administration</p>
+<h1>su vs sudo နဲ့ Permissions & Ownership လက်တွေ့</h1>
+<p class="lead">User ပြောင်းတာနဲ့ အခွင့်အာဏာ ငှားသုံးတာဟာ မတူဘူး — su က တစ်ဖက်လူရဲ့ password နဲ့ shell တစ်ခုလုံး ဝင်တာ၊ sudo က ကိုယ့် password နဲ့ sudoers စည်းမျဉ်းအတိုင်း command တစ်ခုချင်းစီကို ခွင့်ပြုတာ။ ဒီနေ့ အဲဒီကွာခြားချက်ကို environment၊ log၊ sudoers rule တွေနဲ့ စမ်းပြီး finance/audit shared folder တွေကို group ownership၊ SGID၊ sticky bit တို့နဲ့ တကယ် တည်ဆောက်ကြည့်မယ်။</p>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit — မူရင်း creator ကို ကျေးဇူးတင်ပါတယ်</span></h3>
+  <p>ဒီ page က အောက်ပါ မူရင်း video series ကို အခြေခံပြီး ကိုယ်ပိုင်စကားလုံးနဲ့ ပြန်ရေးထားတဲ့ <strong>မြန်မာ study notes</strong> ဖြစ်ပါတယ်။ Transcript ကို အတိအကျ ကူးထားတာ မဟုတ်ပါ၊ diagram တွေကလည်း ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ။</p>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration) ထဲက <strong>“Linux Bootcamp [Day 10]”</strong> video</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=skfFdqMgghY" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 10 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/skfFdqMgghY/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">1:54:59</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 10]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <a class="playlist-row" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">
+    <span class="pl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h11M3 10h11M3 15h7"/><path d="m16 13 5 3-5 3z"/></svg></span>
+    <span><span class="pl-t">Linux Bootcamp — Playlist အပြည့်အစုံ</span><br><span class="pl-s">Ubuntu Server Administration · Day 1–24 · Know Your Linux</span></span>
+    <span class="pl-go">ကြည့်မယ် ↗</span>
+  </a>
+  <p class="thanks">ဒီလို အခမဲ့ သင်ကြားပေးတဲ့ မူရင်း creator ကို အထူးကျေးဇူးတင်ပါတယ်။ အပြည့်အစုံ နားထောင်ချင်ရင် မူရင်း video ကို သွားကြည့်ပါ။</p>
+</section>
+
+<div class="card">
+  <strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong>
+  <ul>
+    <li><code>su user01</code> နဲ့ <code>su - user01</code> ကွာခြားချက် — working directory၊ <code>HOME/PWD/LOGNAME</code> နဲ့ environment အမွေဆက်ခံပုံ</li>
+    <li>Ubuntu မှာ <code>su</code> (root) ဘာလို့ မရလဲ — <code>/etc/shadow</code> ထဲ root password က <code>*</code> ဖြစ်နေပုံ၊ <code>sudo -i</code> နဲ့ ကိုယ့် password သုံးပြီး root ဝင်ပုံ</li>
+    <li><code>sudo -s</code>, <code>sudo -i</code>, <code>sudo -u user01 -i</code> သုံးမျိုး ဘယ်နေရာမှာ ကွာလဲ</li>
+    <li><code>/var/log/auth.log</code> မှာ su/sudo session နဲ့ command တွေ ဘယ်လို မှတ်တမ်းဝင်လဲ (<code>tail -f</code>)</li>
+    <li><code>/etc/sudoers</code> rule တစ်ကြောင်းကို ဖတ်နည်း — <code>%sudo ALL=(ALL:ALL) ALL</code> နဲ့ <code>@includedir /etc/sudoers.d</code></li>
+    <li>Custom rule နဲ့ user တစ်ယောက်ကို command အချို့ပဲ ခွင့်ပြုပုံ — run-as user ကန့်သတ်ချက်၊ <code>NOPASSWD:</code> နဲ့ argument အတိအကျ ကိုက်ညီမှ ရပုံ</li>
+    <li>Shared folder design — group ဖန်တီး၊ <code>usermod -aG</code>၊ <code>chown :group</code>၊ finance <code>775</code> vs audit <code>770</code></li>
+    <li>SGID (<code>g+s</code>) နဲ့ sticky bit ပေါင်းထားတဲ့ <code>3775</code> — file အသစ် group အမွေဆက်ခံပြီး သူများ file ဖျက်လို့ မရအောင် ကာကွယ်ပုံ</li>
+  </ul>
+</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-swap"/></svg>1. su — တစ်ဖက် user ရဲ့ password နဲ့ shell ပြောင်းဝင်မယ် <a class="ts" href="https://www.youtube.com/watch?v=skfFdqMgghY&amp;t=270s" target="_blank" rel="noopener">[video 0:04:30–0:09:00 ဝန်းကျင် ↗]</a></h2>
+<p>ဒီနေ့ အစမှာ စမ်းဖို့ user အသစ် တစ်ယောက် အရင် ဖန်တီးတယ်။ Day 9 မှာ သင်ခဲ့တဲ့အတိုင်း option မပါတဲ့ <code>useradd</code> က home directory မဖန်တီးပေးဘူး — အဲဒီ အကျိုးဆက်ကို ဒီနေ့ <code>su -</code> နဲ့ ဝင်တဲ့အခါ ကိုယ်တိုင် မြင်ရမယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo useradd user01
+sudo passwd user01        # password အသစ် သတ်မှတ် (placeholder သာ သုံးပါ)
+su user01                 # user01 ရဲ့ password ကို တောင်းတယ်
+id
+# uid=1001(user01) gid=1001(user01) groups=1001(user01)
+exit
+su - user01
+# su: warning: cannot change directory to /home/user01: No such file or directory</code></pre></div>
+<p><strong>ဘာဖြစ်သွားလဲ?</strong> <code>su</code> ဆိုတာ <em>switch user</em> — နာမည် မပေးရင် root ကို ဆိုလိုတယ်။ အရေးကြီးဆုံးက <strong>တောင်းတဲ့ password က ဝင်မယ့် user ရဲ့ password</strong> ဖြစ်တယ်။ <code>su user01</code> ဆိုရင် user01 ရဲ့ password၊ <code>su</code> (root) ဆိုရင် root ရဲ့ password။ ဒါက နောက်ပိုင်း <code>sudo</code> နဲ့ အဓိက ကွာခြားချက်ပဲ။</p>
+<p><code>su - user01</code> မှာ warning တက်လာတာက home မရှိလို့ — login shell က <code>/home/user01</code> ကို ပြောင်းဝင်ဖို့ ကြိုးစားပေမယ့် directory ကိုယ်တိုင် မရှိဘူး။ ဒါကြောင့် user ကို ဖျက်ပြီး <code>-m -s /bin/bash</code> နဲ့ မှန်အောင် ပြန်ဖန်တီးတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo userdel -r user01
+# userdel: user01 mail spool (/var/mail/user01) not found
+# userdel: user01 home directory (/home/user01) not found
+sudo useradd -m -s /bin/bash user01
+sudo passwd user01
+su user01
+# prompt: user01@lbc-srv01:/home/sysadm$   &lt;-- နေရာက sysadm ရဲ့ home မှာပဲ ကျန်နေတယ်</code></pre></div>
+<div class="note"><strong>မှတ်ထားရန်:</strong> <code>su user01</code> (dash မပါ) က user ပဲ ပြောင်းတယ် — လက်ရှိ directory က မပြောင်းဘူး။ Prompt မှာ <code>/home/sysadm</code> လို့ ပြနေတာက အဲဒီ သက်သေပဲ။ နောက်အပိုင်းမှာ environment ပါ ဘယ်လို ကျန်ခဲ့လဲ ကြည့်မယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-layers"/></svg>2. su vs su - — environment အမွေဆက်ခံပုံ <a class="ts" href="https://www.youtube.com/watch?v=skfFdqMgghY&amp;t=585s" target="_blank" rel="noopener">[video 0:09:45–0:26:00 ဝန်းကျင် ↗]</a></h2>
+<p>Dash တစ်လုံး ကွာတာနဲ့ ဘာတွေ ပြောင်းလဲ ဆိုတာ <code>env</code> နဲ့ တိုင်းပြတယ်။ အရင် ကိုယ့် shell ရဲ့ environment ကို ကြည့်ပြီး၊ <code>su user01</code> ဝင်ပြီးနောက် ထပ်ကြည့်တယ် — <code>HOME=/home/user01</code>, <code>USER=user01</code> လို အချို့ တန်ဖိုးတွေ ပြောင်းသွားပေမယ့် <code>PWD</code> က <code>/home/sysadm</code> ပဲ ဖြစ်နေပြီး မူလ session ရဲ့ variable အများကြီး ကျန်နေသေးတယ်။ <code>su - user01</code> (login shell) နဲ့ ဝင်မှသာ environment က အသစ် ပြန်စတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>su - user01
+env
+# SHELL=/bin/bash
+# PWD=/home/user01
+# LOGNAME=user01
+# HOME=/home/user01
+# USER=user01</code></pre></div>
+<p>ဒါကို ပိုရှင်းအောင် variable တစ်ခုနဲ့ စမ်းပြတယ် — sysadm ရဲ့ <code>~/.bashrc</code> ထဲမှာ <code>VAR1</code> ကို export လုပ်ထားပြီး ပြန် login ဝင်တဲ့အခါ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>vi .bashrc                # sysadm ရဲ့ .bashrc ထဲ export VAR1=... ထည့်ထား
+logout                    # ပြန် login ဝင်မှ .bashrc အသစ် အလုပ်လုပ်တယ်
+echo $VAR1
+# Hello World!
+su user01                 # dash မပါ
+echo $VAR1
+# Hello World!            &lt;-- sysadm ရဲ့ variable က user01 shell ထဲ ပါလာတယ်</code></pre></div>
+<p><strong>ဘာဖြစ်သွားလဲ?</strong> Dash မပါတဲ့ <code>su</code> က မူလ shell ရဲ့ environment ကို အမွေဆက်ခံတယ် — export လုပ်ထားတဲ့ variable တွေ အကုန် ပါလာတယ်။ ဒါက အဆင်ပြေသလို ထင်ရပေမယ့် အန္တရာယ်လည်း ရှိတယ်: ကိုယ့် <code>PATH</code>၊ ကိုယ့် variable တွေနဲ့ သူများ account ထဲ အလုပ်လုပ်နေရင် ဘယ် config က အလုပ်လုပ်နေမှန်း ရှုပ်သွားနိုင်တယ်။ <code>su -</code> (သို့ <code>su -l</code>) က login shell အဖြစ် ဝင်တာမို့ target user ရဲ့ home ကို ပြောင်းပြီး သူ့ရဲ့ startup file တွေနဲ့ environment အသစ် တည်ဆောက်တယ် — <strong>user ပြောင်းရင် dash ထည့်တာ အလေ့အကျင့် ကောင်းတယ်</strong>။</p>
+<table>
+  <tr><th></th><th><code>su user01</code></th><th><code>su - user01</code></th></tr>
+  <tr><td>Password</td><td colspan="2">user01 ရဲ့ password (နှစ်မျိုးလုံး)</td></tr>
+  <tr><td>Directory</td><td>လက်ရှိနေရာ မပြောင်း</td><td><code>/home/user01</code> ကို ပြောင်း</td></tr>
+  <tr><td>Environment</td><td>မူလ shell က အမွေဆက်ခံ</td><td>Login shell အဖြစ် အသစ် ပြန်စ</td></tr>
+  <tr><td>Startup file</td><td>Target ရဲ့ profile မဖတ်</td><td>Target ရဲ့ profile/.bashrc ဖတ်</td></tr>
+</table>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-lock"/></svg>3. Ubuntu မှာ root က ဘာလို့ locked လဲ — sudo -i <a class="ts" href="https://www.youtube.com/watch?v=skfFdqMgghY&amp;t=1575s" target="_blank" rel="noopener">[video 0:26:15–0:35:00 ဝန်းကျင် ↗]</a></h2>
+<p>အခု root ကို <code>su</code> နဲ့ ဝင်ကြည့်တယ် — password တောင်းပေမယ့် ဘာထည့်ထည့် မရဘူး။ အကြောင်းရင်းကို <code>/etc/shadow</code> မှာ ကြည့်တယ် (ဒီ file ကို ဖတ်ဖို့ကိုပဲ <code>sudo</code> လိုတယ်):</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>su
+# Password: ... (မရဘူး — prompt ပြန်ကျလာတယ်)
+sudo cat /etc/shadow
+# [sudo] password for sysadm:
+# root:*:19579:0:99999:7:::
+# daemon:*:19579:0:99999:7:::
+# sysadm:$6$&lt;hash-placeholder&gt;:19637:0:99999:7:::
+# user01:$6$&lt;hash-placeholder&gt;:19633:0:99999:7:::</code></pre></div>
+<p><strong>ဘာဖြစ်သွားလဲ?</strong> root ရဲ့ password field က hash မဟုတ်ဘဲ <code>*</code> ဖြစ်နေတယ် — ဆိုလိုတာက <strong>root အတွက် password ကိုယ်တိုင် သတ်မှတ်မထားဘူး</strong>၊ ဘယ် password နဲ့မှ ကိုက်ညီမှာ မဟုတ်ဘူး။ ဒါက Ubuntu ရဲ့ default design ပဲ: root account ကို တိုက်ရိုက် login မဝင်နိုင်အောင် ပိတ်ထားပြီး admin အလုပ်တွေကို <code>sudo</code> ကနေပဲ လုပ်ခိုင်းတယ်။ Daemon/system account တွေလည်း အဲဒီလိုပဲ <code>*</code> ဖြစ်နေတာ မြင်ရတယ်။</p>
+<p>ဒါဆို root shell လိုရင် ဘယ်လိုလုပ်မလဲ — <code>sudo -i</code>:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo -i
+# [sudo] password for sysadm:    &lt;-- root password မဟုတ်၊ ကိုယ့် password
+# root@lbc-srv01:~#
+id
+# uid=0(root) gid=0(root) groups=0(root)
+logout</code></pre></div>
+<p>ကွာခြားချက်က ရှင်းတယ် — <code>su</code> က <strong>target user ရဲ့ password</strong> ကို တောင်းပြီး <code>sudo</code> က <strong>ကိုယ့်ရဲ့ password</strong> ကို တောင်းတယ်။ Root password ကို လူအများ မျှဝေစရာ မလိုတော့ဘူး၊ ဘယ်သူက ဘယ် command ကို run သွားလဲ ဆိုတာလည်း မှတ်တမ်း ကျန်တယ် (နောက်အပိုင်း)။ <code>-i</code> က login shell မို့ root ရဲ့ home (<code>/root</code>) ကို ရောက်သွားတယ်။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> <code>sudo passwd root</code> နဲ့ root password သတ်မှတ်ပြီး <code>su</code> ကို ဖွင့်လို့တော့ ရတယ်၊ ဒါပေမယ့် Ubuntu ရဲ့ ပုံမှန် အလေ့အကျင့်က အဲဒီလို မလုပ်ဖို့ပဲ — sudo group ထဲ ထည့်တာ/ထုတ်တာနဲ့ admin အခွင့်ကို ထိန်းချုပ်တာ ပိုလုံခြုံပြီး audit လုပ်ရ လွယ်တယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-list"/></svg>4. auth.log — ဘယ်သူ ဘာလုပ်သွားလဲ <a class="ts" href="https://www.youtube.com/watch?v=skfFdqMgghY&amp;t=1755s" target="_blank" rel="noopener">[video 0:29:15–0:39:00 ဝန်းကျင် ↗]</a></h2>
+<p><code>ls /var/log/</code> မှာ <code>auth.log</code> ကို တွေ့တယ် — authentication နဲ့ ပတ်သက်သမျှ (SSH login၊ su၊ sudo) ဒီ file ထဲ ဝင်တယ်။ <code>tail -f</code> နဲ့ live ကြည့်ရင်း တစ်ဖက် terminal မှာ login/sudo လုပ်ပြတဲ့အခါ log line တွေ တစ်ကြောင်းချင်း ပေါ်လာတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>tail -f /var/log/auth.log
+# ... sshd: Accepted password for sysadm from ... 
+# ... su: (to user01) sysadm on pts/0
+# ... su: pam_unix(su:session): session opened for user user01(uid=1001) by sysadm
+# ... sudo: sysadm : TTY=pts/0 ; PWD=/root ; USER=root ; COMMAND=/bin/bash
+# ... sudo: pam_unix(sudo-i:session): session opened for user root(uid=0) by sysadm</code></pre></div>
+<p>Sudo log line တစ်ကြောင်းထဲမှာ အချက်အလက် အများကြီး ပါတယ် — <strong>ဘယ်သူ</strong> (sysadm)၊ <strong>ဘယ် terminal</strong> (TTY)၊ <strong>ဘယ်နေရာက</strong> (PWD)၊ <strong>ဘယ်သူ့အဖြစ်</strong> (USER=root)၊ <strong>ဘာ command</strong> (COMMAND)။ ဒါက sudo ရဲ့ အားသာချက်ပဲ: root password ကို မျှဝေရင် ဘယ်သူ လုပ်မှန်း မသိရပေမယ့် sudo နဲ့ဆို လူတစ်ယောက်ချင်းစီကို ခြေရာခံနိုင်တယ်။ Login မအောင်မြင်တဲ့ ကြိုးစားမှုတွေ (<code>authentication failure</code>, <code>Failed password</code>) လည်း ဒီ log ထဲမှာပဲ ပေါ်တယ်။</p>
+<div class="note"><strong>မှတ်ထားရန်:</strong> <code>tail -f</code> က file အသစ် ဝင်လာသမျှ ဆက်ပြနေတယ် — ရပ်ချင်ရင် <code>Ctrl+C</code>။ Server မှာ ပြဿနာ တစ်ခုခု ဖြစ်ရင် ပထမဆုံး ကြည့်သင့်တဲ့ log တွေထဲမှာ <code>auth.log</code> က ထိပ်ဆုံးက ပါတယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-terminal"/></svg>5. sudo option များ — -i, -s, -u <a class="ts" href="https://www.youtube.com/watch?v=skfFdqMgghY&amp;t=2340s" target="_blank" rel="noopener">[video 0:39:00–0:43:30 ဝန်းကျင် ↗]</a></h2>
+<p><code>sudo --help</code> မှာ option အများကြီး ရှိတဲ့အထဲက ဒီနေ့ သုံးမျိုးကို လက်တွေ့ စမ်းတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo -s
+# root@lbc-srv01:/home/sysadm#    &lt;-- root shell၊ ဒါပေမယ့် နေရာက sysadm home မှာပဲ
+exit
+sudo -u user01 -i
+# [sudo] password for sysadm:    &lt;-- ကိုယ့် password ပဲ တောင်းတယ်
+# user01@lbc-srv01:~$            &lt;-- user01 ရဲ့ login shell၊ သူ့ home မှာ</code></pre></div>
+<table>
+  <tr><th>Command</th><th>ရလဒ်</th></tr>
+  <tr><td><code>sudo command</code></td><td>Command တစ်ခုတည်းကို root အဖြစ် run၊ ပြီးရင် ကိုယ့် shell ပြန်ရောက်</td></tr>
+  <tr><td><code>sudo -i</code></td><td>Root login shell — <code>/root</code> ကို ပြောင်း၊ environment အသစ်</td></tr>
+  <tr><td><code>sudo -s</code></td><td>Root shell — ဒါပေမယ့် လက်ရှိ directory/environment အများစု ကျန်</td></tr>
+  <tr><td><code>sudo -u user01 -i</code></td><td>Root မဟုတ်ဘဲ user01 အဖြစ် login shell (user01 password မလိုဘူး)</td></tr>
+  <tr><td><code>sudo -l</code></td><td>ကိုယ် ဘာ command တွေ sudo နဲ့ run ခွင့်ရှိလဲ စာရင်းပြ (help မှာ ပါတယ်)</td></tr>
+</table>
+<p><code>su -</code> နဲ့ <code>sudo -i</code> ရဲ့ ဆက်နွယ်ပုံကို သတိထားမိလား — နှစ်ခုလုံး login shell ပဲ၊ ကွာတာက password ဘယ်သူ့ဟာ တောင်းလဲ ဆိုတာနဲ့ ခွင့်ပြုချက်ကို ဘယ်က စစ်လဲ ဆိုတာပဲ။ <code>sudo</code> ရဲ့ ခွင့်ပြုချက်ကို စစ်တဲ့နေရာက နောက်အပိုင်းရဲ့ <code>/etc/sudoers</code> ပဲ။</p>
+<figure><img src="diagram-day10-su-vs-sudo.svg" alt="su vs sudo diagram"><figcaption>ပုံ ၁ — su နဲ့ sudo ကွာခြားချက်: password ဘယ်သူ့ဟာ တောင်းလဲ၊ ခွင့်ပြုချက် ဘယ်က စစ်လဲ၊ log ဘယ်မှာ ကျန်လဲ (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption></figure>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-shield"/></svg>6. /etc/sudoers — ဘယ်သူ ဘာ run ခွင့်ရှိလဲ <a class="ts" href="https://www.youtube.com/watch?v=skfFdqMgghY&amp;t=2610s" target="_blank" rel="noopener">[video 0:43:30–0:50:00 ဝန်းကျင် ↗]</a></h2>
+<p><code>sudo cat /etc/sudoers</code> နဲ့ file ကို ဖတ်ကြည့်တယ်။ Comment တွေ ဖယ်လိုက်ရင် အဓိက rule သုံးကြောင်းနဲ့ include တစ်ကြောင်းပဲ ရှိတယ်:</p>
+<div class="codeblock"><div class="head"><span>/etc/sudoers</span></div><pre><code># User privilege specification
+root    ALL=(ALL:ALL) ALL
+
+# Members of the admin group may gain root privileges
+%admin ALL=(ALL) ALL
+
+# Allow members of group sudo to execute any command
+%sudo   ALL=(ALL:ALL) ALL
+
+@includedir /etc/sudoers.d</code></pre></div>
+<p>Rule တစ်ကြောင်းကို ဘယ်ကနေ ညာ ဖတ်ရတယ်:</p>
+<table>
+  <tr><th>အပိုင်း</th><th><code>%sudo</code> ဥပမာမှာ</th><th>အဓိပ္ပာယ်</th></tr>
+  <tr><td>ဘယ်သူ</td><td><code>%sudo</code></td><td><code>%</code> က group — sudo group ဝင်တွေ (% မပါရင် user နာမည်)</td></tr>
+  <tr><td>ဘယ် host</td><td><code>ALL=</code></td><td>Host အားလုံး (sudoers file ကို စက်အများ မျှသုံးတဲ့အခါ အသုံးဝင်)</td></tr>
+  <tr><td>ဘယ်သူ့အဖြစ်</td><td><code>(ALL:ALL)</code></td><td>Run-as user အားလုံး : run-as group အားလုံး</td></tr>
+  <tr><td>ဘာ command</td><td><code>ALL</code></td><td>Command အားလုံး</td></tr>
+</table>
+<p>ဆိုလိုတာက sysadm က sudo group ထဲမှာ ရှိနေလို့ command အားလုံးကို root အပါအဝင် ဘယ်သူ့အဖြစ်မဆို run ခွင့်ရနေတာ။ <code>id</code> နဲ့ စစ်ရင် <code>groups=...,27(sudo),...</code> လို့ မြင်ရတယ်။ နောက်ဆုံး <code>@includedir /etc/sudoers.d</code> က အဲဒီ directory ထဲက file တွေကိုပါ rule အဖြစ် ဖတ်ခိုင်းတာ — custom rule တွေကို main file ကို မထိဘဲ သီးခြား file နဲ့ ထည့်ဖို့ နေရာပဲ။</p>
+<div class="note"><strong>သတိပေးချက် — visudo သုံးပါ:</strong> Video ထဲမှာ <code>visudo</code> ကို အရင် စမ်းပြတယ် — sudo မပါရင် <code>visudo: /etc/sudoers: Permission denied</code>၊ <code>sudo visudo</code> နဲ့မှ ရတယ်။ နောက်ပိုင်း demo မှာ <code>sudo vi</code> နဲ့ တိုက်ရိုက် ပြင်ပြထားပေမယ့် <strong>ကိုယ်တိုင် လုပ်ရင် အမြဲ <code>sudo visudo</code> (သို့ <code>sudo visudo -f /etc/sudoers.d/custom</code>) ကိုပဲ သုံးပါ</strong> — visudo က save မလုပ်ခင် syntax စစ်ပေးတယ်။ Sudoers မှာ syntax မှားတစ်ခု ပါသွားရင် sudo ကိုယ်တိုင် အလုပ်မလုပ်တော့ဘဲ admin အခွင့် လုံးဝ ပိတ်သွားနိုင်တယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-key"/></svg>7. Custom rule — command ကန့်သတ်ပြီး ခွင့်ပြုမယ် <a class="ts" href="https://www.youtube.com/watch?v=skfFdqMgghY&amp;t=2970s" target="_blank" rel="noopener">[video 0:49:30–1:09:00 ဝန်းကျင် ↗]</a></h2>
+<p>အခု <code>/etc/sudoers.d/custom</code> ဆိုတဲ့ file အသစ် ဖန်တီးပြီး rule တွေ တစ်ဆင့်ချင်း စမ်းတယ်။ ပထမဆုံး ကြိုးစားမှုက user01 ကို <code>tail</code> တစ်ခုတည်း ခွင့်ပြုဖို့:</p>
+<div class="codeblock"><div class="head"><span>/etc/sudoers.d/custom (ပထမ ကြိုးစားမှု)</span></div><pre><code>user01 ALL=(ALL:ALL) /usr/bin/tail</code></pre></div>
+<p>ဒါပေမယ့် user01 က <code>sudo tail /etc/shadow</code> run တဲ့အခါ <code>user01 is not in the sudoers file. This incident will be reported.</code> လို့ ငြင်းခံရတယ် — rule က အလုပ်မလုပ်သေးဘူး။ ဒီနေရာမှာ သင်ခန်းစာ နှစ်ခု ရှိတယ်: command ကို <strong>full path</strong> နဲ့ ရေးရတယ် (<code>which tail</code> နဲ့ <code>/usr/bin/tail</code> ဖြစ်ကြောင်း စစ်ပြတယ်)၊ ပြီးတော့ rule ရေးပြီး မရရင် file ကို ပြန်စစ်ရတယ်။</p>
+<p>နောက်တစ်ဆင့်မှာ run-as user ကို ကန့်သတ်ပြတယ် — user02 ဆိုတဲ့ user အသစ် ဖန်တီးပြီး:</p>
+<div class="codeblock"><div class="head"><span>/etc/sudoers.d/custom</span></div><pre><code>user01 ALL=(user02) ALL</code></pre></div>
+<div class="codeblock"><div class="head"><span>terminal (user01 အဖြစ်)</span></div><pre><code>sudo -i
+# Sorry, user user01 is not allowed to execute '/bin/bash' as root on lbc-srv01.
+sudo -i -u user02
+# [sudo] password for user01:
+# user02@lbc-srv01:~$          &lt;-- user02 အဖြစ် ဝင်လို့ရတယ်
+sudo -i -u sysadm
+# Sorry, user user01 is not allowed to execute '/bin/bash' as sysadm on lbc-srv01.
+sudo tail /etc/shadow
+# Sorry, user user01 is not allowed to execute '/usr/bin/tail /etc/shadow' as root ...</code></pre></div>
+<p><strong>ဘာဖြစ်သွားလဲ?</strong> ကွင်းထဲက <code>(user02)</code> ကြောင့် user01 က user02 အဖြစ်ပဲ run ခွင့်ရှိတယ် — root အဖြစ်လည်း မရ၊ sysadm အဖြစ်လည်း မရ။ ဒါပေမယ့် user02 အဖြစ် ဝင်ပြီး file ဖန်တီးထားရင် (<code>echo user02 &gt; test.txt</code>) user01 က <code>sudo -u user02 cat /home/user02/test.txt</code> နဲ့ ဖတ်နိုင်တယ်။ ဒါက service account တစ်ခုရဲ့ အခွင့်နဲ့ အလုပ်လုပ်ခိုင်းတဲ့ ပုံစံပဲ — root အခွင့် အပြည့် ပေးစရာ မလိုဘူး။</p>
+<p>နောက်ဆုံး <code>NOPASSWD</code> နဲ့ argument ကန့်သတ်ချက်ကို စမ်းတယ် — log ကြည့်ခွင့်ပဲ ပေးချင်တဲ့ auditor ပုံစံ:</p>
+<div class="codeblock"><div class="head"><span>/etc/sudoers.d/custom</span></div><pre><code>%auditors ALL=(ALL:ALL) NOPASSWD: /usr/bin/tail -f /var/log/auth.log, /usr/bin/head
+user02 ALL=(ALL:ALL) NOPASSWD: /usr/bin/tail, /usr/bin/tail -f /var/log/auth.log, /usr/bin/head</code></pre></div>
+<div class="codeblock"><div class="head"><span>terminal (user02 အဖြစ်)</span></div><pre><code>sudo tail /etc/shadow
+# [sudo] password for user02:
+# sudo: a password is required     &lt;-- rule နဲ့ မကိုက်လို့ NOPASSWD မရ
+sudo tail -f /var/log/auth.log
+# (password မတောင်းဘဲ log ပေါ်လာတယ် — rule နဲ့ အတိအကျ ကိုက်တယ်)</code></pre></div>
+<p>အဓိက အချက်က <strong>argument ပါ rule ထဲ ရေးထားရင် အတိအကျ ကိုက်ညီမှ</strong> အဲဒီ rule အလုပ်လုပ်တယ် — <code>tail -f /var/log/auth.log</code> ရပေမယ့် <code>tail /etc/shadow</code> မရဘူး။ <code>man sudoers</code> ကိုလည်း ဖွင့်ကြည့်ပြတယ် — rule syntax အပြည့်အစုံ၊ alias တွေ၊ <code>NOEXEC</code> လို tag တွေက အဲဒီ man page ထဲမှာ ရှိတယ်။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> <code>/usr/bin/tail</code> လို command တစ်ခုတည်း ခွင့်ပြုတာတောင် လုံခြုံတယ်လို့ တန်းမထင်ပါနဲ့ — tail နဲ့ <code>/etc/shadow</code> လို file တွေ ဖတ်လို့ရတယ်။ Argument အထိ ကန့်သတ်တာ (<code>tail -f /var/log/auth.log</code>) က ပိုလုံခြုံတဲ့ ပုံစံပဲ။ Editor/pager လို shell escape ရှိတဲ့ command တွေဆို ပိုသတိထားရတယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-users"/></svg>8. Shared folder အတွက် user/group ပြင်ဆင်မယ် <a class="ts" href="https://www.youtube.com/watch?v=skfFdqMgghY&amp;t=4140s" target="_blank" rel="noopener">[video 1:09:00–1:21:00 ဝန်းကျင် ↗]</a></h2>
+<p>Video ရဲ့ ဒုတိယပိုင်းက permissions and ownership လက်တွေ့ — department နှစ်ခုအတွက် shared folder ဆောက်တာ။ အရင် user03, user04, user05 ဖန်တီးတယ်။ ဒီနေရာမှာ <code>usermod -p</code> နဲ့ password ထားဖို့ ကြိုးစားပြပြီး <code>/etc/shadow</code> မှာ ပြန်စစ်ပြတယ် — အရေးကြီး သင်ခန်းစာ ပါတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo useradd -m -s /bin/bash user03
+sudo useradd -m -s /bin/bash user04
+sudo useradd -m -s /bin/bash user05
+sudo usermod --help        # -p, --password: "use encrypted password for the new password"
+sudo passwd --help         # -l lock, -u unlock, -S status, -e expire ...</code></pre></div>
+<div class="note"><strong>သတိပေးချက်:</strong> <code>usermod -p</code> က <strong>encrypted hash</strong> ကိုပဲ လက်ခံတယ် — plain password ရေးထည့်ရင် အဲဒီ စာသားကိုယ်တိုင် hash နေရာမှာ ဝင်သွားပြီး login ဝင်လို့ ရမှာ မဟုတ်ဘူး၊ command line မှာလည်း လူတိုင်း မြင်နိုင်တယ်။ ပုံမှန် အလုပ်အတွက် <code>sudo passwd user03</code> ကိုပဲ သုံးပါ။ Video ထဲက demo password တွေကို ဒီ notes မှာ ပြန်မရေးထားဘူး — ကိုယ့် VM မှာ ကိုယ့် placeholder password သာ သုံးပါ။</div>
+<p>ပြီးတော့ group နှစ်ခု ဖန်တီးပြီး user တွေကို ထည့်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo groupadd --help
+sudo groupadd -g 5000 finance
+sudo groupadd -g 5001 audit
+sudo usermod -aG finance user01
+sudo usermod -aG finance user03
+sudo usermod -aG audit user04
+sudo usermod -aG audit user05</code></pre></div>
+<p><code>-g 5000</code> နဲ့ GID ကို ကိုယ်တိုင် သတ်မှတ်တာက နောင်မှာ စက်အများမှာ GID တူအောင် ထိန်းချင်တဲ့အခါ အသုံးဝင်တယ်။ <code>usermod -aG</code> မှာ <code>-a</code> (append) မပါရင် supplementary group အဟောင်းတွေ ပျောက်သွားမယ် ဆိုတာ Day 9 က သင်ခန်းစာပဲ။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-folder"/></svg>9. /opt/shares — ownership နဲ့ 775 vs 770 <a class="ts" href="https://www.youtube.com/watch?v=skfFdqMgghY&amp;t=4860s" target="_blank" rel="noopener">[video 1:21:00–1:30:00 ဝန်းကျင် ↗]</a></h2>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>mkdir /opt/shares
+# mkdir: cannot create directory '/opt/shares': Permission denied
+sudo mkdir /opt/shares
+sudo mkdir /opt/shares/{finance,audit,common}
+ls -l /opt/shares/
+# drwxr-xr-x 2 root root audit
+# drwxr-xr-x 2 root root common
+# drwxr-xr-x 2 root root finance
+sudo chown :audit /opt/shares/audit
+sudo chown :finance /opt/shares/finance
+sudo chmod 775 /opt/shares/finance
+sudo chmod 770 /opt/shares/audit
+ls -l /opt/shares/
+# drwxrwx--- 2 root audit   audit
+# drwxr-xr-x 2 root root    common
+# drwxrwxr-x 2 root finance finance</code></pre></div>
+<p>အဆင့်ဆင့် ဘာဖြစ်သွားလဲ ကြည့်ရအောင်:</p>
+<ul>
+  <li><code>/opt</code> က root ပိုင်မို့ sudo မပါဘဲ directory ဆောက်လို့ မရဘူး။ Sudo နဲ့ ဆောက်လိုက်တော့ folder အားလုံး <code>root:root 755</code> ဖြစ်နေတယ် — လူတိုင်း ဝင်ကြည့်လို့ရပေမယ့် ဘယ်သူမှ file ဖန်တီးလို့ မရဘူး။</li>
+  <li><code>chown :audit</code> က <strong>group ownership ပဲ</strong> ပြောင်းတယ် (colon ရှေ့မှာ user မပါဘူး) — owner က root ပဲ ကျန်တယ်။ ဒါက shared folder design ရဲ့ ပုံမှန် ပုံစံပဲ: owner က admin/root၊ group က department။</li>
+  <li>Group ပြောင်းရုံနဲ့ မလုံလောက်ဘူး — user01 (finance group ဝင်) က finance folder ထဲ <code>touch user01.txt</code> လုပ်တာ Permission denied ဖြစ်နေသေးတယ်၊ ဘာလို့လဲဆိုတော့ group permission က <code>r-x</code> (write မပါ) ဖြစ်နေလို့။ <code>id</code> နဲ့ group ဝင်ဖြစ်ကြောင်း အရင် စစ်ပြတယ်: <code>groups=1001(user01),5000(finance)</code>။</li>
+  <li><code>chmod 775</code> (finance) က group ကို write ပေးပြီး others ကို read/execute ချန်ထားတယ် — finance မဟုတ်တဲ့သူလည်း ဝင်ကြည့်လို့ ရတယ်။ User04 (audit) က finance ထဲ ဝင်လို့ရပေမယ့် file ဖန်တီးလို့ မရဘူး။</li>
+  <li><code>chmod 770</code> (audit) က others ကို လုံးဝ ပိတ်ထားတယ် — audit group မဟုတ်ရင် ဝင်ကိုင် မရဘူး။</li>
+</ul>
+<p><code>common</code> folder ကတော့ <code>root:root 755</code> အတိုင်း ကျန်ခဲ့တယ် — video မှာ သူ့အတွက် သီးခြား permission မချပြဘူး။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-lock"/></svg>10. SGID + sticky bit — အဖွဲ့လိုက် အလုပ်လုပ်ပြီး သူများ file မဖျက်နိုင်အောင် <a class="ts" href="https://www.youtube.com/watch?v=skfFdqMgghY&amp;t=5400s" target="_blank" rel="noopener">[video 1:30:00–1:54:59 ဝန်းကျင် ↗]</a></h2>
+<p>Audit folder ထဲမှာ user04 နဲ့ user05 file ကိုယ်စီ ဖန်တီးကြည့်တဲ့အခါ ပြဿနာ နှစ်ခု ပေါ်လာတယ်။ ပထမ — file အသစ်ရဲ့ group က <code>audit</code> မဟုတ်ဘဲ ဖန်တီးသူရဲ့ primary group ဖြစ်နေတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal (user04 အဖြစ်)</span></div><pre><code>cd /opt/shares/audit/
+touch user04.txt
+ls -l
+# -rw-rw-r-- 1 user04 user04 0 ... user04.txt   &lt;-- group က audit မဟုတ်ဘူး
+# -rw-rw-r-- 1 user05 user05 0 ... user05.txt</code></pre></div>
+<p>ဒုတိယ — directory write ခွင့် ရှိတဲ့သူက သူများ file ကို ဖျက်နိုင်တယ် ဆိုတဲ့ ပြဿနာ။ ဒါကို sticky bit နဲ့ ကာကွယ်ပြတယ် — <code>chmod 1770</code> ချလိုက်တဲ့အခါ <code>drwxrwx--T</code> ဖြစ်သွားပြီး:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>rm user05.txt        # user04 က user05 ရဲ့ file ကို ဖျက်ဖို့ ကြိုးစား
+# rm: remove write-protected regular empty file 'user05.txt'? y
+# rm: cannot remove 'user05.txt': Operation not permitted</code></pre></div>
+<p>ပြီးတော့ SGID ထည့်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo chmod g+s /opt/shares/audit
+ls -ld /opt/shares/audit/
+# drwxrws--T 2 root audit ... /opt/shares/audit/
+#      ^ s = SGID        ^ T = sticky (others execute မရှိလို့ အကြီး T)</code></pre></div>
+<p>SGID ထည့်ပြီးနောက် ဖန်တီးတဲ့ file/directory အသစ်တွေက group <code>audit</code> ကို အမွေဆက်ခံတယ် — <code>user04.doc</code>, <code>user05.doc</code>, <code>user04_data/</code>, <code>user05_data/</code> အားလုံး group audit ဖြစ်နေတာ မြင်ရတယ်။ အရင်က ဖန်တီးထားတဲ့ <code>.txt</code> တွေကတော့ group အဟောင်းအတိုင်းပဲ ကျန်တယ် — SGID က နောက်မှ ဖန်တီးတာတွေကိုပဲ သက်ရောက်တယ်။</p>
+<p>နောက်ဆုံး numeric နဲ့ တစ်ခါတည်း ချပြတယ် — special bit digit <code>3</code> က SGID (2) + sticky (1):</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo chmod 3775 /opt/shares/audit/
+ls -ld /opt/shares/audit/
+# drwxrwsr-t 4 root audit ... /opt/shares/audit/
+ls -l /opt/shares/audit/
+# drwxrwsr-x 2 user04 audit ... user04_data
+# -rw-rw-r-- 1 user04 audit ... user04.doc
+# -rw-rw-r-- 1 user05 audit ... user05.doc</code></pre></div>
+<p>File တွေက <code>664</code> (group write ပါ) ဖြစ်နေလို့ group ဝင်အချင်းချင်း file ကို ပြင်လို့ရတယ် — user04 က <code>user05.doc</code> ထဲ စာရေးထည့်တာ အောင်မြင်ပြီး <code>cat</code> နဲ့ ပြန်ဖတ်ပြတယ်။ ဒါပေမယ့် sticky bit ကြောင့် ဖျက်လို့တော့ မရဘူး။ ဒါဟာ shared folder design ရဲ့ အနှစ်ချုပ်ပဲ:</p>
+<table>
+  <tr><th>အလွှာ</th><th>သတ်မှတ်ချက်</th><th>ဘာကို ထိန်းချုပ်လဲ</th></tr>
+  <tr><td>Group ownership</td><td><code>chown :audit</code></td><td>ဘယ် department ပိုင်လဲ</td></tr>
+  <tr><td>Permission</td><td><code>770</code> / <code>775</code></td><td>Group ဝင် write ရ၊ others ဝင်ရ/မရ</td></tr>
+  <tr><td>SGID</td><td><code>g+s</code> (digit 2)</td><td>File အသစ် group အမွေဆက်ခံ</td></tr>
+  <tr><td>Sticky bit</td><td>digit 1 (<code>t/T</code>)</td><td>ကိုယ့် file ကိုယ်ပဲ ဖျက်ရ</td></tr>
+  <tr><td>Umask</td><td>File <code>664</code> ဖြစ်အောင်</td><td>Group ဝင် အချင်းချင်း ပြင်ရ</td></tr>
+</table>
+<div class="note"><strong>မှတ်ထားရန်:</strong> <code>3770</code> နဲ့ <code>3775</code> ကွာခြားချက်က others အတွက် <code>r-x</code> ပေးမပေး ပဲ — audit လို လျှို့ဝှက်ရမယ့် folder ဆို <code>3770</code> က ပိုသင့်တော်တယ်။ Video မှာ နှစ်မျိုးလုံး စမ်းပြသွားတယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-flask"/></svg>Lab — ကိုယ်တိုင် စမ်းကြည့်မယ်</h2>
+<p>Ubuntu VM ထဲမှာ လုပ်ပါ။ Sudoers ပြင်တဲ့ အဆင့်မှာ <strong>terminal နှစ်ခု ဖွင့်ထားပါ</strong> — တစ်ခုက admin shell အဖြစ် ဖွင့်ထားပြီး မပိတ်ပါနဲ့၊ rule မှားသွားရင် ပြန်ပြင်ဖို့ အဲဒီ shell က လိုတယ်။</p>
+<ol>
+  <li><strong>su vs su -:</strong> <code>sudo useradd -m -s /bin/bash labuser</code> + <code>sudo passwd labuser</code> (placeholder password)။ <code>export LABVAR=hello</code> လုပ်ပြီး <code>su labuser</code> ဝင်ကာ <code>pwd; echo $LABVAR; echo $HOME</code> စစ်၊ <code>exit</code> ပြန်ထွက်၊ <code>su - labuser</code> နဲ့ ထပ်စစ်။ <em>မျှော်လင့်ရလဒ်:</em> dash မပါရင် pwd မပြောင်း၊ LABVAR ပါလာ; dash ပါရင် <code>/home/labuser</code> ရောက်၊ LABVAR မပါ။ <strong>ဘာဖြစ်သွားလဲ:</strong> login shell က environment အသစ် တည်ဆောက်လို့။</li>
+  <li><strong>Root locked:</strong> <code>sudo grep '^root:' /etc/shadow</code> — password field က <code>*</code> သို့မဟုတ် <code>!</code> ဖြစ်နေတာ စစ်။ <code>sudo -i</code> နဲ့ root ဝင်၊ <code>id</code> စစ်၊ <code>logout</code>။ <em>မျှော်လင့်ရလဒ်:</em> ကိုယ့် password နဲ့ပဲ root ရတယ်။</li>
+  <li><strong>Log ကြည့်:</strong> Terminal တစ်ခုမှာ <code>sudo tail -f /var/log/auth.log</code>၊ နောက်တစ်ခုမှာ <code>sudo id</code> run။ <em>မျှော်လင့်ရလဒ်:</em> COMMAND=/usr/bin/id ပါတဲ့ sudo line ပေါ်လာတယ်။</li>
+  <li><strong>Custom sudoers rule:</strong> <code>sudo visudo -f /etc/sudoers.d/lab</code> နဲ့ <code>labuser ALL=(ALL:ALL) NOPASSWD: /usr/bin/tail -f /var/log/auth.log</code> ထည့်။ <code>su - labuser</code> ဝင်ပြီး <code>sudo tail -f /var/log/auth.log</code> (password မတောင်းဘဲ ရရမယ်) နဲ့ <code>sudo tail /etc/shadow</code> (ငြင်းခံရရမယ်) စမ်း။ ပြီးရင် <code>sudo rm /etc/sudoers.d/lab</code> နဲ့ rule ပြန်ဖျက်။ <strong>သတိ:</strong> visudo က syntax error ပြရင် <code>e</code> နှိပ်ပြီး ပြန်ပြင်ပါ၊ အတင်း save မလုပ်ပါနဲ့။</li>
+  <li><strong>Shared folder:</strong> <code>sudo groupadd -g 5100 labteam</code>၊ user နှစ်ယောက် ဖန်တီးပြီး <code>usermod -aG labteam</code> ထည့်၊ <code>sudo mkdir -p /opt/labshare</code>၊ <code>sudo chown :labteam /opt/labshare</code>၊ <code>sudo chmod 3770 /opt/labshare</code>။ User တစ်ယောက်စီနဲ့ file ဖန်တီးပြီး <code>ls -l</code> စစ် — group က labteam ဖြစ်ရမယ်၊ သူများ file <code>rm</code> လုပ်ရင် Operation not permitted ဖြစ်ရမယ်။</li>
+</ol>
+<p><strong>ဘာဖြစ်သွားလဲ (အနှစ်ချုပ်):</strong> ဒီ lab တစ်ခုလုံးက privilege ကို အလွှာလိုက် ထိန်းချုပ်တာ — ဘယ်သူ့အဖြစ် ဝင်မလဲ (su/sudo)၊ ဘာ command ရမလဲ (sudoers)၊ ဘယ် file ကို ဘယ်သူ ထိလို့ရမလဲ (group + permission + SGID + sticky)။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-check"/></svg>Check Questions — ကိုယ့်ကိုယ်ကို စစ်ကြည့်မယ်</h2>
+<details><summary>1. <code>su user01</code> နဲ့ <code>su - user01</code> ဘာကွာလဲ? Password က ဘယ်သူ့ဟာ တောင်းလဲ?</summary><p>နှစ်မျိုးလုံး user01 ရဲ့ password ကို တောင်းတယ်။ Dash မပါရင် လက်ရှိ directory နဲ့ environment ကို အမွေဆက်ခံတယ် (export လုပ်ထားတဲ့ variable တွေ ပါလာတယ်)။ Dash ပါရင် login shell အဖြစ် <code>/home/user01</code> ကို ပြောင်းပြီး environment အသစ် တည်ဆောက်တယ်။</p></details>
+<details><summary>2. Ubuntu မှာ <code>su</code> နဲ့ root ဝင်လို့ ဘာလို့ မရလဲ? Root shell လိုရင် ဘယ်လိုလုပ်မလဲ?</summary><p><code>/etc/shadow</code> မှာ root password field က <code>*</code> ဖြစ်နေလို့ — root password ကိုယ်တိုင် သတ်မှတ်မထားဘူး။ <code>sudo -i</code> နဲ့ ကိုယ့် password သုံးပြီး root login shell ဝင်ရတယ် (sudo group ဝင်ဖြစ်ဖို့ လိုတယ်)။</p></details>
+<details><summary>3. <code>%sudo ALL=(ALL:ALL) ALL</code> ကို အပိုင်းလိုက် ဖတ်ပြပါ။</summary><p><code>%sudo</code> = sudo group ဝင်တွေ၊ <code>ALL=</code> = host အားလုံးမှာ၊ <code>(ALL:ALL)</code> = run-as user/group အားလုံးအဖြစ်၊ <code>ALL</code> = command အားလုံး run ခွင့်ရှိတယ်။</p></details>
+<details><summary>4. <code>user02 ALL=(ALL:ALL) NOPASSWD: /usr/bin/tail -f /var/log/auth.log</code> rule ရှိရင် user02 က <code>sudo tail /etc/shadow</code> ကို password မပါဘဲ run လို့ ရမလား?</summary><p>မရဘူး။ Argument ပါ သတ်မှတ်ထားရင် အတိအကျ ကိုက်ညီတဲ့ command ပဲ အဲဒီ rule နဲ့ ကိုက်တယ် — <code>tail -f /var/log/auth.log</code> ပဲ NOPASSWD ရပြီး တခြား tail အသုံးပြုမှုက ငြင်းခံရတယ် သို့မဟုတ် password တောင်းတယ်။</p></details>
+<details><summary>5. Shared folder တစ်ခုမှာ SGID နဲ့ sticky bit နှစ်ခုလုံး ဘာလို့ လိုလဲ? Numeric နဲ့ ဘယ်လို ချမလဲ?</summary><p>SGID (<code>g+s</code>) က file အသစ်တွေကို folder ရဲ့ group အမွေဆက်ခံစေလို့ group ဝင်တွေ အချင်းချင်း အလုပ်လုပ်နိုင်တယ်။ Sticky bit က directory write ခွင့် ရှိပေမယ့် သူများ file ကို ဖျက်လို့ မရအောင် ကာကွယ်တယ်။ နှစ်ခုပေါင်း special digit က 3 (2+1) မို့ ဥပမာ <code>chmod 3770 /opt/shares/audit</code> လို့ ချတယ်။</p></details>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-link"/></svg>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>မူရင်း video</h3>
+<ul class="refs">
+  <li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">Linux Bootcamp playlist — Know Your Linux</a> — မူရင်း series တစ်ခုလုံး<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW</span></li>
+  <li><a href="https://www.youtube.com/watch?v=skfFdqMgghY" target="_blank" rel="noopener">Linux Bootcamp [Day 10] — su, sudo, permissions and ownership</a> — ဒီနေ့ chapter ရဲ့ မူရင်း video (1:54:59)<br><span class="ref-url">youtube.com/watch?v=skfFdqMgghY</span></li>
+</ul>
+<h3>Ubuntu official documentation</h3>
+<ul class="refs">
+  <li><a href="https://documentation.ubuntu.com/server/how-to/security/user-management/" target="_blank" rel="noopener">Ubuntu Server — User management</a> — root account locked ဖြစ်နေပုံ၊ sudo နဲ့ admin လုပ်ပုံ၊ sudo group<br><span class="ref-url">documentation.ubuntu.com/server/how-to/security/user-management</span></li>
+</ul>
+<h3>Sudo official (sudo.ws)</h3>
+<ul class="refs">
+  <li><a href="https://www.sudo.ws/docs/man/visudo.man/" target="_blank" rel="noopener">visudo manual — Sudo</a> — sudoers ကို လုံခြုံစွာ ပြင်ပုံ၊ syntax check<br><span class="ref-url">sudo.ws/docs/man/visudo.man</span></li>
+</ul>
+<h3>Man pages (Ubuntu)</h3>
+<ul class="refs">
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man1/su.1.html" target="_blank" rel="noopener">su(1)</a> — <code>-</code>/<code>-l</code> login shell၊ environment အမွေဆက်ခံပုံ<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man1/su.1.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man8/sudo.8.html" target="_blank" rel="noopener">sudo(8)</a> — <code>-i</code>, <code>-s</code>, <code>-u</code>, <code>-l</code> option များ<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man8/sudo.8.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man5/sudoers.5.html" target="_blank" rel="noopener">sudoers(5)</a> — rule syntax အပြည့်အစုံ၊ NOPASSWD/NOEXEC tag များ၊ includedir<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man5/sudoers.5.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man8/visudo.8.html" target="_blank" rel="noopener">visudo(8)</a> — sudoers ပြင်တဲ့ လုံခြုံတဲ့ နည်းလမ်း<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man8/visudo.8.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man1/chmod.1.html" target="_blank" rel="noopener">chmod(1)</a> — SGID/sticky bit numeric နဲ့ symbolic ပုံစံ<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man1/chmod.1.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man1/chown.1.html" target="_blank" rel="noopener">chown(1)</a> — <code>chown :group</code> group ownership ပဲ ပြောင်းပုံ<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man1/chown.1.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man8/groupadd.8.html" target="_blank" rel="noopener">groupadd(8)</a> — <code>-g</code> GID သတ်မှတ်ပုံ<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man8/groupadd.8.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man8/usermod.8.html" target="_blank" rel="noopener">usermod(8)</a> — <code>-aG</code> append၊ <code>-p</code> က encrypted password ပဲ လက်ခံပုံ<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man8/usermod.8.html</span></li>
+</ul>
+
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card prev" href="day-9.html"><span class="pn-k">← အရင် Chapter</span><span class="pn-t">Day 9 — Users နဲ့ Groups</span></a><span class="pn-card empty"></span></nav>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit &amp; Source</span></h3>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration)</span></div>
+    <div class="credit-row"><span class="k">ဒီ Chapter</span><span class="v"><strong>“Linux Bootcamp [Day 10]”</strong> video ကို အခြေခံထားတဲ့ မြန်မာ study notes · Diagram တွေက ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=skfFdqMgghY" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 10 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/skfFdqMgghY/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">1:54:59</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 10]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <p class="thanks">မူရင်း creator ကို ကျေးဇူးအထူးတင်ပါတယ် — အပြည့်အစုံကိုတော့ မူရင်း video မှာ သွားနားထောင်ပါ။</p>
+</section>
+<p><a href="./">← Roadmap သို့ ပြန်သွားမယ်</a></p>
+</main>
+</div>
+<footer>Linux Bootcamp မြန်မာ Notes — Know Your Linux channel ရဲ့ Linux Bootcamp series ကို အခြေခံထားတဲ့ study notes။ မူရင်း creator: Naing Ye Min ကို ကျေးဇူးတင်ပါတယ်။</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+</script>
+</body>
+</html>

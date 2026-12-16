@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 13 — Package Management — apt နဲ့ software တပ်ဆင်စီမံမှု | Linux Bootcamp မြန်မာ Notes</title>
+<meta name="description" content="Linux Bootcamp Day 13 မြန်မာ notes — Package Management: apt install/remove/update/upgrade, /etc/apt/sources.list, repository နဲ့ Packages.gz index, dependency, high-level (apt/yum/dnf) vs low-level (dpkg/rpm), .deb အတွင်းပိုင်း (control/data/postinst)။">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>
+    <span class="brand-text"><span class="brand-name">Linux Bootcamp</span><span class="brand-sub"><b>မြန်မာ</b> Notes · Ubuntu Server</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <h4>စတင်ရန်</h4>
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-1.html">Day 1 — Linux အခြေခံနဲ့ History <span class="badge done">Ready</span></a>
+  <a href="day-2.html">Day 2 — Install နဲ့ FHS <span class="badge done">Ready</span></a>
+  <a href="day-3.html">Day 3 — SSH နဲ့ Key Authentication <span class="badge done">Ready</span></a>
+  <a href="day-4.html">Day 4 — SSH Agent, Tunnel နဲ့ Shell <span class="badge done">Ready</span></a>
+  <a href="day-5.html">Day 5 — Redirection နဲ့ Filters <span class="badge done">Ready</span></a>
+  <a href="day-6.html">Day 6 — VIM မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-7.html">Day 7 — VIM နဲ့ File Permissions <span class="badge done">Ready</span></a>
+  <a href="day-8.html">Day 8 — Special Permissions နဲ့ umask <span class="badge done">Ready</span></a>
+  <a href="day-9.html">Day 9 — Users နဲ့ Groups <span class="badge done">Ready</span></a>
+  <a href="day-10.html">Day 10 — su, sudo နဲ့ Shared Folder <span class="badge done">Ready</span></a>
+  <a href="day-11.html">Day 11 — Permissions Lab နဲ့ ACL <span class="badge done">Ready</span></a>
+  <a href="day-12.html">Day 12 — Netplan နဲ့ DNS <span class="badge done">Ready</span></a>
+  <a href="day-13.html" class="active">Day 13 — Package Management (apt) <span class="badge done">Ready</span></a>
+  <h4>နောက်နေ့များ</h4>
+  <a href="./#roadmap">Day 14–24 <span class="badge">Soon</span></a>
+</nav>
+<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol><symbol id="i-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol><symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol><symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></symbol><symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol><symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol><symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="9" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/><rect x="9" y="2" width="6" height="6" rx="1"/></symbol><symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/></symbol><symbol id="i-package" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol><symbol id="i-harddrive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/></symbol><symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol><symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></symbol><symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol><symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol><symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol><symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M9 2v2M9 20v2M2 15h2M2 9h2M20 15h2M20 9h2"/></symbol><symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol><symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol><symbol id="i-container" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7"/><path d="M2 7h20"/><path d="M7 7v12M12 7v12M17 7v12"/></symbol><symbol id="i-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol><symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol><symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></symbol><symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol></defs></svg>
+<p class="eyebrow">Day 13 · Ubuntu Server Administration</p>
+<h1>Package Management — apt နဲ့ software တပ်ဆင်စီမံမှု</h1>
+<p class="lead">Software တစ်ခု တပ်တယ်ဆိုတာ file တစ်ခု download ချတာထက် ပိုတယ် — repository ကနေ စာရင်း (index) ယူ၊ dependency တွေ တွက်၊ .deb တွေ ဆွဲပြီး dpkg နဲ့ ဖြန့်ချရတဲ့ အလုပ်ပဲ။ ဒီနေ့ sources.list ကနေ Packages.gz အတွင်းပိုင်းအထိ၊ .deb file ကို ဖွင့်ကြည့်တဲ့အထိ လိုက်ကြည့်မယ်။</p>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit — မူရင်း creator ကို ကျေးဇူးတင်ပါတယ်</span></h3>
+  <p>ဒီ page က အောက်ပါ မူရင်း video series ကို အခြေခံပြီး ကိုယ်ပိုင်စကားလုံးနဲ့ ပြန်ရေးထားတဲ့ <strong>မြန်မာ study notes</strong> ဖြစ်ပါတယ်။ Transcript ကို အတိအကျ ကူးထားတာ မဟုတ်ပါ၊ diagram တွေကလည်း ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ။</p>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration) ထဲက <strong>“Linux Bootcamp [Day 13]”</strong> video</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=LqmjYmFnw-w" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 13 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/LqmjYmFnw-w/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:08:03</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 13]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <a class="playlist-row" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">
+    <span class="pl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h11M3 10h11M3 15h7"/><path d="m16 13 5 3-5 3z"/></svg></span>
+    <span><span class="pl-t">Linux Bootcamp — Playlist အပြည့်အစုံ</span><br><span class="pl-s">Ubuntu Server Administration · Day 1–24 · Know Your Linux</span></span>
+    <span class="pl-go">ကြည့်မယ် ↗</span>
+  </a>
+  <p class="thanks">ဒီလို အခမဲ့ သင်ကြားပေးတဲ့ မူရင်း creator ကို အထူးကျေးဇူးတင်ပါတယ်။ အပြည့်အစုံ နားထောင်ချင်ရင် မူရင်း video ကို သွားကြည့်ပါ။</p>
+</section>
+
+<div class="card">
+  <strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong>
+  <ul>
+    <li>Package, repository (repo server) ဆိုတာ ဘာလဲ — client က <code>apt</code> နဲ့ repo က <code>.deb</code> တွေ ဘယ်လို ယူလဲ</li>
+    <li><code>/etc/apt/sources.list</code> တစ်ကြောင်းကို ဖတ်တတ်ပုံ — <code>deb</code>, URL, suite (<code>jammy</code>, <code>jammy-updates</code>…), component (<code>main restricted universe multiverse</code>)</li>
+    <li><code>apt update</code> က ဘာကို ဆွဲယူလဲ (<code>InRelease</code>, <code>Packages</code> index) — <code>apt upgrade</code> နဲ့ ဘာကွာလဲ</li>
+    <li><code>Packages.gz</code> အတွင်းက field တွေ — <code>Depends</code>, <code>Filename: pool/…</code>, <code>SHA256</code> တို့ ဘာအတွက် သုံးလဲ</li>
+    <li>High-level (<code>apt</code>, <code>yum/dnf</code>) နဲ့ low-level (<code>dpkg</code>, <code>rpm</code>) ကွာခြားချက်၊ <code>.deb</code> vs <code>.rpm</code></li>
+    <li>Dependency ဆိုတာ ဘာလဲ — program တွေ library တစ်ခုကို မျှသုံးပုံနဲ့ <code>apt</code> က လိုတာတွေ အလိုအလျောက် ဆွဲပေးပုံ</li>
+    <li><code>.deb</code> file အတွင်းမှာ ဘာပါလဲ — <code>control</code>, <code>data.tar.zst</code>, <code>postinst/postrm</code> နဲ့ binary package vs source build</li>
+  </ul>
+</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-package"/></svg>1. Package နဲ့ Repository ဆိုတာ ဘာလဲ <a class="ts" href="https://www.youtube.com/watch?v=LqmjYmFnw-w&amp;t=405s" target="_blank" rel="noopener">[video 0:06:45–0:11:00 ဝန်းကျင် ↗]</a></h2>
+<p>ဒီနေ့ရဲ့ whiteboard ပုံက ရိုးရိုးလေးပဲ — ဘယ်ဘက်မှာ <strong>client</strong> (ကိုယ့်ရဲ့ Ubuntu server)၊ ညာဘက်မှာ <strong>Repo Server</strong>၊ အထဲမှာ <code>app1.deb</code>, <code>app2.deb</code> ဆိုတဲ့ package file တွေ။ Client ဘက်က သုံးတဲ့ command လေးခုကို အရင် ချရေးပြတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>apt install    # package တပ်ဆင်မယ်
+apt remove     # package ဖြုတ်မယ်
+apt update     # package စာရင်း (index) အသစ် ယူမယ်
+apt upgrade    # တပ်ပြီးသားတွေကို version အသစ် တင်မယ်</code></pre></div>
+<p><strong>Package</strong> ဆိုတာ software တစ်ခုကို တပ်ဆင်ဖို့ လိုအပ်တဲ့ file အားလုံး (binary, library, config, doc) နဲ့ အချက်အလက် (version, dependency) တွေကို တစ်ထုပ်တည်း ထုပ်ထားတဲ့ file ပဲ။ Ubuntu/Debian မှာ အဲဒီ ထုပ်ပိုးမှုက <code>.deb</code> file ဖြစ်တယ်။ <strong>Repository (repo)</strong> ဆိုတာ အဲဒီ <code>.deb</code> ထောင်ပေါင်းများစွာကို စုထားပြီး HTTP နဲ့ ပေးနေတဲ့ server ပဲ — client က <code>apt install app1</code> လို့ ပြောလိုက်ရင် repo ကနေ <code>app1.deb</code> ကို ဆွဲချပြီး တပ်ပေးလိုက်တာ။</p>
+<p>ဘာလို့ ဒီလို စနစ် လိုတာလဲ? Software ကို ကိုယ်တိုင် ရှာ၊ download ချ၊ file တွေကို နေရာတကျ ကိုယ်တိုင် ဖြန့်၊ update ရှိမရှိ ကိုယ်တိုင် လိုက်စစ်ရရင် server တစ်လုံးတည်းမှာတောင် အလုပ်ရှုပ်လှပြီ။ Package manager က ဒါတွေ အားလုံးကို စံတစ်ခုတည်းနဲ့ လုပ်ပေးတယ် — ဘယ် package တွေ တပ်ထားလဲ မှတ်ထားတယ်၊ version အသစ် ထွက်ရင် သိတယ်၊ ဖြုတ်ချင်ရင် ဘယ် file တွေ ဖျက်ရမလဲ သိတယ်။</p>
+<div class="note"><strong>မှတ်ထားရန်:</strong> ဒီနေ့ command တွေမှာ <code>sudo</code> ပါလာမယ် — package တပ်တာ/ဖြုတ်တာက system file တွေ (<code>/usr/bin</code>, <code>/etc</code> စသည်) ကို ပြင်ရတဲ့ အလုပ်မို့ root အခွင့် လိုတယ်။ Video ထဲက server က Ubuntu 22.04 (Jammy) ဖြစ်လို့ ဥပမာတွေမှာ <code>jammy</code> ဆိုတဲ့ codename ကို တွေ့ရမယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-file"/></svg>2. sources.list — repo လိပ်စာစာရင်း ဖတ်မယ် <a class="ts" href="https://www.youtube.com/watch?v=LqmjYmFnw-w&amp;t=675s" target="_blank" rel="noopener">[video 0:11:15–0:24:00 ဝန်းကျင် ↗]</a></h2>
+<p>Client က repo server လိပ်စာကို ဘယ်က သိလဲ ဆိုရင် <code>/etc/apt/</code> အောက်က config file တွေက သိတယ်။ Video ထဲမှာ အရင် အဲဒီ folder ကို ဖွင့်ကြည့်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>cat /etc/apt/
+# apt.conf.d/  auth.conf.d/  keyrings/  preferences.d/
+# sources.list  sources.list.curtin.old  sources.list.d/  trusted.gpg.d/
+
+cat /etc/apt/sources.list</code></pre></div>
+<p><code>sources.list</code> ထဲက အဓိက စာကြောင်းတွေက ဒီလိုပုံစံပဲ:</p>
+<div class="codeblock"><div class="head"><span>/etc/apt/sources.list</span></div><pre><code>deb http://mm.archive.ubuntu.com/ubuntu jammy main restricted
+# deb-src http://mm.archive.ubuntu.com/ubuntu jammy main restricted
+
+deb http://mm.archive.ubuntu.com/ubuntu jammy-updates main restricted
+deb http://mm.archive.ubuntu.com/ubuntu jammy universe
+deb http://mm.archive.ubuntu.com/ubuntu jammy-updates universe
+deb http://mm.archive.ubuntu.com/ubuntu jammy multiverse
+deb http://mm.archive.ubuntu.com/ubuntu jammy-updates multiverse
+# … jammy-backports …, jammy-security … ဆိုပြီး ဆက်ရှိတယ်</code></pre></div>
+<p>တစ်ကြောင်းကို အပိုင်းလေးပိုင်း ခွဲဖတ်ရတယ်:</p>
+<table>
+  <tr><th>အပိုင်း</th><th>ဥပမာ</th><th>အဓိပ္ပာယ်</th></tr>
+  <tr><td>အမျိုးအစား</td><td><code>deb</code> / <code>deb-src</code></td><td><code>deb</code> = binary package တွေ၊ <code>deb-src</code> = source code package တွေ။ <code>#</code> နဲ့ စထားရင် comment — ပိတ်ထားတာ (video ထဲမှာ <code>deb-src</code> ကြောင်းတွေ ပိတ်ထားတယ်)</td></tr>
+  <tr><td>URL</td><td><code>http://mm.archive.ubuntu.com/ubuntu</code></td><td>Repo server လိပ်စာ။ <code>mm.</code> က မြန်မာနိုင်ငံ mirror — ကိုယ်နဲ့ နီးတဲ့ mirror က ပိုမြန်တယ်</td></tr>
+  <tr><td>Suite</td><td><code>jammy</code>, <code>jammy-updates</code>, <code>jammy-security</code>, <code>jammy-backports</code></td><td>Ubuntu release codename + အမျိုးအစား။ <code>jammy</code> = 22.04 LTS ရဲ့ codename</td></tr>
+  <tr><td>Component</td><td><code>main restricted universe multiverse</code></td><td>Package တွေကို support/license အလိုက် ခွဲထားတဲ့ အခန်းတွေ</td></tr>
+</table>
+<h3>Suite တွေ ဘာကွာလဲ</h3>
+<ul>
+  <li><code>jammy</code> — release ထွက်တဲ့နေ့က package အစုံ။ နောက်မှ မပြောင်းတော့ဘူး။</li>
+  <li><code>jammy-updates</code> — release နောက်ပိုင်း bug fix update တွေ ("Major bug fix updates produced after the final release" လို့ file ထဲမှာပဲ ရေးထားတယ်)။</li>
+  <li><code>jammy-security</code> — လုံခြုံရေး ပြင်ဆင်ချက်တွေ။</li>
+  <li><code>jammy-backports</code> — version အသစ်တွေကို release အဟောင်းအတွက် ပြန်ထုပ်ပေးထားတာ၊ သေချာ စမ်းသပ်ထားချင်မှ စမ်းထားမယ်လို့ file ထဲမှာ သတိပေးထားတယ်။</li>
+</ul>
+<p>Video ထဲမှာ Ubuntu releases စာမျက်နှာကို ဖွင့်ပြီး codename တွေနဲ့ support သက်တမ်းကို ကြည့်ပြသွားတယ် — <code>jammy</code> က Ubuntu 22.04 LTS၊ LTS ဆိုတာ နှစ်ရှည် support ရတဲ့ release။ ကိုယ့် server ရဲ့ codename ကို သိမှ <code>sources.list</code> ထဲက suite တွေ မှန်မမှန် စစ်နိုင်မယ် — codename လွဲနေရင် package တွေ မတွေ့တာ၊ မကိုက်တာတွေ ဖြစ်တတ်တယ်။</p>
+<h3>Component လေးခု</h3>
+<p>File ထဲက comment တွေကပဲ ရှင်းပြထားတယ် — <code>universe</code> နဲ့ <code>multiverse</code> က software တွေက "ENTIRELY UNSUPPORTED by the Ubuntu team" လို့ ရေးထားပြီး security update ရချင်မှ ရမယ်လို့ သတိပေးထားတယ်။ အတိုချုပ်ကတော့:</p>
+<table>
+  <tr><th>Component</th><th>ဘာတွေ ပါလဲ</th></tr>
+  <tr><td><code>main</code></td><td>Ubuntu ကိုယ်တိုင် support ပေးတဲ့ free software တွေ — အဓိက အစုံ</td></tr>
+  <tr><td><code>restricted</code></td><td>Support တော့ ပေးတယ်၊ ဒါပေမဲ့ license က free မဟုတ်တဲ့ driver စတာတွေ</td></tr>
+  <tr><td><code>universe</code></td><td>Community က ထိန်းသိမ်းတဲ့ free software တွေ — Ubuntu team က တိုက်ရိုက် support မပေးဘူး</td></tr>
+  <tr><td><code>multiverse</code></td><td>License ကန့်သတ်ချက် ရှိတဲ့ software တွေ — ကိုယ့်တာဝန်နဲ့ ကိုယ် သုံးရတယ်</td></tr>
+</table>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> Ubuntu 24.04 (Noble) ကစပြီး repo config က <code>/etc/apt/sources.list</code> အစား <code>/etc/apt/sources.list.d/ubuntu.sources</code> ဆိုတဲ့ deb822 ပုံစံ file ထဲ ရောက်သွားတယ် — အကြောင်းအရာက အတူတူပဲ၊ ရေးပုံပဲ ကွာတာ။ ဒီနေ့ video က 22.04 မို့ <code>sources.list</code> ပုံစံကို ပြထားတယ်။ နောက်ပြီး <code>sources.list.d/</code> folder ထဲမှာ repo တစ်ခုချင်းစီအတွက် <code>.list</code> file သီးသန့် ထည့်လို့လည်း ရတယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-refresh"/></svg>3. apt update — စာရင်း အသစ်ယူမယ် <a class="ts" href="https://www.youtube.com/watch?v=LqmjYmFnw-w&amp;t=1530s" target="_blank" rel="noopener">[video 0:25:30–0:36:00 ဝန်းကျင် ↗]</a></h2>
+<p>Repo လိပ်စာ သိပြီးရင် ပထမဆုံး လုပ်ရမှာက စာရင်း ယူတာပဲ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo apt update</code></pre></div>
+<p>Video ထဲမှာ ပထမတစ်ခါ run တော့ ဒီလို ဖြစ်သွားတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>Ign:1 http://mm.archive.ubuntu.com/ubuntu jammy InRelease
+Ign:2 http://mm.archive.ubuntu.com/ubuntu jammy-updates InRelease
+Ign:3 http://mm.archive.ubuntu.com/ubuntu jammy-backports InRelease
+Ign:4 http://mm.archive.ubuntu.com/ubuntu jammy-security InRelease
+0% [Working]</code></pre></div>
+<p><code>Ign</code> (ignore) ဆိုတာ repo ကို ဆက်သွယ်လို့ မရလို့ ကျော်သွားတာပဲ — ဒီနေရာမှာ ပြဿနာက apt မဟုတ်ဘဲ network ဖြစ်နေတယ်။ Video ထဲမှာ Day 12 က netplan config ကို ပြန်ပြင်ပြီး (<code>sudo vi /etc/netplan/00-installer-config.yaml</code> → <code>sudo netplan apply</code>) network ပြန်ရအောင် လုပ်ပြီးမှ ထပ်စမ်းတယ်။ သင်ခန်းစာက: <strong><code>apt update</code> fail ရင် repo လိပ်စာထက် network/DNS ကို အရင် စစ်ပါ။</strong></p>
+<p>Network ရသွားတဲ့အခါ output က ဒီလို ပြောင်းသွားတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>Hit:1 http://mm.archive.ubuntu.com/ubuntu jammy InRelease
+Get:2 http://mm.archive.ubuntu.com/ubuntu jammy-updates InRelease [119 kB]
+Get:3 http://mm.archive.ubuntu.com/ubuntu jammy-backports InRelease [109 kB]
+Get:4 http://mm.archive.ubuntu.com/ubuntu jammy-security InRelease [110 kB]
+Get:5 http://mm.archive.ubuntu.com/ubuntu jammy/main amd64 Packages [1,263 kB]
+Get:6 http://mm.archive.ubuntu.com/ubuntu jammy/main Translation-en [260 kB]
+Get:11 http://mm.archive.ubuntu.com/ubuntu jammy-updates/universe amd64 Packages [1,020 kB]
+# … suite × component တိုင်းအတွက် Packages စာရင်းတွေ ဆက်ဆွဲတယ် …
+Fetched 8,443 kB in 9s (940 kB/s)
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+95 packages can be upgraded. Run 'apt list --upgradable' to see them.</code></pre></div>
+<p><strong>ဘာဖြစ်သွားလဲ?</strong> <code>apt update</code> က software ကို တပ်တာ မဟုတ်ဘူး — repo တွေဆီက <strong>package စာရင်း (index)</strong> ကိုပဲ ဆွဲချပြီး ကိုယ့်စက်ထဲမှာ သိမ်းလိုက်တာ။ စာကြောင်းတိုင်းက suite တစ်ခုရဲ့ component တစ်ခုအတွက် စာရင်း တစ်ခုပဲ: <code>jammy/main amd64 Packages</code> ဆိုတာ jammy release ရဲ့ main အခန်းထဲက amd64 architecture အတွက် package စာရင်း။ <code>Hit</code> ဆိုတာ စာရင်းက မပြောင်းသေးလို့ အဟောင်းပဲ သုံးလိုက်တာ၊ <code>Get</code> ဆိုတာ အသစ် ဆွဲချလိုက်တာ။ နောက်ဆုံးမှာ "95 packages can be upgraded" လို့ ပြောတယ် — တပ်ထားတဲ့ package ၉၅ ခုအတွက် version အသစ် ရှိနေပြီလို့ စာရင်းအသစ်နဲ့ တိုက်စစ်ပြီး သိသွားတာ။</p>
+<div class="note"><strong>အရေးကြီးဆုံး ခွဲခြားချက် — update vs upgrade:</strong> <code>apt update</code> = စာရင်း အသစ်ယူတာ (software မပြောင်းဘူး)။ <code>apt upgrade</code> = အဲဒီ စာရင်းအတိုင်း တပ်ပြီးသား package တွေကို version အသစ် တင်တာ။ Update မလုပ်ဘဲ install/upgrade လုပ်ရင် စာရင်းဟောင်းနဲ့ လုပ်ရလို့ version ဟောင်း ရနိုင်၊ package အသစ် မတွေ့နိုင်ဘူး။ ဒါကြောင့် အစဉ်က အမြဲ <code>update</code> အရင်၊ ပြီးမှ <code>install</code>/<code>upgrade</code> ပဲ။</div>
+<figure>
+  <img src="diagram-day13-apt-flow.svg" alt="apt update နဲ့ apt install အလုပ်လုပ်ပုံ diagram">
+  <figcaption>ပုံ ၁ — apt update က စာရင်း (index) ယူတယ်၊ apt install က .deb ဆွဲပြီး dpkg နဲ့ တပ်တယ် (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption>
+</figure>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-search"/></svg>4. Packages.gz အတွင်းပိုင်း — စာရင်းထဲမှာ ဘာပါလဲ <a class="ts" href="https://www.youtube.com/watch?v=LqmjYmFnw-w&amp;t=2160s" target="_blank" rel="noopener">[video 0:36:00–0:51:00 ဝန်းကျင် ↗]</a></h2>
+<p><code>apt update</code> ဆွဲချတဲ့ စာရင်း file ကို video ထဲမှာ browser နဲ့ တိုက်ရိုက် ဖွင့်ကြည့်ပြတယ်။ Repo server ပေါ်က လမ်းကြောင်းက ဒီလို တည်ဆောက်ထားတယ်:</p>
+<div class="codeblock"><div class="head"><span>repo server လမ်းကြောင်း</span></div><pre><code>http://mm.archive.ubuntu.com/ubuntu/
+└── dists/                          # suite တွေ
+    └── jammy/
+        └── main/                   # component
+            └── binary-amd64/       # architecture
+                ├── Packages.gz     # package စာရင်း (gzip ချုံ့ထား)
+                ├── Packages.xz
+                └── Release</code></pre></div>
+<p>ဆိုလိုတာက <code>sources.list</code> တစ်ကြောင်းက ဒီ folder လမ်းကြောင်းကို တိုက်ရိုက် ညွှန်နေတာပဲ — <code>deb URL jammy main</code> ဆိုရင် apt က <code>URL/dists/jammy/main/binary-amd64/Packages.gz</code> ကို သွားဆွဲတယ်။ Video ထဲမှာ အဲဒီ file ကို <code>curl</code> နဲ့ ကိုယ်တိုင် ဆွဲချကြည့်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>mkdir test
+cd test/
+curl -LO http://mm.archive.ubuntu.com/ubuntu/dists/jammy/main/binary-amd64/Packages.gz
+ls -lh
+# -rw-rw-r-- 1 sysadm sysadm 1.8M ... Packages.gz
+
+tar -xf Packages.gz
+# tar: This does not look like a tar archive
+# tar: Skipping to next header
+# tar: Exiting with failure status due to previous errors</code></pre></div>
+<p><code>tar</code> နဲ့ ဖွင့်လို့ မရဘူး — <code>.gz</code> ဆိုတာ tar archive မဟုတ်ဘဲ gzip နဲ့ ချုံ့ထားတဲ့ စာသား file တစ်ခုတည်းမို့ပဲ။ ဒီနေရာမှာ ရယ်စရာ အမှားတစ်ခုလည်း ပြသွားတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo apt install gunzip
+# E: Unable to locate package gunzip
+
+sudo apt install gzip
+# gzip is already the newest version (1.10-4ubuntu4.1).
+# 0 upgraded, 0 newly installed, 0 to remove and 95 not upgraded.</code></pre></div>
+<p><code>gunzip</code> ဆိုတဲ့ package သီးသန့် မရှိဘူး — <code>gzip</code> package ထဲမှာပဲ <code>gzip</code>/<code>gunzip</code> command တွေ ပါပြီးသား၊ တပ်ပြီးသားလည်း ဖြစ်နေတယ်။ <strong>Package နာမည်နဲ့ command နာမည် အမြဲ မတူဘူး</strong> ဆိုတဲ့ သင်ခန်းစာပဲ — "Unable to locate package" တွေ့ရင် နာမည် မှားနေလား အရင် စစ်ပါ။</p>
+<h3>စာရင်းထဲက package တစ်ခု</h3>
+<p><code>Packages.gz</code> ကို ဖြည်ပြီး ဖတ်ကြည့်ရင် package တစ်ခုချင်းစီအတွက် အချက်အလက် အစုံလိုက် ပါတဲ့ အပိုင်းတွေ တွေ့ရတယ်။ Video ထဲမှာ <code>zsh</code> အပိုင်းကို ပြသွားတယ်:</p>
+<div class="codeblock"><div class="head"><span>Packages (zsh အပိုင်း)</span></div><pre><code>Package: zsh
+Architecture: amd64
+Version: 5.8.1-1
+Priority: optional
+Section: shells
+Origin: Ubuntu
+Maintainer: Ubuntu Developers &lt;ubuntu-devel-discuss@lists.ubuntu.com&gt;
+Installed-Size: 2468
+Depends: zsh-common (= 5.8.1-1), libc6 (&gt;= 2.34), libcap2 (&gt;= 1:2.10), libtinfo6 (&gt;= 6)
+Recommends: libc6 (&gt;= 2.35), libgdbm6 (&gt;= 1.16), libncursesw6 (&gt;= 6), libpcre3
+Suggests: zsh-doc
+Filename: pool/main/z/zsh/zsh_5.8.1-1_amd64.deb
+Size: 808808
+MD5sum: d5b5f52a460006f4b81612535ea50eeb
+SHA256: ca356353c30191c15d56afcb9519fc3d61534df876e29044b96bc102ed3e18ce
+Homepage: https://www.zsh.org/
+Description: shell with lots of features</code></pre></div>
+<table>
+  <tr><th>Field</th><th>ဘာအတွက် သုံးလဲ</th></tr>
+  <tr><td><code>Package</code> / <code>Version</code> / <code>Architecture</code></td><td>နာမည်၊ version၊ CPU architecture (<code>amd64</code> သို့မဟုတ် architecture မရွေး <code>all</code>)</td></tr>
+  <tr><td><code>Depends</code></td><td>မရှိမဖြစ် လိုတဲ့ package တွေ — version အခြေအနေပါ ပါတယ် (<code>libc6 (&gt;= 2.34)</code>)။ apt က ဒါတွေကို အလိုအလျောက် ဆွဲပေးတယ်</td></tr>
+  <tr><td><code>Recommends</code> / <code>Suggests</code></td><td>ရှိရင် ပိုကောင်းတဲ့ / အကြံပြုတဲ့ package တွေ — မဖြစ်မနေ မဟုတ်ဘူး</td></tr>
+  <tr><td><code>Filename</code></td><td>Repo ပေါ်မှာ <code>.deb</code> file တကယ် ရှိတဲ့ နေရာ — <code>pool/main/z/zsh/…</code></td></tr>
+  <tr><td><code>Size</code> / <code>Installed-Size</code></td><td>Download အရွယ်နဲ့ တပ်ပြီးရင် disk မှာ ယူမယ့် အရွယ်</td></tr>
+  <tr><td><code>MD5sum</code> / <code>SHA256</code></td><td>Download ချတဲ့ file မှန်မမှန်၊ ပျက်မပျက် တိုက်စစ်ဖို့ hash တွေ</td></tr>
+  <tr><td><code>Description</code></td><td>Package က ဘာလုပ်တာလဲ ဆိုတဲ့ ရှင်းလင်းချက်</td></tr>
+</table>
+<p>အရေးကြီးဆုံး အချက်က <code>Filename</code> ပဲ။ စာရင်းက <code>dists/</code> အောက်မှာ ရှိပေမဲ့ <code>.deb</code> file အစစ်တွေက <code>pool/</code> အောက်မှာ သီးသန့် သိမ်းထားတယ် — <code>pool/main/z/zsh/zsh_5.8.1-1_amd64.deb</code> ဆိုတာ component (<code>main</code>) / ပထမအက္ခရာ (<code>z</code>) / source နာမည် (<code>zsh</code>) / file ဆိုပြီး စီထားတာ။ Whiteboard မှာ <code>gzip</code> ဥပမာနဲ့ ပြသွားတယ်: <code>apt install gzip</code> လို့ ပြောရင် client က ကိုယ့်စက်ထဲက စာရင်း (<code>Packages.gz</code> က ရထားတဲ့ index) ထဲမှာ <code>gzip</code> ကို ရှာ၊ <code>Filename</code> က ညွှန်တဲ့ <code>pool/main/g/gzip/gzip_1.10-4ubuntu4_amd64.deb</code> ကို repo ကနေ ဆွဲချပြီး တပ်လိုက်တာပဲ။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> <code>apt update</code> မှာ မြင်ရတဲ့ <code>InRelease</code> file က suite တစ်ခုလုံးရဲ့ စာရင်းတွေရဲ့ hash နဲ့ digital signature ပါတဲ့ file ပဲ — apt က စာရင်းတွေ မပြင်ဆင်ထားကြောင်း အဲဒီ signature နဲ့ စစ်တယ်။ ဒါကြောင့် repo ကို HTTP နဲ့ ဆွဲရင်တောင် package အတု ထည့်လို့ မလွယ်ဘူး။ <code>trusted.gpg.d/</code> နဲ့ <code>keyrings/</code> folder တွေက အဲဒီ signature စစ်ဖို့ key တွေ သိမ်းတဲ့ နေရာပဲ။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-layers"/></svg>5. High-level vs Low-level — distro မိသားစုတွေ <a class="ts" href="https://www.youtube.com/watch?v=LqmjYmFnw-w&amp;t=3060s" target="_blank" rel="noopener">[video 0:51:00–1:12:00 ဝန်းကျင် ↗]</a></h2>
+<p>Ubuntu က Debian မိသားစုဝင် ဖြစ်လို့ package စနစ်က Debian က လာတယ်။ Video ထဲမှာ Debian site၊ Apache HTTP Server ရဲ့ version တွေ (Debian 12 မှာ ဘယ် version ရလဲ ဆိုတာမျိုး — distro တိုင်းက သူ့ release နဲ့ ကိုက်တဲ့ version ကိုပဲ ထုပ်ပေးတယ် ဆိုတဲ့ အချက်ကို ပြဖို့)၊ နောက်ပြီး တခြား distro မိသားစုတွေကို လှည့်ကြည့်ပြသွားတယ် — <code>rpm</code> သုံးတဲ့ မိသားစု၊ Arch Linux (pacman wiki ကို ဖွင့်ပြတယ်)၊ Gentoo၊ SUSE / openSUSE / SUSE Linux Enterprise Server စသည်ဖြင့်ပဲ။</p>
+<p>Whiteboard မှာ အကျဉ်းချုပ် ဇယားတစ်ခု ချရေးပြတယ်:</p>
+<table>
+  <tr><th>Package ပုံစံ</th><th>High-level tool</th><th>Low-level tool</th></tr>
+  <tr><td><code>.deb</code> (Debian/Ubuntu)</td><td><code>apt</code></td><td><code>dpkg</code></td></tr>
+  <tr><td><code>.rpm</code> (RHEL/Fedora/SUSE မိသားစု)</td><td><code>yum</code> / <code>dnf</code></td><td><code>rpm</code></td></tr>
+</table>
+<p><strong>Low-level tool</strong> (<code>dpkg</code>, <code>rpm</code>) က <code>.deb</code>/<code>.rpm</code> file တစ်ခုကို ယူပြီး တပ်/ဖြုတ် လုပ်ပေးတယ်၊ တပ်ထားတဲ့ package စာရင်းကိုလည်း မှတ်ထားတယ် — ဒါပေမဲ့ repo ကနေ download ချတာ၊ dependency လိုတာတွေ ရှာဆွဲတာကို မလုပ်ဘူး။ <strong>High-level tool</strong> (<code>apt</code>, <code>yum/dnf</code>) က အဲဒီ အပေါ်မှာ ထိုင်ပြီး repo စာရင်း ယူတာ၊ dependency တွက်ပြီး လိုတာတွေ အကုန် ဆွဲတာ၊ version ရွေးတာတွေကို လုပ်ပေးပြီး နောက်ဆုံးမှ low-level tool ကို တပ်ခိုင်းလိုက်တာ။</p>
+<div class="note"><strong>မှတ်ထားရန်:</strong> ဒါကြောင့် <code>.deb</code> file တစ်ခုကို လက်နဲ့ download ချပြီး <code>dpkg</code> နဲ့ တပ်ရင် dependency မပြည့်လို့ fail ဖြစ်တတ်တယ် — <code>apt</code> က အဲဒီ ပြဿနာကို repo ကနေ လိုတာတွေ ဆွဲပေးပြီး ဖြေရှင်းပေးတာ။ နေ့စဉ် အလုပ်မှာ high-level tool (<code>apt</code>) ကိုပဲ သုံးပြီး၊ low-level (<code>dpkg</code>) ကို စာရင်းကြည့်ဖို့၊ file ဘယ် package ကလဲ ရှာဖို့လို စစ်ဆေးရေး အလုပ်တွေမှာ သုံးတယ်။</div>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> Arch Linux ရဲ့ high-level tool က <code>pacman</code> ဖြစ်ပြီး၊ Gentoo က source ကနေ ကိုယ်တိုင် compile လုပ်တဲ့ ပုံစံကို အခြေခံတယ် (အပိုင်း ၆ မှာ source build ကို ဆက်ရှင်းမယ်)။ SUSE မိသားစုကလည်း <code>.rpm</code> ကိုပဲ သုံးတယ်။ အဓိက မှတ်ရမှာက distro မိသားစု ပြောင်းရင် package ပုံစံနဲ့ tool နာမည် ပြောင်းတယ်၊ အယူအဆကတော့ အတူတူပဲ ဆိုတာပဲ။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-network"/></svg>6. Dependency နဲ့ .deb အတွင်းပါဝင်မှု၊ source vs binary <a class="ts" href="https://www.youtube.com/watch?v=LqmjYmFnw-w&amp;t=4320s" target="_blank" rel="noopener">[video 1:12:00–1:48:00 ဝန်းကျင် ↗]</a></h2>
+<h3>Dependency — program တွေ library မျှသုံးပုံ</h3>
+<p>Whiteboard မှာ program သုံးခု (<code>program1</code>, <code>program2</code>, <code>program3</code>) က <code>Lib1</code> ဆိုတဲ့ library တစ်ခုကို အတူ သုံးနေတဲ့ ပုံ ဆွဲပြတယ်။ Library ဆိုတာ program အများကြီး မျှသုံးတဲ့ code အစုအဝေးပဲ — program တိုင်းထဲ အဲဒီ code ကို ထည့်ထုပ်မယ့်အစား library အဖြစ် သီးသန့် ထုပ်ပြီး အားလုံး မျှသုံးရင် disk လည်း သက်သာတယ်၊ library ကို ပြင်ရင် အားလုံး အကျိုးရတယ်။ ဒါပေမဲ့ ဆက်နွယ်မှု ဖြစ်လာတယ်: <code>program2</code> ကို တပ်ချင်ရင် <code>program1</code> နဲ့ <code>Lib1</code> ပါ လိုနေတယ် ဆိုတာမျိုး။</p>
+<p>Package အဖြစ် ပြောင်းလိုက်ရင် <code>prog2.deb</code>, <code>prog1.deb</code>, <code>Lib1.deb</code> ဆိုပြီး ဖြစ်သွားပြီး၊ <code>install prog2</code> လို့ ပြောလိုက်တာနဲ့ apt က စာရင်းထဲက <code>Depends</code> field တွေကို လိုက်ဖတ်ပြီး လိုတဲ့ <code>.deb</code> အားလုံးကို repo ကနေ ဆွဲချပေးတယ်။ ဒါက high-level tool ရဲ့ အဓိက တန်ဖိုးပဲ — လူက dependency သစ်ပင်ကို ကိုယ်တိုင် လိုက်တွက်စရာ မလိုဘူး။ အပိုင်း ၄ က <code>zsh</code> ဥပမာမှာ <code>Depends: zsh-common (= 5.8.1-1), libc6 (&gt;= 2.34)…</code> ဆိုတာ ဒီအရာပဲ။</p>
+<h3>.deb — binary package အတွင်းမှာ ဘာပါလဲ</h3>
+<p>Whiteboard မှာ "Deb - Binary Package" အောက်မှာ စာရင်းချပြတယ်:</p>
+<ul>
+  <li><strong>binaries</strong> — run လို့ရတဲ့ program file တွေ</li>
+  <li><strong>libraries</strong> — မျှသုံး code တွေ</li>
+  <li><strong>config</strong> — စတင် config file တွေ</li>
+  <li><strong>doc</strong> — man page နဲ့ စာရွက်စာတမ်းတွေ</li>
+  <li><strong>resources</strong> — icon, data file စတာတွေ</li>
+  <li><strong>dependency info</strong> — ဘာတွေ လိုလဲ ဆိုတဲ့ အချက်အလက်</li>
+</ul>
+<p>"Binary package" လို့ ခေါ်တာက အထဲမှာ source code မဟုတ်ဘဲ compile လုပ်ပြီးသား binary တွေ ပါလို့ပဲ။</p>
+<h3>Source ကနေ build လုပ်ရင်</h3>
+<p>Package မရှိရင် (သို့မဟုတ် version အသစ်ဆုံး လိုချင်ရင်) source code ကနေ ကိုယ်တိုင် build လုပ်လို့ ရတယ်။ Whiteboard မှာ "build/compile: source → binary" လို့ ရေးပြီး C compiler နဲ့ library တွေ လိုတယ်လို့ ပြတယ်။ အဆင့်တွေက ထုံးစံအတိုင်း:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>./configure    # စက်ပတ်ဝန်းကျင် စစ်၊ Makefile ထုတ်
+make           # compile လုပ် (Makefile ထဲက စည်းမျဉ်းအတိုင်း)
+sudo make install   # file တွေကို system ထဲ ကူးထည့်</code></pre></div>
+<p>Video ထဲမှာ Makefile tutorial နဲ့ instructor ကိုယ်တိုင် ရေးထားတဲ့ Myanmar Keyboards (mm-kb) project ရဲ့ makefile ကို ဖွင့်ပြသွားတယ် — <code>make install</code> က file တွေကို <code>/usr/share/…</code> စတဲ့ နေရာတွေထဲ ကူးထည့်ပေးပြီး <code>make uninstall</code> က ပြန်ဖျက်ပေးတဲ့ ပုံစံပဲ။ ဒါပေမဲ့ source build ရဲ့ အားနည်းချက်က package manager က အဲဒီ file တွေကို မသိဘူး — update စစ်ပေးတာ၊ dependency တွက်ပေးတာ၊ သန့်သန့်ရှင်းရှင်း ဖြုတ်ပေးတာတွေ မရတော့ဘူး။ ဒါကြောင့် ပုံမှန်အားဖြင့် package ကိုပဲ ဦးစားပေး သုံးပြီး၊ source build ကို လိုအပ်မှ သုံးတယ်။ (နောက်နေ့ Day 14 မှာ source ကနေ compile လုပ်တာကို အသေးစိတ် ဆက်သွားမယ်။)</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-download"/></svg>7. လက်တွေ့ — apt install unzip နဲ့ .deb ဖွင့်ကြည့်မယ် <a class="ts" href="https://www.youtube.com/watch?v=LqmjYmFnw-w&amp;t=6660s" target="_blank" rel="noopener">[video 1:51:00–2:07:30 ဝန်းကျင် ↗]</a></h2>
+<p>နောက်ဆုံးမှာ package တစ်ခုကို အစအဆုံး တပ်ပြတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo apt install unzip
+# Reading package lists... Done
+# Building dependency tree... Done
+# Reading state information... Done
+# Suggested packages:
+#   zip
+# The following NEW packages will be installed:
+#   unzip
+# 0 upgraded, 1 newly installed, 0 to remove and 95 not upgraded.
+# Need to get 174 kB of archives.
+# After this operation, 385 kB of additional disk space will be used.
+# Get:1 http://mm.archive.ubuntu.com/ubuntu jammy-updates/main amd64 unzip amd64 6.0-26ubuntu3.1 [174 kB]
+# Fetched 174 kB in 3s (65.1 kB/s)
+# Selecting previously unselected package unzip.
+# (Reading database ... 74130 files and directories currently installed.)
+# Preparing to unpack .../unzip_6.0-26ubuntu3.1_amd64.deb ...
+# Unpacking unzip (6.0-26ubuntu3.1) ...
+# Setting up unzip (6.0-26ubuntu3.1) ...
+# Processing triggers for man-db (2.10.2-1) ...</code></pre></div>
+<p>Output ကို အဆင့်လိုက် ဖတ်တတ်ဖို့ အရေးကြီးတယ်:</p>
+<table>
+  <tr><th>စာကြောင်း</th><th>အဓိပ္ပာယ်</th></tr>
+  <tr><td><code>Building dependency tree</code></td><td>စာရင်း (index) ထဲက <code>Depends</code> တွေနဲ့ လိုတာတွေ တွက်နေတာ</td></tr>
+  <tr><td><code>Suggested packages: zip</code></td><td><code>Suggests</code> field က အကြံပြုချက် — အလိုအလျောက် မတပ်ဘူး</td></tr>
+  <tr><td><code>NEW packages will be installed: unzip</code></td><td>အသစ် တပ်မယ့် စာရင်း — dependency ပါရင် ဒီမှာ အကုန် ပေါ်မယ်။ <strong>Enter မနှိပ်ခင် ဒီစာရင်းကို အမြဲ စစ်ပါ</strong></td></tr>
+  <tr><td><code>Need to get 174 kB</code> / <code>385 kB of additional disk space</code></td><td>Download အရွယ်နဲ့ disk ယူမယ့် အရွယ် (<code>Size</code> vs <code>Installed-Size</code>)</td></tr>
+  <tr><td><code>Get:1 … jammy-updates/main amd64 unzip …</code></td><td>ဘယ် suite/component ကနေ ဆွဲချလိုက်လဲ — <code>pool/</code> က <code>.deb</code> ပဲ</td></tr>
+  <tr><td><code>Unpacking</code> → <code>Setting up</code></td><td>dpkg က file တွေ ဖြန့်ချ (unpack) ပြီးမှ config/script တွေ run (set up) တာ</td></tr>
+  <tr><td><code>Processing triggers for man-db</code></td><td>Man page အသစ် ပါလာလို့ man-db ကို update လုပ်ခိုင်းတဲ့ trigger</td></tr>
+</table>
+<h3>.deb file ကို ဖွင့်ကြည့်မယ်</h3>
+<p>ပြီးတော့ အဲဒီ <code>unzip</code> ရဲ့ <code>.deb</code> ကိုပဲ <code>pool/</code> ကနေ တိုက်ရိုက် ဆွဲချပြီး Archive Manager နဲ့ ဖွင့်ကြည့်ပြတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>cd /tmp/
+curl -LO http://mm.archive.ubuntu.com/ubuntu/pool/main/u/unzip/unzip_6.0-26ubuntu3_amd64.deb</code></pre></div>
+<p>အထဲမှာ file ခြောက်ခု တွေ့ရတယ်:</p>
+<table>
+  <tr><th>File</th><th>ဘာလဲ</th></tr>
+  <tr><td><code>debian-binary</code> (4 bytes)</td><td>Format version ရေးထားတဲ့ file သေးသေးလေး</td></tr>
+  <tr><td><code>control.tar.zst</code></td><td>Package အချက်အလက် အထုပ် — အထဲမှာ <code>control</code> (နာမည်/version/dependency), <code>md5sums</code> (file တိုင်းရဲ့ hash), <code>postinst</code>, <code>postrm</code> script တွေ ပါတယ်</td></tr>
+  <tr><td><code>data.tar.zst</code> (172.8 kB)</td><td>တကယ် တပ်မယ့် file တွေ — <code>usr/bin/unzip</code> စတဲ့ လမ်းကြောင်းအတိုင်း ထုပ်ထားတယ်</td></tr>
+</table>
+<p><code>data.tar.zst</code> ကို ဆက်ဖွင့်ကြည့်ရင် <code>usr/</code> အောက်မှာ binary တွေ၊ doc တွေ နေရာတကျ စီထားတာ တွေ့ရတယ် — dpkg က အဲဒီ လမ်းကြောင်းအတိုင်း root (<code>/</code>) ကနေ ဖြန့်ချလိုက်တာပဲ။ <code>postinst</code> script က တပ်ပြီးမှ run တဲ့ script (video ထဲမှာ ဖွင့်ကြည့်ပြတယ် — <code>update-mime</code> လို အလုပ်တွေ လုပ်ပေးတာ)၊ <code>postrm</code> က ဖြုတ်ပြီးမှ run တဲ့ script ပဲ။ ဒါကြောင့် package တပ်တယ်ဆိုတာ file ကူးတာတင် မဟုတ်ဘဲ script တွေ run တာပါ ပါတယ် — <strong>မယုံကြည်ရတဲ့ နေရာက <code>.deb</code> ကို <code>sudo</code> နဲ့ မတပ်ပါနဲ့</strong>၊ အဲဒီ script တွေက root အဖြစ် run မှာမို့ပဲ။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> <code>.deb</code> ကို Archive Manager မပါဘဲ terminal ကနေ စစ်ချင်ရင် <code>dpkg-deb -c file.deb</code> (အထဲက file စာရင်း) နဲ့ <code>dpkg-deb -I file.deb</code> (control အချက်အလက်) သုံးလို့ရတယ်။ တပ်ပြီးသား package ရဲ့ file တွေကို ကြည့်ချင်ရင် <code>dpkg -L unzip</code>၊ ဘယ် package က ပိုင်တဲ့ file လဲ သိချင်ရင် <code>dpkg -S /usr/bin/unzip</code> ပဲ။ ဒီနေ့ video မှာ GUI နဲ့ ဖွင့်ပြခဲ့ပေမဲ့ အယူအဆက အတူတူပဲ။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-flask"/></svg>Lab — ကိုယ်တိုင် စမ်းကြည့်မယ်</h2>
+<div class="note"><strong>သတိပေးချက်:</strong> ဒီ lab ကို ကိုယ့် Ubuntu VM ထဲမှာပဲ လုပ်ပါ။ <code>apt upgrade</code> က package အများကြီးကို တစ်ခါတည်း ပြောင်းနိုင်လို့ snapshot အရင် ယူထားပါ၊ output မှာ ဖြုတ်မယ့် package ပါနေရင် <code>N</code> နှိပ်ပြီး ရပ်ပါ။ <code>sources.list</code> ကို ဒီ lab မှာ မပြင်ပါနဲ့ — ဖတ်ပဲ ဖတ်ပါ။</div>
+<p><strong>အဆင့် ၁ — Repo config ဖတ်မယ်။</strong></p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>ls /etc/apt/
+cat /etc/apt/sources.list
+lsb_release -a</code></pre></div>
+<p><strong>မျှော်လင့်ရမယ့် ရလဒ်:</strong> <code>sources.list</code> (22.04) သို့မဟုတ် <code>sources.list.d/ubuntu.sources</code> (24.04) တွေ့ရပြီး၊ suite ထဲက codename က <code>lsb_release</code> ပြတဲ့ codename နဲ့ တူနေရမယ်။ <strong>ဘာဖြစ်သွားလဲ?</strong> apt က package ရှာရင် ဒီလိပ်စာတွေဆီပဲ သွားတယ် ဆိုတာ မြင်ရတယ်။</p>
+<p><strong>အဆင့် ၂ — စာရင်း အသစ်ယူပြီး upgradable ကြည့်မယ်။</strong></p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo apt update
+apt list --upgradable</code></pre></div>
+<p><strong>မျှော်လင့်ရမယ့် ရလဒ်:</strong> <code>Hit</code>/<code>Get</code> စာကြောင်းတွေ၊ နောက်ဆုံးမှာ upgradable အရေအတွက်။ <code>Ign</code> တွေ တွေ့ရင် network/DNS ကို အရင် စစ်ပါ။ <strong>ဘာဖြစ်သွားလဲ?</strong> Software မပြောင်းသေးဘူး — စာရင်းပဲ အသစ်ဖြစ်သွားတာ။</p>
+<p><strong>အဆင့် ၃ — Packages.gz ကို ကိုယ်တိုင် ဆွဲဖတ်မယ်။</strong> ကိုယ့် codename နဲ့ အစားထိုးပါ (ဥပမာ <code>jammy</code> သို့မဟုတ် <code>noble</code>):</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>mkdir -p ~/test &amp;&amp; cd ~/test
+curl -LO http://archive.ubuntu.com/ubuntu/dists/jammy/main/binary-amd64/Packages.gz
+ls -lh Packages.gz
+zcat Packages.gz | grep -A 12 '^Package: unzip$'</code></pre></div>
+<p><strong>မျှော်လင့်ရမယ့် ရလဒ်:</strong> <code>unzip</code> ရဲ့ <code>Version</code>, <code>Depends</code>, <code>Filename: pool/main/u/unzip/…</code>, <code>SHA256</code> တွေ ပေါ်လာမယ်။ <strong>ဘာဖြစ်သွားလဲ?</strong> apt က နောက်ကွယ်မှာ ဖတ်နေတဲ့ စာရင်းကို ကိုယ်တိုင် ဖတ်ကြည့်လိုက်တာ — <code>zcat</code> က gzip ဖြည်ပြီး stdout ထုတ်ပေးတယ် (<code>tar</code> နဲ့ ဖွင့်လို့ မရတာ video ထဲက အတိုင်းပဲ)။</p>
+<p><strong>အဆင့် ၄ — Package တပ်ပြီး output ဖတ်မယ်၊ file တွေ စစ်မယ်။</strong></p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo apt install unzip
+which unzip
+dpkg -L unzip
+dpkg -S /usr/bin/unzip</code></pre></div>
+<p><strong>မျှော်လင့်ရမယ့် ရလဒ်:</strong> <code>NEW packages</code> စာရင်း၊ download အရွယ်၊ <code>Unpacking</code> → <code>Setting up</code> အဆင့်တွေ မြင်ရမယ်။ <code>dpkg -L</code> က တပ်လိုက်တဲ့ file အားလုံးကို ပြပြီး၊ <code>dpkg -S</code> က <code>unzip: /usr/bin/unzip</code> လို့ ပြန်ဖြေမယ်။ <strong>ဘာဖြစ်သွားလဲ?</strong> apt (high-level) က ဆွဲချပေးပြီး dpkg (low-level) က ဖြန့်ချပေးသွားတာ။</p>
+<p><strong>အဆင့် ၅ — ဖြုတ်ကြည့်မယ် (VM ထဲမှာပဲ)။</strong></p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo apt remove unzip
+which unzip    # ဘာမှ မပေါ်တော့ရင် ဖြုတ်ပြီးပြီ</code></pre></div>
+<p><strong>မျှော်လင့်ရမယ့် ရလဒ်:</strong> ဖြုတ်မယ့် စာရင်းကို အရင် ပြပြီး အတည်ပြုချက် တောင်းမယ် — စာရင်းကို ဖတ်ပြီးမှ <code>y</code> နှိပ်ပါ။ <strong>ဘာဖြစ်သွားလဲ?</strong> Package manager က တပ်တုန်းက ဖြန့်ခဲ့တဲ့ file တွေကို မှတ်ထားလို့ သန့်သန့်ရှင်းရှင်း ပြန်ဖြုတ်ပေးနိုင်တာ — source build နဲ့ ကွာတဲ့ အချက်ပဲ။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-check"/></svg>Check Questions — ကိုယ့်ကိုယ်ကို စစ်ကြည့်မယ်</h2>
+<details><summary>1. <code>apt update</code> နဲ့ <code>apt upgrade</code> ဘာကွာလဲ? ဘာလို့ update ကို အရင် လုပ်ရတာလဲ?</summary><p><code>update</code> က repo တွေဆီက package စာရင်း (index — <code>InRelease</code>, <code>Packages</code>) ကိုပဲ ဆွဲချပြီး ကိုယ့်စက်ထဲက စာရင်းကို အသစ်လုပ်တာ၊ software မပြောင်းဘူး။ <code>upgrade</code> က အဲဒီ စာရင်းအတိုင်း တပ်ပြီးသား package တွေကို version အသစ် တင်တာ။ Update မလုပ်ရင် စာရင်းဟောင်းနဲ့ လုပ်ရလို့ version ဟောင်း ရနိုင်၊ package အသစ် မတွေ့နိုင်ဘူး။</p></details>
+<details><summary>2. <code>deb http://mm.archive.ubuntu.com/ubuntu jammy-updates universe</code> ဆိုတဲ့ စာကြောင်းကို အပိုင်းလိုက် ရှင်းပြပါ။</summary><p><code>deb</code> = binary package တွေ၊ URL = repo server (မြန်မာ mirror)၊ <code>jammy-updates</code> = Ubuntu 22.04 (Jammy) ရဲ့ bug-fix update suite၊ <code>universe</code> = community ထိန်းသိမ်းတဲ့ component (Ubuntu team က တိုက်ရိုက် support မပေးဘူး)။ apt က ဒီကြောင်းအတိုင်း <code>dists/jammy-updates/universe/binary-amd64/Packages.gz</code> ကို သွားဆွဲတယ်။</p></details>
+<details><summary>3. <code>sudo apt install gunzip</code> က "Unable to locate package" လို့ ပြောတယ်။ ဘာဖြစ်တာလဲ?</summary><p><code>gunzip</code> ဆိုတဲ့ package သီးသန့် မရှိဘူး — <code>gzip</code>/<code>gunzip</code> command တွေက <code>gzip</code> package ထဲမှာ ပါပြီးသား ဖြစ်ပြီး တပ်ပြီးသားလည်း ဖြစ်နေတယ်။ Package နာမည်နဲ့ command နာမည် အမြဲ မတူဘူး ဆိုတဲ့ သင်ခန်းစာပဲ။</p></details>
+<details><summary>4. <code>apt</code> နဲ့ <code>dpkg</code> ဘာကွာလဲ? <code>.deb</code> file ကို <code>dpkg</code> နဲ့ တိုက်ရိုက် တပ်ရင် ဘာပြဿနာ ဖြစ်နိုင်လဲ?</summary><p><code>dpkg</code> က low-level tool — <code>.deb</code> တစ်ခုကို ဖြန့်ချ/ဖြုတ် လုပ်ပေးပြီး တပ်ထားတဲ့ စာရင်း မှတ်ထားတယ်၊ ဒါပေမဲ့ repo ကနေ download မချဘူး၊ dependency မရှာပေးဘူး။ <code>apt</code> က high-level — စာရင်း ယူ၊ <code>Depends</code> တွေ တွက်ပြီး လိုတဲ့ <code>.deb</code> အားလုံးကို <code>pool/</code> ကနေ ဆွဲချပေးပြီးမှ dpkg ကို တပ်ခိုင်းတယ်။ ဒါကြောင့် dpkg နဲ့ တိုက်ရိုက် တပ်ရင် dependency မပြည့်လို့ fail ဖြစ်တတ်တယ်။</p></details>
+<details><summary>5. <code>.deb</code> file အတွင်းမှာ ဘာတွေ ပါလဲ? ဘာလို့ မယုံကြည်ရတဲ့ <code>.deb</code> ကို sudo နဲ့ မတပ်သင့်တာလဲ?</summary><p><code>debian-binary</code> (format version), <code>control.tar.zst</code> (control အချက်အလက်၊ <code>md5sums</code>, <code>postinst/postrm</code> script တွေ), <code>data.tar.zst</code> (တကယ် တပ်မယ့် binary/config/doc file တွေ လမ်းကြောင်းအတိုင်း ထုပ်ထားတာ) ပါတယ်။ <code>postinst</code> script က တပ်တဲ့အခါ root အဖြစ် run မှာမို့ မယုံကြည်ရတဲ့ <code>.deb</code> က system ကို ဘာမဆို လုပ်သွားနိုင်တယ်။</p></details>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-link"/></svg>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>မူရင်း video</h3>
+<ul class="refs">
+  <li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">Linux Bootcamp playlist — Know Your Linux</a> — မူရင်း series တစ်ခုလုံး<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW</span></li>
+  <li><a href="https://www.youtube.com/watch?v=LqmjYmFnw-w" target="_blank" rel="noopener">Linux Bootcamp [Day 13] — Package Management</a> — ဒီနေ့ chapter ရဲ့ မူရင်း video (2:08:03)<br><span class="ref-url">youtube.com/watch?v=LqmjYmFnw-w</span></li>
+</ul>
+<h3>Ubuntu official documentation</h3>
+<ul class="refs">
+  <li><a href="https://documentation.ubuntu.com/server/how-to/software/package-management/" target="_blank" rel="noopener">Ubuntu Server — Install and manage packages</a> — apt update/install/remove/upgrade, dpkg အခြေခံ၊ 24.04 ရဲ့ ubuntu.sources အပြောင်းအလဲ<br><span class="ref-url">documentation.ubuntu.com/server/how-to/software/package-management</span></li>
+  <li><a href="https://wiki.ubuntu.com/Releases" target="_blank" rel="noopener">Ubuntu Wiki — Releases</a> — codename (jammy, noble…) နဲ့ support သက်တမ်း စာရင်း၊ video ထဲမှာ ဖွင့်ပြခဲ့တဲ့ စာမျက်နှာ<br><span class="ref-url">wiki.ubuntu.com/Releases</span></li>
+</ul>
+<h3>Man pages (Ubuntu)</h3>
+<ul class="refs">
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man8/apt.8.html" target="_blank" rel="noopener">apt(8)</a> — update/install/remove/upgrade/full-upgrade subcommand တွေ<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man8/apt.8.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man5/sources.list.5.html" target="_blank" rel="noopener">sources.list(5)</a> — deb/deb-src စာကြောင်း ပုံစံနဲ့ suite/component အဓိပ္ပာယ်<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man5/sources.list.5.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man1/dpkg.1.html" target="_blank" rel="noopener">dpkg(1)</a> — low-level package tool ရဲ့ option တွေ (-i, -r, -L, -S)<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man1/dpkg.1.html</span></li>
+</ul>
+<h3>Debian official documentation</h3>
+<ul class="refs">
+  <li><a href="https://www.debian.org/doc/manuals/debian-reference/ch02.en.html" target="_blank" rel="noopener">Debian Reference — Chapter 2. Debian package management</a> — apt/dpkg အခန်းကဏ္ဍ၊ source list၊ archive တည်ဆောက်ပုံ အသေးစိတ်<br><span class="ref-url">debian.org/doc/manuals/debian-reference/ch02.en.html</span></li>
+  <li><a href="https://www.debian.org/doc/debian-policy/ch-archive.html" target="_blank" rel="noopener">Debian Policy — The Debian Archive</a> — dists/pool တည်ဆောက်ပုံနဲ့ component (main/contrib/non-free) စည်းမျဉ်းတွေ<br><span class="ref-url">debian.org/doc/debian-policy/ch-archive.html</span></li>
+</ul>
+
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card prev" href="day-12.html"><span class="pn-k">← အရင် Chapter</span><span class="pn-t">Day 12 — Netplan နဲ့ DNS</span></a><span class="pn-card empty"></span></nav>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit &amp; Source</span></h3>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration)</span></div>
+    <div class="credit-row"><span class="k">ဒီ Chapter</span><span class="v"><strong>“Linux Bootcamp [Day 13]”</strong> video ကို အခြေခံထားတဲ့ မြန်မာ study notes · Diagram တွေက ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=LqmjYmFnw-w" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 13 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/LqmjYmFnw-w/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:08:03</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 13]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <p class="thanks">မူရင်း creator ကို ကျေးဇူးအထူးတင်ပါတယ် — အပြည့်အစုံကိုတော့ မူရင်း video မှာ သွားနားထောင်ပါ။</p>
+</section>
+<p><a href="./">← Roadmap သို့ ပြန်သွားမယ်</a></p>
+</main>
+</div>
+<footer>Linux Bootcamp မြန်မာ Notes — Know Your Linux channel ရဲ့ Linux Bootcamp series ကို အခြေခံထားတဲ့ study notes။ မူရင်း creator: Naing Ye Min ကို ကျေးဇူးတင်ပါတယ်။</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+</script>
+</body>
+</html>

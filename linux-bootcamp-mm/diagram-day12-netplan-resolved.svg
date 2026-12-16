@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" role="img" aria-label="Netplan YAML to systemd-networkd and systemd-resolved DNS flow diagram">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#101a2e"/><stop offset="1" stop-color="#0a101d"/>
+  </linearGradient>
+  <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity="0.05"/>
+  </pattern>
+  <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#38bdf8"/>
+  </marker>
+  <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#34d399"/>
+  </marker>
+  <marker id="arrY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#fbbf24"/>
+  </marker>
+</defs>
+<style>
+  text{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#e5edf7}
+  .h{font-size:32px;font-weight:800}
+  .hsub{font-size:19px;fill:#9fb0c3}
+  .t{font-size:24px;font-weight:800}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:18px}
+  .s{font-size:18px;fill:#9fb0c3}
+  .pill{font-size:16px;font-weight:800}
+  .ic{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<rect width="960" height="640" rx="24" fill="url(#bg)"/>
+<rect width="960" height="640" rx="24" fill="url(#dots)"/>
+<rect x="1" y="1" width="958" height="638" rx="23" fill="none" stroke="#243044" stroke-width="2"/>
+
+<text x="480" y="52" text-anchor="middle" class="h">Netplan YAML ကနေ Network အထိ</text>
+<text x="480" y="84" text-anchor="middle" class="hsub">အပေါ်တန်း = IP / route · အောက်တန်း = DNS နာမည်ဖြေရှင်းမှု</text>
+
+<!-- Row 1 : IP / route -->
+<rect x="40" y="120" width="250" height="150" rx="20" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="88" cy="166" r="27" fill="#082f49" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#7dd3fc" transform="translate(70 148) scale(1.5)">
+  <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>
+</g>
+<text x="128" y="174" class="t">Netplan YAML</text>
+<text x="62" y="216" class="mono">/etc/netplan/*.yaml</text>
+<text x="62" y="246" class="s">addresses · routes · dhcp4</text>
+
+<path d="M300 195h52" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" marker-end="url(#arrB)"/>
+<rect x="292" y="146" width="76" height="30" rx="15" fill="#082f49" stroke="#38bdf8" stroke-opacity=".5"/>
+<text x="330" y="167" text-anchor="middle" class="pill" fill="#7dd3fc">apply</text>
+
+<rect x="362" y="120" width="250" height="150" rx="20" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="410" cy="166" r="27" fill="#06281c" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#6ee7b7" transform="translate(392 148) scale(1.5)">
+  <circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>
+</g>
+<text x="450" y="174" class="t">networkd</text>
+<text x="384" y="216" class="mono">systemd-networkd</text>
+<text x="384" y="246" class="s">renderer: networkd</text>
+
+<path d="M622 195h52" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#arrG)"/>
+<rect x="614" y="146" width="76" height="30" rx="15" fill="#06281c" stroke="#34d399" stroke-opacity=".5"/>
+<text x="652" y="167" text-anchor="middle" class="pill" fill="#6ee7b7">set IP</text>
+
+<rect x="684" y="120" width="236" height="150" rx="20" fill="#141c33" stroke="#818cf8" stroke-opacity=".65" stroke-width="2"/>
+<circle cx="732" cy="166" r="27" fill="#1e1b4b" stroke="#818cf8" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#a5b4fc" transform="translate(714 148) scale(1.5)">
+  <rect x="9" y="9" width="6" height="6" rx="1"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M6.5 6.5 9.5 9.5M17.5 6.5l-3 3M6.5 17.5l3-3M17.5 17.5l-3-3"/>
+</g>
+<text x="772" y="174" class="t">Interface</text>
+<text x="706" y="216" class="mono">enp0s3 · enp0s8</text>
+<text x="706" y="246" class="s">ip a / ip route နဲ့ စစ်</text>
+
+<!-- nameservers bridge -->
+<path d="M165 270v58h300" fill="none" stroke="#fbbf24" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="2 9" marker-end="url(#arrY)"/>
+<rect x="196" y="300" width="150" height="32" rx="16" fill="#2e2108" stroke="#fbbf24" stroke-opacity=".55"/>
+<text x="271" y="322" text-anchor="middle" class="pill" fill="#fcd34d">nameservers:</text>
+
+<!-- Row 2 : DNS -->
+<rect x="40" y="360" width="250" height="150" rx="20" fill="#141c33" stroke="#818cf8" stroke-opacity=".65" stroke-width="2"/>
+<circle cx="88" cy="406" r="27" fill="#1e1b4b" stroke="#818cf8" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#a5b4fc" transform="translate(70 388) scale(1.5)">
+  <path d="m5 7 5 5-5 5"/><path d="M12 19h7"/>
+</g>
+<text x="128" y="414" class="t">App / nslookup</text>
+<text x="62" y="456" class="mono">ping www.google.com</text>
+<text x="62" y="486" class="s">နာမည်ကို IP ပြောင်းချင်တယ်</text>
+
+<path d="M300 435h52" stroke="#818cf8" stroke-width="4" stroke-linecap="round" marker-end="url(#arrB)"/>
+
+<rect x="362" y="360" width="250" height="150" rx="20" fill="#2a1e08" stroke="#fbbf24" stroke-opacity=".65" stroke-width="2"/>
+<circle cx="410" cy="406" r="27" fill="#3a2a08" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#fcd34d" transform="translate(392 388) scale(1.5)">
+  <circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>
+</g>
+<text x="450" y="414" class="t">resolved</text>
+<text x="384" y="456" class="mono">127.0.0.53 : 53</text>
+<text x="384" y="486" class="s">systemd-resolved stub + cache</text>
+
+<path d="M622 435h52" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" marker-end="url(#arrY)"/>
+<rect x="606" y="386" width="92" height="30" rx="15" fill="#2e2108" stroke="#fbbf24" stroke-opacity=".5"/>
+<text x="652" y="407" text-anchor="middle" class="pill" fill="#fcd34d">forward</text>
+
+<rect x="684" y="360" width="236" height="150" rx="20" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="732" cy="406" r="27" fill="#082f49" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#7dd3fc" transform="translate(714 388) scale(1.5)">
+  <circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>
+</g>
+<text x="772" y="414" class="t">Upstream DNS</text>
+<text x="706" y="456" class="mono">8.8.8.8 · 1.1.1.1</text>
+<text x="706" y="486" class="s">DNS server</text>
+
+<rect x="180" y="544" width="600" height="56" rx="28" fill="#0d1626" stroke="#243044" stroke-width="2"/>
+<text x="480" y="580" text-anchor="middle" class="s"><tspan class="mono" fill="#fcd34d">/etc/resolv.conf</tspan> → stub-resolv.conf · nameserver 127.0.0.53</text>
+</svg>

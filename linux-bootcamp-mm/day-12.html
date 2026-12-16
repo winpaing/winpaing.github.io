@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 12 — Network Management — Netplan, systemd-networkd နဲ့ systemd-resolved | Linux Bootcamp မြန်မာ Notes</title>
+<meta name="description" content="Linux Bootcamp Day 12 မြန်မာ notes — ip a/ip route ဖတ်ပုံ၊ /etc/netplan YAML၊ netplan get/set/generate/apply၊ renderer networkd နဲ့ NetworkManager ကွာခြားချက်၊ static IP နဲ့ default route၊ nameservers၊ /etc/resolv.conf symlink၊ systemd-resolved stub 127.0.0.53၊ resolved.conf DNS/FallbackDNS၊ /etc/hosts နဲ့ NSS order၊ tcpdump/Wireshark နဲ့ DNS packet ကြည့်ပုံ။">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>
+    <span class="brand-text"><span class="brand-name">Linux Bootcamp</span><span class="brand-sub"><b>မြန်မာ</b> Notes · Ubuntu Server</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <h4>စတင်ရန်</h4>
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-1.html">Day 1 — Linux အခြေခံနဲ့ History <span class="badge done">Ready</span></a>
+  <a href="day-2.html">Day 2 — Install နဲ့ FHS <span class="badge done">Ready</span></a>
+  <a href="day-3.html">Day 3 — SSH နဲ့ Key Authentication <span class="badge done">Ready</span></a>
+  <a href="day-4.html">Day 4 — SSH Agent, Tunnel နဲ့ Shell <span class="badge done">Ready</span></a>
+  <a href="day-5.html">Day 5 — Redirection နဲ့ Filters <span class="badge done">Ready</span></a>
+  <a href="day-6.html">Day 6 — VIM မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-7.html">Day 7 — VIM နဲ့ File Permissions <span class="badge done">Ready</span></a>
+  <a href="day-8.html">Day 8 — Special Permissions နဲ့ umask <span class="badge done">Ready</span></a>
+  <a href="day-9.html">Day 9 — Users နဲ့ Groups <span class="badge done">Ready</span></a>
+  <a href="day-10.html">Day 10 — su, sudo နဲ့ Shared Folder <span class="badge done">Ready</span></a>
+  <a href="day-11.html">Day 11 — Permissions Lab နဲ့ ACL <span class="badge done">Ready</span></a>
+  <a href="day-12.html" class="active">Day 12 — Netplan နဲ့ DNS <span class="badge done">Ready</span></a>
+  <h4>နောက်နေ့များ</h4>
+  <a href="./#roadmap">Day 13–24 <span class="badge">Soon</span></a>
+</nav>
+<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol><symbol id="i-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol><symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol><symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></symbol><symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol><symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol><symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="9" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/><rect x="9" y="2" width="6" height="6" rx="1"/></symbol><symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/></symbol><symbol id="i-package" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol><symbol id="i-harddrive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/></symbol><symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol><symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></symbol><symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol><symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol><symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol><symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M9 2v2M9 20v2M2 15h2M2 9h2M20 15h2M20 9h2"/></symbol><symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol><symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol><symbol id="i-container" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7"/><path d="M2 7h20"/><path d="M7 7v12M12 7v12M17 7v12"/></symbol><symbol id="i-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol><symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol><symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></symbol><symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol></defs></svg>
+<p class="eyebrow">Day 12 · Ubuntu Server Administration</p>
+<h1>Network Management — Netplan, systemd-networkd နဲ့ systemd-resolved</h1>
+<p class="lead">Ubuntu Server မှာ IP address တစ်ခု ပြောင်းတာက YAML file ပြင်ရုံနဲ့ မပြီးဘူး — Netplan က အဲဒီ YAML ကို systemd-networkd နားလည်တဲ့ config အဖြစ် ပြောင်းပေးပြီး၊ DNS နာမည်ဖြေရှင်းတာကိုတော့ systemd-resolved က 127.0.0.53 stub ကနေ ဆက်လုပ်ပေးတယ်။ ဒီနေ့ static IP ပြောင်းရင်း DNS ပျက်သွားတဲ့ အဖြစ်အပျက်ကနေ အဲဒီ chain တစ်ခုလုံးကို လက်တွေ့ လိုက်ကြည့်မယ်။</p>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit — မူရင်း creator ကို ကျေးဇူးတင်ပါတယ်</span></h3>
+  <p>ဒီ page က အောက်ပါ မူရင်း video series ကို အခြေခံပြီး ကိုယ်ပိုင်စကားလုံးနဲ့ ပြန်ရေးထားတဲ့ <strong>မြန်မာ study notes</strong> ဖြစ်ပါတယ်။ Transcript ကို အတိအကျ ကူးထားတာ မဟုတ်ပါ၊ diagram တွေကလည်း ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ။</p>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration) ထဲက <strong>“Linux Bootcamp [Day 12]”</strong> video</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=jGoVRdPnzm8" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 12 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/jGoVRdPnzm8/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">1:59:29</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 12]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <a class="playlist-row" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">
+    <span class="pl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h11M3 10h11M3 15h7"/><path d="m16 13 5 3-5 3z"/></svg></span>
+    <span><span class="pl-t">Linux Bootcamp — Playlist အပြည့်အစုံ</span><br><span class="pl-s">Ubuntu Server Administration · Day 1–24 · Know Your Linux</span></span>
+    <span class="pl-go">ကြည့်မယ် ↗</span>
+  </a>
+  <p class="thanks">ဒီလို အခမဲ့ သင်ကြားပေးတဲ့ မူရင်း creator ကို အထူးကျေးဇူးတင်ပါတယ်။ အပြည့်အစုံ နားထောင်ချင်ရင် မူရင်း video ကို သွားကြည့်ပါ။</p>
+</section>
+
+<div class="card">
+  <strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong>
+  <ul>
+    <li><code>ip a</code> နဲ့ <code>ip route</code> output ကို ဖတ်ပုံ — interface နာမည်၊ <code>state UP/DOWN</code>၊ <code>dynamic</code> ဆိုတဲ့ စကားလုံးရဲ့ အဓိပ္ပာယ်</li>
+    <li>Ubuntu Server မှာ network config က <code>/etc/netplan/*.yaml</code> မှာ နေပြီး Netplan က အဲဒါကို backend (<code>systemd-networkd</code> သို့မဟုတ် NetworkManager) နားလည်တဲ့ ပုံစံ ပြောင်းပေးပုံ</li>
+    <li><code>netplan get</code> / <code>netplan set</code> / <code>netplan generate</code> / <code>netplan apply</code> တို့ ကွာခြားချက်နဲ့ file အများကြီး ရှိရင် merge လုပ်ပုံ (priority နဲ့ အက္ခရာစဉ်)</li>
+    <li>Static IP ချနည်း — <code>dhcp4: false</code> + <code>addresses</code> + <code>routes: to: default</code> + <code>nameservers</code> လေးခု စုံမှ အလုပ်လုပ်ပုံ</li>
+    <li>DNS မပါတဲ့ static config ကြောင့် <code>Temporary failure in name resolution</code> ဖြစ်ပုံနဲ့ အဲဒါကို ဘယ်လို စစ်ဆေး ပြင်ဆင်ရမလဲ</li>
+    <li><code>/etc/resolv.conf</code> က symlink ဖြစ်ပြီး <code>nameserver 127.0.0.53</code> ဆိုတာ <code>systemd-resolved</code> ရဲ့ stub resolver ဖြစ်ပုံ၊ <code>/etc/systemd/resolved.conf</code> ထဲက <code>DNS=</code> / <code>FallbackDNS=</code></li>
+    <li><code>/etc/hosts</code> နဲ့ <code>/etc/nsswitch.conf</code> ရဲ့ <code>hosts:</code> အစဉ်က DNS ထက် အရင်/နောက် ဘယ်လို ဆုံးဖြတ်ပေးလဲ</li>
+    <li><code>tcpdump</code> နဲ့ DNS packet ဖမ်းပြီး Wireshark မှာ ကြည့်ပုံ အခြေခံ</li>
+  </ul>
+</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-network"/></svg>1. အရင်ဆုံး ကိုယ့် interface တွေကို ကြည့်ပါ — <code>ip a</code> <a class="ts" href="https://www.youtube.com/watch?v=jGoVRdPnzm8&amp;t=450s" target="_blank" rel="noopener">[video 0:07:30–0:12:45 ဝန်းကျင် ↗]</a></h2>
+<p>Video ထဲက VM မှာ VirtualBox network adapter နှစ်ခု တပ်ထားတယ် — Adapter 1 က NAT Network (<code>LabNAT</code>)၊ Adapter 2 က Host-only Adapter (<code>vboxnet2</code>)။ Ubuntu ထဲ ရောက်တဲ့အခါ အဲဒီ adapter နှစ်ခုက interface နာမည် နှစ်ခု ဖြစ်လာတယ်။ ဘာမှ မပြင်ခင် လက်ရှိ အခြေအနေကို အရင် ကြည့်ရတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>ip a
+# 1: lo: &lt;LOOPBACK,UP,LOWER_UP&gt; mtu 65536 ... state UNKNOWN
+#     inet 127.0.0.1/8 scope host lo
+# 2: enp0s3: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1500 ... state UP
+#     inet 10.10.10.7/24 metric 100 brd 10.10.10.255 scope global dynamic enp0s3
+#        valid_lft 571sec preferred_lft 571sec
+# 3: enp0s8: &lt;BROADCAST,MULTICAST&gt; mtu 1500 ... state DOWN
+#     link/ether 08:00:27:76:94:b0 brd ff:ff:ff:ff:ff:ff</code></pre></div>
+<p>ဖတ်နည်းက ဒီလိုပါ —</p>
+<table>
+  <tr><th>မြင်ရတာ</th><th>အဓိပ္ပာယ်</th></tr>
+  <tr><td><code>lo</code> / <code>127.0.0.1/8</code></td><td>Loopback — စက်ကိုယ်တိုင်ဆီ ပြန်ညွှန်းတဲ့ interface။ အမြဲ ရှိတယ်၊ ပြင်စရာ မလိုဘူး</td></tr>
+  <tr><td><code>enp0s3</code> / <code>enp0s8</code></td><td>Predictable interface name — <code>en</code> = ethernet၊ နောက်က ဂဏန်းတွေက PCI bus/slot နေရာ။ စက်တိုင်းမှာ နာမည် မတူနိုင်လို့ config မရေးခင် ကိုယ့်စက်ရဲ့ နာမည်ကို အရင် စစ်ရတယ်</td></tr>
+  <tr><td><code>state UP</code> + <code>LOWER_UP</code></td><td>Interface တက်နေပြီး link (ကြိုး/adapter ချိတ်ဆက်မှု) လည်း ရှိတယ်</td></tr>
+  <tr><td><code>state DOWN</code></td><td><code>enp0s8</code> က အစမှာ down ဖြစ်နေတယ် — IP လည်း မရှိသေးဘူး။ Adapter တပ်ထားရုံနဲ့ IP ရတာ မဟုတ်ဘူး၊ config က တင်ပေးမှ ရတယ်</td></tr>
+  <tr><td><code>inet 10.10.10.7/24</code></td><td>IPv4 address နဲ့ prefix length (<code>/24</code> = netmask 255.255.255.0)။ <code>brd 10.10.10.255</code> က broadcast address</td></tr>
+  <tr><td><code>dynamic</code> + <code>valid_lft 571sec</code></td><td>ဒီ IP ကို DHCP က ငှားပေးထားတာ၊ သက်တမ်း ကုန်ရင် ပြန်တောင်းရမယ်။ Static IP မှာတော့ ဒီစကားလုံး မပါဘဲ <code>valid_lft forever</code> ဖြစ်နေမယ် — နောက်မှာ နှိုင်းယှဉ် ကြည့်မယ်</td></tr>
+  <tr><td><code>inet6 fe80::.../64 scope link</code></td><td>IPv6 link-local address — interface တက်တာနဲ့ အလိုအလျောက် ရတယ်၊ ဒီနေ့ အဓိက မဟုတ်ဘူး</td></tr>
+</table>
+<p>နောက်တစ်ဆင့်က installer က ရေးထားခဲ့တဲ့ config ကို ကြည့်တာပါ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>cat /etc/netplan/00-installer-config.yaml
+# This is the network config written by 'subiquity'
+network:
+  ethernets:
+    enp0s3:
+      dhcp4: true
+  version: 2
+
+ls -l /etc/netplan/
+# -rw-r--r-- 1 root root 117 ... 00-installer-config.yaml
+# -rw-r--r-- 1 root root 117 ... 99-config.yaml</code></pre></div>
+<p><code>subiquity</code> ဆိုတာ Ubuntu Server installer ရဲ့ နာမည်။ သူက <code>enp0s3</code> ကို DHCP နဲ့ IP ယူဖို့ (<code>dhcp4: true</code>) ရေးထားခဲ့တယ် — ဒါကြောင့် <code>10.10.10.7</code> က <code>dynamic</code> ဖြစ်နေတာ။ File နှစ်ခု ရှိနေတာကိုလည်း သတိထားပါ — <code>00-</code> နဲ့ <code>99-</code> ဆိုတဲ့ ရှေ့ဂဏန်းတွေက အလကား မဟုတ်ဘူး၊ နောက်အပိုင်းမှာ ရှင်းမယ်။</p>
+<div class="note"><strong>မှတ်ထားရန်:</strong> Network ပြဿနာ တစ်ခုခု ကြုံရင် ပထမဆုံး မေးရမှာက "interface နာမည် ဘာလဲ၊ state က UP လား၊ IP ရှိလား၊ အဲဒီ IP က dynamic လား static လား" ဆိုတာပဲ။ <code>ip a</code> တစ်ခုတည်းနဲ့ အဲဒီ လေးခုလုံး ဖြေနိုင်တယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-layers"/></svg>2. Netplan ဆိုတာ ဘာလဲ — YAML ကို backend config ပြောင်းပေးတဲ့ ကြားခံ <a class="ts" href="https://www.youtube.com/watch?v=jGoVRdPnzm8&amp;t=765s" target="_blank" rel="noopener">[video 0:12:45–0:24:45 ဝန်းကျင် ↗]</a></h2>
+<p>Ubuntu မှာ network ကို တကယ် စီမံတဲ့ daemon က နှစ်မျိုး ရှိတယ် — server တွေမှာ အသုံးများတဲ့ <code>systemd-networkd</code> နဲ့ desktop မှာ အသုံးများတဲ့ NetworkManager။ Netplan က အဲဒီနှစ်ခုရဲ့ အပေါ်မှာ ထိုင်တဲ့ ကြားခံပါ — ကိုယ်က YAML တစ်မျိုးတည်းနဲ့ ရေးထားရင် Netplan က ရွေးထားတဲ့ backend နားလည်တဲ့ config file တွေ အဖြစ် ပြောင်းထုတ်ပေးတယ်။ ဘယ် backend ကို သုံးမလဲ ဆိုတာကို <code>renderer:</code> က ဆုံးဖြတ်တယ်။</p>
+<figure><img src="diagram-day12-netplan-resolved.svg" alt="Netplan YAML ကနေ systemd-networkd နဲ့ systemd-resolved အထိ flow diagram"><figcaption>ပုံ ၁ — Netplan YAML → <code>systemd-networkd</code> (IP/route) နဲ့ <code>systemd-resolved</code> (DNS) ဆက်နွယ်ပုံ (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption></figure>
+<p>Command တွေ ဘာတွေ ရှိလဲ အရင် ကြည့်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo netplan --help
+# usage: /usr/sbin/netplan [-h] [--debug] ...
+# Network configuration in YAML
+# Available commands:
+#   help      Show this help message
+#   apply     Apply current netplan config to running system
+#   generate  Generate backend specific configuration files from /etc/netplan/*.yaml
+#   get       Get a setting by specifying a nested key like "ethernets.eth0.addresses", or "all"
+#   info      Show available features
+#   ip        Retrieve IP information from the system
+#   set       Add new setting by specifying a dotted key=value pair like ethernets.eth0.dhcp4=true
+#   rebind    Rebind SR-IOV virtual functions of given physical functions to their driver
+#   try       Try to apply a new netplan config to running system, with automatic rollback</code></pre></div>
+<table>
+  <tr><th>Command</th><th>ဘာလုပ်လဲ</th></tr>
+  <tr><td><code>netplan generate</code></td><td>YAML ကို ဖတ်ပြီး backend config file တွေ ထုတ်ပေးတယ်။ <strong>ဒါပေမဲ့ running system ကို မထိဘူး</strong> — man page မှာကိုက "It does not apply the generated configuration" လို့ ရေးထားတယ်။ YAML မှားနေရင် ဒီအဆင့်မှာတင် error ပြတယ်</td></tr>
+  <tr><td><code>netplan apply</code></td><td>Generate လုပ်ပြီး တကယ် အသက်ဝင်အောင် လုပ်တယ် — IP တွေ ပြောင်းမယ်၊ route တွေ ပြောင်းမယ်</td></tr>
+  <tr><td><code>netplan try</code></td><td>Apply လုပ်ကြည့်ပြီး အချိန်တစ်ခုအတွင်း အတည်မပြုရင် အလိုအလျောက် ပြန်လှည့် (rollback) ပေးတယ်</td></tr>
+  <tr><td><code>netplan get</code> / <code>netplan set</code></td><td>YAML file တွေကို merge လုပ်ပြီးသား config ကို ဖတ်ပြတာ / dotted key ပုံစံနဲ့ တန်ဖိုး ရေးထည့်တာ (နောက်အပိုင်းမှာ လက်တွေ့)</td></tr>
+  <tr><td><code>netplan info</code></td><td>ဒီ Netplan version မှာ ပါတဲ့ feature တွေ ပြတယ်</td></tr>
+</table>
+<div class="note"><strong>အန္တရာယ် သတိပေးချက်:</strong> <code>netplan apply</code> က IP address ကို ပြောင်းပစ်နိုင်တဲ့အတွက် SSH နဲ့ ဝင်ထားတဲ့ စက်မှာ apply လုပ်ရင် connection ပြတ်သွားနိုင်တယ်။ ပြင်ခင် YAML file ကို backup အရင် ကူးထားပါ (ဥပမာ <code>sudo cp /etc/netplan/00-installer-config.yaml /etc/netplan/00-installer-config.yaml.bak</code>)။ <span><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> remote စက်မှာဆိုရင် <code>apply</code> အစား <code>sudo netplan try</code> ကို သုံးတာ ပိုလုံခြုံတယ် — config မှားလို့ connection ပြတ်သွားရင် ကိုယ်က အတည်မပြုနိုင်တော့တဲ့အတွက် သူက အလိုအလျောက် မူလအတိုင်း ပြန်ထားပေးလိမ့်မယ်။ Video ထဲမှာတော့ VM console ကနေ တိုက်ရိုက် လုပ်နေတာမို့ <code>apply</code> ကိုပဲ သုံးပြထားတယ်။</span></div>
+<p>File အများကြီး ရှိရင် ဘယ်လို ပေါင်းလဲ ဆိုတာကို man page (<code>man netplan-generate</code>) မှာ ဖတ်ပြတယ်။ အနှစ်ချုပ်က —</p>
+<ul>
+  <li>Netplan က <code>/lib/netplan/*.yaml</code>၊ <code>/etc/netplan/*.yaml</code>၊ <code>/run/netplan/*.yaml</code> သုံးနေရာလုံးကို ဖတ်တယ်။ နာမည်တူတဲ့ file တွေ ရှိရင် <code>/run</code> က အနိုင်ရတယ်၊ ပြီးမှ <code>/etc</code>၊ <code>/lib</code> က အနိမ့်ဆုံး</li>
+  <li>နာမည် မတူတဲ့ file တွေကိုတော့ အက္ခရာစဉ် (lexicographical order) အတိုင်း ဖတ်တယ် — ဒါကြောင့် <code>99-config.yaml</code> က <code>00-installer-config.yaml</code> ထက် နောက်မှ ဖတ်ရပြီး သူ့တန်ဖိုးတွေက အပေါ်က ဖုံးနိုင်တယ်</li>
+  <li>Key တူရင် — scalar တန်ဖိုး (ဂဏန်း/စာသား/boolean) ဆိုရင် နောက်တန်ဖိုးက အစားထိုးတယ်၊ list (sequence) ဆိုရင် နှစ်ခု ဆက်ထည့်တယ်၊ mapping ဆိုရင် အထဲက key တစ်ခုချင်းကို ဒီ rule တွေနဲ့ပဲ ပြန်ပေါင်းတယ်</li>
+</ul>
+<p>Backend ဘက်မှာ တကယ် run နေတာက <code>systemd-networkd</code> ဟုတ်/မဟုတ် စစ်လို့ရတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo systemctl status systemd-networkd.service
+# ● systemd-networkd.service - Network Configuration
+#   Loaded: loaded (/lib/systemd/system/systemd-networkd.service; enabled; ...)
+#   Active: active (running) ...
+#   Main PID: 641 (systemd-networkd)
+# ... enp0s3: DHCPv4 address 10.10.10.7/24 via 10.10.10.1
+# ... enp0s8: DHCPv4 address 192.168.58.3/24
+# ... enp0s8: Gained IPv6LL</code></pre></div>
+<p>Log ထဲမှာ <code>DHCPv4 address ... via 10.10.10.1</code> ဆိုတာ DHCP server (gateway) က IP ငှားပေးလိုက်တာ မြင်ရတယ်။ ဒီနေရာမှာ whiteboard နဲ့ နှိုင်းယှဉ် ရှင်းပြတာလည်း ပါတယ် — RHEL/Fedora ဘက်မှာတော့ <code>nmtui</code> / <code>nmcli</code> ဆိုတဲ့ tool တွေက NetworkManager ကို ပြောပြီး connection profile တွေကို <code>/etc/NetworkManager/system-connections</code> အောက်မှာ သိမ်းတယ်။ Ubuntu Server မှာတော့ အဲဒီနေရာမှာ Netplan YAML + <code>systemd-networkd</code> က အစားထိုး ဝင်နေတာပါ။ ဆိုလိုတာက "network config ဘယ်မှာ နေလဲ" ဆိုတာ distro နဲ့ renderer ပေါ် မူတည်တယ် — ပြင်ချင်ရင် ပိုင်ရှင် အစစ်ကို ပြင်ရတယ်၊ မဟုတ်ရင် reboot မှာ ပြန်ပျောက်သွားမယ်။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-pen"/></svg>3. <code>netplan get</code> / <code>netplan set</code> နဲ့ static IP ချခြင်း <a class="ts" href="https://www.youtube.com/watch?v=jGoVRdPnzm8&amp;t=1800s" target="_blank" rel="noopener">[video 0:30:00–0:37:30 ဝန်းကျင် ↗]</a></h2>
+<p>YAML file ကို editor နဲ့ တိုက်ရိုက် ပြင်လို့လည်း ရတယ်၊ ဒါပေမဲ့ video ထဲမှာ <code>netplan set</code> ဆိုတဲ့ command-line နည်းကို အဓိက ပြတယ်။ အရင်ဆုံး လက်ရှိ merge လုပ်ပြီးသား config တစ်ခုလုံးကို ကြည့်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>netplan get
+# network:
+#   version: 2
+#   renderer: networkd
+#   ethernets:
+#     enp0s3:
+#       dhcp4: true
+#     enp0s8:
+#       dhcp4: true</code></pre></div>
+<p>File တစ်ခုချင်းစီကို <code>cat</code> လုပ်ကြည့်တာနဲ့ မတူဘူး — <code>netplan get</code> က file အားလုံး ပေါင်းပြီးသား ရလဒ်ကို ပြတာ။ <code>enp0s8</code> ပါ <code>dhcp4: true</code> ဖြစ်နေတာ ဒီကနေ မြင်ရတယ် (ဒါကြောင့် သူ <code>192.168.58.3</code> ဆိုတဲ့ dynamic IP ရနေတာ)။</p>
+<p>အခု <code>enp0s8</code> (Host-only ဘက်) ကို static IP <code>192.168.58.100/24</code> ပြောင်းမယ်။ <code>netplan set</code> က dotted key ပုံစံနဲ့ ရေးတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo netplan set ethernets.enp0s8.dhcp4=false
+sudo netplan set ethernets.enp0s8.addresses=[192.168.58.100/24]
+
+cat /etc/netplan/99-config.yaml
+# network:
+#   version: 2
+#   renderer: networkd
+#   ethernets:
+#     enp0s8:
+#       addresses:
+#       - "192.168.58.100/24"
+#       dhcp4: false</code></pre></div>
+<p><code>netplan set</code> က YAML file ထဲကို ကိုယ်စားဝင် ရေးပေးတာပါ — file ကို ပြန်ဖတ်ကြည့်ရင် ကိုယ် ရိုက်ထည့်လိုက်တဲ့ တန်ဖိုးတွေ YAML အဖြစ် ရောက်နေတာ မြင်ရမယ်။ ဒီနေရာမှာ အရေးကြီးတဲ့ အချက်တစ်ခု ရှိတယ် — <strong>ရေးပြီးရုံနဲ့ IP မပြောင်းသေးဘူး</strong>။ Apply မလုပ်ခင် <code>ip a</code> ပြန်ကြည့်ရင် <code>enp0s8</code> က <code>192.168.58.3/24 ... dynamic</code> အတိုင်းပဲ ရှိနေသေးတယ်။ <code>sudo netplan apply</code> လုပ်ပြီးမှသာ —</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo netplan apply
+ip a
+# 3: enp0s8: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1500 ... state UP
+#     inet 192.168.58.100/24 brd 192.168.58.255 scope global enp0s8
+#        valid_lft forever preferred_lft forever
+
+ip route
+# default via 10.10.10.1 dev enp0s3 proto dhcp src 10.10.10.7 metric 100
+# 10.10.10.0/24 dev enp0s3 proto kernel scope link src 10.10.10.7 metric 100
+# 192.168.58.0/24 dev enp0s8 proto kernel scope link src 192.168.58.100</code></pre></div>
+<p>ကွာခြားချက်ကို သတိထားပါ — <code>dynamic</code> ဆိုတဲ့ စကားလုံး ပျောက်သွားပြီး <code>valid_lft forever</code> ဖြစ်သွားတယ်။ ဒါက static IP ရဲ့ လက္ခဏာပဲ။ <code>ip route</code> မှာလည်း <code>default via 10.10.10.1 dev enp0s3</code> ဆိုတာ default gateway — ကိုယ့် subnet အပြင်က address တွေဆီ သွားချင်ရင် ဒီ gateway ကို ပို့ရမယ်လို့ ပြောတာ။ <code>192.168.58.0/24 dev enp0s8</code> ကတော့ Host-only subnet အတွက် တိုက်ရိုက် route ပါ။</p>
+<p>နောက်တစ်ဆင့်မှာ NAT ဘက်က <code>enp0s3</code> ကိုပါ static ပြောင်းတယ် — ဒီတစ်ခါ gateway ပါ ထည့်ရတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo netplan set ethernets.enp0s3.dhcp4=false
+sudo netplan set ethernets.enp0s3.addresses=[10.10.10.10/24]
+sudo netplan set ethernets.enp0s3.routes='[{"to": "default", "via": "10.10.10.1"}]'
+sudo netplan apply
+
+cat /etc/netplan/00-installer-config.yaml
+# network:
+#   version: 2
+#   ethernets:
+#     enp0s3:
+#       addresses:
+#       - "10.10.10.10/24"
+#       dhcp4: false
+#       routes:
+#       - to: "default"
+#         via: "10.10.10.1"</code></pre></div>
+<p>Static config တစ်ခု ပြည့်စုံဖို့ အပိုင်း လေးခု လိုတယ် ဆိုတာ ဒီကနေ မှတ်ထားပါ —</p>
+<table>
+  <tr><th>အပိုင်း</th><th>ဥပမာ</th><th>မပါရင် ဘာဖြစ်မလဲ</th></tr>
+  <tr><td>DHCP ပိတ်ခြင်း</td><td><code>dhcp4: false</code></td><td>DHCP က IP နောက်တစ်ခု ထပ်ငှားပေးနေမယ်၊ ဘယ် IP က အမှန်လဲ ရှုပ်မယ်</td></tr>
+  <tr><td>Address + prefix</td><td><code>addresses: [10.10.10.10/24]</code></td><td>Interface မှာ IP မရှိဘူး</td></tr>
+  <tr><td>Default route (gateway)</td><td><code>routes: [{to: default, via: 10.10.10.1}]</code></td><td>ကိုယ့် subnet ထဲပဲ ရမယ်၊ အပြင် (internet) ထွက်လို့ မရဘူး</td></tr>
+  <tr><td>DNS nameserver</td><td><code>nameservers: {addresses: [1.1.1.1, 8.8.8.8]}</code></td><td>IP နဲ့ ping ရပေမဲ့ နာမည်နဲ့ ping ရင် ပျက်မယ် — နောက်အပိုင်းရဲ့ အဓိက သင်ခန်းစာ</td></tr>
+</table>
+<div class="note"><strong>YAML သတိထားရန်:</strong> YAML က indentation (space အရေအတွက်) ကို အရမ်း တိကျတယ် — tab သုံးလို့ မရဘူး၊ level တစ်ခု လွဲရင် config တစ်ခုလုံး ပျက်တယ်။ <code>netplan set</code> သုံးရင် ဒီအမှား နည်းသွားပေမဲ့ <code>routes</code> လို list-of-mapping မျိုးမှာတော့ quote နဲ့ bracket တွေ မှန်ဖို့ လိုတယ်။ Video ထဲမှာလည်း syntax မှားလို့ traceback error တွေ တက်လာတာ ပြထားတယ် — error မြင်ရင် YAML ပုံစံကို အရင် သံသယ ဝင်ပါ။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-alert"/></svg>4. DNS မပါတဲ့ static IP — "Temporary failure in name resolution" <a class="ts" href="https://www.youtube.com/watch?v=jGoVRdPnzm8&amp;t=2250s" target="_blank" rel="noopener">[video 0:37:30–0:53:15 ဝန်းကျင် ↗]</a></h2>
+<p><code>enp0s3</code> ကို static ပြောင်းပြီးတဲ့နောက် ပြဿနာ တက်လာတယ် — IP လည်း ရှိတယ်၊ gateway လည်း ရှိတယ်၊ ဒါပေမဲ့ နာမည်နဲ့ ဆက်သွယ်လို့ မရတော့ဘူး:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>ping www.google.com
+# ping: www.google.com: Temporary failure in name resolution
+
+nslookup www.google.com
+# Server:         127.0.0.53
+# Address:        127.0.0.53#53
+# ** server can't find www.google.com: SERVFAIL</code></pre></div>
+<p>အကြောင်းရင်းက ရှင်းပါတယ် — DHCP သုံးတုန်းက IP တင်မက gateway နဲ့ DNS server address တွေကိုပါ DHCP က တွဲပေးလိုက်တာ။ <code>dhcp4: false</code> လုပ်လိုက်တဲ့အခါ အဲဒီ အချက်အလက်တွေ အကုန် ရပ်သွားတယ်။ ကိုယ်က address နဲ့ route ကိုပဲ ပြန်ထည့်ပေးပြီး <code>nameservers</code> ကို မေ့ခဲ့တော့ စက်မှာ မေးစရာ DNS server မရှိတော့ဘူး။ ဒါကြောင့် static IP ပြောင်းတိုင်း "address + gateway + DNS" သုံးခုလုံး ကိုယ်တိုင် ထည့်ရမယ်လို့ မှတ်ထားရတာ။</p>
+<p>DNS အခြေအနေကို စစ်တဲ့ ပထမဆုံး နေရာက <code>/etc/resolv.conf</code> ပါ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>cat /etc/resolv.conf
+# This is /run/systemd/resolve/stub-resolv.conf managed by man:systemd-resolved(8).
+# Do not edit.
+#
+# This file might be symlinked as /etc/resolv.conf. If you're looking at
+# /etc/resolv.conf and seeing this text, you have followed the symlink.
+#
+# This is a dynamic resolv.conf file for connecting local clients to the
+# internal DNS stub resolver of systemd-resolved. This file lists all
+# configured search domains.
+#
+# Run "resolvectl status" to see details about the uplink DNS servers
+# currently in use.
+# ...
+nameserver 127.0.0.53
+options edns0 trust-ad
+search .</code></pre></div>
+<p>ဒီ file ရဲ့ ထိပ်ဆုံး စာကြောင်းတွေက အဓိက သင်ခန်းစာပဲ —</p>
+<ul>
+  <li><code>/etc/resolv.conf</code> က ပုံမှန် file မဟုတ်ဘူး၊ <code>/run/systemd/resolve/stub-resolv.conf</code> ကို ညွှန်းတဲ့ <strong>symlink</strong> ဖြစ်တယ်။ ဒါကြောင့် ဒီ file ကို တိုက်ရိုက် ပြင်ရေးရင် service restart / reboot မှာ ပြန်အစားထိုး ခံရမယ် — "Do not edit" လို့ ရေးထားတာ အဲဒါကြောင့်</li>
+  <li><code>nameserver 127.0.0.53</code> ဆိုတာ အပြင် DNS server မဟုတ်ဘူး — ကိုယ့်စက်ထဲမှာပဲ run နေတဲ့ <code>systemd-resolved</code> ရဲ့ stub resolver လိပ်စာ။ App တွေက DNS query ကို ဒီ <code>127.0.0.53</code> ဆီ ပို့တယ်၊ resolved က cache စစ်ပြီး လိုရင် အပြင် DNS server (upstream) ဆီ ဆက်ပို့ (forward) ပေးတယ်</li>
+  <li>ဒါကြောင့် <code>nslookup</code> output မှာ <code>Server: 127.0.0.53</code> လို့ မြင်ရတာ ပုံမှန်ပဲ။ ပြဿနာက stub ကိုယ်တိုင် မဟုတ်ဘူး — stub ရဲ့ နောက်ကွယ်မှာ upstream DNS မရှိတော့တာပါ (<code>SERVFAIL</code>)</li>
+</ul>
+<p>Stub က တကယ် နားထောင်နေလား ဆိုတာ port နဲ့ စစ်လို့ရတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo ss -tulnp
+# Netid State  Local Address:Port   Process
+# udp   UNCONN 127.0.0.53%lo:53     users:(("systemd-resolve",pid=643,fd=13))
+# tcp   LISTEN 127.0.0.53%lo:53     users:(("systemd-resolve",pid=643,fd=14))
+# tcp   LISTEN 0.0.0.0:22           users:(("sshd",pid=710,fd=3))
+# tcp   LISTEN [::]:22              users:(("sshd",pid=710,fd=4))</code></pre></div>
+<p><code>ss -tulnp</code> မှာ <code>-t</code> = TCP၊ <code>-u</code> = UDP၊ <code>-l</code> = listening၊ <code>-n</code> = ဂဏန်းနဲ့ပြ၊ <code>-p</code> = process ပြပါ (process မြင်ဖို့ <code>sudo</code> လိုတယ်)။ DNS က UDP 53 ရော TCP 53 ရော သုံးတဲ့အတွက် နှစ်ကြောင်းလုံး မြင်ရတယ်။ SSH ရဲ့ port 22 လည်း တစ်ခါတည်း မြင်ရတော့ ဒီ command က "ဘယ် service တွေ ဘယ် port မှာ နားထောင်နေလဲ" စစ်တဲ့ အခြေခံ tool ဖြစ်လာတယ်။</p>
+<p>ပြင်နည်းက <code>nameservers</code> ကို Netplan ထဲ ထည့်ပေးတာပါ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo netplan set ethernets.enp0s3.nameservers.addresses=[1.1.1.1]
+sudo netplan apply
+nslookup www.google.com</code></pre></div>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> လက်ရှိ upstream DNS တွေ ဘာတွေ သုံးနေလဲ ဆိုတာ <code>resolvectl status</code> နဲ့ ကြည့်လို့ရတယ် — ဒီ command နာမည်က အပေါ်က <code>stub-resolv.conf</code> ရဲ့ comment ထဲမှာကိုက ညွှန်းထားတာပါ။ Interface တစ်ခုချင်းစီအတွက် DNS server နဲ့ search domain တွေ မြင်ရမယ်။ DNS ပျက်ရင် <code>cat /etc/resolv.conf</code> ပြီးရင် ဒါကို ဆက်ကြည့်တာ အကျင့်ကောင်းပဲ။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-globe"/></svg>5. systemd-resolved ကို နက်နက်နဲနဲ — stub, upstream နဲ့ resolved.conf <a class="ts" href="https://www.youtube.com/watch?v=jGoVRdPnzm8&amp;t=3195s" target="_blank" rel="noopener">[video 0:53:15–1:20:15 ဝန်းကျင် ↗]</a></h2>
+<p>Whiteboard ပုံက DNS chain တစ်ခုလုံးကို ချုပ်ပြတယ် — <code>nslookup www.google.com</code> က <code>/etc/resolv.conf</code> ထဲက <code>nameserver 127.0.0.53</code> ကို ဖတ်ပြီး resolved ဆီ မေးတယ်၊ resolved က <code>8.8.8.8</code> / <code>1.1.1.1</code> လို upstream DNS ဆီ ဆက်မေးတယ်။ Netplan ရဲ့ <code>nameservers</code> ကလည်း resolved ဆီကိုပဲ အချက်အလက် ပေးတာပါ။ ဆိုလိုတာက DNS ပြင်ချင်ရင် ဝင်ပေါက် သုံးခု ရှိတယ် — Netplan YAML (interface အလိုက်)၊ <code>/etc/systemd/resolved.conf</code> (global)၊ ပြီးတော့ တိုက်ရိုက် <code>/etc/resolv.conf</code> (မလုပ်သင့်တဲ့ နည်း)။</p>
+<p>Service ကိုယ်တိုင် အခြေအနေကို အရင် စစ်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo systemctl status systemd-resolved.service
+# ● systemd-resolved.service - Network Name Resolution
+#   Loaded: loaded (/lib/systemd/system/systemd-resolved.service; enabled; ...)
+#   Active: active (running) ...
+#   Main PID: 643 (systemd-resolve)</code></pre></div>
+<p>ပြီးတော့ စမ်းသပ်ချက် တစ်ခုအနေနဲ့ service ကို ရပ်ကြည့်တယ် — ဘာဖြစ်မလဲ ကိုယ်တိုင် မြင်ရအောင်ပါ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo systemctl stop systemd-resolved.service
+ping www.google.com
+# ping: www.google.com: Temporary failure in name resolution
+nslookup www.google.com
+# communications error to 127.0.0.53#53: timed out</code></pre></div>
+<p>Stub ရပ်သွားတာနဲ့ <code>127.0.0.53</code> မှာ ဖြေမယ့်သူ မရှိတော့ဘူး — query တွေက timeout ဖြစ်ကုန်တယ်။ ဒီ စမ်းသပ်ချက်က "DNS ပျက်တယ်" ဆိုတာ အလွှာ နှစ်ခု ခွဲစစ်ရမယ်လို့ ပြတယ် — stub service run နေလား၊ run နေရင် သူ့နောက်က upstream ရှိလား။</p>
+<div class="note"><strong>သတိထားရန်:</strong> ဒီ stop စမ်းသပ်ချက်ကို ကိုယ့် VM/lab မှာပဲ လုပ်ပါ။ တကယ့် server မှာ resolved ကို ရပ်လိုက်ရင် အဲဒီစက်က နာမည်ဖြေရှင်းမှု အားလုံး ပျက်သွားမယ်။ စမ်းပြီးရင် <code>sudo systemctl restart systemd-resolved.service</code> နဲ့ ပြန်တင်ဖို့ မမေ့ပါနဲ့ — video ထဲမှာလည်း အဲဒီလိုပဲ ပြန်တင်ပြထားတယ်။</div>
+<p>နောက်စမ်းသပ်ချက်က <code>/etc/resolv.conf</code> ကို တိုက်ရိုက် ပြင်ရေးကြည့်တာပါ — <code>nameserver</code> ကို <code>8.8.8.8</code> ပြောင်းရေးလိုက်ရင် <code>nslookup</code> က stub ကို ကျော်ပြီး Google DNS ကို တိုက်ရိုက် မေးတော့ အလုပ်လုပ်သွားတယ်။ ဒါပေမဲ့ ဒါက ယာယီ ဖြေရှင်းနည်းပဲ — file က symlink ဖြစ်နေတဲ့အတွက် resolved restart / reboot မှာ stub ပုံစံ ပြန်ဖြစ်သွားမယ်။ အမြဲတမ်း ပြင်ချင်ရင် ပိုင်ရှင်ကို ပြင်ရတယ်။</p>
+<p>Global DNS သတ်မှတ်ချင်ရင်တော့ <code>/etc/systemd/resolved.conf</code> ပါ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo vi /etc/systemd/resolved.conf
+# [Resolve]
+# Some examples of DNS servers which may be used for DNS= and FallbackDNS=:
+# Cloudflare: 1.1.1.1#cloudflare-dns.com 1.0.0.1#cloudflare-dns.com ...
+# Google:     8.8.8.8#dns.google 8.8.4.4#dns.google ...
+# Quad9:      9.9.9.9#dns.quad9.net ...
+DNS=1.1.1.1
+FallbackDNS=1.1.1.1
+#Domains=
+#DNSSEC=no
+#DNSOverTLS=no
+#MulticastDNS=no
+#LLMNR=no
+#Cache=no-negative
+#DNSStubListener=yes
+#ReadEtcHosts=yes
+
+sudo systemctl restart systemd-resolved.service
+nslookup www.google.com
+# Server: 127.0.0.53
+# Non-authoritative answer:
+# Name: www.google.com
+# Address: 142.251.10.104
+# ...</code></pre></div>
+<table>
+  <tr><th>Setting</th><th>အဓိပ္ပာယ်</th></tr>
+  <tr><td><code>DNS=</code></td><td>Global upstream DNS server တွေ။ Interface အလိုက် config (Netplan/DHCP) က ရတဲ့ DNS က ဒါထက် ဦးစားပေး ရတယ်</td></tr>
+  <tr><td><code>FallbackDNS=</code></td><td>တခြား ဘယ်ကမှ DNS မရတဲ့အခါ နောက်ဆုံး အားကိုးရမယ့် server တွေ</td></tr>
+  <tr><td><code>#</code> နဲ့ စတဲ့ ကြောင်းတွေ</td><td>Comment ဖြစ်ပြီး compile-time default ကို ပြထားတာ — သုံးချင်ရင် <code>#</code> ဖြုတ်ပြီး တန်ဖိုး ပြောင်းရတယ်</td></tr>
+  <tr><td><code>#DNSStubListener=yes</code></td><td><code>127.0.0.53</code> stub ကို ဖွင့်/ပိတ် လုပ်တဲ့ ခလုတ်</td></tr>
+</table>
+<p>File ထိပ်က comment မှာလည်း အရေးကြီးတာ ပါတယ် — local config ကို ဒီ file ကိုယ်တိုင် ပြင်တာ ဒါမှမဟုတ် <code>resolved.conf.d/</code> အောက်မှာ drop-in file ထည့်တာ နှစ်နည်းလုံး ရတယ်၊ drop-in က ပိုအကြံပြုထားတယ်။ ပြင်ပြီးရင် service restart လုပ်မှ အသက်ဝင်မယ် ဆိုတာလည်း သတိထားပါ — config file ပြင်ရုံနဲ့ run နေတဲ့ process က အလိုအလျောက် မသိဘူး။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-book"/></svg>6. /etc/hosts နဲ့ NSS — DNS ထက် အရင် ဘယ်သူ့ကို မေးမလဲ <a class="ts" href="https://www.youtube.com/watch?v=jGoVRdPnzm8&amp;t=5130s" target="_blank" rel="noopener">[video 1:25:30–1:40:30 ဝန်းကျင် ↗]</a></h2>
+<p>နာမည်ဖြေရှင်းမှုမှာ DNS တစ်ခုတည်း မဟုတ်ဘူး။ <code>/etc/hosts</code> ဆိုတဲ့ local file ထဲမှာလည်း နာမည်→IP mapping တွေ ရေးထားလို့ရတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo vi /etc/hosts
+# 127.0.0.1 localhost
+# 127.0.1.1 lbc-srv01
+# 8.8.8.8 www.google.com
+#
+# The following lines are desirable for IPv6 capable hosts
+# ::1     ip6-localhost ip6-loopback
+# fe00::0 ip6-localnet
+# ff00::0 ip6-mcastprefix
+# ff02::1 ip6-allnodes
+# ff02::2 ip6-allrouters</code></pre></div>
+<p>Video ထဲမှာ စမ်းပြတာက <code>8.8.8.8 www.google.com</code> ဆိုတဲ့ ကြောင်း ထည့်လိုက်တဲ့အခါ <code>ping www.google.com</code> က တကယ့် Google IP အစား <code>8.8.8.8</code> ကို သွားထိတာပါ။ ဆိုလိုတာက <code>/etc/hosts</code> ထဲက entry က DNS အဖြေကို ကျော်လွန်နိုင်တယ် — ဒါက local testing အတွက် အသုံးဝင်ပေမဲ့ မေ့ပြီး ထားခဲ့ရင် "DNS မှန်နေပေမဲ့ စက်က နေရာမှား သွားနေတယ်" ဆိုတဲ့ ရှာရခက်တဲ့ ပြဿနာ ဖြစ်တတ်တယ်။</p>
+<p>ဘယ်သူ့ကို အရင် မေးမလဲ ဆိုတာကို ဆုံးဖြတ်တာက Name Service Switch (NSS) config ဖြစ်တဲ့ <code>/etc/nsswitch.conf</code> ပါ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo vi /etc/nsswitch.conf
+# passwd:   files systemd
+# group:    files systemd
+# shadow:   files
+# gshadow:  files
+#
+# hosts:    dns files
+# networks: files
+#
+# protocols: db files
+# services:  db files
+# ethers:    db files
+# rpc:       db files
+#
+# netgroup: nis</code></pre></div>
+<p><code>hosts:</code> ကြောင်းက အစဉ်ကို ပြောတာ — <code>files</code> ဆိုတာ <code>/etc/hosts</code>၊ <code>dns</code> ဆိုတာ DNS query။ Ubuntu documentation မှာ ပြထားတဲ့ ပုံမှန် အစဉ်က <code>hosts: files mdns4_minimal [NOTFOUND=return] dns mdns4</code> ဖြစ်တယ် — ဆိုလိုတာက <code>/etc/hosts</code> ကို အရင် ကြည့်တယ်၊ မတွေ့မှ DNS ကို မေးတယ်။ Video ထဲမှာ အစဉ်ကို <code>dns files</code> လို့ ပြောင်းပြီး စမ်းပြတော့ ရလဒ် ပြောင်းသွားတာ မြင်ရတယ် — အစဉ်ကိုယ်တိုင်က config တစ်ခုပဲ ဆိုတဲ့ သင်ခန်းစာပါ။</p>
+<div class="note"><strong>သတိထားရန်:</strong> <code>/etc/hosts</code> နဲ့ <code>/etc/nsswitch.conf</code> ကို စမ်းသပ်ပြီးရင် မူလအတိုင်း ပြန်ထားပါ။ အထူးသဖြင့် <code>www.google.com</code> လို တကယ့်နာမည်ကို IP တစ်ခုခုနဲ့ တွဲရေးထားခဲ့ရင် နောက်ပိုင်း troubleshooting မှာ အရမ်း ရှုပ်သွားမယ်။ ကိုယ့် lab နာမည်တွေ (ဥပမာ <code>server1.lab</code>) အတွက်ပဲ သုံးတာ အလုံခြုံဆုံးပါ။</div>
+<p>Search domain အကြောင်းလည်း ဒီအပိုင်းမှာ ပါတယ် — Netplan <code>nameservers</code> အောက်က <code>search: [example.com, sales.example.com, dev.example.com]</code> လို့ ရေးထားရင် <code>ping server1</code> လို့ နာမည်တိုနဲ့ ခေါ်တဲ့အခါ စက်က <code>server1.example.com</code>၊ <code>server1.sales.example.com</code>၊ <code>server1.dev.example.com</code> ဆိုပြီး အစဉ်လိုက် စမ်းမေးပေးတယ်။ Internal network တွေမှာ နာမည်တိုနဲ့ ခေါ်လို့ရတာ ဒီ search list ကြောင့်ပါ။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> Video ရဲ့ နောက်ပိုင်းမှာ Ubuntu documentation ထဲက "Bridging multiple interfaces" အပိုင်းကိုလည်း ဖတ်ပြထားတယ် — Netplan YAML ထဲမှာ <code>bridges:</code> အောက်မှာ <code>br0</code> လို bridge device ဆောက်ပြီး physical interface ကို သူ့အောက် ထည့်တဲ့ ပုံစံပါ။ ဒီနေ့ လက်တွေ့ မလုပ်ပြခဲ့တဲ့အတွက် ဒီ notes မှာ အသေးစိတ် မရေးတော့ဘူး — VM တွေကို bridge လုပ်ချင်တဲ့နေ့ကျမှ သီးသန့် လေ့လာပါ။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-search"/></svg>7. tcpdump နဲ့ Wireshark — DNS packet ကို မျက်စိနဲ့ ကြည့်ခြင်း <a class="ts" href="https://www.youtube.com/watch?v=jGoVRdPnzm8&amp;t=6480s" target="_blank" rel="noopener">[video 1:48:00–1:56:15 ဝန်းကျင် ↗]</a></h2>
+<p>နောက်ဆုံးအပိုင်းမှာ DNS query က ကြိုးပေါ်မှာ တကယ် ဘယ်လို သွားလဲ ဆိုတာ packet ဖမ်းကြည့်တယ်။ Tool က <code>tcpdump</code> ပါ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>tcpdump -i enp0s3 -w dnstest
+# tcpdump: enp0s3: You don't have permission to capture on that device
+# (socket: Operation not permitted)
+
+sudo tcpdump -i enp0s3 -w dnstest
+# tcpdump: listening on enp0s3, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+# ^C6 packets captured
+# 0 packets received by filter
+# 0 packets dropped by kernel</code></pre></div>
+<ul>
+  <li><code>-i enp0s3</code> — ဘယ် interface မှာ နားထောင်မလဲ</li>
+  <li><code>-w dnstest</code> — ဖမ်းမိတဲ့ packet တွေကို screen မှာ မပြဘဲ file ထဲ ရေးသိမ်းမယ် (pcap format)</li>
+  <li>Permission error က သင်ခန်းစာပဲ — packet capture က raw socket သုံးရတဲ့အတွက် ပုံမှန် user ကို ခွင့်မပြုဘူး၊ <code>sudo</code> လိုတယ်</li>
+  <li>Capture run နေတုန်း တခြား terminal ကနေ <code>nslookup</code> / <code>ping</code> လုပ်ပြီး DNS query ဖြစ်အောင် လုပ်ရတယ်၊ ပြီးမှ <code>Ctrl+C</code> နဲ့ ရပ်တယ်</li>
+</ul>
+<p>ရလာတဲ့ capture file ကို Wireshark မှာ ဖွင့်ကြည့်ရင် DNS query ("Standard query A www.google.com") နဲ့ response ("Standard response ... A 142.251.10.104") တွေ တစ်ကြောင်းချင်း မြင်ရတယ် — source/destination IP၊ protocol (DNS)၊ port 53 ဆိုတာတွေ အကုန် ပါတယ်။ နောက်တစ်ခါ <code>sudo tcpdump -i enp0s3 -w dnstest3.pcap</code> လို့ <code>.pcap</code> extension နဲ့ သိမ်းပြတာလည်း ပါတယ် — Wireshark က ဖွင့်ရလွယ်အောင်ပါ။</p>
+<div class="note"><strong>သတိထားရန်:</strong> Packet capture ထဲမှာ ကိုယ့် network က traffic တွေ ပါလာနိုင်တယ် — ကိုယ့် lab/VM မှာပဲ လုပ်ပါ၊ သူများ network မှာ ခွင့်ပြုချက်မရှိဘဲ မဖမ်းပါနဲ့။ Capture file ကို တခြားသူကို ပို့မယ်ဆိုရင်လည်း အထဲမှာ ဘာတွေ ပါလဲ အရင် စစ်ပါ။</div>
+<p>ဒီနေ့ တစ်ခုလုံးကို ပြန်ချုပ်ရင် — IP/route ကို Netplan YAML ကနေ <code>systemd-networkd</code> က ချပေးတယ်၊ နာမည်ဖြေရှင်းမှုကို <code>systemd-resolved</code> stub က ကိုင်တွယ်ပြီး upstream DNS ကို ဆက်မေးတယ်၊ <code>/etc/hosts</code> နဲ့ NSS order က အဲဒီ chain ရဲ့ ရှေ့မှာ ဝင်ဆုံးဖြတ်နိုင်တယ်။ ပြဿနာ တက်ရင် အလွှာလိုက် ခွဲစစ်ပါ — <code>ip a</code> (IP ရှိလား) → <code>ip route</code> (gateway ရှိလား) → <code>ping &lt;IP&gt;</code> (ကြိုးရောက်လား) → <code>nslookup</code> (DNS ရလား) ဆိုတဲ့ အစဉ်နဲ့ပါ။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-flask"/></svg>Lab — ကိုယ့် VM မှာ static IP + DNS ကို အစအဆုံး စမ်းကြည့်ပါ</h2>
+<div class="note"><strong>မစခင် သတိပေးချက်:</strong> ဒီ Lab ကို ကိုယ့် Ubuntu VM ထဲမှာပဲ လုပ်ပါ၊ VM snapshot အရင် ယူထားပါ။ SSH နဲ့ ဝင်ထားတဲ့ စက်မှာ လုပ်မယ်ဆိုရင် IP ပြောင်းတာနဲ့ connection ပြတ်နိုင်တယ် — VM console ကနေ တိုက်ရိုက် လုပ်တာ အလုံခြုံဆုံးပါ။ အောက်က IP/interface နာမည်တွေက ဥပမာတွေပါ — ကိုယ့် network နဲ့ ကိုက်တဲ့ တန်ဖိုးတွေ အစားထိုးပါ၊ တခြားစက် သုံးနေတဲ့ IP ကို မယူပါနဲ့ (IP conflict ဖြစ်မယ်)။</div>
+<p><strong>အဆင့် ၁ — လက်ရှိ အခြေအနေ မှတ်ထားပါ။</strong></p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>ip a
+ip route
+ls -l /etc/netplan/
+netplan get</code></pre></div>
+<p>မျှော်လင့်ရမယ့် ရလဒ် — interface နာမည်တွေ၊ လက်ရှိ IP က <code>dynamic</code> လား၊ default gateway က ဘာလဲ ဆိုတာ မြင်ရမယ်။ <strong>ဘာဖြစ်သွားလဲ</strong> — ဘာမှ မပြောင်းသေးဘူး၊ ဒါပေမဲ့ ပြန်လှည့်ချင်ရင် ဘယ်ကို ပြန်သွားရမလဲ ဆိုတဲ့ မြေပုံ ရသွားပြီ။</p>
+<p><strong>အဆင့် ၂ — YAML backup ကူးပါ။</strong></p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo cp /etc/netplan/00-installer-config.yaml /etc/netplan/00-installer-config.yaml.bak
+ls -l /etc/netplan/</code></pre></div>
+<p>ဖိုင်နာမည် ကိုယ့်စက်မှာ မတူရင် အဆင့် ၁ မှာ မြင်ခဲ့တဲ့ နာမည်ကို သုံးပါ။ <strong>ဘာဖြစ်သွားလဲ</strong> — မူလ config ရဲ့ မိတ္တူ ရသွားပြီ။ <code>.bak</code> နဲ့ ဆုံးတဲ့အတွက် Netplan က ဒီ file ကို မဖတ်ဘူး (<code>.yaml</code> နဲ့ ဆုံးမှ ဖတ်တာ)။</p>
+<p><strong>အဆင့် ၃ — Static IP ချပါ (DNS အပါအဝင် လေးခုလုံး)။</strong> Interface နာမည်နဲ့ IP တွေကို ကိုယ့်ဟာနဲ့ အစားထိုးပါ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo netplan set ethernets.&lt;interface&gt;.dhcp4=false
+sudo netplan set ethernets.&lt;interface&gt;.addresses=[&lt;static-ip&gt;/24]
+sudo netplan set ethernets.&lt;interface&gt;.routes='[{"to": "default", "via": "&lt;gateway-ip&gt;"}]'
+sudo netplan set ethernets.&lt;interface&gt;.nameservers.addresses=[1.1.1.1,8.8.8.8]
+netplan get</code></pre></div>
+<p><strong>ဘာဖြစ်သွားလဲ</strong> — YAML file ထဲ တန်ဖိုးတွေ ရောက်သွားပြီ၊ ဒါပေမဲ့ running system က မပြောင်းသေးဘူး။ <code>netplan get</code> နဲ့ merge လုပ်ပြီးသား config ကို ပြန်စစ်ပါ — လေးခုလုံး ပါရဲ့လား ကြည့်ပါ။</p>
+<p><strong>အဆင့် ၄ — Generate နဲ့ အရင် စစ်ပြီး apply လုပ်ပါ။</strong></p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo netplan generate
+sudo netplan apply
+ip a
+ip route</code></pre></div>
+<p>မျှော်လင့်ရမယ့် ရလဒ် — <code>generate</code> မှာ error မတက်ရဘူး (တက်ရင် YAML syntax ကို ပြင်ပါ၊ apply မလုပ်ပါနဲ့ဦး)။ Apply ပြီးရင် <code>ip a</code> မှာ ကိုယ် သတ်မှတ်တဲ့ IP က <code>dynamic</code> မပါဘဲ <code>valid_lft forever</code> နဲ့ မြင်ရမယ်၊ <code>ip route</code> မှာ <code>default via &lt;gateway-ip&gt;</code> မြင်ရမယ်။</p>
+<p><strong>အဆင့် ၅ — အလွှာလိုက် စမ်းပါ။</strong></p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>ping -c 3 &lt;gateway-ip&gt;
+ping -c 3 1.1.1.1
+nslookup www.google.com
+ping -c 3 www.google.com</code></pre></div>
+<p>မျှော်လင့်ရမယ့် ရလဒ် — လေးခုလုံး အောင်ရမယ်။ တစ်ခုခု ပျက်ရင် ဘယ်အလွှာမှာ ပျက်လဲ သိနိုင်တယ် — gateway ping မရရင် IP/subnet မှားနေတာ၊ <code>1.1.1.1</code> ping မရရင် route/gateway ပြဿနာ၊ IP ping ရပြီး <code>nslookup</code> ပျက်ရင် DNS ပြဿနာ (<code>cat /etc/resolv.conf</code> နဲ့ <code>sudo systemctl status systemd-resolved.service</code> ကို စစ်ပါ)။</p>
+<p><strong>အဆင့် ၆ — DNS chain ကို မျက်စိနဲ့ စစ်ပါ။</strong></p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>cat /etc/resolv.conf
+sudo ss -tulnp | grep 53</code></pre></div>
+<p>မျှော်လင့်ရမယ့် ရလဒ် — <code>nameserver 127.0.0.53</code> မြင်ရမယ်၊ <code>ss</code> မှာ <code>systemd-resolve</code> က <code>127.0.0.53:53</code> မှာ UDP/TCP နှစ်မျိုးလုံး နားထောင်နေတာ မြင်ရမယ်။ <strong>ဘာဖြစ်သွားလဲ</strong> — app တွေက stub ကို မေးပြီး stub က upstream (1.1.1.1/8.8.8.8) ကို ဆက်မေးတဲ့ chain ကို ကိုယ်တိုင် အတည်ပြုပြီးသား ဖြစ်သွားပြီ။</p>
+<p><strong>အဆင့် ၇ — မူလအတိုင်း ပြန်ထားပါ (လိုအပ်ရင်)။</strong></p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo cp /etc/netplan/00-installer-config.yaml.bak /etc/netplan/00-installer-config.yaml
+sudo netplan apply
+ip a</code></pre></div>
+<p>မျှော်လင့်ရမယ့် ရလဒ် — DHCP IP ပြန်ရပြီး <code>dynamic</code> ဆိုတဲ့ စကားလုံး ပြန်ပေါ်လာမယ်။ Static IP ကို ဆက်ထားချင်ရင်တော့ ဒီအဆင့်ကို ကျော်ပြီး reboot လုပ်ကြည့်ပါ — reboot ပြီးလည်း static IP ကျန်နေရင် config က persistent ဖြစ်တာ အတည်ပြုပြီးသားပါ။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-check"/></svg>Check Questions — ကိုယ့်ကိုယ်ကို စစ်ကြည့်ပါ</h2>
+<details><summary>1. <code>ip a</code> output မှာ IP တစ်ခုရဲ့ နောက်မှာ <code>dynamic</code> လို့ ပါနေပြီး <code>valid_lft 571sec</code> လို့ ပြနေရင် ဘာကို ဆိုလိုတာလဲ? Static IP မှာဆိုရင် ဘယ်လို ပြောင်းသွားမလဲ?</summary><p>အဲဒီ IP ကို DHCP က အချိန်ကန့်သတ်နဲ့ ငှားပေးထားတာ — သက်တမ်း ကုန်ရင် ပြန်တောင်းရမယ်။ Static IP မှာတော့ <code>dynamic</code> ဆိုတဲ့ စကားလုံး မပါတော့ဘဲ <code>valid_lft forever preferred_lft forever</code> ဖြစ်နေမယ်။</p></details>
+<details><summary>2. <code>netplan generate</code> နဲ့ <code>netplan apply</code> ဘာကွာလဲ? YAML ပြင်ပြီးရင် ဘယ်အစဉ်နဲ့ run သင့်လဲ?</summary><p><code>generate</code> က YAML ကို backend config အဖြစ် ပြောင်းထုတ်ပေးရုံပဲ၊ running system ကို မထိဘူး — ဒါကြောင့် syntax စစ်တဲ့ အဆင့်အဖြစ် အရင် run သင့်တယ်။ Error မရှိမှ <code>apply</code> က တကယ် အသက်ဝင်အောင် လုပ်တယ်။ SSH နဲ့ ဝင်ထားတဲ့ စက်မှာဆိုရင် <code>try</code> က rollback ပါတဲ့အတွက် ပိုလုံခြုံတယ်။</p></details>
+<details><summary>3. Static IP ပြောင်းပြီးနောက် <code>ping 1.1.1.1</code> ရပေမဲ့ <code>ping www.google.com</code> က "Temporary failure in name resolution" ဖြစ်နေရင် ဘာပျက်နေတာလဲ၊ ဘယ်လို ပြင်မလဲ?</summary><p>Network ကိုယ်တိုင် ကောင်းနေပြီး DNS ပဲ ပျက်နေတာ — DHCP ပိတ်လိုက်တဲ့အခါ DHCP က ပေးနေတဲ့ DNS server အချက်အလက်ပါ ရပ်သွားပြီး ကိုယ်က <code>nameservers</code> ပြန်မထည့်ခဲ့လို့ပါ။ Netplan YAML ထဲ <code>nameservers: {addresses: [1.1.1.1, 8.8.8.8]}</code> ထည့်ပြီး <code>sudo netplan apply</code> လုပ်ပါ။ <code>nslookup</code> မှာ <code>SERVFAIL</code> မြင်ရရင်လည်း ဒီအကြောင်းရင်းပဲ ဖြစ်ဖို့ များတယ်။</p></details>
+<details><summary>4. <code>/etc/resolv.conf</code> ထဲမှာ <code>nameserver 127.0.0.53</code> လို့ မြင်ရတာ ပုံမှန်လား? ဒီ file ကို တိုက်ရိုက် ပြင်ရေးလို့ ဘာလို့ မသင့်တာလဲ?</summary><p>ပုံမှန်ပါ — <code>127.0.0.53</code> က <code>systemd-resolved</code> ရဲ့ local stub resolver လိပ်စာ၊ app တွေက သူ့ကို မေးပြီး သူက upstream DNS ကို ဆက်မေးပေးတယ်။ File ကိုယ်တိုင်က <code>/run/systemd/resolve/stub-resolv.conf</code> ကို ညွှန်းတဲ့ symlink ဖြစ်တဲ့အတွက် တိုက်ရိုက် ပြင်ရေးရင် restart/reboot မှာ ပြန်အစားထိုး ခံရမယ်။ အမြဲတမ်း ပြင်ချင်ရင် Netplan <code>nameservers</code> ဒါမှမဟုတ် <code>/etc/systemd/resolved.conf</code> ရဲ့ <code>DNS=</code> ကို ပြင်ရတယ်။</p></details>
+<details><summary>5. <code>/etc/hosts</code> ထဲမှာ <code>8.8.8.8 www.google.com</code> လို့ ရေးထားပြီး <code>ping www.google.com</code> က <code>8.8.8.8</code> ကို သွားထိနေရင် ဘာကြောင့်လဲ? ဒါကို ဘယ်သူက ဆုံးဖြတ်ပေးတာလဲ?</summary><p><code>/etc/nsswitch.conf</code> ရဲ့ <code>hosts:</code> ကြောင်းက နာမည်ဖြေရှင်းတဲ့ အစဉ်ကို ဆုံးဖြတ်ပေးတာ — ပုံမှန် အစဉ်မှာ <code>files</code> (<code>/etc/hosts</code>) က <code>dns</code> ထက် အရင် လာတဲ့အတွက် hosts entry က DNS အဖြေကို ကျော်သွားတာပါ။ ဒါကြောင့် မေ့ထားခဲ့တဲ့ hosts entry က troubleshooting ကို အရမ်း ရှုပ်စေနိုင်တယ် — စမ်းပြီးရင် ပြန်ဖျက်ပါ။</p></details>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-link"/></svg>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>မူရင်း video</h3>
+<ul class="refs">
+  <li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">Linux Bootcamp playlist — Know Your Linux</a> — မူရင်း series တစ်ခုလုံး<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW</span></li>
+  <li><a href="https://www.youtube.com/watch?v=jGoVRdPnzm8" target="_blank" rel="noopener">Linux Bootcamp [Day 12] — Network Management / Netplan with networkd / systemd-resolved</a> — ဒီနေ့ chapter ရဲ့ မူရင်း video (1:59:29)<br><span class="ref-url">youtube.com/watch?v=jGoVRdPnzm8</span></li>
+</ul>
+<h3>Ubuntu official documentation</h3>
+<ul class="refs">
+  <li><a href="https://ubuntu.com/server/docs/explanation/networking/configuring-networks/" target="_blank" rel="noopener">Ubuntu Server — Configuring networks</a> — Netplan, static/DHCP IP, DNS client, NSS, bridging အပါအဝင် ဒီနေ့ အကြောင်းအရာတွေရဲ့ မူရင်း guide<br><span class="ref-url">ubuntu.com/server/docs/explanation/networking/configuring-networks</span></li>
+  <li><a href="https://documentation.ubuntu.com/server/explanation/networking/about-netplan/" target="_blank" rel="noopener">Ubuntu Server — About Netplan</a> — Netplan က NetworkManager နဲ့ systemd-networkd နှစ်ခုလုံးနဲ့ ဘယ်လို ပေါင်းစပ်လဲ<br><span class="ref-url">documentation.ubuntu.com/server/explanation/networking/about-netplan</span></li>
+</ul>
+<h3>Netplan official documentation</h3>
+<ul class="refs">
+  <li><a href="https://netplan.io/" target="_blank" rel="noopener">Netplan — Canonical</a> — Netplan project ရဲ့ ပင်မ စာမျက်နှာ<br><span class="ref-url">netplan.io</span></li>
+  <li><a href="https://netplan.readthedocs.io/en/stable/netplan-yaml/" target="_blank" rel="noopener">Netplan YAML configuration reference</a> — <code>ethernets</code>, <code>addresses</code>, <code>routes</code>, <code>nameservers</code> စတဲ့ key အားလုံးရဲ့ အဓိပ္ပာယ်<br><span class="ref-url">netplan.readthedocs.io/en/stable/netplan-yaml</span></li>
+  <li><a href="https://netplan.io/faq" target="_blank" rel="noopener">Netplan FAQ</a> — apply/try/generate၊ file hierarchy၊ DNS server ရှာပုံ စတဲ့ အမေးများတဲ့ မေးခွန်းတွေ<br><span class="ref-url">netplan.io/faq</span></li>
+</ul>
+<h3>systemd official documentation</h3>
+<ul class="refs">
+  <li><a href="https://www.freedesktop.org/software/systemd/man/devel/resolvectl.html" target="_blank" rel="noopener">resolvectl(1) — systemd</a> — <code>resolvectl status</code> အပါအဝင် resolved ကို စစ်ဆေး/ပြင်ဆင်တဲ့ command တွေ<br><span class="ref-url">freedesktop.org/software/systemd/man/devel/resolvectl.html</span></li>
+</ul>
+
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card prev" href="day-11.html"><span class="pn-k">← အရင် Chapter</span><span class="pn-t">Day 11 — Permissions Lab နဲ့ ACL</span></a><span class="pn-card empty"></span></nav>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit &amp; Source</span></h3>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration)</span></div>
+    <div class="credit-row"><span class="k">ဒီ Chapter</span><span class="v"><strong>“Linux Bootcamp [Day 12]”</strong> video ကို အခြေခံထားတဲ့ မြန်မာ study notes · Diagram တွေက ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=jGoVRdPnzm8" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 12 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/jGoVRdPnzm8/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">1:59:29</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 12]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <p class="thanks">မူရင်း creator ကို ကျေးဇူးအထူးတင်ပါတယ် — အပြည့်အစုံကိုတော့ မူရင်း video မှာ သွားနားထောင်ပါ။</p>
+</section>
+<p><a href="./">← Roadmap သို့ ပြန်သွားမယ်</a></p>
+</main>
+</div>
+<footer>Linux Bootcamp မြန်မာ Notes — Know Your Linux channel ရဲ့ Linux Bootcamp series ကို အခြေခံထားတဲ့ study notes။ မူရင်း creator: Naing Ye Min ကို ကျေးဇူးတင်ပါတယ်။</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+</script>
+</body>
+</html>

@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 11 — Permissions and Ownership Lab + Access Control List (ACL) — Shared Directory နဲ့ ACL လက်တွေ့ | Linux Bootcamp မြန်မာ Notes</title>
+<meta name="description" content="Linux Bootcamp Day 11 မြန်မာ notes — permissions/ownership lab: groupadd/useradd, umask 0007 via /etc/profile.d, shared directories with setgid+sticky, ACL getfacl/setfacl, mask, default ACL, ACL backup/restore။">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>
+    <span class="brand-text"><span class="brand-name">Linux Bootcamp</span><span class="brand-sub"><b>မြန်မာ</b> Notes · Ubuntu Server</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <h4>စတင်ရန်</h4>
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-1.html">Day 1 — Linux အခြေခံနဲ့ History <span class="badge done">Ready</span></a>
+  <a href="day-2.html">Day 2 — Install နဲ့ FHS <span class="badge done">Ready</span></a>
+  <a href="day-3.html">Day 3 — SSH နဲ့ Key Authentication <span class="badge done">Ready</span></a>
+  <a href="day-4.html">Day 4 — SSH Agent, Tunnel နဲ့ Shell <span class="badge done">Ready</span></a>
+  <a href="day-5.html">Day 5 — Redirection နဲ့ Filters <span class="badge done">Ready</span></a>
+  <a href="day-6.html">Day 6 — VIM မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-7.html">Day 7 — VIM နဲ့ File Permissions <span class="badge done">Ready</span></a>
+  <a href="day-8.html">Day 8 — Special Permissions နဲ့ umask <span class="badge done">Ready</span></a>
+  <a href="day-9.html">Day 9 — Users နဲ့ Groups <span class="badge done">Ready</span></a>
+  <a href="day-10.html">Day 10 — su, sudo နဲ့ Shared Folder <span class="badge done">Ready</span></a>
+  <a href="day-11.html" class="active">Day 11 — Permissions Lab နဲ့ ACL <span class="badge done">Ready</span></a>
+  <h4>နောက်နေ့များ</h4>
+  <a href="./#roadmap">Day 12–24 <span class="badge">Soon</span></a>
+</nav>
+<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol><symbol id="i-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol><symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol><symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></symbol><symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol><symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol><symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="9" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/><rect x="9" y="2" width="6" height="6" rx="1"/></symbol><symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/></symbol><symbol id="i-package" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol><symbol id="i-harddrive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/></symbol><symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol><symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></symbol><symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol><symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol><symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol><symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M9 2v2M9 20v2M2 15h2M2 9h2M20 15h2M20 9h2"/></symbol><symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol><symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol><symbol id="i-container" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7"/><path d="M2 7h20"/><path d="M7 7v12M12 7v12M17 7v12"/></symbol><symbol id="i-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol><symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol><symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></symbol><symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol></defs></svg>
+<p class="eyebrow">Day 11 · Ubuntu Server Administration</p>
+<h1>Permissions and Ownership Lab + Access Control List (ACL) — Shared Directory နဲ့ ACL လက်တွေ့</h1>
+<p class="lead">ဒီနေ့က assignment တစ်ခုကို အစအဆုံး လုပ်ပြတဲ့နေ့ — user/group ဖန်တီး၊ default permission ကို umask 0007 ချိန်၊ /shares အောက်မှာ common/developers/operators shared directory သုံးခု ဆောက်ပြီး၊ နောက်ဆုံးမှာ owner/group/other နဲ့ မလုံလောက်တဲ့နေရာကို ACL (getfacl/setfacl) နဲ့ ဖြည့်တယ်။</p>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit — မူရင်း creator ကို ကျေးဇူးတင်ပါတယ်</span></h3>
+  <p>ဒီ page က အောက်ပါ မူရင်း video series ကို အခြေခံပြီး ကိုယ်ပိုင်စကားလုံးနဲ့ ပြန်ရေးထားတဲ့ <strong>မြန်မာ study notes</strong> ဖြစ်ပါတယ်။ Transcript ကို အတိအကျ ကူးထားတာ မဟုတ်ပါ၊ diagram တွေကလည်း ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ။</p>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration) ထဲက <strong>“Linux Bootcamp [Day 11]”</strong> video</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=FcRGetI4pKA" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 11 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/FcRGetI4pKA/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:03:15</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 11]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <a class="playlist-row" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">
+    <span class="pl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h11M3 10h11M3 15h7"/><path d="m16 13 5 3-5 3z"/></svg></span>
+    <span><span class="pl-t">Linux Bootcamp — Playlist အပြည့်အစုံ</span><br><span class="pl-s">Ubuntu Server Administration · Day 1–24 · Know Your Linux</span></span>
+    <span class="pl-go">ကြည့်မယ် ↗</span>
+  </a>
+  <p class="thanks">ဒီလို အခမဲ့ သင်ကြားပေးတဲ့ မူရင်း creator ကို အထူးကျေးဇူးတင်ပါတယ်။ အပြည့်အစုံ နားထောင်ချင်ရင် မူရင်း video ကို သွားကြည့်ပါ။</p>
+</section>
+
+<div class="card">
+  <strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong>
+  <ul>
+    <li>Assignment အတိုင်း group (GID သတ်မှတ်) နဲ့ user (UID သတ်မှတ်) ဖန်တီးပြီး <code>usermod -aG</code> နဲ့ member ထည့်ပုံ</li>
+    <li>Default permission (file <code>rw-rw----</code>, directory <code>rwxrwx---</code>) ရဖို့ <code>umask 0007</code> တွက်ပုံနဲ့ <code>/etc/profile.d/custom_umask.sh</code> နဲ့ group အလိုက် သတ်မှတ်ပုံ</li>
+    <li><code>/shares/common</code>, <code>/shares/developers</code>, <code>/shares/operators</code> — <code>chown :group</code>, <code>chmod g+w</code>, setgid (<code>g+s</code>) နဲ့ sticky bit (<code>o+t</code>) ပေါင်းသုံးပုံ</li>
+    <li>Owner/group/other သုံးမျိုးတည်းနဲ့ မရတဲ့နေရာမှာ ACL သုံးပုံ — <code>getfacl</code> ဖတ်ပုံ၊ <code>ls -l</code> က <code>+</code> အမှတ်</li>
+    <li><code>setfacl -m user:dev01:-</code> လို တစ်ယောက်တည်းကို ပိတ်ပုံ၊ <code>u:dev02:rwx</code> လို group မဟုတ်တဲ့သူကို ခွင့်ပြုပုံ</li>
+    <li><code>-R</code> recursive, <code>-x</code> entry ဖျက်, <code>-b</code> ACL အကုန်ရှင်း — ကွာခြားချက်</li>
+    <li>Default ACL (<code>d:u:dev02:rwX</code>), mask နဲ့ <code>#effective:</code>, ACL backup/restore (<code>getfacl &gt; file</code>, <code>setfacl -M</code>)</li>
+  </ul>
+</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-users"/></svg>1. Assignment — user နဲ့ group အရင် ဖန်တီးမယ် <a class="ts" href="https://www.youtube.com/watch?v=FcRGetI4pKA&amp;t=90s" target="_blank" rel="noopener">[video 0:01:30–0:11:00 ဝန်းကျင် ↗]</a></h2>
+<p>ဒီနေ့က theory အသစ် သင်တာထက် <strong>assignment တစ်ခုကို လက်တွေ့ အပြီးလုပ်ပြတာ</strong>။ လိုအပ်ချက်က သုံးပိုင်း — (၁) user/group ဖန်တီးရန်၊ (၂) default permission သတ်မှတ်ရန်၊ (၃) shared directory သုံးခု ဆောက်ရန်။ ပထမပိုင်းက ဒီလိုပါ:</p>
+<table>
+  <tr><th>Group</th><th>GID</th><th>Member များ</th></tr>
+  <tr><td><code>developers</code></td><td>2000</td><td><code>dev01</code> (UID 2001), <code>dev02</code> (UID 2002)</td></tr>
+  <tr><td><code>operators</code></td><td>3000</td><td><code>ops01</code> (UID 3001), <code>ops02</code> (UID 3002)</td></tr>
+  <tr><td>(group သီးသန့် မရှိ)</td><td>—</td><td><code>user01</code> (1001), <code>user02</code> (1002)</td></tr>
+</table>
+<p>Group ကို အရင် ဖန်တီးတယ် — <code>-g</code> က GID ကို ကိုယ်တိုင် သတ်မှတ်တာ။ <code>getent group</code> နဲ့ တကယ် ဖြစ်သွားလား စစ်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>id
+sudo groupadd -g 2000 developers
+getent group developers
+sudo groupadd -g 3000 operators</code></pre></div>
+<p>ပြီးမှ user တွေ ဖန်တီးတယ်။ <code>user01</code>/<code>user02</code> က UID အလိုအလျောက် ရပြီး (1001, 1002)၊ ကျန်လေးယောက်က <code>-u</code> နဲ့ UID တိတိကျကျ ပေးတယ်။ တစ်ယောက်ချင်းစီ <code>id</code> နဲ့ ပြန်စစ်တာ သတိထားပါ — ဒီနေ့တစ်လျှောက်လုံး "လုပ်ပြီး စစ်" ဆိုတဲ့ အကျင့်ကို သုံးသွားတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo useradd -m -s /bin/bash user01
+sudo useradd -m -s /bin/bash user02
+id user01
+# uid=1001(user01) gid=1001(user01) groups=1001(user01)
+sudo useradd -m -s /bin/bash -u 2001 dev01
+sudo useradd -m -s /bin/bash -u 2002 dev02
+sudo useradd -m -s /bin/bash -u 3001 ops01
+sudo useradd -m -s /bin/bash -u 3002 ops02
+id dev01
+# uid=2001(dev01) gid=2001(dev01) groups=2001(dev01)</code></pre></div>
+<p>သတိထားမိလား — <code>dev01</code> ရဲ့ primary group က <code>developers</code> မဟုတ်ဘဲ <code>dev01</code> ကိုယ်ပိုင် private group ပဲ။ <code>developers</code> က <strong>supplementary group</strong> အဖြစ် သီးသန့် ထည့်ရတယ်။ <code>-a</code> (append) မမေ့ပါနဲ့ — မပါရင် အရင် supplementary group တွေ အစားထိုးခံရမယ် (Day 9 မှာ သင်ခဲ့တဲ့အတိုင်း):</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo usermod -aG developers dev01
+sudo usermod -aG developers dev02
+sudo usermod -aG operators ops01
+sudo usermod -aG operators ops02
+id dev01
+# uid=2001(dev01) gid=2001(dev01) groups=2001(dev01),2000(developers)
+id ops01
+# uid=3001(ops01) gid=3001(ops01) groups=3001(ops01),3000(operators)</code></pre></div>
+<p>နောက်ဆုံး တစ်ယောက်ချင်းစီကို password ပေးတယ် — နောက်ပိုင်း <code>sudo su - dev01</code> လို user ပြောင်းပြီး စမ်းဖို့ လိုလို့ပဲ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo passwd user01
+sudo passwd user02
+sudo passwd dev01
+sudo passwd dev02
+sudo passwd ops01
+sudo passwd ops02
+# New password: &lt;ကိုယ်ပိုင် password ရိုက်ပါ&gt;
+# passwd: password updated successfully</code></pre></div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-lock"/></svg>2. Default permission — umask 0007 ကို group အလိုက် သတ်မှတ်မယ် <a class="ts" href="https://www.youtube.com/watch?v=FcRGetI4pKA&amp;t=660s" target="_blank" rel="noopener">[video 0:11:00–0:33:00 ဝန်းကျင် ↗]</a></h2>
+<p>Assignment ရဲ့ ဒုတိယပိုင်း — အသစ်ဖန်တီးတဲ့ file/directory ရဲ့ default permission က:</p>
+<ul>
+  <li>user (owner) — file <code>rw</code>, directory <code>rwx</code></li>
+  <li>group — file <code>rw</code>, directory <code>rwx</code></li>
+  <li>others — <strong>permission လုံးဝ မရှိ</strong></li>
+</ul>
+<p>ဆိုလိုတာက file က <code>660</code> (<code>-rw-rw----</code>)၊ directory က <code>770</code> (<code>drwxrwx---</code>) ဖြစ်ရမယ်။ Whiteboard မှာ တွက်ပြသွားတယ် — file အခြေခံ <code>666</code>၊ directory အခြေခံ <code>777</code> ကနေ လိုချင်တာ ရဖို့ <strong>umask <code>007</code></strong> နှုတ်ရတယ် (<code>666-007=660</code>, <code>777-007=770</code>)။ လက်ရှိ umask ကို စစ်ကြည့်တော့:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>umask
+# 0002
+umask 0077    # ဒီလို ရိုက်လိုက်ရင် လက်ရှိ shell မှာပဲ ပြောင်းတယ်</code></pre></div>
+<p><code>umask</code> command က လက်ရှိ shell session အတွက်ပဲ သက်ရောက်တယ် — login အသစ်ဝင်ရင် default ပြန်ဖြစ်သွားမယ်။ ဒါဆို default ကို ဘယ်မှာ သတ်မှတ်ထားလဲ? Video ထဲမှာ <code>/etc/login.defs</code> နဲ့ <code>/etc/profile</code> ကို ဖွင့်ကြည့်ပြီး၊ နောက်ဆုံး <strong><code>/etc/profile.d/</code></strong> အောက်မှာ script အသစ် ထည့်တဲ့နည်းကို ရွေးတယ် — <code>/etc/profile</code> က login ဝင်တိုင်း <code>profile.d</code> ထဲက <code>.sh</code> file တွေကို run ပေးလို့ပဲ။</p>
+<p>ဒါပေမဲ့ umask 0007 ကို လူတိုင်းအတွက် မဟုတ်ဘဲ <strong>developers/operators member တွေအတွက်ပဲ</strong> သတ်မှတ်ချင်တယ်။ ဒါကြောင့် script က အရင် group စစ်တယ်။ အဲဒီ စစ်တဲ့နည်းကို terminal မှာ တစ်ဆင့်ချင်း တည်ဆောက်ပြသွားတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo su - dev01
+id -nG dev01
+# dev01 developers
+id -nG dev01 | grep -w developers
+# developers
+echo $?
+# 0          &lt;- တွေ့တယ် (success)
+id -nG dev01 | grep -w developer
+echo $?
+# 1          &lt;- မတွေ့ဘူး (failure)
+id -nG $USER | grep -qw developers &amp;&amp; echo "$USER is in group"</code></pre></div>
+<p>အချက်တွေ ခွဲကြည့်ရင် — <code>id -nG</code> က group နာမည်တွေချည်း ထုတ်ပေးတယ် (<code>-n</code> name, <code>-G</code> groups)။ <code>grep -w</code> က စကားလုံး အတိအကျ ကိုက်မှ ယူတယ် (<code>developer</code> နဲ့ <code>developers</code> မရောအောင်)။ <code>-q</code> က output မပြဘဲ exit code ပဲ ပြန်တယ်။ <code>&amp;&amp;</code> က ရှေ့ command အောင်မြင်မှ နောက်ဟာ run တယ်။</p>
+<p>နောက်ဆုံး script က ဒီလိုဖြစ်သွားတယ် — group နှစ်ခုလုံးကို <code>developers\|operators</code> ဆိုတဲ့ pattern နဲ့ တစ်ကြောင်းတည်း စစ်တယ်:</p>
+<div class="codeblock"><div class="head"><span>/etc/profile.d/custom_umask.sh</span></div><pre><code>#!/bin/sh
+id -nG $USER | grep -qw "developers\|operators" &amp;&amp; umask 0007</code></pre></div>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo vi /etc/profile.d/custom_umask.sh
+# အပေါ်က နှစ်ကြောင်း ရေးထည့်ပါ</code></pre></div>
+<p>စမ်းကြည့်တဲ့အခါ ထောင်ချောက်တစ်ခု တွေ့တယ် — script ကို developers အတွက်ပဲ ရေးထားတုန်းက <code>ops01</code> ဝင်ရင် umask က <code>0002</code> ပဲ ဖြစ်နေသေးတယ်။ Pattern ထဲ <code>operators</code> ပါ ထည့်ပြီးမှ နှစ်ဖက်လုံး ရသွားတယ်။ <strong>Login အသစ် ဝင်မှ</strong> script run တာမို့ <code>logout</code> လုပ်ပြီး ပြန်ဝင်စမ်းရတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo su - ops01
+umask
+# 0007
+touch test.txt
+ls -l test.txt
+# -rw-rw---- 1 ops01 ops01 0 ... test.txt
+mkdir data
+ls -l
+# drwxrwx--- 2 ops01 ops01 4096 ... data
+# -rw-rw---- 1 ops01 ops01    0 ... test.txt</code></pre></div>
+<p><strong>ဘာဖြစ်သွားလဲ?</strong> File <code>660</code>၊ directory <code>770</code> — assignment လိုချင်တဲ့အတိုင်း အတိအကျ ရပြီ။ သတိထားစရာက file ရဲ့ group က <code>operators</code> မဟုတ်ဘဲ <code>ops01</code> private group ဖြစ်နေတာ — group permission <code>rw</code> ရှိပေမဲ့ အဲဒီ group ထဲမှာ ops01 တစ်ယောက်တည်း ရှိတယ်။ Shared directory ထဲမှာ group အချင်းချင်း မျှသုံးလို့ရဖို့က နောက်အပိုင်းက <strong>setgid</strong> က ဖြေရှင်းပေးမယ်။</p>
+<div class="note"><strong>မှတ်ထားရန်:</strong> Script က developers/operators member တွေကိုပဲ umask 0007 ပေးတယ်။ <code>user01</code>/<code>user02</code> လို အဲဒီ group ထဲ မပါတဲ့သူတွေက default umask (0002) ပဲ ဆက်ရနေမယ် — script ရဲ့ logic အရပဲ။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-folder"/></svg>3. Shared directory သုံးခု — setgid + sticky bit <a class="ts" href="https://www.youtube.com/watch?v=FcRGetI4pKA&amp;t=1980s" target="_blank" rel="noopener">[video 0:33:00–1:02:00 ဝန်းကျင် ↗]</a></h2>
+<p>တတိယပိုင်း — shared directory သုံးခု:</p>
+<table>
+  <tr><th>Directory</th><th>လိုအပ်ချက်</th></tr>
+  <tr><td><code>/shares/common</code></td><td>လူတိုင်း file/directory ဖန်တီးနိုင်၊ <strong>ပိုင်ရှင်သာ</strong> ပြင်/ဖျက်နိုင်</td></tr>
+  <tr><td><code>/shares/developers</code></td><td>developers member များ ဖန်တီး/ပြင်နိုင်၊ ပိုင်ရှင်သာ ဖျက်နိုင်</td></tr>
+  <tr><td><code>/shares/operators</code></td><td>operators member များ ဖန်တီး/ပြင်နိုင်၊ ပိုင်ရှင်သာ ဖျက်နိုင်</td></tr>
+</table>
+<figure>
+  <img src="diagram-day11-shared-acl.svg" alt="Shared directory သုံးခုနဲ့ ACL entries ဆက်နွယ်ပုံ diagram">
+  <figcaption>ပုံ ၁ — /shares အောက်က directory သုံးခုနဲ့ ACL entries (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption>
+</figure>
+<p>Brace expansion နဲ့ သုံးခုလုံး တစ်ခါတည်း ဆောက်တယ်။ <code>sudo</code> နဲ့ ဆောက်လို့ ပိုင်ရှင်က <code>root</code>၊ permission က <code>drwxr-xr-x</code> (755):</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo mkdir -p /shares/{common,developers,operators}
+ls -l /shares/
+# drwxr-xr-x 2 root root 4096 ... common
+# drwxr-xr-x 2 root root 4096 ... developers
+# drwxr-xr-x 2 root root 4096 ... operators</code></pre></div>
+<h3>/shares/common — လူတိုင်းအတွက်၊ ဒါပေမဲ့ ပိုင်ရှင်သာ ဖျက်နိုင်</h3>
+<p>လူတိုင်း ဖန်တီးနိုင်ဖို့ write permission ကို အားလုံး (<code>a+w</code>) ပေးရတယ်။ <code>sudo</code> မေ့ရင် ဘာဖြစ်လဲ ပြသွားတယ် — directory ပိုင်ရှင်က root မို့ ပုံမှန် user က permission ပြောင်းလို့ မရဘူး:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>cd /shares/
+chmod a+w common
+# chmod: changing permissions of 'common': Operation not permitted
+sudo chmod a+w common
+ls -l
+# drwxrwxrwx 2 root root 4096 ... common</code></pre></div>
+<p>ဒါပေမဲ့ <code>777</code> ချည်းပဲဆိုရင် လူတိုင်း သူများ file ကို ဖျက်လို့ရသွားမယ် — directory write permission က အထဲက file ဖျက်ခွင့်ကို ထိန်းတာကိုး။ ဒါကို <strong>sticky bit</strong> (<code>o+t</code>) က ဖြေရှင်းတယ် — sticky ရှိတဲ့ directory ထဲမှာ file ကို <strong>ပိုင်ရှင် (သို့) directory ပိုင်ရှင်/root သာ</strong> ဖျက်နိုင်/နာမည်ပြောင်းနိုင်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo chmod o+t common
+ls -l
+# drwxrwxrwt 2 root root 4096 ... common
+#         ^ t = sticky bit</code></pre></div>
+<h3>/shares/developers နဲ့ /shares/operators — group အတွက်</h3>
+<p>Group directory တွေက အဆင့် သုံးဆင့် — (၁) group ပိုင်ဆိုင်မှု ပြောင်း၊ (၂) group ကို write ပေး၊ (၃) setgid + sticky ထည့်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo chown :developers developers
+sudo chown :operators operators
+sudo chmod g+w developers
+sudo chmod g+w operators
+ls -l
+# drwxrwxrwt 2 root root       4096 ... common
+# drwxrwxr-x 2 root developers 4096 ... developers
+# drwxrwxr-x 2 root operators  4096 ... operators</code></pre></div>
+<p><code>chown :developers</code> မှာ colon ရှေ့မှာ owner မပါဘူး — <strong>group ပဲ ပြောင်းတာ</strong>၊ owner က root ပဲ ဆက်ဖြစ်နေတယ်။ ဒီနေရာမှာ ပြဿနာတစ်ခု ကျန်သေးတယ် — <code>dev01</code> က ဒီ directory ထဲ file ဖန်တီးရင် file group က သူ့ private group <code>dev01</code> ဖြစ်သွားလို့ <code>dev02</code> က group permission နဲ့ ပြင်လို့ မရဘူး။ <strong>Setgid</strong> (<code>g+s</code>) က ဒါကို ပြင်တယ် — setgid directory ထဲ ဖန်တီးတဲ့ file/directory အသစ်တွေက <strong>parent directory ရဲ့ group ကို အမွေဆက်ခံတယ်</strong>။ Sticky bit လည်း ထည့်လိုက်ရင် နောက်ဆုံး ပုံစံက:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo chmod g+s /shares/developers
+sudo chmod g+s /shares/operators
+sudo chmod o+t /shares/developers
+sudo chmod o+t /shares/operators
+ls -l /shares/
+# drwxrwxrwt 2 root root       4096 ... common
+# drwxrwsr-t 2 root developers 4096 ... developers
+# drwxrwsr-t 2 root operators  4096 ... operators
+#       ^ s = setgid        ^ t = sticky</code></pre></div>
+<p>အခု စမ်းကြည့်မယ် — ကိုယ့် group directory ထဲ ဖန်တီးလို့ရပြီး သူများ group ထဲ မရတာ၊ ဖန်တီးတဲ့ file group က <code>developers</code> ဖြစ်သွားတာ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo su - dev01
+touch /shares/developers/dev01.txt
+touch /shares/operators/dev01.txt
+# touch: cannot touch '/shares/operators/dev01.txt': Permission denied
+logout
+sudo su - dev02
+ls -l /shares/developers/
+# -rw-rw---- 1 dev01 developers 0 ... dev01.txt
+# -rw-rw---- 1 dev02 developers 0 ... dev02.txt</code></pre></div>
+<p>File နှစ်ခုလုံး group က <code>developers</code>၊ permission <code>660</code> — umask 0007 နဲ့ setgid ပေါင်းစပ်မှ group အချင်းချင်း ဖတ်/ပြင်လို့ ရသွားတာ။ ဒါပေမဲ့ sticky bit ကြောင့် <code>dev02</code> က <code>dev01</code> ရဲ့ file ကို ဖျက်လို့ မရဘူး — video ထဲမှာ <code>rm</code> စမ်းပြပြီး <code>Operation not permitted</code> တွေ့တယ်၊ filesystem အမျိုးအစားကို <code>df -hT</code> နဲ့ပါ စစ်ကြည့်သွားတယ်။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> Directory permission မှာ <code>other::r-x</code> ကျန်နေသေးတာကို သတိထားပါ — group မဟုတ်တဲ့သူတွေက directory ထဲ ဝင်ကြည့်လို့ (list လုပ်လို့) ရနေသေးတယ်၊ file တွေကတော့ <code>660</code> မို့ ဖတ်လို့ မရဘူး။ Assignment က "member များ ဖန်တီး/ပြင်နိုင်" လို့ပဲ ပြောထားလို့ ဒီအတိုင်း ထားတာပါ။ လုံးဝ ပိတ်ချင်ရင် <code>chmod o-rwx</code> ထပ်လုပ်ရမယ် — video နောက်ပိုင်းမှာ အဲဒီ စမ်းသပ်ချက်လည်း ပါတယ် (အပိုင်း ၇)။</div>
+<p>နောက်ဆုံး စမ်းသပ်ချက်တစ်ခုက ACL ဘက်ကို ကူးဖို့ ပြင်ဆင်တာပဲ — <code>dev02</code> ကို <code>developers</code> group ကနေ ထုတ်လိုက်တယ် (<code>/etc/group</code> ကို တိုက်ရိုက် ပြင်ပြီး)။ အဲဒီအခါ file က group <code>rw</code> ရှိနေပေမဲ့ သူက member မဟုတ်တော့လို့ <code>other</code> permission (<code>---</code>) နဲ့ ငြင်းခံရတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo vi /etc/group     # developers စာရင်းထဲက dev02 ကို ဖြုတ်တယ်
+id dev02
+# uid=2002(dev02) gid=2002(dev02) groups=2002(dev02)
+sudo su - dev02
+cd /shares/developers/
+ls -l
+# -rw-rw---- 1 dev01 developers 0 ... dev01.txt
+cat dev01.txt
+# cat: dev01.txt: Permission denied</code></pre></div>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> <code>/etc/group</code> ကို လက်နဲ့ တိုက်ရိုက် ပြင်တာက အန္တရာယ်များတယ် — စာလုံးတစ်လုံး မှားရင် group စနစ် ပျက်နိုင်တယ်။ လက်တွေ့မှာတော့ <code>sudo gpasswd -d dev02 developers</code> (သို့) <code>usermod</code> နဲ့ လုပ်တာ ပိုစိတ်ချရတယ်။ ပြီးရင် <code>id</code> နဲ့ ပြန်စစ်ဖို့ မမေ့ပါနဲ့။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-shield"/></svg>4. ACL မိတ်ဆက် — getfacl နဲ့ တစ်ယောက်တည်းကို ပိတ်ကြည့်မယ် <a class="ts" href="https://www.youtube.com/watch?v=FcRGetI4pKA&amp;t=3870s" target="_blank" rel="noopener">[video 1:04:30–1:19:00 ဝန်းကျင် ↗]</a></h2>
+<p>အခြေခံ permission က လူသုံးမျိုးပဲ ခွဲတယ် — <strong>owner, group, other</strong>။ "developers group ထဲကမှ dev01 တစ်ယောက်တည်းကို ပိတ်ချင်တယ်" ဆိုတာမျိုး၊ "operators group မဟုတ်တဲ့ dev02 ကိုပဲ ခွင့်ပြုချင်တယ်" ဆိုတာမျိုးကို ဒီသုံးမျိုးနဲ့ လုပ်လို့ မရဘူး။ အဲဒီနေရာမှာ <strong>Access Control List (ACL)</strong> ဝင်လာတယ် — file/directory တစ်ခုချင်းစီမှာ user/group အမည်တပ်ပြီး permission သီးသန့် ပေးလို့ရတဲ့ စာရင်း။</p>
+<p>Video ထဲမှာ Ubuntu community help page (<code>help.ubuntu.com/community/FilePermissionsACLs</code>) ကို ဖွင့်ကြည့်သွားတယ် — အချက်နှစ်ခု မှတ်ထားပါ: (၁) ACL tool တွေက <code>acl</code> package ထဲမှာ ရှိတယ်၊ Server edition မှာ သီးသန့် install လုပ်ရနိုင်တယ် (<code>sudo apt-get install acl</code>)။ (၂) ext4 filesystem မှာ Ubuntu 14.04 နောက်ပိုင်း ACL က default ဖွင့်ပြီးသားမို့ <code>/etc/fstab</code> မှာ <code>acl</code> option ထည့်စရာ မလိုတော့ဘူး။</p>
+<p>ACL ကို ကြည့်တဲ့ command က <code>getfacl</code>၊ သတ်မှတ်တာက <code>setfacl</code>။ အရင် လက်ရှိ အခြေအနေကို ကြည့်မယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>getfacl /shares/developers
+# getfacl: Removing leading '/' from absolute path names
+# # file: shares/developers
+# # owner: root
+# # group: developers
+# # flags: -st
+# user::rwx
+# group::rwx
+# other::r-x</code></pre></div>
+<p>ဖတ်ပုံက — <code># file/owner/group</code> က အချက်အလက်၊ <code># flags: -st</code> က setgid (<code>s</code>) နဲ့ sticky (<code>t</code>) ရှိကြောင်း ပြတယ်။ အောက်က သုံးကြောင်းက အခြေခံ permission သုံးမျိုးပဲ — <code>user::</code> (owner, နာမည်အလွတ်), <code>group::</code> (owning group), <code>other::</code>။ <code>Removing leading '/'</code> ဆိုတဲ့ message က error မဟုတ်ဘူး — backup/restore လုပ်တဲ့အခါ relative path ဖြစ်အောင် ရှေ့က <code>/</code> ကို ဖြုတ်ပြတာပဲ။</p>
+<h3>တစ်ယောက်တည်းကို ပိတ်မယ် — user:dev01:---</h3>
+<p><code>dev01</code> က developers member ဖြစ်နေပေမဲ့ သူ့တစ်ယောက်တည်းကို ဒီ directory ကနေ ပိတ်ကြည့်တယ်။ <code>setfacl -m</code> က entry ကို modify/add လုပ်တာ၊ <code>user:dev01:-</code> မှာ နောက်ဆုံး <code>-</code> က permission မရှိဘူးလို့ ဆိုလိုတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>setfacl -m user:dev01:- /shares/developers
+# setfacl: /shares/developers: Operation not permitted
+sudo setfacl -m user:dev01:- /shares/developers
+getfacl /shares/developers
+# user::rwx
+# user:dev01:---
+# group::rwx
+# mask::rwx
+# other::r-x</code></pre></div>
+<p><code>sudo</code> လိုတာက directory ပိုင်ရှင် root ဖြစ်နေလို့ပဲ — ACL ပြောင်းခွင့်က owner (သို့) root မှာပဲ ရှိတယ်။ Entry အသစ် နှစ်ခု ပေါ်လာတယ် — <code>user:dev01:---</code> နဲ့ <code>mask::rwx</code> (mask အကြောင်း အပိုင်း ၆ မှာ အသေးစိတ် လာမယ်)။ စမ်းကြည့်ရင်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo su - dev01
+ls -l /shares/
+# drwxrwsr-t+ 2 root developers 4096 ... developers
+#            ^ + = ACL entry အပို ရှိတယ်
+ls -l /shares/developers/
+# ls: cannot open directory '/shares/developers/': Permission denied
+ls -l /shares/operators/
+# total 0</code></pre></div>
+<p><strong>ဘာဖြစ်သွားလဲ?</strong> <code>dev01</code> က developers member ဖြစ်ပြီး group permission <code>rwx</code> ရှိနေပေမဲ့၊ သူ့နာမည်နဲ့ တိုက်ရိုက် တပ်ထားတဲ့ <code>user:dev01:---</code> entry က အရင် အကျိုးသက်ရောက်လို့ ဝင်လို့ မရတော့ဘူး။ <code>ls -l</code> မှာ permission နောက်က <code>+</code> အမှတ်က "ဒီမှာ ACL အပို ရှိတယ်၊ <code>getfacl</code> နဲ့ ကြည့်" လို့ သတိပေးတာပဲ။</p>
+<p>Group တစ်ခုလုံးကိုလည်း အဲဒီလိုပဲ ပိတ်လို့ရတယ် — <code>operators</code> group ကို <code>/shares/developers</code> ကနေ ပိတ်လိုက်ရင် <code>other::r-x</code> ရှိနေပေမဲ့ <code>ops01</code> ဝင်လို့ မရတော့ဘူး:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo setfacl -m g:operators:- /shares/developers
+getfacl /shares/developers
+# user::rwx
+# user:dev01:---
+# group::rwx
+# group:operators:---
+# mask::rwx
+# other::r-x
+sudo su - ops01
+ls -l /shares/developers/
+# ls: cannot open directory '/shares/developers/': Permission denied</code></pre></div>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> ACL စစ်ဆေးတဲ့ အစီအစဉ်က — owner entry အရင်၊ ပြီးရင် နာမည်တပ် user entry၊ ပြီးရင် group entry တွေ၊ နောက်ဆုံးမှ other။ ဒါကြောင့် နာမည်တပ် entry က group/other ထက် အရင် ဆုံးဖြတ်ခံရတယ်။ ဒါပေမဲ့ "ပိတ်ဖို့ ACL သုံးတာ" ကို လက်တွေ့မှာ သတိထားပါ — group ကနေ ထုတ်တာက ပိုရှင်းပြီး၊ ACL deny entry တွေက နောက်လူ စစ်ရခက်စေတယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-key"/></svg>5. Group မဟုတ်တဲ့သူကို ခွင့်ပြုမယ် — -R, -x, -b <a class="ts" href="https://www.youtube.com/watch?v=FcRGetI4pKA&amp;t=4770s" target="_blank" rel="noopener">[video 1:19:30–1:36:00 ဝန်းကျင် ↗]</a></h2>
+<p>အခု ပြောင်းပြန် အခြေအနေ — <code>dev02</code> က operators member မဟုတ်ဘူး၊ ဒါပေမဲ့ <code>/shares/operators</code> ထဲ ဝင်ပြီး file ဖန်တီးခွင့် ပေးချင်တယ်။ အရင် မရတာကို အတည်ပြုတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo su - dev02
+cd /shares/operators/
+ls
+# ops01.txt
+touch dev02.txt
+# touch: cannot touch 'dev02.txt': Permission denied
+logout</code></pre></div>
+<p>Directory ကို ဝင်ကြည့်လို့တော့ ရတယ် (<code>other::r-x</code>)၊ ဒါပေမဲ့ write မရှိလို့ file ဖန်တီးလို့ မရဘူး။ ACL နဲ့ သူ့နာမည်တပ် ခွင့်ပြုလိုက်တယ် — ဒီတစ်ခါ အတိုကောက် ပုံစံ <code>u:dev02:rwx</code> သုံးတယ် (<code>u</code>=user, <code>g</code>=group, <code>m</code>=mask, <code>o</code>=other):</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo setfacl -m u:dev02:rwx /shares/operators
+ls -l /shares/
+# drwxrwsr-t+ 2 root operators 4096 ... operators
+getfacl /shares/operators</code></pre></div>
+<p>ဒါပေမဲ့ ဒါက <strong>directory ကိုယ်တိုင်အတွက်ပဲ</strong> — အထဲမှာ ရှိပြီးသား file တွေမှာ <code>dev02</code> entry မရှိသေးဘူး။ ရှိပြီးသား အရာအားလုံးကို သက်ရောက်စေချင်ရင် <code>-R</code> (recursive) ထည့်ရတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo setfacl -R -m u:dev02:rwx /shares/operators
+ls -l /shares/operators/
+# -rw-rw----+ 1 ops01 operators 0 ... ops01.txt
+# drwxrws---+ 3 ops02 operators 4096 ... ops02
+# -rw-rw----+ 1 ops02 operators 0 ... ops02.txt</code></pre></div>
+<p>File အားလုံးမှာ <code>+</code> ပေါ်လာပြီ။ ဒါပေမဲ့ နောက်မှ အသစ်ဖန်တီးတဲ့ file တွေမှာတော့ entry ပါမလာဘူး — <code>ops02</code> က file အသစ် ဖန်တီးပြီးရင် <code>-R</code> ကို ထပ်လုပ်နေရတယ်။ ဒါက default ACL လိုအပ်တဲ့ အကြောင်းရင်းပဲ (အပိုင်း ၆)။</p>
+<h3>Entry ဖျက်တာ — -x နဲ့ -b ကွာခြားချက်</h3>
+<p><code>setfacl --help</code> ကို ဖွင့်ကြည့်ပြီး option တွေ စစ်သွားတယ်။ အရေးကြီးတဲ့ နှစ်ခု:</p>
+<table>
+  <tr><th>Option</th><th>အဓိပ္ပာယ်</th></tr>
+  <tr><td><code>-m</code> / <code>--modify</code></td><td>ACL entry ထည့်/ပြင်</td></tr>
+  <tr><td><code>-x</code> / <code>--remove</code></td><td>Entry တစ်ခု ဖျက် (permission မပါဘဲ နာမည်ပဲ ပေး)</td></tr>
+  <tr><td><code>-b</code> / <code>--remove-all</code></td><td>Extended ACL entry အားလုံး ရှင်း (အခြေခံ သုံးမျိုးပဲ ကျန်)</td></tr>
+  <tr><td><code>-R</code> / <code>--recursive</code></td><td>အထဲက အရာအားလုံးကိုပါ သက်ရောက်</td></tr>
+  <tr><td><code>-d</code> / <code>--default</code></td><td>Default ACL အပေါ် လုပ်ဆောင်</td></tr>
+  <tr><td><code>-M</code> / <code>--modify-file</code></td><td>File ထဲက ACL entry တွေ ဖတ်ပြီး သတ်မှတ်</td></tr>
+</table>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo setfacl -R -x u:dev02 /shares/operators
+sudo getfacl /shares/operators/ops02.txt
+# user::rw-
+# group::rw-
+# mask::rw-
+# other::---
+ls -l /shares/operators/
+# -rw-rw----+ 1 ops02 operators 0 ... ops02.txt
+#            ^ + က ကျန်နေသေးတယ်!</code></pre></div>
+<p><strong>သတိထားစရာ:</strong> <code>-x</code> နဲ့ <code>dev02</code> entry ဖျက်လိုက်ပေမဲ့ <code>mask::rw-</code> က ကျန်နေသေးလို့ <code>+</code> အမှတ်လည်း ကျန်နေတယ်။ ACL ကို လုံးဝ ရှင်းချင်ရင် <code>-b</code> သုံးရတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo setfacl -R -b /shares
+ls -ld /shares/developers
+# drwxrwsr-t 2 root developers 4096 ... /shares/developers
+ls -l /shares/operators/
+# -rw-rw---- 1 ops02 operators 0 ... ops02.txt
+#            ^ + မရှိတော့ဘူး</code></pre></div>
+<p>အခြေခံ permission (owner/group/other) နဲ့ setgid/sticky flag တွေက ကျန်နေတယ် — <code>-b</code> က ACL အပိုတွေကိုပဲ ရှင်းတာပါ။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-layers"/></svg>6. Default ACL နဲ့ mask — အသစ်ဖန်တီးတာတွေပါ အမွေဆက်ခံမယ် <a class="ts" href="https://www.youtube.com/watch?v=FcRGetI4pKA&amp;t=5715s" target="_blank" rel="noopener">[video 1:35:15–1:45:00 ဝန်းကျင် ↗]</a></h2>
+<p><code>-R</code> က လက်ရှိ ရှိတာတွေကိုပဲ ပြင်တယ်။ နောင်ဖန်တီးမယ့် file/directory တွေပါ ACL အလိုအလျောက် ရစေချင်ရင် directory မှာ <strong>default ACL</strong> သတ်မှတ်ရတယ် — entry ရှေ့မှာ <code>d:</code> (default) တပ်တာပဲ။ အရင် လက်ရှိ ACL ကို ပြန်ထည့်ပြီး default ပါ ထည့်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo setfacl -R -m u:dev02:rwx /shares/operators
+sudo setfacl -m d:u:dev02:rwX /shares/operators
+sudo getfacl /shares/operators
+# user::rwx
+# user:dev02:rwx
+# group::rwx
+# mask::rwx
+# other::r-x
+# default:user::rwx
+# default:user:dev02:rwx
+# default:group::rwx
+# default:mask::rwx
+# default:other::r-x</code></pre></div>
+<p><code>rwX</code> မှာ အကြီး <code>X</code> က အထူးအဓိပ္ပာယ် ရှိတယ် — <strong>directory ဆိုရင် (သို့) တစ်ယောက်ယောက်မှာ execute ရှိပြီးသားဆိုရင်ပဲ</strong> <code>x</code> ပေးတယ်။ ဒါကြောင့် file အသစ်မှာ <code>x</code> မပါဘဲ၊ directory အသစ်မှာ <code>x</code> ပါတယ်။ <code>ops01</code> က file အသစ် ဖန်တီးပြီး စစ်ကြည့်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo su - ops01
+mkdir /shares/operators/data
+touch /shares/operators/ops01.doc
+ls -l /shares/operators/
+# drwxrwsr-x+ 2 ops01 operators 4096 ... data
+# -rw-rw-r--+ 1 ops01 operators    0 ... ops01.doc
+getfacl /shares/operators/ops01.doc
+# user::rw-
+# user:dev02:rwx    #effective:rw-
+# group::rwx        #effective:rw-
+# mask::rw-
+# other::r--</code></pre></div>
+<p>ဒီ output မှာ သင်ခန်းစာ သုံးခု ပါတယ်:</p>
+<ul>
+  <li><strong>Default ACL အလုပ်လုပ်တယ်</strong> — file အသစ်မှာ <code>user:dev02</code> entry အလိုအလျောက် ပါလာပြီ၊ <code>-R</code> ထပ်လုပ်စရာ မလိုတော့ဘူး။ Directory အသစ် (<code>data</code>) ကလည်း default ACL ကို ဆက်ခံပြီး သူ့အထဲ ဖန်တီးတာတွေပါ ဆက်ရမယ်။</li>
+  <li><strong>Mask က အများဆုံး ကန့်သတ်ချက်</strong> — entry မှာ <code>rwx</code> ရေးထားပေမဲ့ <code>mask::rw-</code> မို့ တကယ် ရတာက <code>#effective:rw-</code> ပဲ။ File ဖန်တီးတဲ့အခါ အခြေခံ mode (<code>666</code>) နဲ့ default ACL ပေါင်းစပ်ပြီး mask က <code>rw-</code> ဖြစ်သွားတာ။</li>
+  <li><code>other::r--</code> — default other က <code>r-x</code> ဖြစ်ပေမဲ့ file mode ကြောင့် <code>x</code> ကျသွားတယ်။</li>
+</ul>
+<p>Mask ကို တိုက်ရိုက် ပြင်လို့လည်း ရတယ် — <code>mask::rwx</code> ထားလိုက်ရင် effective က အပြည့် ပြန်ရတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo setfacl -m mask::rwx /shares/operators/ops01.doc
+sudo getfacl /shares/operators/ops01.doc
+# user::rw-
+# user:dev02:rwx
+# group::rwx
+# mask::rwx
+# other::r--</code></pre></div>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> ACL ရှိတဲ့ file မှာ <code>chmod</code> ရဲ့ group permission က <code>group::</code> entry ကို မဟုတ်ဘဲ <strong>mask ကို</strong> ပြောင်းတာပါ။ ဒါကြောင့် <code>chmod g-w file</code> လုပ်လိုက်ရင် named user/group entry အားလုံးရဲ့ effective permission ပါ ကျသွားနိုင်တယ် — ACL သုံးထားတဲ့နေရာမှာ <code>chmod</code> ကို သတိထားပါ။ <code>ls -l</code> မှာ ပြတဲ့ group permission ကလည်း mask ကိုပဲ ပြတာပါ။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-archive"/></svg>7. ACL backup/restore နဲ့ chmod ထောင်ချောက်များ <a class="ts" href="https://www.youtube.com/watch?v=FcRGetI4pKA&amp;t=6300s" target="_blank" rel="noopener">[video 1:45:00–2:03:15 ဝန်းကျင် ↗]</a></h2>
+<p><code>getfacl</code> output ကို file ထဲ သိမ်းထားပြီး <code>setfacl -M</code> နဲ့ ပြန်တင်လို့ရတယ် — ACL backup/restore ပဲ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo getfacl /shares/operators &gt; operators.acl
+cat operators.acl
+# # file: shares/operators
+# # owner: root
+# # group: operators
+# # flags: -st
+# user::rwx
+# user:dev02:rwx
+# group::rwx
+# mask::rwx
+# other::r-x
+# default:user::rwx
+# default:user:dev02:rwx
+# default:group::rwx
+# default:mask::rwx
+# default:other::r-x</code></pre></div>
+<p>ACL ကို အကုန် ရှင်းပစ်ပြီး backup ကနေ ပြန်တင်ပြတယ်။ <code>-M</code> ချည်းပဲဆိုရင် directory ကိုယ်တိုင်ပဲ ပြန်ရပြီး အထဲက file တွေမှာ <code>+</code> မရှိတော့တာ တွေ့ရတယ် — အကုန် ပြန်လိုချင်ရင် <code>-R -M</code>:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo setfacl -R -b /shares/operators
+sudo setfacl -M operators.acl /shares/operators
+getfacl /shares/operators
+ls -l /shares/operators/
+# -rw-rw---- 1 ops01 operators 0 ... ops01.txt   &lt;- + မရှိ
+sudo setfacl -R -M operators.acl /shares/operators
+ls -l /shares/operators/
+# -rw-rw----+ 1 ops01 operators 0 ... ops01.txt  &lt;- + ပြန်လာ</code></pre></div>
+<div class="note"><strong>သတိပေးချက်:</strong> <code>-R -M</code> က backup ထဲက entry အစုံကို အထဲက file/directory <strong>အားလုံးအပေါ်</strong> တူညီစွာ တင်လိုက်တာပါ။ File တစ်ခုချင်းစီရဲ့ မူလ ACL မတူရင် ဒီနည်းက အကုန် တူအောင် ပြောင်းပစ်မယ်။ တကယ့် backup အတွက်ဆိုရင် <code>getfacl -R</code> နဲ့ tree တစ်ခုလုံး သိမ်းပြီး <code>setfacl --restore</code> သုံးတာက ပိုမှန်တယ် (ထပ်ဖြည့်ရှင်းပြချက်)။</div>
+<p>နောက်ဆုံးပိုင်းမှာ <code>chmod -R</code> စမ်းသပ်ချက်တွေ လုပ်ပြသွားတယ် — <code>o-rwx</code> နဲ့ other ကို ပိတ်တာ၊ <code>g+rwX</code>/<code>g+X</code>/<code>u=rwX</code> မှာ အကြီး <code>X</code> ရဲ့ အပြုအမူ၊ ပြီးတော့ အရေးကြီးတဲ့ ထောင်ချောက်တစ်ခု:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo chmod -R o-rwx /shares/operators
+ls -l /shares/operators/
+# ls: cannot open directory '/shares/operators/': Permission denied
+sudo chmod o+rx /shares/operators
+ls -l /shares/operators/
+# -rw-rw----+ 1 ops01 operators 0 ... ops01.doc</code></pre></div>
+<p><strong>ဘာဖြစ်သွားလဲ?</strong> <code>-R o-rwx</code> က အထဲက file တွေတင် မဟုတ်ဘဲ <strong>parent directory ကိုယ်တိုင်ကိုပါ</strong> other permission ဖြုတ်လိုက်လို့ <code>sysadm</code> (other အဖြစ်) က directory ကိုတောင် ဖွင့်လို့ မရတော့ဘူး။ <code>sudo chmod o+rx</code> နဲ့ parent ကိုပဲ ပြန်ဖွင့်မှ ရတယ်။ Recursive command တွေမှာ ပစ်မှတ် လမ်းကြောင်း (<code>/shares/operators</code> လား <code>/shares/operators/*</code> လား) ကို သေချာ စစ်ပါ။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-flask"/></svg>Lab — ကိုယ်တိုင် စမ်းကြည့်မယ်</h2>
+<div class="note"><strong>သတိပေးချက်:</strong> ဒီ lab ကို ကိုယ့် Ubuntu VM ထဲမှာပဲ လုပ်ပါ၊ snapshot အရင် ယူထားပါ။ <code>/etc/profile.d/</code> ထဲ script ထည့်တာ၊ <code>chmod -R</code>၊ <code>setfacl -R -b</code> တို့က စနစ်တစ်ခုလုံးကို သက်ရောက်နိုင်တယ် — လမ်းကြောင်း အတိအကျ စစ်ပြီးမှ run ပါ။ ACL tool မရှိရင် <code>sudo apt-get install acl</code> အရင် လုပ်ပါ။</div>
+<p><strong>အဆင့် ၁ — Group နဲ့ user ဖန်တီးမယ်။</strong></p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo groupadd -g 2000 developers
+sudo groupadd -g 3000 operators
+sudo useradd -m -s /bin/bash -u 2001 dev01
+sudo useradd -m -s /bin/bash -u 3001 ops01
+sudo usermod -aG developers dev01
+sudo usermod -aG operators ops01
+sudo passwd dev01
+sudo passwd ops01
+id dev01; id ops01</code></pre></div>
+<p><strong>မျှော်လင့်ရမယ့် ရလဒ်:</strong> <code>id dev01</code> မှာ <code>groups=2001(dev01),2000(developers)</code> လို ပေါ်တယ်။ <strong>ဘာဖြစ်သွားလဲ?</strong> Primary group က private group၊ <code>developers</code> က supplementary အဖြစ် ပါလာတာ။</p>
+<p><strong>အဆင့် ၂ — umask script ထည့်ပြီး စမ်းမယ်။</strong></p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo vi /etc/profile.d/custom_umask.sh
+# #!/bin/sh
+# id -nG $USER | grep -qw "developers\|operators" &amp;&amp; umask 0007
+sudo su - dev01
+umask
+touch ~/test.txt; mkdir ~/data; ls -l ~</code></pre></div>
+<p><strong>မျှော်လင့်ရမယ့် ရလဒ်:</strong> umask <code>0007</code>၊ file <code>-rw-rw----</code>၊ directory <code>drwxrwx---</code>။ <strong>ဘာဖြစ်သွားလဲ?</strong> Login ဝင်ချိန်မှာ script က group စစ်ပြီး umask ချိန်ပေးလိုက်တာ။ မရရင် <code>logout</code> လုပ်ပြီး ပြန်ဝင်ပါ — script က login မှာပဲ run တယ်။</p>
+<p><strong>အဆင့် ၃ — Shared directory ဆောက်မယ်။</strong></p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>logout
+sudo mkdir -p /shares/{common,developers,operators}
+sudo chmod a+w /shares/common
+sudo chmod o+t /shares/common
+sudo chown :developers /shares/developers
+sudo chown :operators /shares/operators
+sudo chmod g+w /shares/developers /shares/operators
+sudo chmod g+s /shares/developers /shares/operators
+sudo chmod o+t /shares/developers /shares/operators
+ls -l /shares/</code></pre></div>
+<p><strong>မျှော်လင့်ရမယ့် ရလဒ်:</strong> <code>common</code> က <code>drwxrwxrwt</code>၊ ကျန်နှစ်ခုက <code>drwxrwsr-t</code>။ <strong>ဘာဖြစ်သွားလဲ?</strong> <code>s</code> = setgid (file group အမွေဆက်ခံ), <code>t</code> = sticky (ပိုင်ရှင်သာ ဖျက်နိုင်)။</p>
+<p><strong>အဆင့် ၄ — ACL နဲ့ ခွင့်ပြုပြီး default ACL ထည့်မယ်။</strong> <code>dev01</code> ကို operators directory ထဲ ACL နဲ့ ဝင်ခွင့်ပေးကြည့်ပါ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo setfacl -m u:dev01:rwx /shares/operators
+sudo setfacl -m d:u:dev01:rwX /shares/operators
+getfacl /shares/operators
+ls -ld /shares/operators
+sudo su - ops01
+touch /shares/operators/ops01.doc
+getfacl /shares/operators/ops01.doc</code></pre></div>
+<p><strong>မျှော်လင့်ရမယ့် ရလဒ်:</strong> Directory မှာ <code>+</code> ပေါ်ပြီး၊ file အသစ် <code>ops01.doc</code> မှာ <code>user:dev01:rwx #effective:rw-</code> ပါလာတယ်။ <strong>ဘာဖြစ်သွားလဲ?</strong> Default ACL ကြောင့် file အသစ်က entry အမွေဆက်ခံပြီး mask က effective ကို <code>rw-</code> မှာ ကန့်သတ်ထားတာ။</p>
+<p><strong>အဆင့် ၅ — Backup, ရှင်း, restore စမ်းပြီး သန့်ရှင်းမယ်။</strong></p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>logout
+sudo getfacl /shares/operators &gt; ~/operators.acl
+sudo setfacl -R -b /shares/operators
+ls -ld /shares/operators
+sudo setfacl -M ~/operators.acl /shares/operators
+getfacl /shares/operators</code></pre></div>
+<p><strong>ဘာဖြစ်သွားလဲ?</strong> <code>-b</code> က ACL အပိုတွေ ရှင်းပြီး <code>+</code> ပျောက်သွားတယ်၊ <code>-M</code> က backup ကနေ directory ACL ပြန်တင်ပေးတယ်။ Lab ပြီးရင် script နဲ့ directory တွေ ရှင်းချင်ရင် လမ်းကြောင်း သေချာစစ်ပြီး <code>sudo rm /etc/profile.d/custom_umask.sh</code> လုပ်ပါ၊ user/group တွေကိုတော့ နောက် lab တွေအတွက် ထားထားလို့ ရပါတယ်။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-check"/></svg>Check Questions — ကိုယ့်ကိုယ်ကို စစ်ကြည့်မယ်</h2>
+<details><summary>1. File အသစ်က <code>-rw-rw----</code> (660)၊ directory အသစ်က <code>drwxrwx---</code> (770) ဖြစ်စေချင်ရင် umask ဘယ်လောက် ထားရမလဲ? ဘာလို့လဲ?</summary><p><code>umask 0007</code>။ File အခြေခံ <code>666</code> ကနေ <code>007</code> နှုတ်ရင် <code>660</code>၊ directory အခြေခံ <code>777</code> ကနေ နှုတ်ရင် <code>770</code> ရတယ် — owner/group အပြည့်ရပြီး other က ဘာမှ မရဘူး။</p></details>
+<details><summary>2. Shared directory မှာ setgid (<code>g+s</code>) နဲ့ sticky bit (<code>o+t</code>) နှစ်ခုလုံး ဘာလို့ လိုတာလဲ?</summary><p>Setgid က အထဲမှာ ဖန်တီးတဲ့ file တွေရဲ့ group ကို parent directory ရဲ့ group ဖြစ်စေလို့ group member အချင်းချင်း ပြင်လို့ရတယ်။ Sticky bit က directory write ရှိပေမဲ့ သူများ file ကို ဖျက်ခွင့် ပိတ်ပြီး ပိုင်ရှင်သာ ဖျက်နိုင်စေတယ်။ တစ်ခုက မျှသုံးဖို့၊ တစ်ခုက ကာကွယ်ဖို့။</p></details>
+<details><summary>3. <code>ls -l</code> မှာ <code>drwxrwsr-t+</code> လို့ တွေ့ရင် <code>s</code>, <code>t</code>, <code>+</code> တို့က ဘာကို ဆိုလိုလဲ?</summary><p><code>s</code> = setgid (group execute နေရာမှာ), <code>t</code> = sticky bit (other execute နေရာမှာ), <code>+</code> = ACL entry အပို ရှိတယ် — အသေးစိတ်ကို <code>getfacl</code> နဲ့ ကြည့်ရမယ်။</p></details>
+<details><summary>4. <code>setfacl -R -m u:dev02:rwx /shares/operators</code> လုပ်ထားပေမဲ့ နောက်မှ ဖန်တီးတဲ့ file အသစ်မှာ dev02 entry မပါလာဘူး။ ဘာလို့လဲ၊ ဘယ်လို ပြင်မလဲ?</summary><p><code>-R</code> က လက်ရှိ ရှိပြီးသား အရာတွေကိုပဲ ပြင်တယ်။ အသစ်ဖန်တီးတာတွေပါ ရစေချင်ရင် directory မှာ default ACL ထည့်ရမယ် — <code>sudo setfacl -m d:u:dev02:rwX /shares/operators</code>။ <code>rwX</code> ရဲ့ အကြီး <code>X</code> က directory မှာပဲ execute ပေးပြီး file မှာ မပေးဘူး။</p></details>
+<details><summary>5. <code>getfacl</code> မှာ <code>user:dev02:rwx #effective:rw-</code> နဲ့ <code>mask::rw-</code> တွေ့တယ်။ dev02 တကယ် ရတဲ့ permission က ဘာလဲ? <code>setfacl -x</code> နဲ့ <code>-b</code> ကွာခြားချက်ကရော?</summary><p>တကယ် ရတာက <code>rw-</code> ပဲ — mask က named user/group entry တွေရဲ့ အများဆုံး ကန့်သတ်ချက် ဖြစ်လို့ entry မှာ <code>rwx</code> ရေးထားပေမဲ့ effective က mask အတိုင်းပဲ ရတယ်။ <code>-x</code> က entry တစ်ခု ဖျက်တယ် (mask ကျန်နိုင်သေးလို့ <code>+</code> ကျန်နိုင်တယ်)၊ <code>-b</code> က extended ACL အားလုံး ရှင်းပြီး အခြေခံ owner/group/other ပဲ ထားတယ်။</p></details>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-link"/></svg>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>မူရင်း video</h3>
+<ul class="refs">
+  <li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">Linux Bootcamp playlist — Know Your Linux</a> — မူရင်း series တစ်ခုလုံး<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW</span></li>
+  <li><a href="https://www.youtube.com/watch?v=FcRGetI4pKA" target="_blank" rel="noopener">Linux Bootcamp [Day 11] — Permissions and Ownership Lab / Access Control List (ACL)</a> — ဒီနေ့ chapter ရဲ့ မူရင်း video (2:03:15)<br><span class="ref-url">youtube.com/watch?v=FcRGetI4pKA</span></li>
+</ul>
+<h3>Ubuntu official documentation</h3>
+<ul class="refs">
+  <li><a href="https://help.ubuntu.com/community/FilePermissionsACLs" target="_blank" rel="noopener">Ubuntu Community Help — FilePermissionsACLs</a> — video ထဲမှာ ဖွင့်ကြည့်ခဲ့တဲ့ ACL စာမျက်နှာ၊ filesystem မှာ ACL ဖွင့်ပုံနဲ့ entry ဥပမာများ<br><span class="ref-url">help.ubuntu.com/community/FilePermissionsACLs</span></li>
+  <li><a href="https://documentation.ubuntu.com/server/how-to/security/user-management/" target="_blank" rel="noopener">Ubuntu Server — User management</a> — local user/group စီမံပုံနဲ့ home permission<br><span class="ref-url">documentation.ubuntu.com/server/how-to/security/user-management</span></li>
+</ul>
+<h3>Man pages (Ubuntu)</h3>
+<ul class="refs">
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man1/getfacl.1.html" target="_blank" rel="noopener">getfacl(1)</a> — ACL ကြည့်ပုံ၊ output format နဲ့ effective rights<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man1/getfacl.1.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man1/setfacl.1.html" target="_blank" rel="noopener">setfacl(1)</a> — <code>-m/-x/-b/-R/-d/-M</code> option အားလုံးနဲ့ entry format<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man1/setfacl.1.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man5/acl.5.html" target="_blank" rel="noopener">acl(5)</a> — ACL entry အမျိုးအစား၊ mask၊ default ACL နဲ့ access check အစီအစဉ်<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man5/acl.5.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man1/chmod.1.html" target="_blank" rel="noopener">chmod(1)</a> — symbolic mode၊ အကြီး <code>X</code>၊ setgid/sticky bit<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man1/chmod.1.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man1/chown.1.html" target="_blank" rel="noopener">chown(1)</a> — owner/group ပြောင်းပုံ၊ <code>:group</code> ပုံစံ အပါအဝင်<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man1/chown.1.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man1/umask.1posix.html" target="_blank" rel="noopener">umask(1posix)</a> — file mode creation mask အဓိပ္ပာယ်<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man1/umask.1posix.html</span></li>
+</ul>
+
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card prev" href="day-10.html"><span class="pn-k">← အရင် Chapter</span><span class="pn-t">Day 10 — su, sudo နဲ့ Shared Folder</span></a><span class="pn-card empty"></span></nav>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit &amp; Source</span></h3>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration)</span></div>
+    <div class="credit-row"><span class="k">ဒီ Chapter</span><span class="v"><strong>“Linux Bootcamp [Day 11]”</strong> video ကို အခြေခံထားတဲ့ မြန်မာ study notes · Diagram တွေက ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=FcRGetI4pKA" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 11 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/FcRGetI4pKA/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:03:15</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 11]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <p class="thanks">မူရင်း creator ကို ကျေးဇူးအထူးတင်ပါတယ် — အပြည့်အစုံကိုတော့ မူရင်း video မှာ သွားနားထောင်ပါ။</p>
+</section>
+<p><a href="./">← Roadmap သို့ ပြန်သွားမယ်</a></p>
+</main>
+</div>
+<footer>Linux Bootcamp မြန်မာ Notes — Know Your Linux channel ရဲ့ Linux Bootcamp series ကို အခြေခံထားတဲ့ study notes။ မူရင်း creator: Naing Ye Min ကို ကျေးဇူးတင်ပါတယ်။</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+</script>
+</body>
+</html>
