@@ -51,26 +51,26 @@
 <main>
   <div class="eyebrow">Chapter 9 · Vault &amp; Security · RHCE EX294</div>
   <h1>Vault &amp; Security</h1>
-  <p class="lead">အရင် chapter တွေမှာ variable တွေကို plaintext အတိုင်း ရေးခဲ့တယ် — <code>web_port: 80</code> လိုမျိုးက ပြဿနာ မရှိဘူး။ ဒါပေမယ့် database password၊ API token၊ user password လို <strong>secret</strong> တွေကို အဲဒီလို ရေးလို့ မရဘူး။ Playbook ကို Git ထဲ တင်လိုက်တာနဲ့ secret က Git history ထဲမှာ ထာဝရ ကျန်သွားမယ်။ <strong>Ansible Vault</strong> က secret တွေကို <strong>encrypt</strong> (သော့ခတ်) လုပ်ပေးတယ် — encrypt လုပ်ထားတဲ့ ဖိုင်ကို Git ထဲ စိတ်ချလက်ချ တင်နိုင်ပြီး၊ playbook run တဲ့အခါမှ vault password နဲ့ ပြန်ဖွင့်သုံးတယ်။ ဒီအခန်းမှာ Vault သုံးနည်းအပြင် sudo password ကိုင်တွယ်နည်း၊ SSH key နဲ့ output မှာ secret မပေါ်အောင် <code>no_log</code> သုံးနည်းကိုပါ သင်မယ်။</p>
-  <div class="note"><strong>RHCE EX294:</strong> ဒီအခန်းက exam objectives ထဲက "Manage content — Ansible Vault" နဲ့ "Managed nodes — SSH keys, privilege escalation" ကို cover လုပ်တယ်။ Exam မှာ ပုံမှန်အားဖြင့် vault password (ဒါမှမဟုတ် password file) ကို ပေးထားပြီး "vault-encrypted file ဆောက်ပါ၊ အထဲက variable ကို သုံးပြီး user ဆောက်ပါ" လို task မျိုး လာတတ်တယ်။ အဓိက ကျွမ်းကျင်ရမှာက <code>ansible-vault create/edit/view</code> နဲ့ playbook run တဲ့အခါ <code>--ask-vault-pass</code> / <code>--vault-password-file</code> ပေးနည်းပါ။ မူရင်းကို <a href="https://docs.ansible.com/ansible/latest/vault_guide/vault.html" target="_blank" rel="noopener">official Vault guide</a> မှာ ဖတ်နိုင်တယ်။</div>
+  <p class="lead">အရင် chapter တွေမှာ variable တွေကို plaintext အတိုင်း ရေးခဲ့တယ်။ <code>web_port: 80</code> လိုမျိုးက ပြဿနာ မရှိဘူး။ ဒါပေမယ့် database password၊ API token၊ user password လို <strong>secret</strong> တွေကို အဲဒီလို ရေးလို့ မရဘူး။ Playbook ကို Git ထဲ တင်လိုက်တာနဲ့ secret က Git history ထဲမှာ ကျန်သွားမှာ။ <strong>Ansible Vault</strong> က secret တွေကို <strong>encrypt</strong> (သော့ခတ်) လုပ်ပေးတယ်။ Encrypt လုပ်ထားတဲ့ ဖိုင်ကို Git ထဲ စိတ်ချလက်ချ တင်လို့ရပြီး playbook run တဲ့အခါမှ vault password နဲ့ ပြန်ဖွင့်သုံးတာ။ ဒီအခန်းမှာ Vault အပြင် sudo password ကိုင်တွယ်နည်း၊ SSH key နဲ့ output မှာ secret မပေါ်အောင် <code>no_log</code> သုံးနည်းပါ ကြည့်မယ်။</p>
+  <div class="note"><strong>RHCE EX294:</strong> ဒီအခန်းက exam objectives ထဲက "Manage content — Ansible Vault" နဲ့ "Managed nodes — SSH keys, privilege escalation" အပိုင်းပါ။ Exam မှာ ပုံမှန်အားဖြင့် vault password (ဒါမှမဟုတ် password file) ကို ပေးထားပြီး "vault-encrypted file ဆောက်ပါ၊ အထဲက variable ကို သုံးပြီး user ဆောက်ပါ" လို task မျိုး လာတတ်တယ်။ ကျွမ်းရမှာက <code>ansible-vault create/edit/view</code> နဲ့ playbook run တဲ့အခါ <code>--ask-vault-pass</code> / <code>--vault-password-file</code> ပေးနည်းပဲ။ မူရင်းကို <a href="https://docs.ansible.com/ansible/latest/vault_guide/vault.html" target="_blank" rel="noopener">official Vault guide</a> မှာ ဖတ်လို့ရတယ်။</div>
 
   <h2 id="why">ဘာကြောင့် secret ကို Git ထဲ plaintext မထည့်ရတာလဲ</h2>
-  <p>စသင်သူတွေ အဖြစ်အများဆုံး အမှားက ဒီလိုရေးတာပါ —</p>
+  <p>စသင်သူတွေ အဖြစ်အများဆုံး အမှားက ဒီလိုရေးတာပဲ —</p>
   <div class="codeblock"><div class="head"><span>မလုပ်ရတဲ့ ဥပမာ — plaintext secret</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># vars.yml — ဒီဖိုင်ကို Git ထဲ တင်လိုက်ရင် အန္တရာယ် ရှိပြီ</span>
 <span class="tok-k">db_password</span>: <span class="tok-s">"MyRealDbPassword123"</span>
 <span class="tok-k">api_token</span>: <span class="tok-s">"sk-live-abcdef123456"</span></code></pre></div>
-  <p>ဘာကြောင့် အန္တရာယ်ရှိလဲ ဆိုတာ အဆင့်ဆင့် ကြည့်ရအောင် —</p>
+  <p>ဘာကြောင့် အန္တရာယ်ရှိလဲ တစ်ဆင့်ချင်း ကြည့်ရအောင် —</p>
   <ul>
     <li><strong>Git history က မပျောက်ဘူး။</strong> နောက်မှ ဖိုင်ကို ပြင်ပြီး password ကို ဖျက်လိုက်လည်း အရင် commit ထဲမှာ ကျန်နေသေးတယ်။ <code>git log -p</code> တစ်ချက်နဲ့ ပြန်တွေ့နိုင်တယ်။</li>
-    <li><strong>Clone လုပ်သူတိုင်း ရသွားတယ်။</strong> Repo ကို clone/fork လုပ်ထားတဲ့ စက်တိုင်းမှာ secret ရဲ့ မိတ္တူ ရှိတယ်။ Repo ကို private ကနေ public ပြောင်းမိရင်၊ ဒါမှမဟုတ် အသင်းဖော် တစ်ယောက် ထွက်သွားရင် secret က သူ့လက်ထဲ ကျန်နေမယ်။</li>
-    <li><strong>Bot တွေက အမြဲ စောင့်ကြည့်နေတယ်။</strong> Public repo မှာ API key တင်မိရင် မိနစ်ပိုင်းအတွင်း bot တွေက တွေ့ပြီး အလွဲသုံးစားတာ အဖြစ်များတယ် — cloud bill အများကြီး တက်လာတာမျိုးအထိ ဖြစ်နိုင်တယ်။</li>
-    <li><strong>ဖျက်ရုံနဲ့ မလုံလောက်ဘူး။</strong> Secret တစ်ခု ပေါက်သွားရင် တစ်ခုတည်းသော ဖြေရှင်းနည်းက အဲဒီ secret ကို <strong>ပြောင်းပစ်တာ (rotate)</strong> ပါ — password အသစ် လဲတာ၊ token အသစ် ထုတ်တာမျိုးပါ။ Git history ကို ပြန်ရေးတာ (history rewrite) က clone လုပ်ပြီးသားတွေဆီက မိတ္တူကို မဖျက်နိုင်ဘူး။</li>
+    <li><strong>Clone လုပ်သူတိုင်း ရသွားတယ်။</strong> Repo ကို clone/fork လုပ်ထားတဲ့ စက်တိုင်းမှာ secret မိတ္တူ ရှိတယ်။ Repo ကို private ကနေ public ပြောင်းမိရင်၊ ဒါမှမဟုတ် အသင်းဖော် တစ်ယောက် ထွက်သွားရင် secret က သူ့လက်ထဲ ကျန်နေမယ်။</li>
+    <li><strong>Bot တွေက အမြဲ စောင့်ကြည့်နေတယ်။</strong> Public repo မှာ API key တင်မိရင် မိနစ်ပိုင်းအတွင်း bot တွေက တွေ့ပြီး အလွဲသုံးတာ အဖြစ်များတယ်။ Cloud bill အများကြီး တက်လာတာမျိုးအထိ ဖြစ်နိုင်တယ်။</li>
+    <li><strong>ဖျက်ရုံနဲ့ မလုံလောက်ဘူး။</strong> Secret တစ်ခု ပေါက်သွားရင် ဖြေရှင်းနည်းက တစ်ခုပဲ ရှိတယ် — အဲဒီ secret ကို <strong>ပြောင်းပစ်တာ (rotate)</strong>။ Password အသစ် လဲတာ၊ token အသစ် ထုတ်တာမျိုးပေါ့။ Git history ကို ပြန်ရေးတာ (history rewrite) က clone လုပ်ပြီးသားတွေဆီက မိတ္တူကို မဖျက်နိုင်ဘူး။</li>
   </ul>
-  <p>ဒါပေမယ့် secret ကို code နဲ့ ခွဲထားရင် နောက်ပြဿနာ တစ်ခု တက်လာတယ် — playbook ကို စက်အသစ်မှာ run ချင်ရင် secret တွေကို ဘယ်က ရမလဲ? အဖြေက <strong>encrypt လုပ်ပြီး code နဲ့အတူ ထားတာ</strong> ပါ။ Encrypt လုပ်ထားတဲ့ ဖိုင်က သော့မရှိရင် ဖတ်လို့မရတဲ့ စာလုံးအစုအဝေးပဲ ဖြစ်လို့ Git ထဲ တင်ထားနိုင်တယ်။ သော့ (vault password) ကိုတော့ Git အပြင်မှာ သပ်သပ် ထိန်းထားရတယ်။</p>
+  <p>ဒါပေမယ့် secret ကို code နဲ့ လုံးဝ ခွဲထားရင်လည်း ပြဿနာ တစ်ခု တက်လာတယ် — playbook ကို စက်အသစ်မှာ run ချင်ရင် secret တွေကို ဘယ်က ရမလဲ။ အဖြေက <strong>encrypt လုပ်ပြီး code နဲ့အတူ ထားတာ</strong> ပဲ။ Encrypt လုပ်ထားတဲ့ ဖိုင်က သော့မရှိရင် ဖတ်လို့မရတဲ့ စာလုံးအစုအဝေးပဲ ဖြစ်လို့ Git ထဲ တင်ထားလို့ရတယ်။ သော့ (vault password) ကိုတော့ Git အပြင်မှာ သပ်သပ် ထိန်းထားရတယ်။</p>
   <div class="note warn"><strong>အခြေခံ စည်းမျဉ်း:</strong> Code ကို Git ထဲ ထည့်တယ်၊ secret ကို encrypt လုပ်ပြီး Git ထဲ ထည့်တယ်၊ <strong>သော့ (vault password) ကိုတော့ Git ထဲ လုံးဝ မထည့်ဘူး</strong>။ သော့ပါ Git ထဲ ပါသွားရင် သော့ခတ်ထားတာ အလကား ဖြစ်သွားမယ်။</div>
 
   <h2 id="what">Vault ဆိုတာဘာလဲ</h2>
-  <p><strong>Ansible Vault</strong> က Ansible ထဲမှာ ပါပြီးသား feature တစ်ခုပါ — သပ်သပ် install လုပ်စရာ မလိုဘူး။ <code>ansible-vault</code> ဆိုတဲ့ command-line tool နဲ့ ဖိုင်တွေ၊ variable တန်ဖိုးတွေကို encrypt/decrypt လုပ်တယ်။ အသုံးအများဆုံး ပုံစံ နှစ်မျိုး ရှိတယ် —</p>
+  <p><strong>Ansible Vault</strong> က Ansible ထဲမှာ ပါပြီးသား feature ပဲ၊ သပ်သပ် install လုပ်စရာ မလိုဘူး။ <code>ansible-vault</code> ဆိုတဲ့ command-line tool နဲ့ ဖိုင်တွေ၊ variable တန်ဖိုးတွေကို encrypt/decrypt လုပ်တယ်။ အသုံးအများဆုံး ပုံစံ နှစ်မျိုး ရှိတယ် —</p>
   <table>
     <tr><th>ပုံစံ</th><th>ဘာကို encrypt လဲ</th><th>ဘယ်အချိန် သုံးလဲ</th></tr>
     <tr><td><strong>File-level</strong></td><td>ဖိုင်တစ်ခုလုံး (ဥပမာ <code>vault.yml</code>)</td><td>Secret အများကြီးကို ဖိုင်တစ်ခုထဲ စုထားချင်ရင် — အသုံးအများဆုံး</td></tr>
@@ -80,15 +80,15 @@
   <div class="codeblock"><div class="head"><span>vault.yml — encrypt လုပ်ပြီးသား ဖိုင်</span><button class="copy-btn">Copy</button></div><pre><code>$ANSIBLE_VAULT;1.1;AES256
 61353939653536383632356134353231396535613965643632633965373266643665373562653565
 3534663037613139613538663466393334393138663866320a356535353837313233323832653164
-...<span class="tok-c"> (ဒီလိုမျိုး စာကြောင်းတွေ အများကြီး ဆက်နေမယ်)</span></code></pre></div>
+<span class="tok-c"># ... (many more lines like this)</span></code></pre></div>
   <ul>
-    <li>ပထမစာကြောင်း <code>$ANSIBLE_VAULT;1.1;AES256</code> က header ပါ — ဒီဖိုင်က Vault နဲ့ encrypt လုပ်ထားတယ်၊ version 1.1၊ <strong>AES256</strong> cipher သုံးထားတယ်လို့ ပြောတာ။</li>
-    <li>Variable နာမည်တွေပါ အကုန် ဖုံးသွားတယ် — ဖိုင်ထဲမှာ ဘာ variable တွေ ရှိလဲတောင် အပြင်က မသိနိုင်ဘူး။ (ဒါကြောင့် နောက်မှာ ပြောမယ့် <code>vars.yml</code> + <code>vault.yml</code> pattern က အသုံးဝင်တာပါ။)</li>
-    <li>Vault က ဖိုင်အမျိုးအစား မရွေးဘူး — YAML variable ဖိုင်၊ task ဖိုင်၊ template၊ binary ဖိုင်တောင် encrypt လုပ်နိုင်တယ်။ <code>copy</code>/<code>template</code> module ရဲ့ <code>src</code> က vault-encrypted ဖိုင် ဖြစ်နေရင် Ansible က decrypt လုပ်ပြီး destination မှာ plaintext အနေနဲ့ ချပေးတယ်။</li>
+    <li>ပထမစာကြောင်း <code>$ANSIBLE_VAULT;1.1;AES256</code> က header ပဲ။ ဒီဖိုင်က Vault နဲ့ encrypt လုပ်ထားတယ်၊ version 1.1၊ <strong>AES256</strong> cipher သုံးထားတယ်လို့ ပြောတာ။</li>
+    <li>Variable နာမည်တွေပါ အကုန် ဖုံးသွားတယ်။ ဖိုင်ထဲမှာ ဘာ variable တွေ ရှိလဲတောင် အပြင်က မသိနိုင်ဘူး။ (ဒါကြောင့် နောက်မှာ ပြောမယ့် <code>vars.yml</code> + <code>vault.yml</code> pattern က အသုံးဝင်တာ။)</li>
+    <li>Vault က ဖိုင်အမျိုးအစား မရွေးဘူး — YAML variable ဖိုင်၊ task ဖိုင်၊ template၊ binary ဖိုင်တောင် encrypt လုပ်လို့ရတယ်။ <code>copy</code> / <code>template</code> module ရဲ့ <code>src</code> က vault-encrypted ဖိုင် ဖြစ်နေရင် Ansible က decrypt လုပ်ပြီး destination မှာ plaintext အနေနဲ့ ချပေးတယ်။</li>
   </ul>
   <img src="assets/vault-diagram.svg" alt="Ansible Vault encryption flow diagram" style="width:100%;border-radius:14px;border:1px solid var(--line);margin:16px 0">
-  <div class="note warn"><strong>Vault က "data at rest" ကိုပဲ ကာကွယ်တယ်:</strong> ဆိုလိုတာက disk ပေါ်မှာ သိမ်းထားတဲ့အချိန် (Git ထဲမှာ ရှိတဲ့အချိန်) ပဲ လုံခြုံတာပါ။ Playbook run လို့ decrypt လုပ်ပြီးတဲ့နောက် secret က memory ထဲမှာ plaintext ဖြစ်သွားပြီ — အဲဒီအချိန်မှာ output မှာ ပေါ်မပေါ်၊ ဖိုင်အနေနဲ့ ချတဲ့အခါ permission ဘယ်လိုထားလဲ ဆိုတာက ကိုယ့်တာဝန် ဖြစ်သွားတယ်။ ဒါကြောင့် <a href="#no-log"><code>no_log</code></a> နဲ့ file mode <code>0600</code> က Vault နဲ့ တွဲသုံးရတဲ့ အရာတွေပါ။</div>
-  <p>နောက်ထပ် ရောတတ်တဲ့ အချက် တစ်ခုကို ရှင်းထားရအောင် — <strong>vault password နဲ့ secret က မတူဘူး</strong>။ Vault password က သော့ပါ (ဖိုင်ကို ဖွင့်ဖို့)၊ secret က ဖိုင်ထဲက ပစ္စည်းပါ (db password၊ token စသည်)။ Vault password ကို သိတဲ့သူက ဖိုင်ထဲက secret အားလုံးကို ရမယ် — ဒါကြောင့် vault password ကိုယ်တိုင်က ခိုင်မာပြီး သပ်သပ် ထိန်းထားရမယ့် အရာပါ။</p>
+  <div class="note warn"><strong>Vault က "data at rest" ကိုပဲ ကာကွယ်တယ်:</strong> ဆိုလိုတာက disk ပေါ်မှာ သိမ်းထားတဲ့အချိန် (Git ထဲမှာ ရှိတဲ့အချိန်) ပဲ လုံခြုံတာ။ Playbook run လို့ decrypt လုပ်ပြီးတဲ့နောက် secret က memory ထဲမှာ plaintext ဖြစ်သွားပြီ။ အဲဒီအချိန်မှာ output မှာ ပေါ်မပေါ်၊ ဖိုင်အနေနဲ့ ချတဲ့အခါ permission ဘယ်လိုထားလဲ ဆိုတာက ကိုယ့်တာဝန် ဖြစ်သွားတယ်။ ဒါကြောင့် <a href="#no-log"><code>no_log</code></a> နဲ့ file mode <code>0600</code> က Vault နဲ့ တွဲသုံးရတဲ့ အရာတွေပဲ။</div>
+  <p>ရောတတ်တဲ့ အချက် တစ်ခုကို ရှင်းထားရအောင် — <strong>vault password နဲ့ secret က မတူဘူး</strong>။ Vault password က သော့ (ဖိုင်ကို ဖွင့်ဖို့)၊ secret က ဖိုင်ထဲက ပစ္စည်း (db password၊ token စသည်)။ Vault password ကို သိတဲ့သူက ဖိုင်ထဲက secret အားလုံးကို ရမယ်။ ဒါကြောင့် vault password ကိုယ်တိုင်က ခိုင်မာပြီး သပ်သပ် ထိန်းထားရမယ့် အရာပဲ။</p>
 
   <h2 id="commands">ansible-vault commands — create / edit / view / encrypt / decrypt / rekey</h2>
   <p><code>ansible-vault</code> မှာ subcommand ခြောက်ခု အဓိက သုံးတယ် —</p>
@@ -119,31 +119,31 @@ ansible-vault rekey vault.yml
 <span class="tok-c"># plaintext အဖြစ် အပြီးတိုင် ပြန်ပြောင်းမယ် — သတိနဲ့ သုံးပါ</span>
 ansible-vault decrypt vault.yml</code></pre></div>
   <ul>
-    <li><code>create</code> နဲ့ <code>edit</code> က editor ဖွင့်ပေးတယ် — default က <code>vi</code> ပါ။ <code>EDITOR</code> environment variable နဲ့ ကိုယ်ကြိုက်တဲ့ editor (ဥပမာ <code>export EDITOR=nano</code>) ပြောင်းထားနိုင်တယ်။ Editor ထဲမှာ ရေးပြီး save လိုက်ရင် Ansible က encrypt လုပ်ပြီး သိမ်းပေးတယ် — plaintext ဖိုင်က disk ပေါ်မှာ မကျန်ဘူး။</li>
-    <li><code>edit</code>/<code>view</code> က vault password ကို မေးမယ်။ မှားထည့်ရင် <code>Decryption failed</code> error တက်မယ် — ဖိုင်ပျက်တာ မဟုတ်ဘူး၊ သော့ မှားနေတာပါ။</li>
-    <li><code>decrypt</code> ကို ရှားရှားပါးပါးပဲ သုံးပါ။ ကြည့်ချင်ရုံဆိုရင် <code>view</code>၊ ပြင်ချင်ရင် <code>edit</code> သုံးပါ။ <code>decrypt</code> လုပ်မိပြီး အဲဒီ plaintext ဖိုင်ကို Git ထဲ commit မိရင် secret ပေါက်ပြီ။</li>
-    <li><code>rekey</code> က vault password ပေါက်သွားတယ်လို့ သံသယရှိရင်၊ ဒါမှမဟုတ် အသင်းဖော် ထွက်သွားလို့ သော့ လဲချင်ရင် သုံးတယ်။ သတိထားရမှာက — <code>rekey</code> က လက်ရှိ ဖိုင်ကိုပဲ သော့အသစ်နဲ့ ပြန်ခတ်ပေးတာ၊ Git history ထဲက ဖိုင်အဟောင်း (သော့အဟောင်းနဲ့ ခတ်ထားတာ) က ကျန်နေသေးတယ်။ သော့အဟောင်း တကယ် ပေါက်သွားရင် အထဲက secret တွေကိုပါ rotate လုပ်ရမယ်။</li>
+    <li><code>create</code> နဲ့ <code>edit</code> က editor ဖွင့်ပေးတယ်၊ ပုံမှန်က <code>vi</code> ပဲ။ <code>EDITOR</code> environment variable နဲ့ ကိုယ်ကြိုက်တဲ့ editor (ဥပမာ <code>export EDITOR=nano</code>) ပြောင်းထားလို့ရတယ်။ Editor ထဲမှာ ရေးပြီး save လိုက်ရင် Ansible က encrypt လုပ်ပြီး သိမ်းပေးတယ်။ Plaintext ဖိုင်က disk ပေါ်မှာ မကျန်ဘူး။</li>
+    <li><code>edit</code> / <code>view</code> က vault password ကို မေးမယ်။ မှားထည့်ရင် <code>Decryption failed</code> error တက်မယ်။ ဖိုင်ပျက်တာ မဟုတ်ဘူး၊ သော့ မှားနေတာ။</li>
+    <li><code>decrypt</code> ကို ရှားရှားပါးပါးပဲ သုံးပါ။ ကြည့်ချင်ရုံဆိုရင် <code>view</code>၊ ပြင်ချင်ရင် <code>edit</code> သုံး။ <code>decrypt</code> လုပ်မိပြီး အဲဒီ plaintext ဖိုင်ကို Git ထဲ commit မိရင် secret ပေါက်ပြီ။</li>
+    <li><code>rekey</code> က vault password ပေါက်သွားတယ်လို့ သံသယရှိရင်၊ ဒါမှမဟုတ် အသင်းဖော် ထွက်သွားလို့ သော့ လဲချင်ရင် သုံးတယ်။ သတိထားရမှာက <code>rekey</code> က လက်ရှိ ဖိုင်ကိုပဲ သော့အသစ်နဲ့ ပြန်ခတ်ပေးတာ။ Git history ထဲက ဖိုင်အဟောင်း (သော့အဟောင်းနဲ့ ခတ်ထားတာ) က ကျန်နေသေးတယ်။ သော့အဟောင်း တကယ် ပေါက်သွားရင် အထဲက secret တွေကိုပါ rotate လုပ်ရမယ်။</li>
   </ul>
-  <div class="note"><strong>Vault password မေ့သွားရင်?</strong> ပြန်ရယူလို့ မရဘူး — backdoor မရှိဘူး။ အဲဒါက encryption ရဲ့ သဘောပဲ။ ဒါကြောင့် vault password ကို password manager ထဲမှာ သိမ်းထားပါ။ Exam မှာတော့ password ကို ပေးထားတတ်လို့ မေ့စရာ မရှိဘူး — ဒါပေမယ့် ကိုယ်သတ်မှတ်တဲ့ password ဆိုရင် မှတ်ထားဖို့ လိုတယ်။</div>
+  <div class="note"><strong>Vault password မေ့သွားရင်?</strong> ပြန်ရယူလို့ မရဘူး၊ backdoor မရှိဘူး။ အဲဒါ encryption ရဲ့ သဘောပဲ။ ဒါကြောင့် vault password ကို password manager ထဲမှာ သိမ်းထားပါ။ Exam မှာတော့ password ကို ပေးထားတတ်လို့ မေ့စရာ မရှိဘူး။ ဒါပေမယ့် ကိုယ်သတ်မှတ်တဲ့ password ဆိုရင် မှတ်ထားဖို့ လိုတယ်။</div>
 
   <h2 id="encrypt-string">encrypt_string — variable တစ်ခုချင်း encrypt လုပ်နည်း</h2>
-  <p>ဖိုင်တစ်ခုလုံး encrypt လုပ်တာအပြင် variable တန်ဖိုး တစ်ခုချင်းစီကိုလည်း encrypt လုပ်နိုင်တယ်။ <code>ansible-vault encrypt_string</code> က တန်ဖိုးတစ်ခုကို encrypt လုပ်ပြီး YAML ထဲ ကူးထည့်လို့ရတဲ့ ပုံစံနဲ့ ထုတ်ပေးတယ် —</p>
+  <p>ဖိုင်တစ်ခုလုံး encrypt လုပ်တာအပြင် variable တန်ဖိုး တစ်ခုချင်းစီကိုလည်း encrypt လုပ်လို့ရတယ်။ <code>ansible-vault encrypt_string</code> က တန်ဖိုးတစ်ခုကို encrypt လုပ်ပြီး YAML ထဲ ကူးထည့်လို့ရတဲ့ ပုံစံနဲ့ ထုတ်ပေးတယ် —</p>
   <div class="codeblock"><div class="head"><span>terminal (master) — encrypt_string</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># stdin ကနေ ဖတ်ပြီး encrypt လုပ်မယ် — secret က shell history ထဲ မကျန်ဘူး</span>
 printf '%s' 'lab-token-12345' | ansible-vault encrypt_string \
   --vault-password-file ~/.vault_pass --stdin-name 'vault_api_token'</code></pre></div>
-  <p>Output က ဒီလိုပုံစံ ထွက်လာမယ် — ဒါကို variable ဖိုင်ထဲ ကူးထည့်ရုံပဲ —</p>
+  <p>Output က ဒီလိုပုံစံ ထွက်လာမယ်။ ဒါကို variable ဖိုင်ထဲ ကူးထည့်ရုံပဲ —</p>
   <div class="codeblock"><div class="head"><span>output — vars.yml ထဲ ကူးထည့်ရမယ့် ပုံစံ</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">vault_api_token</span>: <span class="tok-s">!vault |</span>
           $ANSIBLE_VAULT;1.1;AES256
           6135393965353638363235613435323139653561396564363263396537326664
           6537356265356535346630376131396135383864366639333439313866386632</code></pre></div>
   <ul>
-    <li><code>!vault</code> ဆိုတဲ့ tag က "ဒီတန်ဖိုးက encrypt လုပ်ထားတယ်၊ vault password နဲ့ ဖွင့်ပါ" လို့ Ansible ကို ပြောတာ။ Playbook မှာ သုံးတဲ့အခါ ပုံမှန် variable လိုပဲ <code>{{ vault_api_token }}</code> လို့ သုံးရုံပဲ — Ansible က အလိုအလျောက် decrypt လုပ်ပေးတယ်။</li>
-    <li>Secret ကို command argument အနေနဲ့ တိုက်ရိုက် ရေးရင် (<code>ansible-vault encrypt_string 'mysecret' --name x</code>) အဲဒီ secret က <strong>shell history</strong> (<code>~/.bash_history</code>) ထဲမှာ ကျန်သွားမယ်။ ဒါကြောင့် <code>printf ... | ... --stdin-name</code> ပုံစံက ပိုလုံခြုံတယ်။ (ဒါပေမယ့် <code>printf</code> ထဲမှာ ရေးထားတဲ့ secret ကိုယ်တိုင်ကလည်း history ထဲ ပါနေသေးတယ်ဆိုတာ သတိထားပါ — တကယ့် secret အတွက် အကောင်းဆုံးက editor ထဲမှာ တိုက်ရိုက် ရေးတဲ့ file-level နည်းပါ။)</li>
-    <li><strong>File-level vs variable-level ဘယ်ဟာ ရွေးမလဲ?</strong> Variable-level က variable နာမည်တွေ မြင်ရလို့ ရှာရလွယ်တယ်၊ ဒါပေမယ့် တန်ဖိုးတစ်ခု ပြင်ချင်တိုင်း <code>encrypt_string</code> ပြန် run ပြီး ကူးထည့်ရတာ လက်ဝင်တယ်။ File-level က <code>ansible-vault edit</code> တစ်ချက်နဲ့ အကုန် ပြင်နိုင်တယ်။ လက်တွေ့မှာ <strong>file-level က အသုံးအများဆုံး</strong> ဖြစ်ပြီး နောက်အပိုင်းက pattern က file-level ရဲ့ အားနည်းချက် (နာမည်တွေ မမြင်ရတာ) ကို ဖြေရှင်းပေးတယ်။</li>
+    <li><code>!vault</code> ဆိုတဲ့ tag က "ဒီတန်ဖိုးက encrypt လုပ်ထားတယ်၊ vault password နဲ့ ဖွင့်ပါ" လို့ Ansible ကို ပြောတာ။ Playbook မှာ သုံးတဲ့အခါ ပုံမှန် variable လိုပဲ <code>{{ vault_api_token }}</code> လို့ သုံးရုံပဲ၊ Ansible က အလိုအလျောက် decrypt လုပ်ပေးတယ်။</li>
+    <li>Secret ကို command argument အနေနဲ့ တန်းရေးရင် (<code>ansible-vault encrypt_string 'mysecret' --name x</code>) အဲဒီ secret က <strong>shell history</strong> (<code>~/.bash_history</code>) ထဲမှာ ကျန်သွားမယ်။ ဒါကြောင့် <code>printf ... | ... --stdin-name</code> ပုံစံက ပိုလုံခြုံတယ်။ (ဒါပေမယ့် <code>printf</code> ထဲမှာ ရေးထားတဲ့ secret ကိုယ်တိုင်ကလည်း history ထဲ ပါနေသေးတယ်ဆိုတာ သတိထားပါ။ တကယ့် secret အတွက် အကောင်းဆုံးက editor ထဲမှာ တိုက်ရိုက် ရေးတဲ့ file-level နည်းပဲ။)</li>
+    <li><strong>File-level vs variable-level ဘယ်ဟာ ရွေးမလဲ?</strong> Variable-level က variable နာမည်တွေ မြင်ရလို့ ရှာရလွယ်တယ်၊ ဒါပေမယ့် တန်ဖိုးတစ်ခု ပြင်ချင်တိုင်း <code>encrypt_string</code> ပြန် run ပြီး ကူးထည့်ရတာ လက်ဝင်တယ်။ File-level က <code>ansible-vault edit</code> တစ်ချက်နဲ့ အကုန် ပြင်လို့ရတယ်။ လက်တွေ့မှာ <strong>file-level က အသုံးအများဆုံး</strong> ဖြစ်ပြီး နောက်အပိုင်းက pattern က file-level ရဲ့ အားနည်းချက် (နာမည်တွေ မမြင်ရတာ) ကို ရှင်းပေးတယ်။</li>
   </ul>
 
   <h2 id="pattern">group_vars vault pattern — vars.yml + vault.yml</h2>
-  <p>Chapter 4 မှာ <code>group_vars/</code> နဲ့ <code>host_vars/</code> ကို သင်ခဲ့တယ်။ Secret တွေအတွက် အကောင်းဆုံး အကျင့်က group တစ်ခုအတွက် folder တစ်ခု ဆောက်ပြီး ဖိုင်နှစ်ခု ထားတာပါ —</p>
+  <p>Chapter 4 မှာ <code>group_vars/</code> နဲ့ <code>host_vars/</code> ကို သင်ခဲ့တယ်။ Secret တွေအတွက် အကောင်းဆုံး အကျင့်က group တစ်ခုအတွက် folder တစ်ခု ဆောက်ပြီး ဖိုင်နှစ်ခု ထားတာပဲ —</p>
   <div class="codeblock"><div class="head"><span>ဖွဲ့စည်းပုံ</span><button class="copy-btn">Copy</button></div><pre><code>group_vars/
 └── workers/              <span class="tok-c"># group နာမည်နဲ့ folder</span>
     ├── vars.yml          <span class="tok-c"># plaintext — variable နာမည်တွေ ဒီမှာ မြင်ရတယ်</span>
@@ -158,20 +158,20 @@ printf '%s' 'lab-token-12345' | ansible-vault encrypt_string \
   <p>Playbook မှာ သုံးတဲ့အခါ <code>{{ db_password }}</code> လို့ ပုံမှန်အတိုင်း သုံးရုံပဲ။ ဒီ pattern ရဲ့ အကျိုးကျေးဇူးတွေက —</p>
   <ul>
     <li><strong>ရှာရလွယ်တယ်။</strong> <code>grep -r db_password .</code> လုပ်ရင် variable က ဘယ်မှာ သတ်မှတ်ထားလဲ၊ ဘယ်မှာ သုံးလဲ တွေ့တယ်။ <code>vault.yml</code> တစ်ခုတည်းဆိုရင် နာမည်တွေပါ ဖုံးနေလို့ ရှာလို့ မရဘူး။</li>
-    <li><strong>ဘာတွေ secret လဲ ရှင်းတယ်။</strong> <code>vars.yml</code> ကို ဖတ်ရုံနဲ့ ဒီ group မှာ secret ဘယ်နှခု ရှိလဲ သိတယ် — တန်ဖိုးတွေကိုတော့ မသိရဘူး။</li>
+    <li><strong>ဘာတွေ secret လဲ ရှင်းတယ်။</strong> <code>vars.yml</code> ကို ဖတ်ရုံနဲ့ ဒီ group မှာ secret ဘယ်နှခု ရှိလဲ သိတယ်၊ တန်ဖိုးတွေကိုတော့ မသိရဘူး။</li>
     <li><strong>ပြင်ရလွယ်တယ်။</strong> Secret ပြောင်းချင်ရင် <code>ansible-vault edit group_vars/workers/vault.yml</code> တစ်ချက်ပဲ။</li>
   </ul>
-  <div class="note warn"><strong>သတိ:</strong> <code>group_vars/workers/</code> folder ထဲမှာ vault-encrypted ဖိုင် ရှိနေရင် အဲဒီ inventory နဲ့ run တဲ့ playbook တိုင်းမှာ <strong>vault password ပေးဖို့ လိုတယ်</strong> — secret ကို မသုံးတဲ့ playbook ဆိုရင်တောင် Ansible က <code>group_vars</code> ကို ဖတ်ဖို့ ကြိုးစားမှာမို့ပါ။ Password မပေးရင် <code>Attempting to decrypt but no vault secrets found</code> error တက်မယ်။ ဒါက ပုံမှန်ပါ — password ပေးပြီး run ပါ။</div>
+  <div class="note warn"><strong>သတိ:</strong> <code>group_vars/workers/</code> folder ထဲမှာ vault-encrypted ဖိုင် ရှိနေရင် အဲဒီ inventory နဲ့ run တဲ့ playbook တိုင်းမှာ <strong>vault password ပေးဖို့ လိုတယ်</strong> — secret ကို မသုံးတဲ့ playbook ဆိုရင်တောင် Ansible က group_vars ကို ဖတ်ဖို့ ကြိုးစားမှာမို့လေ။ Password မပေးရင် <code>Attempting to decrypt but no vault secrets found</code> error တက်မယ်။ ဒါ ပုံမှန်ပဲ၊ password ပေးပြီး run ပါ။</div>
 
   <h2 id="run">Playbook run တဲ့အခါ vault password ပေးနည်း</h2>
   <p>Encrypt လုပ်ထားတဲ့ variable ပါတဲ့ playbook ကို run ရင် vault password ပေးရမယ်။ နည်း သုံးမျိုး ရှိတယ် —</p>
   <h3>နည်း ၁ — --ask-vault-pass (လက်နဲ့ ရိုက်ထည့်တာ)</h3>
   <div class="codeblock"><div class="head"><span>terminal (master)</span><button class="copy-btn">Copy</button></div><pre><code>ansible-playbook -i inventory.ini secure-app.yml --ask-vault-pass
 <span class="tok-c"># Vault password:  ← ဒီမှာ ရိုက်ထည့်ရမယ် (မျက်နှာပြင်မှာ မပေါ်ဘူး)</span></code></pre></div>
-  <p>အရိုးရှင်းဆုံးနည်းပါ။ Password က ဘယ်ဖိုင်မှာမှ မသိမ်းထားလို့ လုံခြုံတယ်။ အားနည်းချက်က run တိုင်း ရိုက်ရတာ၊ automation (CI/CD) မှာ သုံးလို့ မရတာပါ။</p>
+  <p>အရိုးရှင်းဆုံးနည်းပဲ။ Password က ဘယ်ဖိုင်မှာမှ မသိမ်းထားလို့ လုံခြုံတယ်။ အားနည်းချက်က run တိုင်း ရိုက်ရတာ၊ automation (CI/CD) မှာ သုံးလို့ မရတာ။</p>
   <h3>နည်း ၂ — --vault-password-file (ဖိုင်က ဖတ်တာ)</h3>
   <div class="codeblock"><div class="head"><span>terminal (master) — password file ဆောက်ပြီး သုံးနည်း</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># vault password ကို ဖိုင်တစ်ခုထဲ ရေးမယ် — project folder အပြင်မှာ ထားတာ အကောင်းဆုံး</span>
-printf '%s\n' 'ကိုယ့်-vault-password' &gt; ~/.vault_pass
+printf '%s\n' 'your-vault-password' &gt; ~/.vault_pass
 
 <span class="tok-c"># ကိုယ်ပဲ ဖတ်နိုင်အောင် permission ကန့်သတ်မယ် (600 = owner read/write only)</span>
 chmod 600 ~/.vault_pass
@@ -182,23 +182,23 @@ ls -l ~/.vault_pass
 <span class="tok-c"># playbook run မယ်</span>
 ansible-playbook -i inventory.ini secure-app.yml --vault-password-file ~/.vault_pass</code></pre></div>
   <ul>
-    <li>Password file ထဲမှာ vault password တစ်ကြောင်းပဲ ပါတယ်။ Ansible က အဲဒါကို ဖတ်ပြီး decrypt လုပ်တယ် — run တိုင်း ရိုက်စရာ မလိုတော့ဘူး။</li>
-    <li><strong>Permission <code>600</code> က မဖြစ်မနေပါ။</strong> ဒီဖိုင်ကို ဖတ်နိုင်တဲ့သူက secret အားလုံးကို ရမယ်။ <code>chmod 600</code> က owner (ကိုယ်) ပဲ ဖတ်/ရေးနိုင်အောင် ကန့်သတ်တာပါ။</li>
-    <li><strong>Git ထဲ လုံးဝ မထည့်ရဘူး။</strong> Project folder အပြင် (ဥပမာ <code>~/.vault_pass</code>) မှာ ထားတာ အလုံခြုံဆုံးပါ။ Project ထဲမှာပဲ ထားရမယ်ဆိုရင် <code>.gitignore</code> ထဲ ထည့်ထားပါ —</li>
+    <li>Password file ထဲမှာ vault password တစ်ကြောင်းပဲ ပါတယ်။ Ansible က အဲဒါကို ဖတ်ပြီး decrypt လုပ်တယ်၊ run တိုင်း ရိုက်စရာ မလိုတော့ဘူး။</li>
+    <li><strong>Permission <code>600</code> က မဖြစ်မနေပါ။</strong> ဒီဖိုင်ကို ဖတ်နိုင်တဲ့သူက secret အားလုံးကို ရမယ်။ <code>chmod 600</code> က owner (ကိုယ်) ပဲ ဖတ်/ရေးနိုင်အောင် ကန့်သတ်တာပဲ။</li>
+    <li><strong>Git ထဲ လုံးဝ မထည့်ရဘူး။</strong> Project folder အပြင် (ဥပမာ <code>~/.vault_pass</code>) မှာ ထားတာ အလုံခြုံဆုံးပဲ။ Project ထဲမှာပဲ ထားရမယ်ဆိုရင် <code>.gitignore</code> ထဲ ထည့်ထားပါ —</li>
   </ul>
   <div class="codeblock"><div class="head"><span>.gitignore — project root မှာ</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># vault password file ကို Git ထဲ မပါစေရ</span>
 .vault_pass
 vault_pass.txt
 *.vault_pass</code></pre></div>
-  <div class="note warn"><strong><code>.gitignore</code> က အနာဂတ်ကိုပဲ ကာကွယ်တယ်:</strong> ဖိုင်တစ်ခုကို Git ထဲ commit လုပ်ပြီးမှ <code>.gitignore</code> ထဲ ထည့်ရင် အဲဒီဖိုင်က Git ထဲမှာ ဆက်ရှိနေဦးမယ် — <code>.gitignore</code> က track မလုပ်ရသေးတဲ့ ဖိုင်တွေကိုပဲ လျစ်လျူရှုပေးတာပါ။ Password file ကို commit မိသွားရင် vault password ကို <code>rekey</code> နဲ့ လဲပြီး အထဲက secret တွေကိုပါ rotate လုပ်ရမယ်။ <code>git status</code> နဲ့ commit မလုပ်ခင် အမြဲ စစ်တဲ့ အကျင့် လုပ်ပါ။</div>
+  <div class="note warn"><strong><code>.gitignore</code> က အနာဂတ်ကိုပဲ ကာကွယ်တယ်:</strong> ဖိုင်တစ်ခုကို Git ထဲ commit လုပ်ပြီးမှ <code>.gitignore</code> ထဲ ထည့်ရင် အဲဒီဖိုင်က Git ထဲမှာ ဆက်ရှိနေဦးမယ်။ <code>.gitignore</code> က track မလုပ်ရသေးတဲ့ ဖိုင်တွေကိုပဲ လျစ်လျူရှုပေးတာ။ Password file ကို commit မိသွားရင် vault password ကို <code>rekey</code> နဲ့ လဲပြီး အထဲက secret တွေကိုပါ rotate လုပ်ရမယ်။ <code>git status</code> နဲ့ commit မလုပ်ခင် အမြဲ စစ်တဲ့ အကျင့် လုပ်ပါ။</div>
   <h3>နည်း ၃ — ansible.cfg မှာ သတ်မှတ်ထားတာ</h3>
   <div class="codeblock"><div class="head"><span>ansible.cfg</span><button class="copy-btn">Copy</button></div><pre><code>[defaults]
 <span class="tok-c"># run တိုင်း ဒီဖိုင်က password ကို အလိုအလျောက် သုံးမယ်</span>
 vault_password_file = ~/.vault_pass</code></pre></div>
-  <p>ဒီလို သတ်မှတ်ထားရင် <code>ansible-playbook</code> run တိုင်း flag ပေးစရာ မလိုတော့ဘူး။ <code>ansible-vault</code> command တွေကလည်း ဒီ setting ကို သုံးတယ်။ Exam မှာ ဒီ setting ကို ကြိုသတ်မှတ်ပေးထားတတ်လို့ <code>ansible.cfg</code> ကို အရင် ဖတ်ကြည့်တဲ့ အကျင့် လုပ်ပါ — vault password file လမ်းကြောင်း ပါပြီးသားဆိုရင် flag ပေးစရာတောင် မလိုဘူး။</p>
+  <p>ဒီလို သတ်မှတ်ထားရင် <code>ansible-playbook</code> run တိုင်း flag ပေးစရာ မလိုတော့ဘူး။ <code>ansible-vault</code> command တွေကလည်း ဒီ setting ကို သုံးတယ်။ Exam မှာ ဒီ setting ကို ကြိုသတ်မှတ်ပေးထားတတ်လို့ <code>ansible.cfg</code> ကို အရင် ဖတ်ကြည့်တဲ့ အကျင့် လုပ်ပါ။ Vault password file လမ်းကြောင်း ပါပြီးသားဆိုရင် flag ပေးစရာတောင် မလိုဘူး။</p>
 
   <h2 id="vault-ids">Multiple vault IDs — သော့အများကြီး သုံးနည်း</h2>
-  <p>Project ကြီးလာရင် secret အားလုံးကို သော့တစ်ခုတည်းနဲ့ ခတ်ထားတာ မကောင်းဘူး — ဥပမာ dev environment ရဲ့ secret ကို dev အသင်းက သိပြီး prod secret ကိုတော့ လူနည်းနည်းပဲ သိသင့်တယ်။ <strong>Vault ID</strong> က သော့တစ်ခုချင်းစီကို နာမည် (label) တပ်ပေးတာပါ —</p>
+  <p>Project ကြီးလာရင် secret အားလုံးကို သော့တစ်ခုတည်းနဲ့ ခတ်ထားတာ မကောင်းဘူး။ ဥပမာ dev environment ရဲ့ secret ကို dev အသင်းက သိပြီး prod secret ကိုတော့ လူနည်းနည်းပဲ သိသင့်တယ်။ <strong>Vault ID</strong> က သော့တစ်ခုချင်းစီကို နာမည် (label) တပ်ပေးတာပဲ —</p>
   <div class="codeblock"><div class="head"><span>terminal (master) — vault ID နဲ့ ဆောက်နည်း / run နည်း</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># 'dev' ဆိုတဲ့ ID နဲ့ ဖိုင်ဆောက်မယ် — password ကို prompt ကနေ မေးမယ်</span>
 ansible-vault create --vault-id dev@prompt group_vars/dev/vault.yml
 
@@ -210,14 +210,14 @@ ansible-playbook -i inventory.ini site.yml \
   --vault-id dev@~/.vault_dev_pass \
   --vault-id prod@prompt</code></pre></div>
   <ul>
-    <li>ပုံစံက <code>--vault-id label@source</code> ပါ။ <code>label</code> က ကိုယ်ပေးတဲ့ နာမည် (<code>dev</code>, <code>prod</code> စသည်)၊ <code>source</code> က password ရမယ့်နေရာ — <code>prompt</code> (ရိုက်ထည့်တာ) ဒါမှမဟုတ် ဖိုင်လမ်းကြောင်း ဖြစ်တယ်။</li>
-    <li>Vault ID နဲ့ encrypt လုပ်ထားတဲ့ ဖိုင်ရဲ့ header က <code>$ANSIBLE_VAULT;1.2;AES256;prod</code> လို label ပါ ပါလာတယ် — ဘယ်သော့နဲ့ ခတ်ထားလဲ မြင်ရတယ် (သော့ကိုယ်တိုင်တော့ မပါဘူး)။</li>
+    <li>ပုံစံက <code>--vault-id label@source</code> ပဲ။ <code>label</code> က ကိုယ်ပေးတဲ့ နာမည် (<code>dev</code>၊ <code>prod</code> စသည်)၊ <code>source</code> က password ရမယ့်နေရာ — <code>prompt</code> (ရိုက်ထည့်တာ) ဒါမှမဟုတ် ဖိုင်လမ်းကြောင်း ဖြစ်တယ်။</li>
+    <li>Vault ID နဲ့ encrypt လုပ်ထားတဲ့ ဖိုင်ရဲ့ header က <code>$ANSIBLE_VAULT;1.2;AES256;prod</code> လို label ပါ ပါလာတယ်။ ဘယ်သော့နဲ့ ခတ်ထားလဲ မြင်ရတယ် (သော့ကိုယ်တိုင်တော့ မပါဘူး)။</li>
     <li>Run တဲ့အခါ Ansible က label ကိုက်တဲ့ သော့ကို အရင် စမ်းပြီး မရရင် ပေးထားတဲ့ သော့တွေကို အစဉ်လိုက် စမ်းတယ်။</li>
-    <li>Exam အတွက် ဒီအပိုင်းက <strong>သိထားရုံ</strong> လုံလောက်တယ် — ပုံမှန်အားဖြင့် သော့တစ်ခုတည်းပဲ သုံးရတယ်။ ဒါပေမယ့် <code>--vault-id</code> ပုံစံကို မြင်ရင် မလန့်ဖို့နဲ့ task မှာ ပေးထားရင် သုံးတတ်ဖို့ သိထားပါ။</li>
+    <li>Exam အတွက် ဒီအပိုင်းက <strong>သိထားရုံ</strong> လုံလောက်တယ်၊ ပုံမှန်အားဖြင့် သော့တစ်ခုတည်းပဲ သုံးရတယ်။ ဒါပေမယ့် <code>--vault-id</code> ပုံစံကို မြင်ရင် မလန့်ဖို့နဲ့ task မှာ ပေးထားရင် သုံးတတ်ဖို့ သိထားပါ။</li>
   </ul>
 
   <h2 id="become">become / sudo password ကိုင်တွယ်နည်း</h2>
-  <p>Chapter 1 ကတည်းက <code>become: true</code> နဲ့ sudo သုံးလာခဲ့တယ်။ အဲဒါ အလုပ်လုပ်တာက worker တွေမှာ <code>ansible</code> user က password မလိုဘဲ sudo ရအောင် (NOPASSWD) ပြင်ထားလို့ပါ။ လက်တွေ့ အလုပ်မှာတော့ sudo password လိုတဲ့ စက်တွေ ရှိတယ် — အဲဒီအခါ နည်းသုံးမျိုး ရှိတယ် —</p>
+  <p>Chapter 1 ကတည်းက <code>become: true</code> နဲ့ sudo သုံးလာခဲ့တယ်။ အဲဒါ အလုပ်လုပ်တာက worker တွေမှာ <code>ansible</code> user က password မလိုဘဲ sudo ရအောင် (NOPASSWD) ပြင်ထားလို့ပဲ။ လက်တွေ့ အလုပ်မှာတော့ sudo password လိုတဲ့ စက်တွေ ရှိတယ်။ အဲဒီအခါ နည်းသုံးမျိုး ရှိတယ် —</p>
   <div class="codeblock"><div class="head"><span>terminal (master) — password မေးပြီး run နည်း</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># -K = --ask-become-pass — sudo password ကို run တဲ့အခါ မေးမယ်</span>
 ansible-playbook -i inventory.ini site.yml -K
 
@@ -226,18 +226,18 @@ ansible-playbook -i inventory.ini site.yml -k -K
 
 <span class="tok-c"># vault password ပါ လိုရင် သုံးခုလုံး တွဲပေးနိုင်တယ်</span>
 ansible-playbook -i inventory.ini site.yml -K --ask-vault-pass</code></pre></div>
-  <p>Automation အတွက် sudo password ကို variable အနေနဲ့လည်း ပေးနိုင်တယ် — ဒါပေမယ့် <strong>Vault ထဲမှာပဲ ထားရမယ်</strong> —</p>
+  <p>Automation အတွက် sudo password ကို variable အနေနဲ့လည်း ပေးလို့ရတယ်။ ဒါပေမယ့် <strong>Vault ထဲမှာပဲ ထားရမယ်</strong> —</p>
   <div class="codeblock"><div class="head"><span>group_vars/workers/vault.yml — editor ထဲမှာ</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># Ansible က ဒီ variable နာမည်ကို အထူး သိတယ် — become password အဖြစ် သုံးတယ်</span>
 <span class="tok-k">ansible_become_password</span>: <span class="tok-s">"SudoPasswordHere"</span></code></pre></div>
   <ul>
-    <li><code>ansible_become_password</code> က Ansible ရဲ့ အထူး variable ပါ — သတ်မှတ်ထားရင် <code>become: true</code> task တွေမှာ sudo password အဖြစ် အလိုအလျောက် သုံးတယ်။ အလားတူ SSH password အတွက် <code>ansible_password</code> ရှိတယ်။ နှစ်ခုလုံး <strong>vault-encrypted ဖိုင်ထဲမှာပဲ</strong> ထားရမယ် — inventory ထဲမှာ plaintext ရေးထားတာ တွေ့ရင် အဲဒါ လုံခြုံရေး ပြဿနာပါ။</li>
-    <li><strong>NOPASSWD sudo</strong> (<code>ansible ALL=(ALL) NOPASSWD: ALL</code>) က lab နဲ့ exam မှာ ပုံမှန်ပါ — automation က လူမရှိဘဲ run ရမှာမို့ပါ။ ဒါပေမယ့် အဲဒီ user ရဲ့ SSH key ပေါက်သွားရင် စက်တစ်ခုလုံး root ရသွားမယ်ဆိုတာ နားလည်ထားပါ။ ဒါကြောင့် SSH key ကို ကာကွယ်တာက အရေးကြီးတာပါ။</li>
-    <li><code>become_user</code> နဲ့ root မဟုတ်တဲ့ တခြား user အနေနဲ့လည်း run နိုင်တယ် — ဥပမာ database service ကို <code>postgres</code> user အနေနဲ့ စီမံတာမျိုးပါ။ လိုအပ်တဲ့ အခွင့်အရေးအနည်းဆုံးပဲ ပေးတဲ့ <strong>least privilege</strong> သဘောတရားပါ။</li>
-    <li>Task တစ်ခုချင်းစီမှာလည်း <code>become: true</code> ကို လိုတဲ့ task မှာပဲ ထားတာ ကောင်းတယ် — play တစ်ခုလုံး root နဲ့ run နေရင် အမှားတစ်ခုက ပျက်စီးမှု ကြီးနိုင်တယ်။</li>
+    <li><code>ansible_become_password</code> က Ansible ရဲ့ အထူး variable ပဲ။ သတ်မှတ်ထားရင် <code>become: true</code> task တွေမှာ sudo password အဖြစ် အလိုအလျောက် သုံးတယ်။ အလားတူ SSH password အတွက် <code>ansible_password</code> ရှိတယ်။ နှစ်ခုလုံး <strong>vault-encrypted ဖိုင်ထဲမှာပဲ</strong> ထားရမယ်။ Inventory ထဲမှာ plaintext ရေးထားတာ တွေ့ရင် အဲဒါ လုံခြုံရေး ပြဿနာပဲ။</li>
+    <li><strong>NOPASSWD sudo</strong> (<code>ansible ALL=(ALL) NOPASSWD: ALL</code>) က lab နဲ့ exam မှာ ပုံမှန်ပဲ၊ automation က လူမရှိဘဲ run ရမှာမို့လေ။ ဒါပေမယ့် အဲဒီ user ရဲ့ SSH key ပေါက်သွားရင် စက်တစ်ခုလုံး root ရသွားမယ်ဆိုတာ နားလည်ထားပါ။ ဒါကြောင့် SSH key ကို ကာကွယ်တာက အရေးကြီးတာ။</li>
+    <li><code>become_user</code> နဲ့ root မဟုတ်တဲ့ တခြား user အနေနဲ့လည်း run လို့ရတယ်။ ဥပမာ database service ကို <code>postgres</code> user အနေနဲ့ စီမံတာမျိုးပေါ့။ လိုအပ်တဲ့ အခွင့်အရေး အနည်းဆုံးပဲ ပေးတဲ့ <strong>least privilege</strong> သဘောတရားပဲ။</li>
+    <li>Task တစ်ခုချင်းစီမှာလည်း <code>become: true</code> ကို လိုတဲ့ task မှာပဲ ထားတာ ကောင်းတယ်။ Play တစ်ခုလုံး root နဲ့ run နေရင် အမှားတစ်ခုက ပျက်စီးမှု ကြီးနိုင်တယ်။</li>
   </ul>
 
   <h2 id="ssh">SSH key ပြန်နွှေးခြင်း</h2>
-  <p>Chapter 1 မှာ SSH key ဆောက်ပြီး worker တွေဆီ ကူးခဲ့တယ်၊ Chapter 8 မှာ <code>ansible.posix.authorized_key</code> module နဲ့ automate လုပ်နည်းကို မြင်ခဲ့တယ်။ Security ရှုထောင့်က အရေးကြီးတဲ့ အချက်တွေကို ပြန်စုရအောင် —</p>
+  <p>Chapter 1 မှာ SSH key ဆောက်ပြီး worker တွေဆီ ကူးခဲ့တယ်၊ Chapter 8 မှာ <code>ansible.posix.authorized_key</code> module နဲ့ automate လုပ်နည်း မြင်ခဲ့တယ်။ Security ရှုထောင့်က အရေးကြီးတဲ့ အချက်တွေကို ပြန်စုရအောင် —</p>
   <div class="codeblock"><div class="head"><span>terminal (master) — SSH key အခြေခံ</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># key pair ဆောက်မယ် — ed25519 က လက်ရှိ အကြံပြုထားတဲ့ အမျိုးအစား</span>
 ssh-keygen -t ed25519
 
@@ -248,21 +248,21 @@ ssh-copy-id ansible@192.168.56.11
 ls -l ~/.ssh/id_ed25519
 chmod 600 ~/.ssh/id_ed25519</code></pre></div>
   <ul>
-    <li><strong>Private key က secret ပါ</strong> — Git ထဲ လုံးဝ မထည့်ရဘူး၊ ဘယ်သူ့ကိုမှ မပေးရဘူး။ Public key (<code>.pub</code>) ကတော့ ဖြန့်ဝေလို့ ရတယ် — worker တွေရဲ့ <code>~/.ssh/authorized_keys</code> ထဲမှာ ထားတာက အဲဒီ public key ပါ။</li>
-    <li>Private key ကို <strong>passphrase</strong> နဲ့ ထပ်ကာကွယ်ထားနိုင်တယ် — key ဖိုင် ပေါက်သွားတောင် passphrase မသိရင် သုံးလို့ မရဘူး။ <code>ssh-agent</code> က passphrase ကို session အတွင်း မှတ်ထားပေးလို့ run တိုင်း ရိုက်စရာ မလိုဘူး။</li>
-    <li>Private key permission က <code>600</code> ဖြစ်ရမယ် — တခြားသူ ဖတ်နိုင်ရင် SSH က "permissions too open" ဆိုပြီး ငြင်းတယ်။ <code>~/.ssh</code> folder ကိုယ်တိုင်က <code>700</code> ဖြစ်သင့်တယ်။</li>
-    <li><code>ansible.cfg</code> မှာ <code>host_key_checking = False</code> ထားတာက lab မှာ အဆင်ပြေပေမယ့် တကယ့်အလုပ်မှာတော့ <strong>မပိတ်သင့်ဘူး</strong> — host key စစ်တာက ကိုယ်ချိတ်နေတာ တကယ့် server ဟုတ်မဟုတ် အတည်ပြုပေးတာပါ (man-in-the-middle ကာကွယ်ရေး)။ Lab VM တွေက ပြန်ဆောက်တိုင်း host key ပြောင်းတတ်လို့ lab မှာပဲ ပိတ်ထားတာ ဖြစ်တယ်။</li>
+    <li><strong>Private key က secret ပါ</strong> — Git ထဲ လုံးဝ မထည့်ရဘူး၊ ဘယ်သူ့ကိုမှ မပေးရဘူး။ Public key (<code>.pub</code>) ကတော့ ဖြန့်ဝေလို့ ရတယ်။ Worker တွေရဲ့ <code>~/.ssh/authorized_keys</code> ထဲမှာ ထားတာက အဲဒီ public key ပဲ။</li>
+    <li>Private key ကို <strong>passphrase</strong> နဲ့ ထပ်ကာကွယ်ထားလို့ရတယ်။ Key ဖိုင် ပေါက်သွားတောင် passphrase မသိရင် သုံးလို့ မရဘူး။ <code>ssh-agent</code> က passphrase ကို session အတွင်း မှတ်ထားပေးလို့ run တိုင်း ရိုက်စရာ မလိုဘူး။</li>
+    <li>Private key permission က <code>600</code> ဖြစ်ရမယ်။ တခြားသူ ဖတ်နိုင်ရင် SSH က "permissions too open" ဆိုပြီး ငြင်းတယ်။ <code>~/.ssh</code> folder ကိုယ်တိုင်က <code>700</code> ဖြစ်သင့်တယ်။</li>
+    <li><code>ansible.cfg</code> မှာ <code>host_key_checking = False</code> ထားတာက lab မှာ အဆင်ပြေပေမယ့် တကယ့်အလုပ်မှာတော့ <strong>မပိတ်သင့်ဘူး</strong>။ Host key စစ်တာက ကိုယ်ချိတ်နေတာ တကယ့် server ဟုတ်မဟုတ် အတည်ပြုပေးတာပဲ (man-in-the-middle ကာကွယ်ရေး)။ Lab VM တွေက ပြန်ဆောက်တိုင်း host key ပြောင်းတတ်လို့ lab မှာပဲ ပိတ်ထားတာ ဖြစ်တယ်။</li>
   </ul>
 
   <h2 id="no-log">no_log — output မှာ secret မပေါ်အောင်</h2>
-  <p>Vault က ဖိုင်ထဲမှာ secret ကို ဖုံးထားပေးပေမယ့် playbook run တဲ့အခါ secret က output မှာ ပေါ်လာနိုင်တယ် — ဥပမာ <code>debug</code> task နဲ့ variable ကို ပြမိတာ၊ <code>-v</code> (verbose) နဲ့ run တာ၊ <code>--diff</code> နဲ့ file အပြောင်းအလဲ ကြည့်တာမျိုးမှာပါ။ Terminal output ကို log ဖိုင်ထဲ သိမ်းထားတတ်ပြီး CI/CD log တွေကို လူအများကြီး မြင်နိုင်လို့ ဒါက တကယ့် ပေါက်ကြားမှု လမ်းကြောင်းပါ။</p>
+  <p>Vault က ဖိုင်ထဲမှာ secret ကို ဖုံးထားပေးပေမယ့် playbook run တဲ့အခါ secret က output မှာ ပေါ်လာနိုင်တယ်။ ဥပမာ <code>debug</code> task နဲ့ variable ကို ပြမိတာ၊ <code>-v</code> (verbose) နဲ့ run တာ၊ <code>--diff</code> နဲ့ file အပြောင်းအလဲ ကြည့်တာမျိုးမှာပေါ့။ Terminal output ကို log ဖိုင်ထဲ သိမ်းထားတတ်ပြီး CI/CD log တွေကို လူအများကြီး မြင်နိုင်လို့ ဒါ တကယ့် ပေါက်ကြားမှု လမ်းကြောင်းပဲ။</p>
   <div class="codeblock"><div class="head"><span>no_log သုံးနည်း</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># မကောင်းတဲ့ ဥပမာ — secret က output မှာ အထင်းသား ပေါ်မယ်</span>
-<span class="tok-k">- name</span>: Debug ပြရန် (မလုပ်ရ)
+<span class="tok-k">- name</span>: Show debug output (do not do this)
   <span class="tok-k">ansible.builtin.debug</span>:
     <span class="tok-v">msg</span>: <span class="tok-s">"DB password is {{ db_password }}"</span>
 
 <span class="tok-c"># ကောင်းတဲ့ ဥပမာ — secret သုံးတဲ့ task မှာ no_log ထည့်တယ်</span>
-<span class="tok-k">- name</span>: App config ဖိုင် ချရန်
+<span class="tok-k">- name</span>: Deploy app config file
   <span class="tok-k">ansible.builtin.template</span>:
     <span class="tok-v">src</span>: app.conf.j2
     <span class="tok-v">dest</span>: /etc/app/app.conf
@@ -271,16 +271,16 @@ chmod 600 ~/.ssh/id_ed25519</code></pre></div>
     <span class="tok-v">mode</span>: <span class="tok-s">"0600"</span>      <span class="tok-c"># root ပဲ ဖတ်နိုင်တယ်</span>
   <span class="tok-k">no_log</span>: <span class="tok-s">true</span>           <span class="tok-c"># output မှာ အကြောင်းအရာ မပြဘူး</span></code></pre></div>
   <ul>
-    <li><code>no_log: true</code> က task ရဲ့ result ကို output မှာ ဖုံးထားပေးတယ် — <code>-v</code> နဲ့ run ရင်တောင် မပေါ်ဘူး။ Output မှာ <code>censored</code> လို့ ပြမယ်။</li>
-    <li>Play တစ်ခုလုံးမှာလည်း <code>no_log: true</code> ထားနိုင်ပေမယ့် အဲဒါက debug လုပ်ရခက်စေတယ် — <strong>secret သုံးတဲ့ task တွေမှာပဲ</strong> ထည့်တာ အကောင်းဆုံးပါ။</li>
-    <li><code>no_log</code> က output ကိုပဲ ဖုံးတာပါ — ဖိုင်အနေနဲ့ ချတဲ့အခါ <code>mode: "0600"</code> နဲ့ owner ကို ကန့်သတ်တာက သပ်သပ် လိုသေးတယ်။ Secret ပါတဲ့ config ဖိုင်ကို <code>0644</code> (လူတိုင်း ဖတ်နိုင်) ထားရင် worker ပေါ်က user တိုင်း secret ကို ဖတ်နိုင်သွားမယ်။</li>
-    <li>User ဆောက်တဲ့အခါ password ကို plaintext အနေနဲ့ မပေးရဘူး — <code>password_hash</code> filter နဲ့ hash လုပ်ပြီး ပေးရတယ်။ <code>/etc/shadow</code> ထဲမှာ hash ပဲ သိမ်းတာမို့ plaintext ကို တိုက်ရိုက် ပေးရင် အလုပ်မလုပ်ဘူး။ Lab မှာ လက်တွေ့ လုပ်ကြည့်မယ်။</li>
+    <li><code>no_log: true</code> က task ရဲ့ result ကို output မှာ ဖုံးထားပေးတယ်။ <code>-v</code> နဲ့ run ရင်တောင် မပေါ်ဘူး။ Output မှာ <code>censored</code> လို့ ပြမယ်။</li>
+    <li>Play တစ်ခုလုံးမှာလည်း <code>no_log: true</code> ထားလို့ရပေမယ့် အဲဒါက debug လုပ်ရခက်စေတယ်။ <strong>Secret သုံးတဲ့ task တွေမှာပဲ</strong> ထည့်တာ အကောင်းဆုံးပဲ။</li>
+    <li><code>no_log</code> က output ကိုပဲ ဖုံးတာ။ ဖိုင်အနေနဲ့ ချတဲ့အခါ <code>mode: "0600"</code> နဲ့ owner ကို ကန့်သတ်တာက သပ်သပ် လိုသေးတယ်။ Secret ပါတဲ့ config ဖိုင်ကို <code>0644</code> (လူတိုင်း ဖတ်နိုင်) ထားရင် worker ပေါ်က user တိုင်း secret ကို ဖတ်နိုင်သွားမယ်။</li>
+    <li>User ဆောက်တဲ့အခါ password ကို plaintext အနေနဲ့ မပေးရဘူး။ <code>password_hash</code> filter နဲ့ hash လုပ်ပြီး ပေးရတယ်။ <code>/etc/shadow</code> ထဲမှာ hash ပဲ သိမ်းတာမို့ plaintext ကို တိုက်ရိုက် ပေးရင် အလုပ်မလုပ်ဘူး။ Lab မှာ လက်တွေ့ လုပ်ကြည့်မယ်။</li>
   </ul>
-  <div class="note"><strong>RHCE exam tip:</strong> Exam task မှာ "vault password က <code>xxxxx</code> ပါ" ဒါမှမဟုတ် "password file က ဒီနေရာမှာ ရှိတယ်" လို့ ပေးထားတတ်တယ်။ အရင်ဆုံး <code>ansible.cfg</code> ကို ဖတ်ပါ — <code>vault_password_file</code> သတ်မှတ်ပြီးသားလား စစ်ပါ။ Vault ဖိုင် ဆောက်ခိုင်းရင် <code>ansible-vault create</code> သုံးပါ၊ <code>decrypt</code> လုပ်ပြီး plaintext ထားခဲ့တာမျိုး မလုပ်ပါနဲ့ — အမှတ်လျော့မယ့် အချက်ပါ။ User password task ပါလာရင် <code>password_hash('sha512')</code> ကို မှတ်ထားပါ။</div>
+  <div class="note"><strong>RHCE exam tip:</strong> Exam task မှာ "vault password က <code>xxxxx</code> ပါ" ဒါမှမဟုတ် "password file က ဒီနေရာမှာ ရှိတယ်" လို့ ပေးထားတတ်တယ်။ အရင်ဆုံး <code>ansible.cfg</code> ကို ဖတ်ပါ — <code>vault_password_file</code> သတ်မှတ်ပြီးသားလား စစ်ပါ။ Vault ဖိုင် ဆောက်ခိုင်းရင် <code>ansible-vault create</code> သုံးပါ၊ <code>decrypt</code> လုပ်ပြီး plaintext ထားခဲ့တာမျိုး မလုပ်ပါနဲ့၊ အမှတ်လျော့မယ့် အချက်ပဲ။ User password task ပါလာရင် <code>password_hash('sha512')</code> ကို မှတ်ထားပါ။</div>
 
   <h2 id="lab">Lab — လက်တွေ့</h2>
-  <p>Lab topology: master Ubuntu 192.168.56.10 (control node)၊ worker1 Rocky 192.168.56.11၊ worker2 RHEL 192.168.56.12။ Chapter 2 inventory (<code>workers</code> group) ကို ဆက်သုံးမယ်။ ဒီ lab မှာ vault-encrypted variable ဖိုင် ဆောက်မယ်၊ အဲဒီထဲက db password ကို template နဲ့ config ဖိုင် (<code>0600</code>) အဖြစ် worker တွေဆီ ချမယ်၊ user တစ်ယောက်ကို vault ထဲက password ရဲ့ hash နဲ့ ဆောက်မယ်၊ ပြီးရင် <code>--ask-vault-pass</code> နဲ့ရော password file နဲ့ရော run ကြည့်ပြီး secret က Git ထဲမှာရော output မှာပါ မပေါ်ကြောင်း စစ်မယ်။</p>
-  <div class="note warn"><strong>Lab password တွေအကြောင်း:</strong> အောက်မှာ သုံးထားတဲ့ password တွေက lab အတွက် နမူနာတွေပါ။ ကိုယ့်ဘာသာ သတ်မှတ်တဲ့ vault password ကို မှတ်ထားပါ — မေ့ရင် ဖိုင်ကို ပြန်ဖွင့်လို့ မရဘူး။</div>
+  <p>Lab topology: master Ubuntu 192.168.56.10 (control node)၊ worker1 Rocky 192.168.56.11၊ worker2 RHEL 192.168.56.12။ Chapter 2 inventory (<code>workers</code> group) ကို ဆက်သုံးမယ်။ ဒီ lab မှာ vault-encrypted variable ဖိုင် ဆောက်မယ်၊ အဲဒီထဲက db password ကို template နဲ့ config ဖိုင် (<code>0600</code>) အဖြစ် worker တွေဆီ ချမယ်၊ user တစ်ယောက်ကို vault ထဲက password ရဲ့ hash နဲ့ ဆောက်မယ်။ ပြီးရင် <code>--ask-vault-pass</code> နဲ့ရော password file နဲ့ရော run ကြည့်ပြီး secret က Git ထဲမှာရော output မှာပါ မပေါ်ကြောင်း စစ်မယ်။</p>
+  <div class="note warn"><strong>Lab password တွေအကြောင်း:</strong> အောက်မှာ သုံးထားတဲ့ password တွေက lab အတွက် နမူနာတွေပဲ။ ကိုယ့်ဘာသာ သတ်မှတ်တဲ့ vault password ကို မှတ်ထားပါ — မေ့ရင် ဖိုင်ကို ပြန်ဖွင့်လို့ မရဘူး။</div>
 
   <h3>အဆင့် ၁ — group_vars ဖွဲ့စည်းပုံ ဆောက်မယ်</h3>
   <div class="codeblock"><div class="head"><span>terminal (master)</span><button class="copy-btn">Copy</button></div><pre><code>cd ~/ansible-lab
@@ -320,11 +320,11 @@ name = {{ db_name }}
 user = {{ db_user }}
 password = {{ db_password }}</code></pre></div>
   <div class="codeblock"><div class="head"><span>secure-app.yml</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">---</span>
-<span class="tok-k">- name</span>: Vault secret တွေနဲ့ app ပြင်ဆင်ရန်
+<span class="tok-k">- name</span>: Configure app with vault secrets
   <span class="tok-k">hosts</span>: workers
   <span class="tok-k">become</span>: <span class="tok-s">true</span>
   <span class="tok-k">tasks</span>:
-    <span class="tok-k">- name</span>: App user ဆောက်ရန်
+    <span class="tok-k">- name</span>: Create app user
       <span class="tok-k">ansible.builtin.user</span>:
         <span class="tok-v">name</span>: appuser
         <span class="tok-c"># plaintext password ကို hash လုပ်ပြီးမှ ပေးတယ် — /etc/shadow ထဲ hash ပဲ ရောက်မယ်</span>
@@ -334,7 +334,7 @@ password = {{ db_password }}</code></pre></div>
         <span class="tok-v">state</span>: present
       <span class="tok-k">no_log</span>: <span class="tok-s">true</span>
 
-    <span class="tok-k">- name</span>: /etc/app folder ဆောက်ရန်
+    <span class="tok-k">- name</span>: Create /etc/app directory
       <span class="tok-k">ansible.builtin.file</span>:
         <span class="tok-v">path</span>: /etc/app
         <span class="tok-v">state</span>: directory
@@ -342,7 +342,7 @@ password = {{ db_password }}</code></pre></div>
         <span class="tok-v">group</span>: root
         <span class="tok-v">mode</span>: <span class="tok-s">"0755"</span>
 
-    <span class="tok-k">- name</span>: App config ဖိုင် ချရန် (secret ပါတယ်)
+    <span class="tok-k">- name</span>: Deploy app config file (contains a secret)
       <span class="tok-k">ansible.builtin.template</span>:
         <span class="tok-v">src</span>: app.conf.j2
         <span class="tok-v">dest</span>: /etc/app/app.conf
@@ -352,8 +352,8 @@ password = {{ db_password }}</code></pre></div>
       <span class="tok-k">no_log</span>: <span class="tok-s">true</span></code></pre></div>
   <ul>
     <li><code>password_hash('sha512')</code> က plaintext password ကို SHA-512 hash အဖြစ် ပြောင်းပေးတယ်။ <code>user</code> module ရဲ့ <code>password</code> option က hash ကိုပဲ လက်ခံတယ်။ (Error တက်ရင် master မှာ <code>passlib</code> Python library လိုနေတာ ဖြစ်နိုင်တယ် — <code>pip install passlib</code> ဒါမှမဟုတ် Ubuntu မှာ <code>sudo apt install python3-passlib</code> နဲ့ တင်ပါ။)</li>
-    <li><code>update_password: on_create</code> က အရေးကြီးတယ် — <code>password_hash</code> က run တိုင်း salt အသစ်နဲ့ hash အသစ် ထုတ်လို့ ဒီ option မပါရင် (default က <code>always</code>) run တိုင်း <code>changed</code> ပြနေမယ်။ <code>on_create</code> ဆိုရင် user အသစ်ဆောက်တဲ့အခါမှ password သတ်မှတ်ပြီး နောက်ပိုင်း မထိတော့ဘူး — idempotent ဖြစ်တယ်။</li>
-    <li>Secret သုံးတဲ့ task နှစ်ခုလုံးမှာ <code>no_log: true</code> ပါတယ်၊ config ဖိုင်က <code>0600</code> ပါ။</li>
+    <li><code>update_password: on_create</code> က အရေးကြီးတယ်။ <code>password_hash</code> က run တိုင်း salt အသစ်နဲ့ hash အသစ် ထုတ်လို့ ဒီ option မပါရင် (ပုံမှန်က <code>always</code>) run တိုင်း <code>changed</code> ပြနေမယ်။ <code>on_create</code> ဆိုရင် user အသစ်ဆောက်တဲ့အခါမှ password သတ်မှတ်ပြီး နောက်ပိုင်း မထိတော့ဘူး — idempotent ဖြစ်တယ်။</li>
+    <li>Secret သုံးတဲ့ task နှစ်ခုလုံးမှာ <code>no_log: true</code> ပါတယ်၊ config ဖိုင်က <code>0600</code> ပဲ။</li>
   </ul>
 
   <h3>အဆင့် ၅ — --ask-vault-pass နဲ့ run မယ်</h3>
@@ -362,7 +362,7 @@ ansible-playbook -i inventory.ini secure-app.yml --syntax-check --ask-vault-pass
 
 <span class="tok-c"># တကယ် run မယ် — Vault password မေးတဲ့အခါ အဆင့် ၂ က password ကို ရိုက်ပါ</span>
 ansible-playbook -i inventory.ini secure-app.yml --ask-vault-pass</code></pre></div>
-  <p>Output မှာ task တွေက <code>ok</code>/<code>changed</code> ပြမယ်၊ ဒါပေမယ့် <code>no_log</code> ကြောင့် secret တန်ဖိုးတွေ <strong>လုံးဝ မပေါ်ရဘူး</strong>။ Password မှားရိုက်မိရင် <code>Decryption failed</code> error တက်မယ် — ပြန် run ပြီး မှန်အောင် ရိုက်ပါ။</p>
+  <p>Output မှာ task တွေက <code>ok</code> / <code>changed</code> ပြမယ်၊ ဒါပေမယ့် <code>no_log</code> ကြောင့် secret တန်ဖိုးတွေ <strong>လုံးဝ မပေါ်ရဘူး</strong>။ Password မှားရိုက်မိရင် <code>Decryption failed</code> error တက်မယ် — ပြန် run ပြီး မှန်အောင် ရိုက်ပါ။</p>
 
   <h3>အဆင့် ၆ — Password file နဲ့ run မယ်</h3>
   <div class="codeblock"><div class="head"><span>terminal (master)</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># vault password ကို project အပြင်က ဖိုင်ထဲ ရေးမယ် (အဆင့် ၂ က password အတိုင်း)</span>
@@ -387,22 +387,22 @@ ansible -i inventory.ini workers -b -m ansible.builtin.command -a "stat -c '%a %
 ansible -i inventory.ini workers -b -m ansible.builtin.command -a "id appuser"
 
 <span class="tok-c"># project ထဲမှာ secret အစစ် plaintext ရှိမရှိ ရှာမယ် — ဘာမှ မတွေ့ရဘူး</span>
-grep -r 'LabDbPass' . || echo 'OK: plaintext secret မတွေ့ပါ'
-grep -r 'LabUserPass' . || echo 'OK: plaintext secret မတွေ့ပါ'
+grep -r 'LabDbPass' . || echo 'OK: no plaintext secret found'
+grep -r 'LabUserPass' . || echo 'OK: no plaintext secret found'
 
 <span class="tok-c"># Git အခြေအနေ စစ်မယ် — vault.yml က commit လုပ်လို့ရတယ်၊ password file က မပါရဘူး</span>
 git status --short
-git check-ignore -v .vault_pass || echo 'project ထဲမှာ .vault_pass မရှိပါ (ကောင်းတယ်)'</code></pre></div>
-  <p>စစ်ဆေးမှု သုံးခုလုံး အောင်ရမယ် — (၁) config ဖိုင်က <code>600</code> ဖြစ်တယ်၊ (၂) project ထဲမှာ plaintext secret မရှိဘူး၊ (၃) password file က Git ထဲ မပါဘူး။ ဒီသုံးချက်က Vault သုံးတဲ့ အခြေခံ လုံခြုံရေး စစ်ဆေးမှုပါ။</p>
+git check-ignore -v .vault_pass || echo 'OK: no .vault_pass in project'</code></pre></div>
+  <p>စစ်ဆေးမှု သုံးခုလုံး အောင်ရမယ် — (၁) config ဖိုင်က <code>600</code> ဖြစ်တယ်၊ (၂) project ထဲမှာ plaintext secret မရှိဘူး၊ (၃) password file က Git ထဲ မပါဘူး။ ဒီသုံးချက်က Vault သုံးတဲ့ အခြေခံ လုံခြုံရေး စစ်ဆေးမှုပဲ။</p>
 
   <h3>ထပ်လေ့ကျင့်ရန်</h3>
   <ol>
-    <li><code>ansible-vault edit group_vars/workers/vault.yml</code> နဲ့ db password ကို ပြောင်းပြီး playbook ပြန် run ပါ — config ဖိုင် update ဖြစ်ပြီး <code>changed</code> ပြတာ မြင်ရမယ်။ Output မှာ password အသစ် ပေါ်မပေါ် စစ်ပါ။</li>
-    <li>Vault password မှားနဲ့ run ကြည့်ပါ (<code>--ask-vault-pass</code> မှာ တမင် မှားရိုက်ပါ) — error message ကို ဖတ်ပြီး ဘာကို ဆိုလိုမှန်း ကိုယ့်စကားနဲ့ ရှင်းကြည့်ပါ။</li>
+    <li><code>ansible-vault edit group_vars/workers/vault.yml</code> နဲ့ db password ကို ပြောင်းပြီး playbook ပြန် run ပါ။ Config ဖိုင် update ဖြစ်ပြီး <code>changed</code> ပြတာ မြင်ရမယ်။ Output မှာ password အသစ် ပေါ်မပေါ် စစ်ပါ။</li>
+    <li>Vault password မှားနဲ့ run ကြည့်ပါ (<code>--ask-vault-pass</code> မှာ တမင် မှားရိုက်ပါ)။ Error message ကို ဖတ်ပြီး ဘာကို ဆိုလိုမှန်း ကိုယ့်စကားနဲ့ ရှင်းကြည့်ပါ။</li>
     <li><code>encrypt_string</code> နဲ့ API token တစ်ခုကို encrypt လုပ်ပြီး <code>group_vars/workers/vars.yml</code> ထဲ <code>vault_api_token</code> အနေနဲ့ ထည့်ပါ။ ပြီးရင် template ထဲ <code>token = {{ vault_api_token }}</code> စာကြောင်း ထပ်ထည့်ပြီး run ကြည့်ပါ။</li>
     <li><code>ansible-vault rekey group_vars/workers/vault.yml</code> နဲ့ vault password ကို အသစ် ပြောင်းပါ။ ပြီးရင် <code>~/.vault_pass</code> ကိုလည်း password အသစ်နဲ့ update လုပ်ပြီး (<code>chmod 600</code> ပြန်စစ်ပါ) playbook run လို့ ရသေးလား စစ်ပါ။</li>
     <li>Plaintext ဖိုင်တစ်ခုကို တမင် ဆောက်ပြီး (<code>echo 'test: secret' &gt; /tmp/plain.yml</code>) <code>ansible-vault encrypt /tmp/plain.yml</code> နဲ့ encrypt လုပ်ကြည့်ပါ၊ ပြီးရင် <code>view</code> နဲ့ ကြည့်ပါ။ <code>decrypt</code> ကိုလည်း စမ်းကြည့်ပြီး ဖိုင်က plaintext ပြန်ဖြစ်သွားတာ သတိထားပါ — ပြီးရင် အဲဒီဖိုင်ကို ဖျက်ပစ်ပါ။</li>
-    <li>Playbook ထဲက <code>no_log: true</code> ကို တစ်နေရာ ဖြုတ်ပြီး <code>-v</code> နဲ့ run ကြည့်ပါ — output မှာ ဘာတွေ ပိုပေါ်လာလဲ သတိထားပါ။ ပြီးရင် <code>no_log</code> ပြန်ထည့်ပါ။ (Lab secret နဲ့ပဲ စမ်းပါ — တကယ့် secret နဲ့ မစမ်းပါနဲ့။)</li>
+    <li>Playbook ထဲက <code>no_log: true</code> ကို တစ်နေရာ ဖြုတ်ပြီး <code>-v</code> နဲ့ run ကြည့်ပါ။ Output မှာ ဘာတွေ ပိုပေါ်လာလဲ သတိထားပါ။ ပြီးရင် <code>no_log</code> ပြန်ထည့်ပါ။ (Lab secret နဲ့ပဲ စမ်းပါ — တကယ့် secret နဲ့ မစမ်းပါနဲ့။)</li>
   </ol>
 
   <h2 id="errors">အမှားများ ဖြေရှင်းနည်း</h2>
@@ -419,10 +419,10 @@ git check-ignore -v .vault_pass || echo 'project ထဲမှာ .vault_pass မ
   </table>
 
   <h2 id="quiz">Check Questions</h2>
-  <details><summary>၁။ Secret ကို Git ထဲ plaintext မထည့်ရတဲ့ အကြောင်းရင်းတွေက ဘာလဲ? ထည့်မိသွားရင် ဘာလုပ်ရမလဲ?</summary><p>Git history ထဲမှာ ထာဝရ ကျန်တယ် (ဖိုင်ကို ပြင်ဖျက်လည်း အရင် commit ထဲမှာ ရှိသေးတယ်)၊ clone/fork လုပ်သူတိုင်း မိတ္တူ ရသွားတယ်၊ public repo ဆိုရင် bot တွေက မိနစ်ပိုင်းအတွင်း တွေ့ပြီး အလွဲသုံးနိုင်တယ်။ ထည့်မိသွားရင် ဖျက်ရုံနဲ့ မလုံလောက်ဘူး — အဲဒီ secret ကို rotate (password/token အသစ် လဲ) လုပ်ရပါမယ်။ Vault နဲ့ encrypt လုပ်ထားတဲ့ ဖိုင်ကိုတော့ Git ထဲ ထည့်လို့ရတယ်၊ ဒါပေမယ့် vault password (သော့) ကိုတော့ Git အပြင်မှာ သပ်သပ် ထိန်းရပါမယ်။</p></details>
-  <details><summary>၂။ <code>ansible-vault</code> subcommand တွေထဲက <code>create</code>, <code>edit</code>, <code>view</code>, <code>encrypt</code>, <code>decrypt</code>, <code>rekey</code> တစ်ခုချင်းစီက ဘာလုပ်လဲ? ဘယ်ဟာကို သတိနဲ့ သုံးရမလဲ?</summary><p><code>create</code> က encrypted ဖိုင်အသစ် ဆောက်တယ် (password သတ်မှတ်ပြီး editor ဖွင့်ပေးတယ်)၊ <code>edit</code> က encrypted ဖိုင်ကို ပြင်တယ် (decrypt → editor → ပြန် encrypt အလိုအလျောက်)၊ <code>view</code> က မပြင်ဘဲ ကြည့်ရုံပဲ၊ <code>encrypt</code> က ရှိပြီးသား plaintext ဖိုင်ကို encrypt လုပ်တယ်၊ <code>decrypt</code> က plaintext အဖြစ် အပြီးတိုင် ပြန်ပြောင်းတယ်၊ <code>rekey</code> က vault password (သော့) ကို လဲတယ် (အထဲက secret မပြောင်းဘူး)။ <code>decrypt</code> ကို သတိနဲ့ သုံးရပါမယ် — disk ပေါ်မှာ plaintext ကျန်သွားပြီး Git ထဲ commit မိရင် secret ပေါက်မယ်။ ကြည့်ချင်ရင် <code>view</code>၊ ပြင်ချင်ရင် <code>edit</code> သုံးပါ။</p></details>
-  <details><summary>၃။ <code>group_vars/workers/vars.yml</code> + <code>vault.yml</code> pattern က ဘယ်လို အလုပ်လုပ်လဲ? ဘာကြောင့် ဒီ pattern ကို သုံးလဲ?</summary><p><code>vault.yml</code> (encrypted) ထဲက variable တွေကို <code>vault_</code> prefix တပ်ထားတယ် (ဥပမာ <code>vault_db_password</code>)။ <code>vars.yml</code> (plaintext) ထဲက ပုံမှန် variable က အဲဒါကို ရည်ညွှန်းတယ် (<code>db_password: "{{ vault_db_password }}"</code>)။ Playbook မှာ <code>{{ db_password }}</code> လို့ သုံးရုံပဲ။ အကျိုးကျေးဇူးက — variable နာမည်တွေ plaintext ဖိုင်မှာ မြင်ရလို့ <code>grep</code> နဲ့ ရှာရလွယ်တယ်၊ ဘာ secret တွေ ရှိလဲ ရှင်းတယ်၊ တန်ဖိုးအစစ်ကတော့ encrypted ဖိုင်ထဲမှာ လုံခြုံတယ်။ သတိထားရမှာက <code>group_vars</code> ထဲ vault ဖိုင် ရှိနေရင် playbook run တိုင်း vault password ပေးရပါမယ်။</p></details>
-  <details><summary>၄။ Vault password ပေးနည်း သုံးမျိုးက ဘာလဲ? Password file သုံးရင် ဘာ စည်းမျဉ်းတွေ လိုက်နာရမလဲ?</summary><p>(၁) <code>--ask-vault-pass</code> — run တဲ့အခါ လက်နဲ့ ရိုက်ထည့်တာ၊ အလုံခြုံဆုံးပေမယ့် automation မှာ မရဘူး။ (၂) <code>--vault-password-file ~/.vault_pass</code> — ဖိုင်က ဖတ်တာ၊ automation အတွက် ကောင်းတယ်။ (၃) <code>ansible.cfg</code> မှာ <code>vault_password_file</code> သတ်မှတ်ထားတာ — run တိုင်း အလိုအလျောက် သုံးတယ်။ Password file အတွက် စည်းမျဉ်းက — permission <code>600</code> (ကိုယ်ပဲ ဖတ်နိုင်) ဖြစ်ရမယ်၊ Git ထဲ လုံးဝ မထည့်ရဘူး (project အပြင်မှာ ထားတာ အကောင်းဆုံး၊ project ထဲမှာဆိုရင် <code>.gitignore</code> ထည့်ရမယ်)။ Commit မိသွားရင် သော့ လဲပြီး secret တွေပါ rotate လုပ်ရပါမယ်။</p></details>
+  <details><summary>၁။ Secret ကို Git ထဲ plaintext မထည့်ရတဲ့ အကြောင်းရင်းတွေက ဘာလဲ? ထည့်မိသွားရင် ဘာလုပ်ရမလဲ?</summary><p>Git history ထဲမှာ ထာဝရ ကျန်တယ် (ဖိုင်ကို ပြင်ဖျက်လည်း အရင် commit ထဲမှာ ရှိသေးတယ်)၊ clone/fork လုပ်သူတိုင်း မိတ္တူ ရသွားတယ်၊ public repo ဆိုရင် bot တွေက မိနစ်ပိုင်းအတွင်း တွေ့ပြီး အလွဲသုံးနိုင်တယ်။ ထည့်မိသွားရင် ဖျက်ရုံနဲ့ မလုံလောက်ဘူး — အဲဒီ secret ကို rotate (password/token အသစ် လဲ) လုပ်ရမယ်။ Vault နဲ့ encrypt လုပ်ထားတဲ့ ဖိုင်ကိုတော့ Git ထဲ ထည့်လို့ရတယ်၊ ဒါပေမယ့် vault password (သော့) ကိုတော့ Git အပြင်မှာ သပ်သပ် ထိန်းရမယ်။</p></details>
+  <details><summary>၂။ <code>ansible-vault</code> subcommand တွေထဲက <code>create</code>၊ <code>edit</code>၊ <code>view</code>၊ <code>encrypt</code>၊ <code>decrypt</code>၊ <code>rekey</code> တစ်ခုချင်းစီက ဘာလုပ်လဲ? ဘယ်ဟာကို သတိနဲ့ သုံးရမလဲ?</summary><p><code>create</code> က encrypted ဖိုင်အသစ် ဆောက်တယ် (password သတ်မှတ်ပြီး editor ဖွင့်ပေးတယ်)၊ <code>edit</code> က encrypted ဖိုင်ကို ပြင်တယ် (decrypt → editor → ပြန် encrypt အလိုအလျောက်)၊ <code>view</code> က မပြင်ဘဲ ကြည့်ရုံပဲ၊ <code>encrypt</code> က ရှိပြီးသား plaintext ဖိုင်ကို encrypt လုပ်တယ်၊ <code>decrypt</code> က plaintext အဖြစ် အပြီးတိုင် ပြန်ပြောင်းတယ်၊ <code>rekey</code> က vault password (သော့) ကို လဲတယ် (အထဲက secret မပြောင်းဘူး)။ <code>decrypt</code> ကို သတိနဲ့ သုံးရမယ် — disk ပေါ်မှာ plaintext ကျန်သွားပြီး Git ထဲ commit မိရင် secret ပေါက်မယ်။ ကြည့်ချင်ရင် <code>view</code>၊ ပြင်ချင်ရင် <code>edit</code> သုံး။</p></details>
+  <details><summary>၃။ <code>group_vars/workers/vars.yml</code> + <code>vault.yml</code> pattern က ဘယ်လို အလုပ်လုပ်လဲ? ဘာကြောင့် ဒီ pattern ကို သုံးလဲ?</summary><p><code>vault.yml</code> (encrypted) ထဲက variable တွေကို <code>vault_</code> prefix တပ်ထားတယ် (ဥပမာ <code>vault_db_password</code>)။ <code>vars.yml</code> (plaintext) ထဲက ပုံမှန် variable က အဲဒါကို ရည်ညွှန်းတယ် (<code>db_password: "{{ vault_db_password }}"</code>)။ Playbook က <code>{{ db_password }}</code> လို့ သုံးရုံပဲ။ ဒီလိုလုပ်တော့ variable နာမည်တွေ မြင်ရလို့ <code>grep</code> နဲ့ ရှာရလွယ်တယ်၊ ဘာတွေ secret လဲ ရှင်းတယ်၊ တန်ဖိုးအစစ်ကတော့ encrypted ဖိုင်ထဲမှာ လုံခြုံတယ်။ သတိထားရမှာက <code>group_vars</code> ထဲ vault ဖိုင် ရှိနေရင် playbook run တိုင်း vault password ပေးရမယ်။</p></details>
+  <details><summary>၄။ Vault password ပေးနည်း သုံးမျိုးက ဘာလဲ? Password file သုံးရင် ဘာ စည်းမျဉ်းတွေ လိုက်နာရမလဲ?</summary><p>(၁) <code>--ask-vault-pass</code> — run တဲ့အခါ လက်နဲ့ ရိုက်ထည့်တာ၊ အလုံခြုံဆုံးပေမယ့် automation မှာ မရဘူး။ (၂) <code>--vault-password-file ~/.vault_pass</code> — ဖိုင်က ဖတ်တာ၊ automation အတွက် ကောင်းတယ်။ (၃) <code>ansible.cfg</code> မှာ <code>vault_password_file</code> သတ်မှတ်ထားတာ — run တိုင်း အလိုအလျောက် သုံးတယ်။ Password file အတွက် စည်းမျဉ်းက permission <code>600</code> (ကိုယ်ပဲ ဖတ်နိုင်) ဖြစ်ရမယ်၊ Git ထဲ လုံးဝ မထည့်ရဘူး (project အပြင်မှာ ထားတာ အကောင်းဆုံး၊ project ထဲမှာဆိုရင် <code>.gitignore</code> ထည့်ရမယ်)။ Commit မိသွားရင် သော့ လဲပြီး secret တွေပါ rotate လုပ်ရမယ်။</p></details>
   <details><summary>၅။ Vault နဲ့ encrypt လုပ်ထားရုံနဲ့ လုံလောက်ပြီလား? <code>no_log</code> နဲ့ file mode <code>0600</code> က ဘာကြောင့် ထပ်လိုတာလဲ?</summary><p>မလုံလောက်ဘူး — Vault က "data at rest" (disk/Git ထဲမှာ သိမ်းထားတဲ့အချိန်) ကိုပဲ ကာကွယ်တယ်။ Playbook run လို့ decrypt လုပ်ပြီးရင် secret က plaintext ဖြစ်သွားပြီ။ <code>debug</code>၊ <code>-v</code>၊ <code>--diff</code> ကြောင့် output/log ထဲ ပေါ်နိုင်လို့ secret သုံးတဲ့ task တွေမှာ <code>no_log: true</code> ထည့်ရတယ်။ ဖိုင်အနေနဲ့ ချတဲ့အခါ <code>mode: "0600"</code> နဲ့ owner ကန့်သတ်မထားရင် worker ပေါ်က user တိုင်း secret ကို ဖတ်နိုင်သွားမယ်။ သုံးခုလုံး တွဲသုံးမှ အလွှာလိုက် ကာကွယ်မှု ပြည့်စုံတယ် — Vault (သိမ်းထားချိန်)၊ <code>no_log</code> (run နေချိန် output)၊ <code>0600</code> (worker ပေါ်က ဖိုင်)။</p></details>
 
   <div class="card">
@@ -432,10 +432,10 @@ git check-ignore -v .vault_pass || echo 'project ထဲမှာ .vault_pass မ
     <a class="btn ghost" href="chapter-8.html">← Chapter 8</a>
     <a class="btn ghost" href="./">Roadmap ပြန်ကြည့်မယ်</a>
   </div>
-  <p style="color:var(--muted);font-size:14px">မူရင်း: <a href="https://docs.ansible.com/ansible/latest/vault_guide/vault.html" target="_blank" rel="noopener">Using encrypted variables and files</a> · <a href="https://docs.ansible.com/ansible/latest/vault_guide/vault_managing_passwords.html" target="_blank" rel="noopener">Managing vault passwords</a> · <a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_privilege_escalation.html" target="_blank" rel="noopener">Understanding privilege escalation</a> · <a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_best_practices.html" target="_blank" rel="noopener">Tips and tricks (Variables and Vaults)</a> (CC BY-SA 4.0)</p>
+  <p style="color:var(--muted);font-size:14px">မူရင်း: <a href="https://docs.ansible.com/ansible/latest/vault_guide/vault.html" target="_blank" rel="noopener">Using encrypted variables and files</a> · <a href="https://docs.ansible.com/ansible/latest/vault_guide/vault_managing_passwords.html" target="_blank" rel="noopener">Managing vault passwords</a> · <a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_privilege_escalation.html" target="_blank" rel="noopener">Understanding privilege escalation</a> · <a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_best_practices.html" target="_blank" rel="noopener">Tips and tricks (Variables and Vaults)</a></p>
 </main>
 </div>
-<footer>Ansible မြန်မာ Docs — by <a href="../">Win Paing Soe</a> · Based on Ansible official documentation (CC BY-SA 4.0) · Ansible is a trademark of Red Hat, Inc. Unofficial study notes.</footer>
+<footer>Ansible မြန်မာ Docs — by <a href="../">Win Paing Soe</a></footer>
 <script src="app.js"></script>
 </body>
 </html>

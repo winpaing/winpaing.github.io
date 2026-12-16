@@ -51,20 +51,20 @@
 <main>
   <div class="eyebrow">Chapter 8 · Collections &amp; Galaxy · RHCE EX294</div>
   <h1>Collections &amp; Galaxy</h1>
-  <p class="lead">Chapter 7 မှာ web server တင်တာကို ကိုယ်ပိုင် <code>webserver</code> role အဖြစ် ထုပ်ခဲ့တယ်။ ဒါပေမယ့် firewall ဖွင့်ချင်လာတဲ့အခါ မေးခွန်းတစ်ခု တက်လာတယ် — <code>firewalld</code> module က ဘယ်မှာလဲ? <code>ansible.builtin</code> ထဲမှာ မရှိဘူး။ အဲဒီ module က <strong><code>ansible.posix</code></strong> ဆိုတဲ့ <strong>collection</strong> ထဲမှာ ရှိတယ်။ Collection ဆိုတာ module၊ role၊ plugin တွေကို အစုံလိုက် ထုပ်ပိုးပြီး ဖြန့်ဝေတဲ့ အထုပ်ပါ။ ဒီအခန်းမှာ အဲဒီအထုပ်ကို <strong>Ansible Galaxy</strong> ကနေ တင်နည်း၊ playbook မှာ အမည်အပြည့်အစုံ (FQCN) နဲ့ ခေါ်သုံးနည်း၊ ပြီးတော့ <code>requirements.yml</code> နဲ့ version ကို ထိန်းထားနည်းကို သင်မယ်။</p>
-  <div class="note"><strong>RHCE EX294:</strong> ဒီအခန်းက exam objectives ထဲက "Roles &amp; Content Collections" ကို cover လုပ်တယ် — Chapter 7 က role အပိုင်း၊ ဒီအခန်းက collection အပိုင်းပါ။ Exam က internet မရတဲ့ offline environment ဖြစ်လို့ collection တွေကို ကြိုတင်ပေးထားတတ်တယ် — ကိုယ်လုပ်ရမှာက တင်ဖို့ ကြိုးစားတာ မဟုတ်ဘဲ <strong>ဘာတွေ ရှိလဲ စစ်တာ</strong> (<code>ansible-galaxy collection list</code>) နဲ့ <strong><code>ansible-doc</code> ကို FQCN နဲ့ ဖတ်တာ</strong> (<code>ansible-doc ansible.posix.firewalld</code>) ပါ။ Firewall၊ SELinux၊ mount လို RHCSA task တွေရဲ့ module အများစုက <code>ansible.posix</code> နဲ့ <code>community.general</code> ထဲမှာ ရှိလို့ ဒီအခန်းက Chapter 10 ရဲ့ အခြေခံလည်း ဖြစ်တယ်။ မူရင်းကို <a href="https://docs.ansible.com/ansible/latest/collections_guide/collections_using.html" target="_blank" rel="noopener">official collections guide</a> မှာ ဖတ်နိုင်တယ်။</div>
+  <p class="lead">Chapter 7 မှာ web server တင်တာကို ကိုယ်ပိုင် <code>webserver</code> role အဖြစ် ထုပ်ခဲ့တယ်။ အခု firewall ဖွင့်ချင်လာတော့ မေးခွန်းတစ်ခု တက်လာတယ် — <code>firewalld</code> module က ဘယ်မှာလဲ။ <code>ansible.builtin</code> ထဲမှာ မရှိဘူး။ အဲဒီ module က <code>ansible.posix</code> ဆိုတဲ့ <strong>collection</strong> ထဲမှာ ရှိတာ။ Collection ဆိုတာ module၊ role၊ plugin တွေကို အစုံလိုက် ထုပ်ပြီး ဖြန့်တဲ့ အထုပ်ပဲ။ ဒီအခန်းမှာ အဲဒီအထုပ်ကို <strong>Ansible Galaxy</strong> ကနေ တင်နည်း၊ playbook မှာ အမည်အပြည့်အစုံ (FQCN) နဲ့ ခေါ်သုံးနည်း၊ ပြီးတော့ <code>requirements.yml</code> နဲ့ version ထိန်းထားနည်းကို ကြည့်မယ်။</p>
+  <div class="note"><strong>RHCE EX294:</strong> ဒီအခန်းက exam objectives ထဲက "Roles &amp; Content Collections" အပိုင်းပါ — Chapter 7 က role ဘက်၊ ဒီအခန်းက collection ဘက်။ Exam က internet မရတဲ့ offline ပတ်ဝန်းကျင်မို့ collection တွေကို ကြိုတင်ပေးထားတတ်တယ်။ ကိုယ်လုပ်ရမှာက တင်ဖို့ ကြိုးစားတာ မဟုတ်ဘူး။ <strong>ဘာတွေ ရှိလဲ စစ်တာ</strong> (<code>ansible-galaxy collection list</code>) နဲ့ <strong><code>ansible-doc</code> ကို FQCN နဲ့ ဖတ်တာ</strong> (<code>ansible-doc ansible.posix.firewalld</code>) ပဲ။ Firewall၊ SELinux၊ mount လို RHCSA task တွေရဲ့ module အများစုက <code>ansible.posix</code> နဲ့ <code>community.general</code> ထဲမှာ ရှိလို့ ဒီအခန်းက Chapter 10 ရဲ့ အခြေခံလည်း ဖြစ်တယ်။ မူရင်းကို <a href="https://docs.ansible.com/ansible/latest/collections_guide/collections_using.html" target="_blank" rel="noopener">official collections guide</a> မှာ ဖတ်လို့ရတယ်။</div>
 
   <h2 id="why">ဘာကြောင့် လိုတာလဲ</h2>
-  <p>အရင် Ansible version တွေမှာ module အားလုံးက Ansible နဲ့အတူ တစ်ထုပ်တည်း ပါလာတယ်။ ပြဿနာက — module ရာချီ ရှိလာတဲ့အခါ cloud vendor တစ်ခုရဲ့ module ပြင်ချင်ရင် Ansible တစ်ခုလုံး release လုပ်ရတယ်၊ ကိုယ်မသုံးတဲ့ module တွေလည်း အကုန် ပါလာတယ်။ ဒါကြောင့် Ansible ကို နှစ်ပိုင်း ခွဲလိုက်တယ် —</p>
+  <p>အရင် Ansible version တွေမှာ module အားလုံး Ansible နဲ့အတူ တစ်ထုပ်တည်း ပါလာတယ်။ ပြဿနာက module ရာချီ ရှိလာတဲ့အခါ cloud vendor တစ်ခုရဲ့ module ပြင်ချင်ရင်ကို Ansible တစ်ခုလုံး release လုပ်ရတာ။ ကိုယ်မသုံးတဲ့ module တွေလည်း အကုန် ပါလာတယ်။ ဒါကြောင့် Ansible ကို နှစ်ပိုင်း ခွဲလိုက်တယ် —</p>
   <ul>
-    <li><strong><code>ansible-core</code></strong> — အင်ဂျင်အသေး။ Playbook ဖတ်တာ၊ SSH ချိတ်တာ၊ အခြေခံ module တွေပါတဲ့ <code>ansible.builtin</code> collection ပဲ ပါတယ်။</li>
-    <li><strong>Collections</strong> — ကျန်တဲ့ module/role/plugin တွေကို အကြောင်းအရာအလိုက် အထုပ်လေးတွေ ခွဲထားတယ်။ လိုတဲ့ အထုပ်ကိုပဲ သပ်သပ် တင်သုံးတယ်။</li>
+    <li><strong><code>ansible-core</code></strong> — အင်ဂျင်အသေး။ Playbook ဖတ်တာ၊ SSH ချိတ်တာနဲ့ အခြေခံ module တွေပါတဲ့ <code>ansible.builtin</code> collection ပဲ ပါတယ်။</li>
+    <li><strong>Collections</strong> — ကျန်တဲ့ module/role/plugin တွေကို အကြောင်းအရာအလိုက် အထုပ်လေးတွေ ခွဲထားတယ်။ လိုတဲ့ အထုပ်ကိုပဲ သပ်သပ် တင်သုံး။</li>
   </ul>
-  <p>ဥပမာ — Linux server စီမံတဲ့ module တွေက <code>ansible.posix</code> ထဲမှာ၊ အထွေထွေ community module တွေက <code>community.general</code> ထဲမှာ၊ Docker module တွေက <code>community.docker</code> ထဲမှာ ရှိတယ်။ Collection တစ်ခုချင်းစီက ကိုယ့်အရှိန်နဲ့ကိုယ် version ထွက်တယ် — <code>ansible.posix</code> ကို update လုပ်ချင်ရင် Ansible တစ်ခုလုံး upgrade လုပ်စရာ မလိုဘူး။</p>
-  <div class="note warn"><strong>အရေးကြီးတဲ့ အကျိုးဆက်:</strong> <code>ansible-core</code> ပဲ တင်ထားတဲ့ စက်မှာ <code>firewalld</code>၊ <code>mount</code>၊ <code>selinux</code> module တွေ <strong>မရှိသေးဘူး</strong>။ Playbook မှာ ရေးပြီး run ရင် "module not found" error တက်မယ် — playbook မှားတာ မဟုတ်ဘူး၊ collection မတင်ရသေးတာပါ။ ဒါက စသင်သူတွေ အများဆုံး ကြုံရတဲ့ error ဖြစ်ပြီး ဒီအခန်းရဲ့ အဓိက ဖြေရှင်းချက်ပါ။</div>
+  <p>ဥပမာ Linux server စီမံတဲ့ module တွေက <code>ansible.posix</code> ထဲမှာ၊ အထွေထွေ community module တွေက <code>community.general</code> ထဲမှာ၊ Docker module တွေက <code>community.docker</code> ထဲမှာ။ Collection တစ်ခုချင်းစီက ကိုယ့်အရှိန်နဲ့ကိုယ် version ထွက်တယ်။ <code>ansible.posix</code> ကို update လုပ်ချင်ရင် Ansible တစ်ခုလုံး upgrade လုပ်စရာ မလိုဘူး။</p>
+  <div class="note warn"><strong>ဒီကနေ ထွက်လာတဲ့ အကျိုးဆက်ကို မှတ်ထားပါ:</strong> <code>ansible-core</code> ပဲ တင်ထားတဲ့ စက်မှာ <code>firewalld</code>၊ <code>mount</code>၊ <code>selinux</code> module တွေ <strong>မရှိသေးဘူး</strong>။ Playbook မှာ ရေးပြီး run ရင် "module not found" error တက်မယ်။ Playbook မှားတာ မဟုတ်ဘူး၊ collection မတင်ရသေးတာ။ စသင်သူတွေ အများဆုံး ကြုံရတဲ့ error က ဒါပဲ၊ ဒီအခန်းက အဲဒါကို ရှင်းပေးမှာ။</div>
 
   <h2 id="what">Collection ဆိုတာဘာလဲ</h2>
-  <p>Collection က Ansible content တွေကို ဖြန့်ဝေတဲ့ <strong>ပုံစံ (distribution format)</strong> တစ်ခုပါ။ အထုပ်တစ်ခုထဲမှာ ဒါတွေ ပါနိုင်တယ် —</p>
+  <p>Collection က Ansible content တွေကို ဖြန့်ဝေတဲ့ <strong>ပုံစံ (distribution format)</strong> တစ်ခု။ အထုပ်တစ်ခုထဲမှာ ဒါတွေ ပါနိုင်တယ် —</p>
   <table>
     <tr><th>အထဲမှာ ပါတာ</th><th>ဥပမာ</th></tr>
     <tr><td>Modules</td><td><code>ansible.posix.firewalld</code>, <code>ansible.posix.mount</code></td></tr>
@@ -73,30 +73,30 @@
     <tr><td>Playbooks</td><td>အဆင်သင့် run နိုင်တဲ့ playbook တွေ (ပါတဲ့ collection မှ)</td></tr>
     <tr><td>Documentation</td><td><code>ansible-doc</code> နဲ့ ဖတ်နိုင်တဲ့ module ရှင်းလင်းချက်</td></tr>
   </table>
-  <p>Collection နာမည်က အပိုင်းနှစ်ခု ပါတယ် — <code>namespace.collection</code> ပုံစံပါ။</p>
+  <p>Collection နာမည်က အပိုင်းနှစ်ခု ပါတယ်။ <code>namespace.collection</code> ပုံစံပဲ။</p>
   <div class="codeblock"><div class="head"><span>နာမည် ဖွဲ့စည်းပုံ</span><button class="copy-btn">Copy</button></div><pre><code>ansible.posix
 └──┬──┘ └──┬─┘
-namespace  collection နာမည်
+namespace  collection name
 
 community.general
 └───┬───┘ └──┬──┘
-namespace   collection နာမည်
+namespace   collection name
 
 ansible.posix.firewalld
 └──────┬──────┘ └───┬───┘
-  collection      module နာမည်
+  collection      module name
   <span class="tok-c"># ဒါကို FQCN (Fully Qualified Collection Name) လို့ ခေါ်တယ်</span></code></pre></div>
   <ul>
-    <li><strong>Namespace</strong> — ထုပ်ပိုးသူရဲ့ နာမည်။ <code>ansible</code> ဆိုရင် Ansible team ကိုယ်တိုင် ထိန်းတာ၊ <code>community</code> ဆိုရင် community က ထိန်းတာ၊ <code>redhat</code> ဆိုရင် Red Hat က ထိန်းတာပါ။</li>
+    <li><strong>Namespace</strong> — ထုပ်ပိုးသူရဲ့ နာမည်။ <code>ansible</code> ဆိုရင် Ansible team ကိုယ်တိုင် ထိန်းတာ၊ <code>community</code> ဆိုရင် community က ထိန်းတာ၊ <code>redhat</code> ဆိုရင် Red Hat က ထိန်းတာ။</li>
     <li><strong>Collection</strong> — အထုပ်ရဲ့ နာမည်။ <code>posix</code> = Linux/POSIX စနစ်တွေအတွက်၊ <code>general</code> = အထွေထွေသုံး။</li>
-    <li>Namespace ကြောင့် နာမည်တိုက်တာ မရှိဘူး — လူနှစ်ယောက်က <code>firewalld</code> module ကိုယ်စီ ရေးထားရင် <code>ansible.posix.firewalld</code> နဲ့ <code>someone.else.firewalld</code> လို့ ကွဲတယ်။</li>
+    <li>Namespace ရှိလို့ နာမည်တိုက်တာ မရှိဘူး။ လူနှစ်ယောက်က <code>firewalld</code> module ကိုယ်စီ ရေးထားရင် <code>ansible.posix.firewalld</code> နဲ့ <code>someone.else.firewalld</code> လို့ ကွဲတယ်။</li>
   </ul>
   <img src="assets/collections-diagram.svg" alt="Ansible collection bundle diagram" style="width:100%;border-radius:14px;border:1px solid var(--line);margin:16px 0">
-  <p>ပုံထဲက အရေးကြီးတဲ့ အချက်ကို သတိထားပါ — collection ကို <strong>control node (master) မှာပဲ</strong> တင်ရတယ်။ Managed node (Rocky/RHEL) တွေမှာ တင်စရာ မလိုဘူး။ Ansible က module code ကို control node ကနေ SSH နဲ့ ပို့ပြီး managed node မှာ run တာမို့ module ရှိရမယ့်နေရာက master ပါ။ "Collection ကို worker တွေမှာ တင်ရမလား" ဆိုတဲ့ မေးခွန်းက စသင်သူတွေ မေးလေ့ရှိပြီး အဖြေက <strong>မလိုဘူး</strong> ပါ။</p>
-  <div class="note"><strong><code>ansible.builtin</code> က အထူးပါ:</strong> <code>copy</code>, <code>template</code>, <code>dnf</code>, <code>service</code>, <code>debug</code> စတဲ့ အခြေခံ module တွေက <code>ansible.builtin</code> collection ထဲမှာ ရှိပြီး <code>ansible-core</code> နဲ့အတူ အမြဲ ပါလာတယ် — သပ်သပ် တင်စရာ မလိုဘူး။ အရင် chapter တွေမှာ <code>ansible.builtin.dnf</code> လို့ FQCN နဲ့ ရေးခဲ့တာ မှတ်မိမှာပါ — အဲဒါက ဒီ collection ကို ခေါ်နေတာပါ။</div>
+  <p>ပုံထဲက ဒီအချက်ကို မလွတ်စေနဲ့ — collection ကို <strong>control node (master) မှာပဲ</strong> တင်ရတယ်။ Managed node (Rocky/RHEL) တွေမှာ တင်စရာ <strong>မလိုဘူး</strong>။ Ansible က module code ကို control node ကနေ SSH နဲ့ ပို့ပြီး managed node မှာ run တာမို့ module ရှိရမယ့်နေရာက master ပဲ။ "Collection ကို worker တွေမှာ တင်ရမလား" ဆိုတာ စသင်သူတွေ မေးလေ့ရှိတဲ့ မေးခွန်းပဲ၊ အဖြေက မလိုဘူး။</p>
+  <div class="note"><strong><code>ansible.builtin</code> က အထူးပါ:</strong> <code>copy</code>၊ <code>template</code>၊ <code>dnf</code>၊ <code>service</code>၊ <code>debug</code> စတဲ့ အခြေခံ module တွေက <code>ansible.builtin</code> collection ထဲမှာ ရှိပြီး <code>ansible-core</code> နဲ့အတူ အမြဲ ပါလာတယ်။ သပ်သပ် တင်စရာ မလိုဘူး။ အရင် chapter တွေမှာ <code>ansible.builtin.dnf</code> လို့ FQCN နဲ့ ရေးခဲ့တာ မှတ်မိမှာပါ — အဲဒါ ဒီ collection ကို ခေါ်နေတာ။</div>
 
   <h2 id="install">Install / list လုပ်နည်း — ansible-galaxy collection</h2>
-  <p>Collection တင်တဲ့ command က Chapter 7 မှာ role ဆောက်တုန်းက သုံးခဲ့တဲ့ <code>ansible-galaxy</code> ပဲ — ဒီတစ်ခါ <code>collection</code> ဆိုတဲ့ subcommand နဲ့ပါ။</p>
+  <p>Collection တင်တဲ့ command က Chapter 7 မှာ role ဆောက်တုန်းက သုံးခဲ့တဲ့ <code>ansible-galaxy</code> ပဲ။ ဒီတစ်ခါ <code>collection</code> ဆိုတဲ့ subcommand နဲ့ပေါ့။</p>
   <div class="codeblock"><div class="head"><span>terminal (master) — collection တင်မယ်၊ စစ်မယ်</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># ansible.posix ကို Galaxy ကနေ တင်မယ်</span>
 ansible-galaxy collection install ansible.posix
 
@@ -112,13 +112,13 @@ ansible-doc -l ansible.posix
 <span class="tok-c"># module တစ်ခုရဲ့ option တွေ အသေးစိတ် ဖတ်မယ်</span>
 ansible-doc ansible.posix.firewalld</code></pre></div>
   <ul>
-    <li><code>install</code> က default အနေနဲ့ <strong>Ansible Galaxy</strong> (galaxy.ansible.com) ကနေ download လုပ်ပြီး <code>~/.ansible/collections/</code> အောက်မှာ တင်ပေးတယ်။</li>
-    <li>Collection တစ်ခုကို version တစ်မျိုးတည်းပဲ တင်ထားနိုင်တယ် — အသစ်တင်ရင် အဟောင်းကို အစားထိုးတယ်။</li>
+    <li><code>install</code> က ပုံမှန်အနေနဲ့ <strong>Ansible Galaxy</strong> (galaxy.ansible.com) ကနေ download လုပ်ပြီး <code>~/.ansible/collections/</code> အောက်မှာ တင်ပေးတယ်။</li>
+    <li>Collection တစ်ခုကို version တစ်မျိုးတည်းပဲ တင်ထားလို့ရတယ်။ အသစ်တင်ရင် အဟောင်းကို အစားထိုးတယ်။</li>
     <li>Update လုပ်ချင်ရင် <code>--upgrade</code> ထည့်ပါ — <code>ansible-galaxy collection install ansible.posix --upgrade</code>။ မထည့်ရင် တင်ပြီးသားကို ကျော်သွားတယ်။</li>
-    <li>အတင်းအကျပ် ပြန်တင်ချင်ရင် (ပျက်နေလို့ / version ပြောင်းချင်လို့) <code>--force</code> သုံးပါ။</li>
-    <li><code>ansible-doc -l ansible.posix</code> က exam မှာ အလွန် အသုံးဝင်တယ် — internet မရှိဘဲ "ဒီ collection ထဲမှာ ဘာ module တွေ ရှိလဲ" သိနိုင်တယ်။</li>
+    <li>အတင်းအကျပ် ပြန်တင်ချင်ရင် (ပျက်နေလို့၊ version ပြောင်းချင်လို့) <code>--force</code> သုံးပါ။</li>
+    <li><code>ansible-doc -l ansible.posix</code> က exam မှာ အရမ်း အသုံးဝင်တယ်။ Internet မရှိဘဲ "ဒီ collection ထဲမှာ ဘာ module တွေ ရှိလဲ" သိနိုင်တယ်။</li>
   </ul>
-  <p>တင်ပြီးရင် folder ဖွဲ့စည်းပုံက ဒီလိုပါ — လမ်းကြောင်းထဲမှာ namespace နဲ့ collection နာမည် ပါတာ သတိထားပါ။</p>
+  <p>တင်ပြီးရင် folder ပုံစံက ဒီလိုပါ။ လမ်းကြောင်းထဲမှာ namespace နဲ့ collection နာမည် ပါတာ သတိထားပါ။</p>
   <div class="codeblock"><div class="head"><span>တင်ပြီးသား နေရာ</span><button class="copy-btn">Copy</button></div><pre><code>~/.ansible/collections/
 └── ansible_collections/
     └── ansible/              <span class="tok-c"># namespace</span>
@@ -130,10 +130,10 @@ ansible-doc ansible.posix.firewalld</code></pre></div>
             │       └── mount.py
             ├── roles/
             └── README.md</code></pre></div>
-  <p>Module တွေက Python ဖိုင်တွေပါ — Ansible က ဒီနေရာကနေ ဖတ်ပြီး managed node ဆီ ပို့တယ်။ Folder ကို လက်နဲ့ ပြင်စရာ မလိုဘူး၊ ဒါပေမယ့် "collection က ဘယ်မှာ ရှိလဲ" သိထားရင် ပြဿနာ ရှာရလွယ်တယ်။</p>
+  <p>Module တွေက Python ဖိုင်တွေပဲ။ Ansible က ဒီနေရာကနေ ဖတ်ပြီး managed node ဆီ ပို့တယ်။ Folder ကို လက်နဲ့ ပြင်စရာ မလိုဘူး၊ ဒါပေမယ့် "collection က ဘယ်မှာ ရှိလဲ" သိထားရင် ပြဿနာ ရှာရလွယ်တယ်။</p>
 
   <h2 id="requirements">requirements.yml — project ရဲ့ စာရင်း</h2>
-  <p>Collection ကို လက်နဲ့ တစ်ခါတင်ထားရုံနဲ့ ပြဿနာ တစ်ခုရှိတယ် — နောက် computer တစ်လုံး (ဒါမှမဟုတ် အသင်းဖော်ရဲ့ စက်) မှာ project ကို clone လုပ်ပြီး playbook run ရင် collection မရှိလို့ error တက်မယ်။ ဘယ် collection တွေ လိုလဲဆိုတာ project ထဲမှာ မှတ်ထားဖို့ လိုတယ်။ အဲဒါက <code>requirements.yml</code> ဖိုင်ပါ — Python ရဲ့ <code>requirements.txt</code> လိုပါပဲ။</p>
+  <p>Collection ကို လက်နဲ့ တစ်ခါတင်ထားရုံနဲ့ မပြီးဘူး။ နောက် computer တစ်လုံး (ဒါမှမဟုတ် အသင်းဖော်ရဲ့ စက်) မှာ project ကို clone လုပ်ပြီး playbook run ရင် collection မရှိလို့ error တက်မယ်။ ဘယ် collection တွေ လိုလဲဆိုတာ project ထဲမှာ မှတ်ထားဖို့ လိုတယ်။ အဲဒါ <code>requirements.yml</code> ဖိုင်ပဲ — Python ရဲ့ <code>requirements.txt</code> လိုမျိုးပေါ့။</p>
   <div class="codeblock"><div class="head"><span>requirements.yml — roles ရော collections ရော</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">---</span>
 <span class="tok-c"># ဒီ project က မှီခိုတဲ့ collection တွေ</span>
 <span class="tok-k">collections</span>:
@@ -154,34 +154,34 @@ ansible-galaxy collection install -r requirements.yml
 <span class="tok-c"># roles ပဲ တင်မယ် (collections ကို ကျော်မယ်)</span>
 ansible-galaxy role install -r requirements.yml</code></pre></div>
   <ul>
-    <li><code>ansible-galaxy install -r</code> (အလယ်မှာ <code>collection</code>/<code>role</code> မပါဘူး) က နှစ်မျိုးလုံး တင်ပေးတယ် — အသုံးအများဆုံး ပုံစံပါ။</li>
+    <li><code>ansible-galaxy install -r</code> (အလယ်မှာ <code>collection</code> / <code>role</code> မပါဘူး) က နှစ်မျိုးလုံး တင်ပေးတယ်။ အသုံးအများဆုံး ပုံစံပဲ။</li>
     <li><code>requirements.yml</code> ကို project နဲ့အတူ Git ထဲ commit လုပ်ထားပါ။ စက်အသစ်မှာ clone → <code>ansible-galaxy install -r requirements.yml</code> → playbook run လို့ ရပြီ။</li>
-    <li>Collection တစ်ခုချင်းစီမှာ <code>name</code>၊ <code>version</code>၊ <code>source</code> (ဘယ် Galaxy server က ယူမလဲ)၊ <code>type</code> ဆိုတဲ့ key တွေ ပေးနိုင်တယ်။</li>
-    <li>Role အတွက်လည်း <code>name</code> နဲ့ <code>version</code> ပေးနိုင်တယ် — Chapter 7 မှာ <code>ansible-galaxy role install geerlingguy.docker</code> လို့ လက်နဲ့ တင်ခဲ့တာကို အခု စာရင်းထဲ ထည့်ထားလိုက်တာပါ။</li>
+    <li>Collection တစ်ခုချင်းစီမှာ <code>name</code>၊ <code>version</code>၊ <code>source</code> (ဘယ် Galaxy server က ယူမလဲ)၊ <code>type</code> ဆိုတဲ့ key တွေ ပေးလို့ရတယ်။</li>
+    <li>Role အတွက်လည်း <code>name</code> နဲ့ <code>version</code> ပေးလို့ရတယ်။ Chapter 7 မှာ <code>ansible-galaxy role install geerlingguy.docker</code> လို့ လက်နဲ့ တင်ခဲ့တာကို အခု စာရင်းထဲ ထည့်ထားလိုက်တာပဲ။</li>
   </ul>
-  <div class="note"><strong>ဘာကြောင့် အရေးကြီးလဲ:</strong> Playbook က code တစ်ခုတည်း မဟုတ်ဘူး — သူမှီခိုတဲ့ collection/role တွေပါ ပါမှ run လို့ရတယ်။ <code>requirements.yml</code> မရှိရင် "ငါ့စက်မှာ အလုပ်လုပ်တယ်" ဆိုတဲ့ ပြဿနာ တက်မယ် — ကိုယ့်စက်မှာ collection ရှိပြီး သူများစက်မှာ မရှိလို့ပါ။ စာရင်းကို code နဲ့အတူ ထားတာက ဒီပြဿနာရဲ့ အဖြေပါ။</div>
+  <div class="note"><strong>ဘာကြောင့် အရေးကြီးလဲ:</strong> Playbook က code တစ်ခုတည်း မဟုတ်ဘူး။ သူမှီခိုတဲ့ collection/role တွေပါ ပါမှ run လို့ရတာ။ <code>requirements.yml</code> မရှိရင် "ငါ့စက်မှာ အလုပ်လုပ်တယ်" ဆိုတဲ့ ပြဿနာ တက်မယ် — ကိုယ့်စက်မှာ collection ရှိပြီး သူများစက်မှာ မရှိလို့လေ။ စာရင်းကို code နဲ့အတူ ထားတာက ဒီပြဿနာရဲ့ အဖြေပဲ။</div>
 
   <h2 id="fqcn">FQCN နဲ့ ခေါ်သုံးနည်း</h2>
   <p>Collection တင်ပြီးရင် playbook မှာ module ကို <strong>FQCN</strong> (Fully Qualified Collection Name) — <code>namespace.collection.module</code> — နဲ့ ခေါ်ရတယ်။</p>
   <div class="codeblock"><div class="head"><span>firewall.yml — FQCN နဲ့ ရေးထားတဲ့ playbook</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">---</span>
-<span class="tok-k">- name</span>: Firewall မှာ http ဖွင့်ရန်
+<span class="tok-k">- name</span>: Configure firewall for http
   <span class="tok-k">hosts</span>: workers
   <span class="tok-k">become</span>: <span class="tok-s">true</span>
   <span class="tok-k">tasks</span>:
-    <span class="tok-k">- name</span>: http service ကို firewall မှာ ခွင့်ပြုရန်
+    <span class="tok-k">- name</span>: Allow http service in firewall
       <span class="tok-k">ansible.posix.firewalld</span>:
         <span class="tok-v">service</span>: http
         <span class="tok-v">state</span>: enabled
         <span class="tok-v">permanent</span>: <span class="tok-s">true</span>
         <span class="tok-v">immediate</span>: <span class="tok-s">true</span></code></pre></div>
-  <p>နာမည်တို (<code>firewalld:</code> လို့ပဲ) ရေးရင်လည်း တချို့ module တွေက အလုပ်လုပ်တယ် — Ansible က နာမည်တိုတွေကို သိထားတဲ့ collection တွေထဲ လိုက်ရှာပေးလို့ပါ။ ဒါပေမယ့် <strong>FQCN နဲ့ ရေးတာက အကျင့်ကောင်း</strong> ဖြစ်ပြီး အကြောင်းရင်း သုံးခု ရှိတယ် —</p>
+  <p>နာမည်တို (<code>firewalld:</code> လို့ပဲ) ရေးရင်လည်း တချို့ module တွေက အလုပ်လုပ်တယ်၊ Ansible က နာမည်တိုတွေကို သိထားတဲ့ collection တွေထဲ လိုက်ရှာပေးလို့။ ဒါပေမယ့် <strong>FQCN နဲ့ ရေးတာက အကျင့်ကောင်း</strong>၊ အကြောင်းရင်း သုံးခု ရှိတယ် —</p>
   <ul>
     <li><strong>မရှုပ်ဘူး</strong> — ဘယ် collection က module မှန်း ဖတ်ရုံနဲ့ သိတယ်။ နာမည်တူ module နှစ်ခု ရှိရင် မှားတဲ့ တစ်ခု run မိစရာ မရှိဘူး။</li>
     <li><strong>မြန်တယ်</strong> — Ansible က လိုက်ရှာစရာ မလိုဘဲ တန်းသိတယ်။</li>
-    <li><strong>Exam / အလုပ်မှာ မျှော်လင့်တယ်</strong> — RHCE exam နဲ့ professional playbook တွေမှာ FQCN သုံးတာ စံနှုန်းပါ။</li>
+    <li><strong>Exam / အလုပ်မှာ မျှော်လင့်တယ်</strong> — RHCE exam နဲ့ professional playbook တွေမှာ FQCN သုံးတာ စံနှုန်းပဲ။</li>
   </ul>
-  <p>Play တစ်ခုလုံးမှာ collection တစ်ခုတည်းက module တွေ အများကြီး သုံးရင် <code>collections:</code> keyword နဲ့ ရှာမယ့် စာရင်း ပေးထားနိုင်တယ် — ဒါဆိုရင် နာမည်တိုနဲ့ ရေးလို့ရတယ်။</p>
-  <div class="codeblock"><div class="head"><span>collections: keyword — နာမည်တို သုံးချင်ရင်</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">- name</span>: Firewall ပြင်ဆင်ရန်
+  <p>Play တစ်ခုလုံးမှာ collection တစ်ခုတည်းက module တွေ အများကြီး သုံးရင် <code>collections:</code> keyword နဲ့ ရှာမယ့် စာရင်း ပေးထားလို့ရတယ်။ ဒါဆိုရင် နာမည်တိုနဲ့ ရေးလို့ရတယ်။</p>
+  <div class="codeblock"><div class="head"><span>collections: keyword — နာမည်တို သုံးချင်ရင်</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">- name</span>: Configure firewall
   <span class="tok-k">hosts</span>: workers
   <span class="tok-k">become</span>: <span class="tok-s">true</span>
   <span class="tok-c"># နာမည်တိုတွေကို ဒီ collection တွေထဲ အစဉ်လိုက် ရှာမယ်</span>
@@ -189,20 +189,20 @@ ansible-galaxy role install -r requirements.yml</code></pre></div>
     - ansible.posix
     - ansible.builtin
   <span class="tok-k">tasks</span>:
-    <span class="tok-k">- name</span>: http ဖွင့်ရန်
+    <span class="tok-k">- name</span>: Allow http
       <span class="tok-k">firewalld</span>:            <span class="tok-c"># ansible.posix.firewalld လို့ ရှာတွေ့မယ်</span>
         <span class="tok-v">service</span>: http
         <span class="tok-v">state</span>: enabled
         <span class="tok-v">permanent</span>: <span class="tok-s">true</span>
         <span class="tok-v">immediate</span>: <span class="tok-s">true</span></code></pre></div>
-  <div class="note warn"><strong>သတိ — <code>collections:</code> keyword က collection ကို တင်ပေးတာ မဟုတ်ဘူး:</strong> ဒါက "နာမည်တိုကို ဘယ်မှာ ရှာရမလဲ" ဆိုတဲ့ လမ်းညွှန်ပဲ။ Collection ကို <code>ansible-galaxy</code> နဲ့ အရင် တင်ထားမှ ရမယ်။ ဒီနှစ်ခု ရောမိတာ အဖြစ်များတဲ့ အမှားပါ။ အကြံပေးချင်တာက — <code>collections:</code> keyword ကို သိထားရုံထားပြီး လက်တွေ့မှာ <strong>FQCN နဲ့ပဲ ရေးပါ</strong>။ ရှင်းတယ်၊ မှားစရာ နည်းတယ်။</div>
-  <p>Role ကိုလည်း FQCN နဲ့ ခေါ်နိုင်တယ် — collection ထဲက role ဆိုရင် <code>namespace.collection.role_name</code> ပုံစံပါ။ ကိုယ်ရေးတဲ့ local role (Chapter 7 က <code>webserver</code>) ကတော့ နာမည်တိုနဲ့ပဲ ခေါ်တယ် — သူက collection ထဲမှာ မဟုတ်လို့ပါ။</p>
+  <div class="note warn"><strong>သတိ — <code>collections:</code> keyword က collection ကို တင်ပေးတာ မဟုတ်ဘူး:</strong> ဒါက "နာမည်တိုကို ဘယ်မှာ ရှာရမလဲ" ဆိုတဲ့ လမ်းညွှန်ပဲ။ Collection ကို <code>ansible-galaxy</code> နဲ့ အရင် တင်ထားမှ ရမယ်။ ဒီနှစ်ခု ရောမိတာ အဖြစ်များတဲ့ အမှားပဲ။ အကြံပေးချင်တာက <code>collections:</code> keyword ကို သိထားရုံထားပြီး လက်တွေ့မှာ <strong>FQCN နဲ့ပဲ ရေးပါ</strong>။ ရှင်းတယ်၊ မှားစရာ နည်းတယ်။</div>
+  <p>Role ကိုလည်း FQCN နဲ့ ခေါ်လို့ရတယ် — collection ထဲက role ဆိုရင် <code>namespace.collection.role_name</code> ပုံစံပဲ။ ကိုယ်ရေးတဲ့ local role (Chapter 7 က <code>webserver</code>) ကတော့ နာမည်တိုနဲ့ပဲ ခေါ်တယ်၊ သူက collection ထဲမှာ မဟုတ်လို့လေ။</p>
 
   <h2 id="path">collections_path — Ansible က ဘယ်မှာ ရှာလဲ</h2>
-  <p>Chapter 7 မှာ role ကို <code>roles_path</code> နဲ့ ရှာတာကို သင်ခဲ့တယ်။ Collection အတွက်လည်း အလားတူ <code>collections_path</code> ရှိတယ်။ Default က ဒီနှစ်နေရာပါ —</p>
+  <p>Chapter 7 မှာ role ကို <code>roles_path</code> နဲ့ ရှာတာ သင်ခဲ့တယ်။ Collection အတွက်လည်း အလားတူ <code>collections_path</code> ရှိတယ်။ ပုံမှန်က ဒီနှစ်နေရာပဲ —</p>
   <div class="codeblock"><div class="head"><span>default ရှာတဲ့နေရာတွေ</span><button class="copy-btn">Copy</button></div><pre><code>~/.ansible/collections              <span class="tok-c"># ကိုယ့် user အတွက် (ansible-galaxy default တင်တဲ့နေရာ)</span>
 /usr/share/ansible/collections      <span class="tok-c"># စက်တစ်လုံးလုံးအတွက် (package နဲ့ တင်ထားရင်)</span></code></pre></div>
-  <p>Project ထဲမှာပဲ collection ထားချင်ရင် (ဥပမာ project ကို ကူးသွားရင် collection ပါ ပါသွားစေချင်ရင်) <code>-p</code> နဲ့ နေရာရွေးပြီး တင်နိုင်တယ်၊ ပြီးရင် <code>ansible.cfg</code> မှာ လမ်းကြောင်း ပြောထားရတယ်။</p>
+  <p>Project ထဲမှာပဲ collection ထားချင်ရင် (project ကို ကူးသွားရင် collection ပါ ပါသွားစေချင်ရင်) <code>-p</code> နဲ့ နေရာရွေးပြီး တင်လို့ရတယ်။ ပြီးရင် <code>ansible.cfg</code> မှာ လမ်းကြောင်း ပြောထားရတယ်။</p>
   <div class="codeblock"><div class="head"><span>terminal (master) — project ထဲ တင်နည်း</span><button class="copy-btn">Copy</button></div><pre><code>cd ~/ansible-lab
 <span class="tok-c"># project ရဲ့ collections/ folder ထဲ တင်မယ်</span>
 ansible-galaxy collection install ansible.posix -p ./collections</code></pre></div>
@@ -210,13 +210,13 @@ ansible-galaxy collection install ansible.posix -p ./collections</code></pre></d
 <span class="tok-c"># collection ရှာမယ့် folder တွေ — colon (:) နဲ့ ခွဲရေးတယ်</span>
 collections_path = ./collections:~/.ansible/collections:/usr/share/ansible/collections</code></pre></div>
   <ul>
-    <li>ရှာတဲ့ အစဉ်က စာရင်းထဲက အစဉ်အတိုင်းပါ — အရင်တွေ့တဲ့ တစ်ခုကို သုံးတယ်။ Project ထဲက version ကို ဦးစားပေးချင်ရင် <code>./collections</code> ကို ရှေ့မှာ ထားပါ။</li>
+    <li>ရှာတဲ့ အစဉ်က စာရင်းထဲက အစဉ်အတိုင်းပဲ — အရင်တွေ့တဲ့ တစ်ခုကို သုံးတယ်။ Project ထဲက version ကို ဦးစားပေးချင်ရင် <code>./collections</code> ကို ရှေ့မှာ ထား။</li>
     <li>လက်ရှိ setting ကို စစ်ချင်ရင် <code>ansible-config dump | grep COLLECTIONS_PATHS</code> run ပါ။</li>
-    <li>Exam မှာ collection တွေက ကြိုတင်ပေးထားတဲ့နေရာမှာ ရှိတတ်တယ် — <code>ansible-galaxy collection list</code> က နေရာနဲ့တကွ ပြပေးလို့ အဲဒါကို အရင် ကြည့်ပါ။</li>
+    <li>Exam မှာ collection တွေက ကြိုတင်ပေးထားတဲ့နေရာမှာ ရှိတတ်တယ်။ <code>ansible-galaxy collection list</code> က နေရာနဲ့တကွ ပြပေးလို့ အဲဒါကို အရင် ကြည့်ပါ။</li>
   </ul>
 
   <h2 id="posix">ansible.posix — Linux စီမံခန့်ခွဲမှုရဲ့ အဓိက collection</h2>
-  <p>RHCE/RHCSA task တွေမှာ အသုံးအများဆုံး collection ပါ။ လက်နဲ့ လုပ်ခဲ့တဲ့ command တွေကို module အဖြစ် ပြောင်းပေးတယ် —</p>
+  <p>RHCE/RHCSA task တွေမှာ အသုံးအများဆုံး collection ပဲ ဒါက။ လက်နဲ့ လုပ်ခဲ့တဲ့ command တွေကို module အဖြစ် ပြောင်းပေးတယ် —</p>
   <table>
     <tr><th>Module (FQCN)</th><th>လက်နဲ့ command</th><th>ဘာလုပ်လဲ</th></tr>
     <tr><td><code>ansible.posix.firewalld</code></td><td><code>firewall-cmd</code></td><td>Firewall service/port ဖွင့်/ပိတ်</td></tr>
@@ -227,9 +227,9 @@ collections_path = ./collections:~/.ansible/collections:/usr/share/ansible/colle
     <tr><td><code>ansible.posix.acl</code></td><td><code>setfacl</code></td><td>File ACL သတ်မှတ်</td></tr>
     <tr><td><code>ansible.posix.sysctl</code></td><td><code>sysctl</code></td><td>Kernel parameter သတ်မှတ်</td></tr>
   </table>
-  <p>တစ်ခုချင်းစီ ဥပမာ ကြည့်ရအောင်။ <code>firewalld</code> module မှာ အရေးကြီးဆုံး option နှစ်ခု ရှိတယ် — <code>permanent</code> (reboot ပြီးရင်လည်း ကျန်မယ်) နဲ့ <code>immediate</code> (အခုချက်ချင်း အကျိုးသက်ရောက်မယ်)။ လက်နဲ့ လုပ်တုန်းက <code>--permanent</code> ပေးပြီး <code>--reload</code> လုပ်ခဲ့ရတာကို မှတ်မိမှာပါ — module မှာ အဲဒီနှစ်ဆင့်ကို option နှစ်ခုနဲ့ ခွဲထားတယ်။ နှစ်ခုလုံး <code>true</code> ပေးတာ ပုံမှန်ပါ။</p>
+  <p>တစ်ခုချင်း ဥပမာ ကြည့်ရအောင်။ <code>firewalld</code> module မှာ အရေးကြီးဆုံး option နှစ်ခု ရှိတယ် — <code>permanent</code> (reboot ပြီးရင်လည်း ကျန်မယ်) နဲ့ <code>immediate</code> (အခုချက်ချင်း အကျိုးသက်ရောက်မယ်)။ လက်နဲ့ လုပ်တုန်းက <code>--permanent</code> ပေးပြီး <code>--reload</code> လုပ်ခဲ့ရတာ မှတ်မိမှာပါ။ Module မှာ အဲဒီနှစ်ဆင့်ကို option နှစ်ခုနဲ့ ခွဲထားတယ်။ နှစ်ခုလုံး <code>true</code> ပေးတာ ပုံမှန်ပဲ။</p>
   <div class="codeblock"><div class="head"><span>ansible.posix ဥပမာများ</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># firewall — http နဲ့ https ဖွင့်မယ် (permanent + immediate)</span>
-<span class="tok-k">- name</span>: Web service တွေ firewall မှာ ခွင့်ပြုရန်
+<span class="tok-k">- name</span>: Allow web services in firewall
   <span class="tok-k">ansible.posix.firewalld</span>:
     <span class="tok-v">service</span>: <span class="tok-s">"{{ item }}"</span>
     <span class="tok-v">state</span>: enabled
@@ -240,13 +240,13 @@ collections_path = ./collections:~/.ansible/collections:/usr/share/ansible/colle
     - https
 
 <span class="tok-c"># SELinux — enforcing mode + targeted policy</span>
-<span class="tok-k">- name</span>: SELinux enforcing ထားရန်
+<span class="tok-k">- name</span>: Set SELinux to enforcing
   <span class="tok-k">ansible.posix.selinux</span>:
     <span class="tok-v">policy</span>: targeted
     <span class="tok-v">state</span>: enforcing
 
 <span class="tok-c"># mount — fstab ထဲ ရေးပြီး အခု mount လုပ်မယ်</span>
-<span class="tok-k">- name</span>: Data disk ကို mount လုပ်ရန်
+<span class="tok-k">- name</span>: Mount data disk
   <span class="tok-k">ansible.posix.mount</span>:
     <span class="tok-v">path</span>: /mnt/data
     <span class="tok-v">src</span>: /dev/vdb1
@@ -254,19 +254,19 @@ collections_path = ./collections:~/.ansible/collections:/usr/share/ansible/colle
     <span class="tok-v">state</span>: mounted
 
 <span class="tok-c"># authorized_key — SSH public key ထည့်မယ်</span>
-<span class="tok-k">- name</span>: Admin ရဲ့ SSH key ထည့်ရန်
+<span class="tok-k">- name</span>: Add admin SSH key
   <span class="tok-k">ansible.posix.authorized_key</span>:
     <span class="tok-v">user</span>: ansible
     <span class="tok-v">key</span>: <span class="tok-s">"{{ lookup('ansible.builtin.file', '~/.ssh/id_ed25519.pub') }}"</span>
     <span class="tok-v">state</span>: present</code></pre></div>
   <ul>
     <li><code>mount</code> module ရဲ့ <code>state</code> ကို သတိထားပါ — <code>mounted</code> = fstab ထဲ ရေးပြီး အခု mount လုပ်၊ <code>present</code> = fstab ထဲပဲ ရေး (mount မလုပ်သေး)၊ <code>unmounted</code> = unmount လုပ် (fstab entry ကျန်တယ်)၊ <code>absent</code> = နှစ်ခုလုံး ဖယ်။</li>
-    <li><code>selinux</code> module နဲ့ state ပြောင်းရင် (ဥပမာ disabled ကနေ enforcing) <strong>reboot လိုနိုင်တယ်</strong> — module က အဲဒါကို အသိပေးတယ်။ Lab မှာ အရင် state ကို စစ်ကြည့်ပြီးမှ ပြောင်းပါ။</li>
-    <li><code>authorized_key</code> က Chapter 1 မှာ လက်နဲ့ လုပ်ခဲ့တဲ့ SSH key ကူးတာကို automate လုပ်တာပါ — user အသစ်ဆောက်တဲ့ playbook တွေမှာ အသုံးများတယ်။</li>
+    <li><code>selinux</code> module နဲ့ state ပြောင်းရင် (ဥပမာ <code>disabled</code> ကနေ <code>enforcing</code>) <strong>reboot လိုနိုင်တယ်</strong> — module က အဲဒါကို အသိပေးတယ်။ Lab မှာ အရင် state ကို စစ်ကြည့်ပြီးမှ ပြောင်းပါ။</li>
+    <li><code>authorized_key</code> က Chapter 1 မှာ လက်နဲ့ လုပ်ခဲ့တဲ့ SSH key ကူးတာကို automate လုပ်တာပဲ။ User အသစ်ဆောက်တဲ့ playbook တွေမှာ အသုံးများတယ်။</li>
   </ul>
 
   <h2 id="general">community.general — အထွေထွေသုံး အထုပ်ကြီး</h2>
-  <p>Community က ထိန်းတဲ့ အကြီးဆုံး collection ပါ — module ရာချီ ပါတယ်။ RHCE အတွက် သိထားသင့်တာတွေက —</p>
+  <p>Community က ထိန်းတဲ့ အကြီးဆုံး collection ပဲ — module ရာချီ ပါတယ်။ RHCE အတွက် သိထားသင့်တာတွေက —</p>
   <table>
     <tr><th>Module (FQCN)</th><th>ဘာလုပ်လဲ</th></tr>
     <tr><td><code>community.general.sefcontext</code></td><td>SELinux file context သတ်မှတ် (<code>semanage fcontext</code> အစား)</td></tr>
@@ -278,21 +278,21 @@ collections_path = ./collections:~/.ansible/collections:/usr/share/ansible/colle
     <tr><td><code>community.general.ufw</code></td><td>Ubuntu/Debian firewall (UFW)</td></tr>
   </table>
   <div class="codeblock"><div class="head"><span>community.general ဥပမာ — SELinux context + timezone</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># web content folder ကို httpd context ပေးမယ်</span>
-<span class="tok-k">- name</span>: SELinux file context သတ်မှတ်ရန်
+<span class="tok-k">- name</span>: Set SELinux file context
   <span class="tok-k">community.general.sefcontext</span>:
     <span class="tok-v">target</span>: <span class="tok-s">'/srv/web(/.*)?'</span>
     <span class="tok-v">setype</span>: httpd_sys_content_t
     <span class="tok-v">state</span>: present
 
 <span class="tok-c"># context ကို တကယ် apply လုပ်မယ် (sefcontext က စည်းမျဉ်းပဲ ရေးတာ)</span>
-<span class="tok-k">- name</span>: Context apply လုပ်ရန်
+<span class="tok-k">- name</span>: Apply SELinux context
   <span class="tok-k">ansible.builtin.command</span>: restorecon -Rv /srv/web
   <span class="tok-k">changed_when</span>: <span class="tok-s">false</span>
 
-<span class="tok-k">- name</span>: Timezone သတ်မှတ်ရန်
+<span class="tok-k">- name</span>: Set timezone
   <span class="tok-k">community.general.timezone</span>:
     <span class="tok-v">name</span>: Asia/Bangkok</code></pre></div>
-  <p>SELinux အလုပ်က သုံးပိုင်း ကွဲတာ သတိထားပါ — <strong>mode</strong> (<code>ansible.posix.selinux</code>)၊ <strong>boolean</strong> (<code>ansible.posix.seboolean</code>)၊ <strong>file context</strong> (<code>community.general.sefcontext</code>)။ Collection နှစ်ခု ရောနေလို့ FQCN မှားရေးမိလွယ်တယ် — <code>ansible-doc</code> နဲ့ စစ်တဲ့ အကျင့် လုပ်ပါ။ Chapter 10 မှာ ဒါတွေကို RHCSA task အနေနဲ့ အသေးစိတ် လေ့ကျင့်မယ်။</p>
+  <p>SELinux အလုပ်က သုံးပိုင်း ကွဲတာ သတိထားပါ — <strong>mode</strong> (<code>ansible.posix.selinux</code>)၊ <strong>boolean</strong> (<code>ansible.posix.seboolean</code>)၊ <strong>file context</strong> (<code>community.general.sefcontext</code>)။ Collection နှစ်ခု ရောနေလို့ FQCN မှားရေးမိလွယ်တယ်၊ <code>ansible-doc</code> နဲ့ စစ်တဲ့ အကျင့် လုပ်ပါ။ Chapter 10 မှာ ဒါတွေကို RHCSA task အနေနဲ့ အသေးစိတ် လေ့ကျင့်မယ်။</p>
 
   <h2 id="hub">Galaxy vs Automation Hub — ဘယ်က ယူမလဲ</h2>
   <table>
@@ -302,23 +302,23 @@ collections_path = ./collections:~/.ansible/collections:/usr/share/ansible/colle
     <tr><td>လိုအပ်ချက်</td><td>အခမဲ့၊ account မလိုဘဲ download ရတယ်</td><td>Red Hat subscription / account လိုတယ်</td></tr>
     <tr><td>ဥပမာ</td><td><code>community.general</code>, <code>geerlingguy.docker</code></td><td><code>redhat.rhel_system_roles</code> လို supported collection</td></tr>
   </table>
-  <p>Company တွေက ကိုယ့်အတွင်းသုံး <strong>private Automation Hub</strong> လည်း ဆောက်ထားတတ်တယ် — အတွင်း collection တွေကို အပြင်မထွက်ဘဲ ဖြန့်ဖို့ပါ။ ဘယ် server က ယူမလဲဆိုတာ <code>ansible.cfg</code> ရဲ့ <code>[galaxy]</code> အပိုင်းမှာ သတ်မှတ်တယ်။ Lab နဲ့ exam အတွက်တော့ Galaxy concept ကို သိထားရင် လုံလောက်ပြီ — default server က Galaxy ပါ။</p>
-  <div class="note warn"><strong>ယုံကြည်မှု သတိထားပါ:</strong> Galaxy က လူတိုင်း တင်နိုင်တဲ့နေရာမို့ collection/role တစ်ခုကို မသုံးခင် — ဘယ်သူ ထိန်းလဲ၊ download ဘယ်လောက်ရှိလဲ၊ နောက်ဆုံး update ဘယ်တုန်းကလဲ၊ README မှာ ဘာရေးထားလဲ စစ်ပါ။ သူများ code ကို ကိုယ့် server တွေမှာ root နဲ့ run မှာမို့ မစစ်ဘဲ မသုံးပါနဲ့။ <code>ansible.*</code> နဲ့ <code>community.*</code> namespace တွေက Ansible team/community က ထိန်းတာမို့ ယုံကြည်ရဆုံး အဆင့်ပါ။</div>
+  <p>Company တွေက ကိုယ့်အတွင်းသုံး <strong>private Automation Hub</strong> လည်း ဆောက်ထားတတ်တယ် — အတွင်း collection တွေကို အပြင်မထွက်ဘဲ ဖြန့်ဖို့ပေါ့။ ဘယ် server က ယူမလဲဆိုတာ <code>ansible.cfg</code> ရဲ့ <code>[galaxy]</code> အပိုင်းမှာ သတ်မှတ်တယ်။ Lab နဲ့ exam အတွက်တော့ Galaxy concept ကို သိထားရင် လုံလောက်ပြီ၊ ပုံမှန် server က Galaxy ပဲ။</p>
+  <div class="note warn"><strong>ယုံကြည်မှု သတိထားပါ:</strong> Galaxy က လူတိုင်း တင်နိုင်တဲ့နေရာမို့ collection/role တစ်ခုကို မသုံးခင် စစ်ပါ — ဘယ်သူ ထိန်းလဲ၊ download ဘယ်လောက်ရှိလဲ၊ နောက်ဆုံး update ဘယ်တုန်းကလဲ၊ README မှာ ဘာရေးထားလဲ။ သူများ code ကို ကိုယ့် server တွေမှာ root နဲ့ run မှာမို့ မစစ်ဘဲ မသုံးနဲ့။ <code>ansible.*</code> နဲ့ <code>community.*</code> namespace တွေက Ansible team/community က ထိန်းတာမို့ ယုံကြည်ရဆုံး အဆင့်ပဲ။</div>
 
   <h2 id="pinning">Version pinning — ဘာကြောင့် ထိန်းရလဲ</h2>
-  <p>Collection ကို version မသတ်မှတ်ဘဲ တင်ရင် နောက်ဆုံးထွက် version ရမယ်။ ပြဿနာက — နောက်လ ပြန်တင်တဲ့အခါ version အသစ် ထွက်နေပြီး module option တွေ ပြောင်းသွားရင် playbook ပျက်နိုင်တယ်။ <strong>Pinning</strong> ဆိုတာ version ကို တိတိကျကျ (ဒါမှမဟုတ် အပိုင်းအခြားနဲ့) သတ်မှတ်ထားတာပါ။</p>
+  <p>Collection ကို version မသတ်မှတ်ဘဲ တင်ရင် နောက်ဆုံးထွက် version ရမယ်။ ပြဿနာက နောက်လ ပြန်တင်တဲ့အခါ version အသစ် ထွက်နေပြီး module option တွေ ပြောင်းသွားရင် playbook ပျက်နိုင်တာ။ <strong>Pinning</strong> ဆိုတာ version ကို တိတိကျကျ (ဒါမှမဟုတ် အပိုင်းအခြားနဲ့) သတ်မှတ်ထားတာပဲ။</p>
   <div class="codeblock"><div class="head"><span>terminal (master) — version သတ်မှတ် တင်နည်း</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># တိတိကျကျ version တစ်ခု (== သုံးတယ်)</span>
 ansible-galaxy collection install 'ansible.posix:==1.5.4'
 
 <span class="tok-c"># အပိုင်းအခြား — 1.5.0 နဲ့ အထက်၊ 3.0.0 အောက်</span>
 ansible-galaxy collection install 'ansible.posix:&gt;=1.5.0,&lt;3.0.0'</code></pre></div>
   <ul>
-    <li>Version ရေးပုံက <strong>semantic versioning</strong> ပါ — <code>major.minor.patch</code>။ Major ပြောင်းရင် (1.x → 2.x) အပြောင်းအလဲ ကြီးနိုင်တယ်၊ minor/patch က ပုံမှန်အားဖြင့် လုံခြုံတယ်။ ဒါကြောင့် <code>&gt;=1.5.0,&lt;3.0.0</code> လို အပိုင်းအခြား ပေးတာ အသုံးများတယ်။</li>
-    <li><code>requirements.yml</code> ထဲမှာ version ရေးထားရင် ဘယ်စက်မှာ တင်တင် အဲဒီအပိုင်းအခြားထဲက version ပဲ ရမယ် — "ငါ့စက်မှာ အလုပ်လုပ်ပြီး သူ့စက်မှာ မလုပ်ဘူး" ပြဿနာ လျော့သွားတယ်။</li>
-    <li>အတိအကျ တူစေချင်ရင် <code>ansible-galaxy collection list</code> နဲ့ ကိုယ့်စက်က version ကို ကြည့်ပြီး အဲဒီ version ကိုပဲ <code>requirements.yml</code> မှာ အတိအကျ ရေးပါ — စမ်းပြီးသား version ကို ထိန်းထားတဲ့ သဘောပါ။</li>
-    <li>Update လုပ်ချင်ရင် version အသစ်ကို စမ်းပြီးမှ <code>requirements.yml</code> ကို ပြင်ပြီး commit လုပ်ပါ — ဘယ်အချိန်မှာ ဘာပြောင်းလဲ Git history မှာ ကျန်တယ်။</li>
+    <li>Version ရေးပုံက <strong>semantic versioning</strong> — <code>major.minor.patch</code>။ Major ပြောင်းရင် (1.x → 2.x) အပြောင်းအလဲ ကြီးနိုင်တယ်၊ minor/patch က ပုံမှန်အားဖြင့် လုံခြုံတယ်။ ဒါကြောင့် <code>&gt;=1.5.0,&lt;3.0.0</code> လို အပိုင်းအခြား ပေးတာ အသုံးများတယ်။</li>
+    <li><code>requirements.yml</code> ထဲမှာ version ရေးထားရင် ဘယ်စက်မှာ တင်တင် အဲဒီအပိုင်းအခြားထဲက version ပဲ ရမယ်။ "ငါ့စက်မှာ အလုပ်လုပ်ပြီး သူ့စက်မှာ မလုပ်ဘူး" ပြဿနာ လျော့သွားတယ်။</li>
+    <li>အတိအကျ တူစေချင်ရင် <code>ansible-galaxy collection list</code> နဲ့ ကိုယ့်စက်က version ကို ကြည့်ပြီး အဲဒီ version ကိုပဲ <code>requirements.yml</code> မှာ အတိအကျ ရေးပါ။ စမ်းပြီးသား version ကို ထိန်းထားတဲ့ သဘောပေါ့။</li>
+    <li>Update လုပ်ချင်ရင် version အသစ်ကို စမ်းပြီးမှ <code>requirements.yml</code> ကို ပြင်ပြီး commit လုပ်ပါ။ ဘယ်အချိန်မှာ ဘာပြောင်းလဲ Git history မှာ ကျန်တယ်။</li>
   </ul>
-  <div class="note"><strong>RHCE exam tip:</strong> Exam က offline ပါ — Galaxy ကနေ တင်လို့ မရဘူး၊ တင်ဖို့လည်း မလိုဘူး။ Collection တွေကို exam environment မှာ ကြိုတင်ပေးထားတတ်တယ်။ Exam စတာနဲ့ ပထမဆုံး လုပ်သင့်တာက <code>ansible-galaxy collection list</code> နဲ့ ဘာတွေ ရှိလဲ စစ်တာပါ။ Module option မမှတ်မိရင် <code>ansible-doc ansible.posix.firewalld</code> လို FQCN နဲ့ ဖတ်ပါ — နာမည်တိုနဲ့ <code>ansible-doc firewalld</code> လို့ ရှာရင် မတွေ့တာမျိုး ဖြစ်နိုင်တယ်။ Task မှာ "collection ကို requirements.yml နဲ့ တင်ပါ" လို့ ပါလာရင်လည်း ဒီအခန်းက ပုံစံအတိုင်း ရေးရုံပါပဲ။</div>
+  <div class="note"><strong>RHCE exam tip:</strong> Exam က offline ပဲ — Galaxy ကနေ တင်လို့ မရဘူး၊ တင်ဖို့လည်း မလိုဘူး။ Collection တွေကို exam ပတ်ဝန်းကျင်မှာ ကြိုတင်ပေးထားတတ်တယ်။ Exam စတာနဲ့ ပထမဆုံး လုပ်သင့်တာက <code>ansible-galaxy collection list</code> နဲ့ ဘာတွေ ရှိလဲ စစ်တာပဲ။ Module option မမှတ်မိရင် <code>ansible-doc ansible.posix.firewalld</code> လို FQCN နဲ့ ဖတ်ပါ။ နာမည်တိုနဲ့ <code>ansible-doc firewalld</code> လို့ ရှာရင် မတွေ့တာမျိုး ဖြစ်နိုင်တယ်။ Task မှာ "collection ကို requirements.yml နဲ့ တင်ပါ" လို့ ပါလာရင်လည်း ဒီအခန်းက ပုံစံအတိုင်း ရေးရုံပဲ။</div>
 
   <h2 id="lab">Lab — လက်တွေ့</h2>
   <p>Lab topology: master Ubuntu 192.168.56.10 (control node)၊ worker1 Rocky 192.168.56.11၊ worker2 RHEL 192.168.56.12။ Chapter 2 inventory (<code>workers</code> group) နဲ့ Chapter 7 က <code>webserver</code> role ကို ဆက်သုံးမယ်။ Chapter 7 lab မှာ firewall ကို လက်နဲ့ ဖွင့်ခဲ့ရတာ မှတ်မိမှာပါ — ဒီ lab မှာ အဲဒါကို <code>ansible.posix.firewalld</code> module နဲ့ အစားထိုးမယ်။ ပြီးရင် SELinux state ကို စစ်မယ်၊ နောက်ဆုံး <code>requirements.yml</code> ရေးပြီး collection ကို အဲဒီကနေ ပြန်တင်ကြည့်မယ်။</p>
@@ -345,28 +345,28 @@ ansible-doc ansible.posix.firewalld
 
 <span class="tok-c"># selinux module ရဲ့ option တွေ</span>
 ansible-doc ansible.posix.selinux</code></pre></div>
-  <p>ဒါက exam အကျင့်ပါ — internet မရှိဘဲ module option တွေကို ကိုယ့်စက်ထဲမှာပဲ ဖတ်နိုင်တယ်။ <code>q</code> နှိပ်ပြီး ထွက်ပါ။</p>
+  <p>ဒါ exam အကျင့်ပဲ — internet မရှိဘဲ module option တွေကို ကိုယ့်စက်ထဲမှာပဲ ဖတ်လို့ရတယ်။ <code>q</code> နှိပ်ပြီး ထွက်ပါ။</p>
 
   <h3>အဆင့် ၃ — Firewall playbook ရေးမယ်</h3>
-  <p>Rocky/RHEL နှစ်လုံးလုံးမှာ firewalld service run နေဖို့ အရင် သေချာစေပြီး http ကို ဖွင့်မယ်၊ ပြီးရင် SELinux state ကို စစ်ပြီး ပြမယ် (မပြောင်းသေးဘူး — အရင် ကြည့်တဲ့ အကျင့်)။</p>
+  <p>Rocky/RHEL နှစ်လုံးလုံးမှာ firewalld service run နေဖို့ အရင် သေချာစေပြီး http ကို ဖွင့်မယ်။ ပြီးရင် SELinux state ကို စစ်ပြီး ပြမယ် (မပြောင်းသေးဘူး — အရင် ကြည့်တဲ့ အကျင့်)။</p>
   <div class="codeblock"><div class="head"><span>firewall.yml</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">---</span>
-<span class="tok-k">- name</span>: Firewall နဲ့ SELinux ပြင်ဆင်ရန်
+<span class="tok-k">- name</span>: Configure firewall and SELinux
   <span class="tok-k">hosts</span>: workers
   <span class="tok-k">become</span>: <span class="tok-s">true</span>
   <span class="tok-k">tasks</span>:
-    <span class="tok-k">- name</span>: firewalld package ရှိရန်
+    <span class="tok-k">- name</span>: Ensure firewalld package is installed
       <span class="tok-k">ansible.builtin.dnf</span>:
         <span class="tok-v">name</span>: firewalld
         <span class="tok-v">state</span>: present
 
-    <span class="tok-k">- name</span>: firewalld service run နေရန်
+    <span class="tok-k">- name</span>: Ensure firewalld service is running
       <span class="tok-k">ansible.builtin.service</span>:
         <span class="tok-v">name</span>: firewalld
         <span class="tok-v">state</span>: started
         <span class="tok-v">enabled</span>: <span class="tok-s">true</span>
 
     <span class="tok-c"># ဒီ task က ansible.posix collection က module ကို FQCN နဲ့ ခေါ်တာ</span>
-    <span class="tok-k">- name</span>: http service ကို firewall မှာ ခွင့်ပြုရန်
+    <span class="tok-k">- name</span>: Allow http service in firewall
       <span class="tok-k">ansible.posix.firewalld</span>:
         <span class="tok-v">service</span>: http
         <span class="tok-v">state</span>: enabled
@@ -374,12 +374,12 @@ ansible-doc ansible.posix.selinux</code></pre></div>
         <span class="tok-v">immediate</span>: <span class="tok-s">true</span>
 
     <span class="tok-c"># SELinux state ကို စစ်မယ် — ပြောင်းတာ မဟုတ်ဘူး၊ ကြည့်တာပဲ</span>
-    <span class="tok-k">- name</span>: SELinux state စစ်ရန်
+    <span class="tok-k">- name</span>: Check SELinux state
       <span class="tok-k">ansible.builtin.command</span>: getenforce
       <span class="tok-k">register</span>: selinux_state
       <span class="tok-k">changed_when</span>: <span class="tok-s">false</span>
 
-    <span class="tok-k">- name</span>: SELinux state ပြရန်
+    <span class="tok-k">- name</span>: Show SELinux state
       <span class="tok-k">ansible.builtin.debug</span>:
         <span class="tok-v">msg</span>: <span class="tok-s">"{{ inventory_hostname }} SELinux: {{ selinux_state.stdout }}"</span></code></pre></div>
   <p>Task တွေကို သတိထားကြည့်ပါ — <code>ansible.builtin.dnf</code> နဲ့ <code>ansible.builtin.service</code> က builtin collection က၊ <code>ansible.posix.firewalld</code> က အခုမှ တင်လိုက်တဲ့ collection က။ FQCN ကြောင့် ဘယ် module က ဘယ်ကလာမှန်း တစ်ချက်ကြည့်ရုံနဲ့ သိတယ်။</p>
@@ -393,7 +393,7 @@ ansible-playbook -i inventory.ini firewall.yml --check
 
 <span class="tok-c"># တကယ် run မယ်</span>
 ansible-playbook -i inventory.ini firewall.yml</code></pre></div>
-  <p>Chapter 7 မှာ လက်နဲ့ http ဖွင့်ထားပြီးသားဆိုရင် firewall task က <code>ok</code> (changed မဟုတ်) ပြမယ် — module က လက်ရှိအခြေအနေကို စစ်ပြီး လိုမှ ပြောင်းတာမို့ idempotent ဖြစ်တယ်။ SELinux state က <code>Enforcing</code> လို့ ထွက်လာရမယ် (Rocky/RHEL default)။</p>
+  <p>Chapter 7 မှာ လက်နဲ့ http ဖွင့်ထားပြီးသားဆိုရင် firewall task က <code>ok</code> (changed မဟုတ်) ပြမယ်။ Module က လက်ရှိအခြေအနေကို စစ်ပြီး လိုမှ ပြောင်းတာမို့ idempotent ဖြစ်တယ်။ SELinux state က <code>Enforcing</code> လို့ ထွက်လာရမယ် (Rocky/RHEL default)။</p>
 
   <h3>အဆင့် ၅ — ရလဒ် စစ်မယ်</h3>
   <div class="codeblock"><div class="head"><span>terminal (master)</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># worker တွေမှာ firewall service စာရင်း စစ်မယ် (ad-hoc command)</span>
@@ -408,7 +408,7 @@ ansible-playbook -i inventory.ini firewall.yml</code></pre></div>
   <p><code>--list-services</code> output မှာ <code>http</code> ပါရမယ်။ ဒုတိယအကြိမ် run မှာ <code>changed=0</code> ဖြစ်ရင် firewall အခြေအနေက ကြေညာထားတဲ့အတိုင်း တည်ငြိမ်နေပြီလို့ ဆိုလိုတယ်။</p>
 
   <h3>အဆင့် ၆ — requirements.yml ရေးပြီး ပြန်တင်ကြည့်မယ်</h3>
-  <p>အခု project ရဲ့ မှီခိုမှုကို စာရင်းရေးမယ်။ Version နေရာမှာ အဆင့် ၁ မှာ မြင်ခဲ့တဲ့ version ကို အခြေခံပြီး အပိုင်းအခြား ရေးပါ (အောက်က ဥပမာအတိုင်း ရေးလည်းရတယ်)။</p>
+  <p>အခု project ရဲ့ မှီခိုမှုကို စာရင်းရေးမယ်။ Version နေရာမှာ အဆင့် ၁ မှာ မြင်ခဲ့တဲ့ version ကို အခြေခံပြီး အပိုင်းအခြား ရေးပါ (အောက်က ဥပမာအတိုင်း ရေးလည်း ရတယ်)။</p>
   <div class="codeblock"><div class="head"><span>requirements.yml</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">---</span>
 <span class="tok-k">collections</span>:
   <span class="tok-k">- name</span>: ansible.posix
@@ -427,16 +427,16 @@ ansible-galaxy collection install -r requirements.yml --force
 
 <span class="tok-c"># နောက်ဆုံး စာရင်း ပြန်စစ်မယ်</span>
 ansible-galaxy collection list</code></pre></div>
-  <p><code>community.general</code> ပါ အသစ် တင်သွားတာ မြင်ရမယ်။ အခု ဒီ project ကို စက်အသစ်တစ်လုံးမှာ clone လုပ်ရင် <code>ansible-galaxy install -r requirements.yml</code> တစ်ချက်နဲ့ လိုတဲ့ အထုပ်တွေ အကုန် ရပြီ။ <code>requirements.yml</code> ကို Git ထဲ commit လုပ်ထားဖို့ မမေ့ပါနဲ့။</p>
+  <p><code>community.general</code> ပါ အသစ် တင်သွားတာ မြင်ရမယ်။ အခု ဒီ project ကို စက်အသစ်တစ်လုံးမှာ clone လုပ်ရင် <code>ansible-galaxy install -r requirements.yml</code> တစ်ချက်နဲ့ လိုတဲ့ အထုပ်တွေ အကုန် ရပြီ။ <code>requirements.yml</code> ကို Git ထဲ commit လုပ်ထားဖို့ မမေ့နဲ့။</p>
 
   <h3>ထပ်လေ့ကျင့်ရန်</h3>
   <ol>
-    <li>Playbook ထဲက <code>ansible.posix.firewalld</code> ကို နာမည်တို <code>firewalld</code> လို့ ပြောင်းပြီး run ကြည့်ပါ — အလုပ်လုပ်လား၊ warning ထွက်လား သတိထားပါ။ ပြီးရင် FQCN ပြန်ထားပါ။</li>
+    <li>Playbook ထဲက <code>ansible.posix.firewalld</code> ကို နာမည်တို <code>firewalld</code> လို့ ပြောင်းပြီး run ကြည့်ပါ။ အလုပ်လုပ်လား၊ warning ထွက်လား သတိထားပါ။ ပြီးရင် FQCN ပြန်ထားပါ။</li>
     <li>မရှိတဲ့ collection က module ကို တမင် ခေါ်ကြည့်ပါ — ဥပမာ <code>community.docker.docker_container</code>။ Error message ကို ဖတ်ပြီး "module not found" က ဘာကို ဆိုလိုမှန်း ကိုယ့်စကားနဲ့ ရှင်းကြည့်ပါ။</li>
     <li><code>ansible-doc -l community.general | grep -i selinux</code> နဲ့ SELinux ဆိုင်ရာ module တွေ ရှာပါ — <code>sefcontext</code> နဲ့ <code>seport</code> တွေ့ရမယ်။ တစ်ခုကို <code>ansible-doc</code> နဲ့ အသေးစိတ် ဖတ်ပါ။</li>
-    <li><code>requirements.yml</code> ထဲက <code>ansible.posix</code> version ကို ကိုယ့်စက်မှာ တင်ထားတဲ့ version အတိအကျ (<code>ansible-galaxy collection list</code> က နံပါတ်) နဲ့ အစားထိုးပြီး <code>--force</code> နဲ့ ပြန်တင်ကြည့်ပါ — pinning အလုပ်လုပ်တာ မြင်ရမယ်။</li>
-    <li>https ကိုပါ firewall မှာ ဖွင့်တဲ့ task ထပ်ထည့်ပါ (loop သုံးပြီး http/https နှစ်ခု)။ ပြီးရင် <code>firewall-cmd --list-services</code> နဲ့ စစ်ပါ။</li>
-    <li><code>ansible.posix.authorized_key</code> နဲ့ worker တွေရဲ့ <code>ansible</code> user ကို ကိုယ့် public key ထပ်ထည့်တဲ့ task ရေးပါ — Chapter 1 က လက်နဲ့ လုပ်ခဲ့တာကို automate လုပ်တာ ဖြစ်တယ်။</li>
+    <li><code>requirements.yml</code> ထဲက <code>ansible.posix</code> version ကို ကိုယ့်စက်မှာ တင်ထားတဲ့ version အတိအကျ (<code>ansible-galaxy collection list</code> က နံပါတ်) နဲ့ အစားထိုးပြီး <code>--force</code> နဲ့ ပြန်တင်ကြည့်ပါ။ Pinning အလုပ်လုပ်တာ မြင်ရမယ်။</li>
+    <li><code>https</code> ကိုပါ firewall မှာ ဖွင့်တဲ့ task ထပ်ထည့်ပါ (loop သုံးပြီး http/https နှစ်ခု)။ ပြီးရင် <code>firewall-cmd --list-services</code> နဲ့ စစ်ပါ။</li>
+    <li><code>ansible.posix.authorized_key</code> နဲ့ worker တွေရဲ့ <code>ansible</code> user ကို ကိုယ့် public key ထပ်ထည့်တဲ့ task ရေးပါ။ Chapter 1 က လက်နဲ့ လုပ်ခဲ့တာကို automate လုပ်တာ ဖြစ်တယ်။</li>
   </ol>
 
   <h2 id="errors">အမှားများ ဖြေရှင်းနည်း</h2>
@@ -453,11 +453,11 @@ ansible-galaxy collection list</code></pre></div>
   </table>
 
   <h2 id="quiz">Check Questions</h2>
-  <details><summary>၁။ Collection ဆိုတာဘာလဲ? <code>ansible.posix</code> ဆိုတဲ့ နာမည်မှာ အပိုင်းနှစ်ခုက ဘာကို ဆိုလိုလဲ?</summary><p>Collection က module၊ role၊ plugin၊ playbook တွေကို အစုံလိုက် ထုပ်ပိုးပြီး ဖြန့်ဝေတဲ့ ပုံစံပါ။ နာမည်က <code>namespace.collection</code> ပုံစံဖြစ်ပြီး <code>ansible.posix</code> မှာ <code>ansible</code> က namespace (ထုပ်ပိုးသူ — Ansible team)၊ <code>posix</code> က collection နာမည် (Linux/POSIX စနစ်တွေအတွက်) ပါ။ Namespace ကြောင့် နာမည်တူ content တွေ မတိုက်ဘူး။</p></details>
-  <details><summary>၂။ Playbook run တိုင်း <code>couldn't resolve module/action 'ansible.posix.firewalld'</code> error တက်တယ်။ အကြောင်းရင်းနဲ့ ဖြေရှင်းနည်းက ဘာလဲ?</summary><p>အများဆုံး အကြောင်းရင်းက <code>ansible.posix</code> collection ကို control node (master) မှာ မတင်ရသေးတာပါ — <code>ansible-core</code> ထဲမှာ <code>ansible.builtin</code> ပဲ ပါပြီး firewalld module က သပ်သပ် collection ထဲမှာ ရှိတယ်။ <code>ansible-galaxy collection list</code> နဲ့ စစ်ပြီး မရှိရင် <code>ansible-galaxy collection install ansible.posix</code> တင်ရပါမယ်။ တင်ပြီးသားဆိုရင် FQCN စာလုံးပေါင်းနဲ့ <code>collections_path</code> ကို စစ်ရပါမယ်။ Managed node တွေမှာ တင်စရာ မလိုဘူး — collection က control node မှာပဲ ရှိရမှာပါ။</p></details>
-  <details><summary>၃။ <code>requirements.yml</code> က ဘာအတွက် လိုတာလဲ? Roles ရော collections ရော ဘယ်လို တင်မလဲ?</summary><p>Project က မှီခိုတဲ့ collection/role စာရင်းကို code နဲ့အတူ မှတ်ထားဖို့ပါ — စက်အသစ်မှာ clone လုပ်ရင် ဘာတွေ တင်ရမလဲ သိရပြီး "ငါ့စက်မှာ အလုပ်လုပ်တယ်" ပြဿနာ မတက်ဘူး။ ဖိုင်ထဲမှာ <code>collections:</code> နဲ့ <code>roles:</code> ဆိုပြီး နှစ်ပိုင်း ရေးနိုင်ပြီး <code>ansible-galaxy install -r requirements.yml</code> တစ်ချက်နဲ့ နှစ်မျိုးလုံး တင်ပေးတယ်။ Collections ပဲ ဆိုရင် <code>ansible-galaxy collection install -r</code>၊ roles ပဲ ဆိုရင် <code>ansible-galaxy role install -r</code> သုံးရပါမယ်။</p></details>
-  <details><summary>၄။ FQCN ဆိုတာဘာလဲ? နာမည်တိုအစား FQCN နဲ့ ရေးသင့်တဲ့ အကြောင်းရင်းတွေ ဘာလဲ? <code>collections:</code> keyword က ဘာလုပ်ပေးလဲ?</summary><p>FQCN (Fully Qualified Collection Name) က <code>namespace.collection.module</code> ပုံစံ အမည်အပြည့်အစုံပါ — ဥပမာ <code>ansible.posix.firewalld</code>။ FQCN နဲ့ ရေးရင် ဘယ် collection က module မှန်း ရှင်းတယ်၊ နာမည်တူ module တွေနဲ့ မတိုက်ဘူး၊ Ansible က လိုက်ရှာစရာ မလိုလို့ မြန်တယ်၊ exam/professional စံနှုန်းလည်း ဖြစ်တယ်။ <code>collections:</code> keyword က play တစ်ခုမှာ နာမည်တိုတွေကို ဘယ် collection တွေထဲ ရှာရမလဲ ပြောပေးတာပဲ — collection ကို တင်ပေးတာ မဟုတ်ဘူး၊ အရင် <code>ansible-galaxy</code> နဲ့ တင်ထားမှ ရပါမယ်။</p></details>
-  <details><summary>၅။ Version pinning က ဘာကြောင့် အရေးကြီးလဲ? RHCE exam မှာ collection နဲ့ ပတ်သက်ပြီး ဘာလုပ်ရမလဲ?</summary><p>Version မထိန်းထားရင် နောက်တစ်ခါ တင်တဲ့အခါ version အသစ် ရပြီး module option ပြောင်းသွားလို့ playbook ပျက်နိုင်တယ်၊ စက်တစ်ခုနဲ့တစ်ခု version မတူဘဲ ရလဒ် ကွဲနိုင်တယ်။ <code>requirements.yml</code> မှာ version အပိုင်းအခြား (ဥပမာ <code>&gt;=1.5.0,&lt;3.0.0</code>) ဒါမှမဟုတ် အတိအကျ version ရေးထားရင် ဘယ်စက်မှာမဆို စမ်းပြီးသား အထုပ်ကို ပြန်ရတယ်။ Exam က offline မို့ Galaxy က တင်လို့ မရဘူး — ကြိုတင်ပေးထားတဲ့ collection တွေကို <code>ansible-galaxy collection list</code> နဲ့ စစ်ပြီး module option တွေကို <code>ansible-doc ansible.posix.firewalld</code> လို FQCN နဲ့ ဖတ်ရပါမယ်။</p></details>
+  <details><summary>၁။ Collection ဆိုတာဘာလဲ? <code>ansible.posix</code> ဆိုတဲ့ နာမည်မှာ အပိုင်းနှစ်ခုက ဘာကို ဆိုလိုလဲ?</summary><p>Collection က module၊ role၊ plugin၊ playbook တွေကို အစုံလိုက် ထုပ်ပြီး ဖြန့်တဲ့ ပုံစံပဲ။ နာမည်က <code>namespace.collection</code> ပုံစံဖြစ်ပြီး <code>ansible.posix</code> မှာ <code>ansible</code> က namespace (ထုပ်ပိုးသူ — Ansible team)၊ <code>posix</code> က collection နာမည် (Linux/POSIX စနစ်တွေအတွက်)။ Namespace ကြောင့် နာမည်တူ content တွေ မတိုက်ဘူး။</p></details>
+  <details><summary>၂။ Playbook run တိုင်း <code>couldn't resolve module/action 'ansible.posix.firewalld'</code> error တက်တယ်။ အကြောင်းရင်းနဲ့ ဖြေရှင်းနည်းက ဘာလဲ?</summary><p>အများဆုံး အကြောင်းရင်းက <code>ansible.posix</code> collection ကို control node (master) မှာ မတင်ရသေးတာပဲ။ <code>ansible-core</code> ထဲမှာ <code>ansible.builtin</code> ပဲ ပါပြီး <code>firewalld</code> module က သပ်သပ် collection ထဲမှာ ရှိတယ်။ <code>ansible-galaxy collection list</code> နဲ့ စစ်ပြီး မရှိရင် <code>ansible-galaxy collection install ansible.posix</code> တင်ရမယ်။ တင်ပြီးသားဆိုရင် FQCN စာလုံးပေါင်းနဲ့ <code>collections_path</code> ကို စစ်ပါ။ Managed node တွေမှာ တင်စရာ မလိုဘူး — collection က control node မှာပဲ ရှိရမှာ။</p></details>
+  <details><summary>၃။ <code>requirements.yml</code> က ဘာအတွက် လိုတာလဲ? Roles ရော collections ရော ဘယ်လို တင်မလဲ?</summary><p>Project က မှီခိုတဲ့ collection/role စာရင်းကို code နဲ့အတူ မှတ်ထားဖို့ပဲ။ စက်အသစ်မှာ clone လုပ်ရင် ဘာတွေ တင်ရမလဲ သိရပြီး "ငါ့စက်မှာ အလုပ်လုပ်တယ်" ပြဿနာ မတက်ဘူး။ ဖိုင်ထဲမှာ <code>collections:</code> နဲ့ <code>roles:</code> ဆိုပြီး နှစ်ပိုင်း ရေးလို့ရပြီး <code>ansible-galaxy install -r requirements.yml</code> တစ်ချက်နဲ့ နှစ်မျိုးလုံး တင်ပေးတယ်။ Collections ပဲ ဆိုရင် <code>ansible-galaxy collection install -r</code>၊ roles ပဲ ဆိုရင် <code>ansible-galaxy role install -r</code> သုံးရမယ်။</p></details>
+  <details><summary>၄။ FQCN ဆိုတာဘာလဲ? နာမည်တိုအစား FQCN နဲ့ ရေးသင့်တဲ့ အကြောင်းရင်းတွေ ဘာလဲ? <code>collections:</code> keyword က ဘာလုပ်ပေးလဲ?</summary><p>FQCN (Fully Qualified Collection Name) က <code>namespace.collection.module</code> ပုံစံ အမည်အပြည့်အစုံပဲ — ဥပမာ <code>ansible.posix.firewalld</code>။ FQCN နဲ့ ရေးရင် ဘယ် collection က module မှန်း ရှင်းတယ်၊ နာမည်တူ module တွေနဲ့ မတိုက်ဘူး၊ Ansible က လိုက်ရှာစရာ မလိုလို့ မြန်တယ်၊ exam/professional စံနှုန်းလည်း ဖြစ်တယ်။ <code>collections:</code> keyword က play တစ်ခုမှာ နာမည်တိုတွေကို ဘယ် collection တွေထဲ ရှာရမလဲ ပြောပေးတာပဲ — collection ကို တင်ပေးတာ မဟုတ်ဘူး၊ အရင် <code>ansible-galaxy</code> နဲ့ တင်ထားမှ ရမယ်။</p></details>
+  <details><summary>၅။ Version pinning က ဘာကြောင့် အရေးကြီးလဲ? RHCE exam မှာ collection နဲ့ ပတ်သက်ပြီး ဘာလုပ်ရမလဲ?</summary><p>Version မထိန်းထားရင် နောက်တစ်ခါ တင်တဲ့အခါ version အသစ် ရပြီး module option ပြောင်းသွားလို့ playbook ပျက်နိုင်တယ်၊ စက်တစ်ခုနဲ့တစ်ခု version မတူဘဲ ရလဒ် ကွဲနိုင်တယ်။ <code>requirements.yml</code> မှာ version အပိုင်းအခြား (ဥပမာ <code>&gt;=1.5.0,&lt;3.0.0</code>) ဒါမှမဟုတ် အတိအကျ version ရေးထားရင် ဘယ်စက်မှာမဆို စမ်းပြီးသား အထုပ်ကို ပြန်ရတယ်။ Exam က offline မို့ Galaxy က တင်လို့ မရဘူး — ကြိုတင်ပေးထားတဲ့ collection တွေကို <code>ansible-galaxy collection list</code> နဲ့ စစ်ပြီး module option တွေကို <code>ansible-doc ansible.posix.firewalld</code> လို FQCN နဲ့ ဖတ်ရမယ်။</p></details>
 
   <div class="card">
     <h3>နောက်အခန်း</h3>
@@ -466,10 +466,10 @@ ansible-galaxy collection list</code></pre></div>
     <a class="btn" href="chapter-9.html">Chapter 9 — Vault &amp; Security →</a>
     <a class="btn ghost" href="./">Roadmap ပြန်ကြည့်မယ်</a>
   </div>
-  <p style="color:var(--muted);font-size:14px">မူရင်း: <a href="https://docs.ansible.com/ansible/latest/collections_guide/collections_using.html" target="_blank" rel="noopener">Using collections</a> · <a href="https://docs.ansible.com/ansible/latest/collections/ansible/posix/index.html" target="_blank" rel="noopener">ansible.posix collection</a> · <a href="https://docs.ansible.com/ansible/latest/collections/community/general/index.html" target="_blank" rel="noopener">community.general collection</a> · <a href="https://docs.ansible.com/ansible/latest/galaxy/user_guide.html" target="_blank" rel="noopener">Galaxy user guide</a> (CC BY-SA 4.0)</p>
+  <p style="color:var(--muted);font-size:14px">မူရင်း: <a href="https://docs.ansible.com/ansible/latest/collections_guide/collections_using.html" target="_blank" rel="noopener">Using collections</a> · <a href="https://docs.ansible.com/ansible/latest/collections/ansible/posix/index.html" target="_blank" rel="noopener">ansible.posix collection</a> · <a href="https://docs.ansible.com/ansible/latest/collections/community/general/index.html" target="_blank" rel="noopener">community.general collection</a> · <a href="https://docs.ansible.com/ansible/latest/galaxy/user_guide.html" target="_blank" rel="noopener">Galaxy user guide</a></p>
 </main>
 </div>
-<footer>Ansible မြန်မာ Docs — by <a href="../">Win Paing Soe</a> · Based on Ansible official documentation (CC BY-SA 4.0) · Ansible is a trademark of Red Hat, Inc. Unofficial study notes.</footer>
+<footer>Ansible မြန်မာ Docs — by <a href="../">Win Paing Soe</a></footer>
 <script src="app.js"></script>
 </body>
 </html>

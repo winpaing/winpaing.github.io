@@ -49,11 +49,11 @@
 <main>
   <div class="eyebrow">Chapter 10 · RHCSA Tasks Automation · RHCE EX294</div>
   <h1>RHCSA Tasks Automation</h1>
-  <p class="lead">RHCSA မှာ သင်ခဲ့တာတွေကို ပြန်စဉ်းစားကြည့်ပါ — <code>useradd</code> နဲ့ user ဆောက်တယ်၊ <code>dnf install</code> နဲ့ package တင်တယ်၊ <code>systemctl enable --now</code> နဲ့ service စတယ်၊ <code>firewall-cmd --permanent</code> နဲ့ port ဖွင့်တယ်၊ <code>setsebool -P</code> နဲ့ SELinux boolean ပြောင်းတယ်၊ LVM ဆောက်ပြီး mount လုပ်တယ်။ အဲဒါတွေက စက်တစ်လုံးအတွက်တော့ အဆင်ပြေတယ်။ ဒါပေမယ့် စက် ၅၀ လုံးဆိုရင်? လက်နဲ့ တစ်လုံးချင်း လိုက်လုပ်ရင် အချိန်ကုန်တယ်၊ တစ်လုံးနဲ့တစ်လုံး မတူဘဲ ကျန်ခဲ့မယ်။ <strong>RHCE ဆိုတာ အဲဒီ RHCSA အလုပ်တွေကို Ansible module တွေနဲ့ automate လုပ်တာပဲ</strong> — command ကို ကူးရေးတာ မဟုတ်ဘူး၊ <strong>နောက်ဆုံးဖြစ်ရမယ့် အခြေအနေ (desired state)</strong> ကို ကြေညာတာပါ။ ဒီအခန်းမှာ RHCSA task တစ်ခုချင်းစီကို ဘယ် module နဲ့ လုပ်ရလဲ၊ ဘယ်နေရာမှာ သတိထားရလဲ ဆိုတာ တစ်ခုချင်း ကြည့်မယ်။</p>
-  <div class="note"><strong>RHCE EX294:</strong> ဒီအခန်းက exam objectives ထဲက "Automate RHCSA tasks — packages, services, firewall, storage, users, cron, archive, security" ကို တိုက်ရိုက် cover လုပ်တယ်။ Exam task တွေက ဒီပုံစံမျိုး လာတတ်တယ် — "user တစ်ယောက် ဆောက်ပြီး group ထဲ ထည့်ပါ၊ package တင်ပါ၊ service ကို enable + start လုပ်ပါ၊ firewall မှာ http ဖွင့်ပါ၊ cron job ထည့်ပါ" စသည်ဖြင့်။ အဓိကက module နာမည်နဲ့ option တွေကို <code>ansible-doc</code> နဲ့ မြန်မြန် ရှာတတ်ဖို့နဲ့ <strong>idempotent</strong> (ထပ်ခါထပ်ခါ run လည်း changed မဖြစ်တော့တာ) ဖြစ်အောင် ရေးတတ်ဖို့ပါ။</div>
+  <p class="lead">RHCSA တုန်းက လုပ်ခဲ့တာတွေ မှတ်မိသေးလား။ <code>useradd</code> နဲ့ user ဆောက်၊ <code>dnf install</code> နဲ့ package တင်၊ <code>systemctl enable --now</code> နဲ့ service စခဲ့ကြတာ။ <code>firewall-cmd --permanent</code> နဲ့ port ဖွင့်တယ်၊ <code>setsebool -P</code> နဲ့ boolean ပြောင်းတယ်၊ LVM ဆောက်ပြီး mount လုပ်တယ်။ စက်တစ်လုံးဆိုရင်တော့ ဒီလိုလက်နဲ့လုပ်တာ အဆင်ပြေပါတယ်။ စက် ၅၀ လုံးဆိုရင်ရော? တစ်လုံးချင်း လိုက်ထိုင်လုပ်နေရင် အချိန်လည်းကုန်၊ တစ်လုံးနဲ့တစ်လုံး setting မတူဘဲ ကျန်ခဲ့တာလည်း ရှိမယ်။ <strong>RHCE က အဲဒီ RHCSA အလုပ်တွေကိုပဲ Ansible module တွေနဲ့ automate လုပ်တာ</strong>ပါ။ Command ကို playbook ထဲ ကူးရေးတာ မဟုတ်ဘူးနော် — <strong>နောက်ဆုံး ဖြစ်နေရမယ့် အခြေအနေ (desired state)</strong> ကို ပြောထားတာ။ ဒီအခန်းမှာ task တစ်ခုချင်းကို ဘယ် module သုံးရမလဲ၊ ဘယ်နေရာ ချော်တတ်လဲ ဆိုတာ လိုက်ကြည့်ကြမယ်။</p>
+  <div class="note"><strong>RHCE EX294:</strong> Exam objectives ထဲက "Automate RHCSA tasks — packages, services, firewall, storage, users, cron, archive, security" ဆိုတဲ့အပိုင်း တိုက်ရိုက်ပါ။ Task ပုံစံကလည်း ခန့်မှန်းလို့ရတယ် — user ဆောက်ပြီး group ထဲထည့်၊ package တင်၊ service enable + start လုပ်၊ firewall မှာ http ဖွင့်၊ cron job ထည့်၊ ဒီလိုမျိုးတွေ။ အဓိက ကျွမ်းရမှာက နှစ်ခုပဲ။ Module နာမည်နဲ့ option ကို <code>ansible-doc</code> နဲ့ မြန်မြန် ရှာတတ်ဖို့၊ ပြီးတော့ ထပ်ခါထပ်ခါ run လည်း <code>changed</code> ထပ်မထွက်တဲ့ <strong>idempotent</strong> ပုံစံ ရေးတတ်ဖို့။</div>
 
   <h2 id="map">RHCSA → Module မြေပုံ</h2>
-  <p>အရင်ဆုံး မြေပုံတစ်ခုလုံးကို ကြည့်ထားရအောင်။ Module အများစုက <code>ansible.builtin</code> (ansible-core ထဲ ပါပြီးသား) ဖြစ်ပြီး၊ တချို့က Chapter 8 မှာ သင်ခဲ့တဲ့ <code>ansible.posix</code> နဲ့ <code>community.general</code> collection တွေထဲမှာ ရှိတယ် —</p>
+  <p>အရင် မြေပုံတစ်ခုလုံး ကြည့်ထားရအောင်။ Module အများစုက <code>ansible.builtin</code> — ansible-core ထဲ ပါပြီးသား။ ကျန်တာတွေကတော့ Chapter 8 တုန်းက တင်ခဲ့တဲ့ <code>ansible.posix</code> နဲ့ <code>community.general</code> collection တွေထဲမှာ ရှိတယ်။</p>
   <table>
     <tr><th>RHCSA လက်လုပ်အလုပ်</th><th>Ansible module</th><th>Collection</th></tr>
     <tr><td><code>groupadd</code> / <code>useradd</code> / <code>usermod</code></td><td><code>group</code> / <code>user</code></td><td>ansible.builtin</td></tr>
@@ -74,19 +74,19 @@
     <tr><td><code>chmod/chown</code> / <code>setfacl</code></td><td><code>file</code> / <code>acl</code></td><td>ansible.builtin / ansible.posix</td></tr>
   </table>
   <img src="assets/rhcsa-diagram.svg" alt="RHCSA tasks automation diagram" style="width:100%;border-radius:14px;border:1px solid var(--line);margin:16px 0">
-  <p>အရေးကြီးတဲ့ အတွေးအခေါ် ပြောင်းလဲမှုက ဒီမှာပါ — လက်နဲ့လုပ်တုန်းက "command ကို run လိုက်" လို့ စဉ်းစားတယ်။ Ansible မှာတော့ "<strong>နောက်ဆုံး အခြေအနေက ဒီလိုဖြစ်ရမယ်</strong>" လို့ ကြေညာတယ်။ ဥပမာ <code>dnf install httpd</code> ဆိုတဲ့ command အစား <code>state: present</code> (httpd ရှိနေရမယ်) လို့ ရေးတယ်။ Module က လက်ရှိအခြေအနေကို စစ်ပြီး လိုမှ ပြင်တယ် — ရှိနေပြီးသားဆိုရင် ဘာမှ မလုပ်ဘဲ <code>ok</code> ပြတယ်။ ဒါက <strong>idempotency</strong> ပါ။ ဒါကြောင့် <code>command</code>/<code>shell</code> module နဲ့ <code>useradd</code>, <code>dnf install</code> စတာတွေကို တိုက်ရိုက် run တာက <strong>မှားတဲ့နည်း</strong> ဖြစ်တယ် — run တိုင်း <code>changed</code> ပြမယ်၊ user ရှိနေပြီးသားဆိုရင် error တောင် တက်မယ်။ Module ရှိရင် module ပဲ သုံးပါ။</p>
-  <div class="note warn"><strong>Collection လိုအပ်ချက်:</strong> <code>ansible.posix</code> နဲ့ <code>community.general</code> က ansible-core ထဲမှာ မပါဘူး။ Master မှာ <code>ansible-galaxy collection install ansible.posix community.general</code> နဲ့ တင်ထားရမယ် (Chapter 8)။ Module မတွေ့ဘူးဆိုတဲ့ error (<code>couldn't resolve module/action</code>) တက်ရင် အရင်ဆုံး collection တင်ထားလား စစ်ပါ။ Exam environment မှာတော့ လိုတဲ့ collection တွေ ကြိုတင်ပေးထားတတ်တယ် — <code>ansible-doc -l | grep firewalld</code> လိုမျိုးနဲ့ စစ်တတ်ဖို့ လိုတယ်။</div>
+  <p>ဒီနေရာမှာ အတွေးပြောင်းရမယ်။ လက်နဲ့လုပ်တုန်းကတော့ "ဒီ command ကို run လိုက်" လို့ စဉ်းစားခဲ့တာ။ Ansible မှာကျတော့ "<strong>နောက်ဆုံး အခြေအနေက ဒီလိုဖြစ်နေရမယ်</strong>" လို့ ပြောထားတာ။ <code>dnf install httpd</code> လို့ မရေးဘူး၊ <code>state: present</code> — httpd ရှိနေရမယ်လို့ ရေးတယ်။ Module က အရင် စစ်ကြည့်တယ်။ ရှိနေပြီးသားဆို ဘာမှ မလုပ်ဘဲ <code>ok</code> ပြတယ်၊ လိုမှပြင်တယ်။ အဲဒါ <strong>idempotency</strong> ပဲ။ ဒါကြောင့် <code>command</code>/<code>shell</code> နဲ့ <code>useradd</code> တွေ <code>dnf install</code> တွေ တိုက်ရိုက် run တာက <strong>နည်းလမ်းမှား</strong>တယ် — run တိုင်း <code>changed</code> ပြမယ်၊ user ရှိနေပြီးသားဆို error တောင် တက်နိုင်တယ်။ Module ရှိရင် module ပဲ သုံး။</p>
+  <div class="note warn"><strong>Collection လိုအပ်ချက်:</strong> <code>ansible.posix</code> နဲ့ <code>community.general</code> က ansible-core ထဲ မပါဘူး။ Master မှာ <code>ansible-galaxy collection install ansible.posix community.general</code> နဲ့ တင်ထားရမယ် (Chapter 8)။ <code>couldn't resolve module/action</code> ဆိုတဲ့ error တက်လာရင် တခြားဘာမှ မစစ်ခင် collection တင်ထားလားပဲ အရင်ကြည့်။ Exam စက်မှာတော့ လိုတာတွေ ကြိုတင်ပေးထားတတ်တယ် — <code>ansible-doc -l | grep firewalld</code> လိုမျိုးနဲ့ စစ်တတ်ဖို့တော့ လိုတယ်။</div>
 
   <h2 id="users">Users, Groups, SSH key, sudoers</h2>
   <h3>Group နဲ့ User</h3>
-  <p>Group ကို အရင် ဆောက်ရတယ် — user ကို group ထဲ ထည့်မယ်ဆိုရင် group က ရှိနေပြီးသား ဖြစ်ရမှာမို့ပါ။ Task အစီအစဉ်က အရေးကြီးတယ် —</p>
-  <div class="codeblock"><div class="head"><span>users.yml — group နဲ့ user ဆောက်နည်း</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">- name</span>: devops group ဆောက်ရန်
+  <p>အစီအစဉ် သတိထား — group အရင်ဆောက်ရတယ်။ User ကို group ထဲ ထည့်မယ်ဆိုရင် group က ရှိနေပြီးသား ဖြစ်နေရမှာကိုး။</p>
+  <div class="codeblock"><div class="head"><span>users.yml — group နဲ့ user ဆောက်နည်း</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">- name</span>: Create devops group
   <span class="tok-k">ansible.builtin.group</span>:
     <span class="tok-v">name</span>: devops
     <span class="tok-v">gid</span>: <span class="tok-s">3000</span>
     <span class="tok-v">state</span>: present
 
-<span class="tok-k">- name</span>: deploy user ဆောက်ရန်
+<span class="tok-k">- name</span>: Create deploy user
   <span class="tok-k">ansible.builtin.user</span>:
     <span class="tok-v">name</span>: deploy
     <span class="tok-v">uid</span>: <span class="tok-s">3001</span>
@@ -97,15 +97,15 @@
     <span class="tok-v">create_home</span>: <span class="tok-s">true</span>
     <span class="tok-v">state</span>: present</code></pre></div>
   <ul>
-    <li><code>group</code> က primary group တစ်ခုတည်းကို သတ်မှတ်တယ်၊ <code>groups</code> က supplementary group တွေ စာရင်းပါ။ <strong><code>append: true</code> က အရေးကြီးတယ်</strong> — မထည့်ရင် (default <code>false</code>) <code>groups</code> မှာ ရေးထားတဲ့ group တွေကလွဲပြီး ကျန်တဲ့ supplementary group အားလုံးကနေ user ကို ဖြုတ်ပစ်လိမ့်မယ်။ RHCSA မှာ <code>usermod -aG</code> ရဲ့ <code>-a</code> (append) ကို မေ့ရင် ဖြစ်တဲ့ ပြဿနာနဲ့ အတူတူပဲ — ဒီမှာလည်း <code>append</code> က အဲဒီ <code>-a</code> ပါ။</li>
-    <li>Password သတ်မှတ်ချင်ရင် Chapter 9 မှာ သင်ခဲ့တဲ့အတိုင်း <code>password: "{{ vault_user_password | password_hash('sha512') }}"</code> နဲ့ <code>update_password: on_create</code> တွဲသုံးပါ — plaintext မပေးရဘူး၊ <code>on_create</code> မပါရင် run တိုင်း changed ဖြစ်မယ်။</li>
-    <li>User ကို ဖျက်ချင်ရင် <code>state: absent</code> နဲ့ <code>remove: true</code> (home folder ပါ ဖျက်တာ) သုံးတယ်။ <code>remove</code> မပါရင် account ပဲ ပျောက်ပြီး home က ကျန်နေမယ်။</li>
-    <li>System user (service account) ဆိုရင် <code>system: true</code> နဲ့ <code>shell: /sbin/nologin</code> ထားတတ်တယ် — login ဝင်လို့မရတဲ့ account ပါ။</li>
-    <li>Exam မှာ user အများကြီးကို loop နဲ့ ဆောက်ခိုင်းတတ်တယ် — <code>loop:</code> နဲ့ list ပေးပြီး <code>name: "{{ item.name }}"</code> လို သုံးပါ (Chapter 5)။</li>
+    <li><code>group</code> က primary group တစ်ခု၊ <code>groups</code> ကတော့ supplementary group စာရင်း။ ဒီမှာ <strong><code>append: true</code> က အသက်</strong>ပဲ။ မထည့်ရင် default က <code>false</code> ဆိုတော့ <code>groups</code> မှာ ရေးထားတာကလွဲပြီး ကျန်တဲ့ supplementary group အားလုံးကနေ user ကို ဖြုတ်ပစ်လိမ့်မယ်။ RHCSA တုန်းက <code>usermod -aG</code> မှာ <code>-a</code> မေ့ရင် ဖြစ်တဲ့ ပြဿနာနဲ့ အတူတူပဲ — <code>append</code> ဆိုတာ အဲဒီ <code>-a</code> ပဲ။</li>
+    <li>Password ပေးချင်ရင် Chapter 9 ကလို <code>password: "{{ vault_user_password | password_hash('sha512') }}"</code> ရေး၊ <code>update_password: on_create</code> ပါ တွဲထည့်။ Plaintext လုံးဝ မပေးနဲ့။ <code>on_create</code> မပါရင်တော့ run တိုင်း changed ပြနေလိမ့်မယ်။</li>
+    <li>User ဖျက်ချင်ရင် <code>state: absent</code>။ Home folder ပါ ဖျက်ချင်ရင် <code>remove: true</code> ထည့် — မထည့်ရင် account ပဲ ပျောက်ပြီး home က ကျန်နေခဲ့မယ်။</li>
+    <li>Service account လို system user ဆိုရင်တော့ <code>system: true</code> နဲ့ <code>shell: /sbin/nologin</code> ထားတတ်တယ်။ Login ဝင်လို့ မရတဲ့ account ပေါ့။</li>
+    <li>Exam မှာ user အများကြီး ဆောက်ခိုင်းတာမျိုး လာတတ်တယ်။ အဲဒါဆို <code>loop:</code> နဲ့ list ပေးပြီး <code>name: "{{ item.name }}"</code> လို သုံးရုံပဲ (Chapter 5)။</li>
   </ul>
   <h3>SSH authorized_key</h3>
-  <p>Chapter 1 မှာ <code>ssh-copy-id</code> နဲ့ လက်နဲ့ ကူးခဲ့တဲ့ public key ကို <code>ansible.posix.authorized_key</code> နဲ့ automate လုပ်နိုင်တယ် —</p>
-  <div class="codeblock"><div class="head"><span>authorized_key — master ရဲ့ public key ကို deploy user ဆီ ထည့်နည်း</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">- name</span>: deploy user အတွက် SSH public key ထည့်ရန်
+  <p>Chapter 1 တုန်းက <code>ssh-copy-id</code> နဲ့ လက်နဲ့ ကူးခဲ့တဲ့ public key။ အဲဒါကို <code>ansible.posix.authorized_key</code> နဲ့ automate လုပ်လို့ရတယ်။</p>
+  <div class="codeblock"><div class="head"><span>authorized_key — master ရဲ့ public key ကို deploy user ဆီ ထည့်နည်း</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">- name</span>: Add SSH public key for deploy user
   <span class="tok-k">ansible.posix.authorized_key</span>:
     <span class="tok-v">user</span>: deploy
     <span class="tok-v">state</span>: present
@@ -113,13 +113,13 @@
     <span class="tok-v">key</span>: <span class="tok-s">"{{ lookup('ansible.builtin.file', '~/.ssh/id_ed25519.pub') }}"</span>
     <span class="tok-v">exclusive</span>: <span class="tok-s">false</span>   <span class="tok-c"># true ဆိုရင် ဒီ key ကလွဲပြီး ကျန်တာအကုန် ဖြုတ်ပစ်မယ်</span></code></pre></div>
   <ul>
-    <li>Module က <code>~/.ssh</code> folder (700) နဲ့ <code>authorized_keys</code> ဖိုင် (600) permission တွေကို မှန်အောင် ကိုယ်တိုင် စီမံပေးတယ် — လက်နဲ့လုပ်တုန်းက permission မှားလို့ SSH key အလုပ်မလုပ်တဲ့ ပြဿနာ ဒီမှာ မရှိဘူး။</li>
-    <li><code>exclusive: true</code> က သတိထားရတယ် — သတ်မှတ်ထားတဲ့ key တွေကလွဲပြီး ကျန်တဲ့ key အားလုံးကို ဖြုတ်ပစ်တယ်။ "ဒီ key တွေပဲ ရှိရမယ်" လို့ အတိအကျ ထိန်းချုပ်ချင်မှ သုံးပါ၊ မဟုတ်ရင် တခြားသူ့ရဲ့ key တွေ ပျောက်သွားပြီး login ဝင်မရတော့ဘဲ ဖြစ်နိုင်တယ်။</li>
-    <li>Public key ကို variable အနေနဲ့ ထားပြီး loop နဲ့ user အများကြီးဆီ ဖြန့်တာက ပုံမှန် pattern ပါ။ Private key ကိုတော့ ဘယ်တော့မှ မဖြန့်ရဘူး (Chapter 9)။</li>
+    <li>ကောင်းတာက permission ကို module ကိုယ်တိုင် မှန်အောင် လုပ်ပေးတယ် — <code>~/.ssh</code> က 700၊ <code>authorized_keys</code> က 600။ လက်နဲ့လုပ်တုန်းက permission မှားပြီး SSH key အလုပ်မလုပ်တဲ့ ဒုက္ခ ဒီမှာ မရှိတော့ဘူး။</li>
+    <li><code>exclusive: true</code> ကိုတော့ သတိထား။ သတ်မှတ်ထားတဲ့ key ကလွဲပြီး ကျန်တာ အကုန် ဖြုတ်ပစ်တာ။ "ဒီ key တွေပဲ ရှိရမယ်" လို့ အတိအကျ ထိန်းချင်မှ သုံး။ မဟုတ်ရင် တခြားသူရဲ့ key တွေ ပျောက်ပြီး login ဝင်မရတဲ့ အဖြစ်မျိုး ကြုံနိုင်တယ်။</li>
+    <li>ပုံမှန် pattern က public key ကို variable ထားပြီး loop နဲ့ user အများကြီးဆီ ဖြန့်တာ။ Private key ကိုတော့ ဘယ်တော့မှ မဖြန့်နဲ့ (Chapter 9)။</li>
   </ul>
   <h3>Sudoers — validate: visudo က မဖြစ်မနေ</h3>
-  <p>Group တစ်ခုကို sudo အခွင့်ပေးချင်ရင် <code>/etc/sudoers</code> ကို တိုက်ရိုက် မပြင်ဘဲ <code>/etc/sudoers.d/</code> အောက်မှာ ဖိုင်သပ်သပ် ထားတာ အကောင်းဆုံး အကျင့်ပါ။ အရေးအကြီးဆုံးက <strong><code>validate</code></strong> — ရေးမယ့် အကြောင်းအရာကို <code>visudo -cf</code> နဲ့ အရင် စစ်ပြီးမှ ချပေးတာ။ Syntax မှားတဲ့ sudoers ဖိုင်က sudo တစ်ခုလုံးကို ပျက်စီးစေနိုင်လို့ ဒီ validate က အသက်ကယ်တာပါ —</p>
-  <div class="codeblock"><div class="head"><span>sudoers — copy module + validate</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">- name</span>: devops group ကို sudo အခွင့်ပေးရန်
+  <p>Group တစ်ခုကို sudo ပေးချင်ရင် <code>/etc/sudoers</code> ကို တိုက်ရိုက် သွားမပြင်နဲ့။ <code>/etc/sudoers.d/</code> အောက်မှာ ဖိုင်သပ်သပ် ထားတာ အကောင်းဆုံးပဲ။ ပြီးတော့ အရေးအကြီးဆုံးက <strong><code>validate</code></strong> — ရေးမယ့် content ကို <code>visudo -cf</code> နဲ့ အရင်စစ်ပြီးမှ ချပေးတာ။ Sudoers syntax မှားသွားရင် sudo တစ်ခုလုံး ပျက်နိုင်တယ်၊ ဒီ validate က အသက်ကယ်တာပါ။</p>
+  <div class="codeblock"><div class="head"><span>sudoers — copy module + validate</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">- name</span>: Grant sudo to devops group
   <span class="tok-k">ansible.builtin.copy</span>:
     <span class="tok-v">dest</span>: /etc/sudoers.d/devops
     <span class="tok-v">content</span>: <span class="tok-s">"%devops ALL=(ALL) NOPASSWD: ALL\n"</span>
@@ -129,15 +129,15 @@
     <span class="tok-c"># %s က ယာယီဖိုင်လမ်းကြောင်း — visudo နဲ့ စစ်ပြီးမှ အမှန်တကယ် ချပေးတယ်</span>
     <span class="tok-v">validate</span>: <span class="tok-s">"/usr/sbin/visudo -cf %s"</span></code></pre></div>
   <ul>
-    <li><code>validate</code> က <code>copy</code>, <code>template</code>, <code>lineinfile</code> module တွေမှာ ပါတယ် (Chapter 6 မှာ template validate ကို မြင်ခဲ့တယ်)။ စစ်ဆေးမှု မအောင်ရင် task က fail ဖြစ်ပြီး မူရင်းဖိုင်ကို မထိဘူး — စက်ကို lock မကျအောင် ကာကွယ်ပေးတာ။</li>
-    <li><code>lineinfile</code> နဲ့ <code>/etc/sudoers</code> ထဲ စာကြောင်းတစ်ကြောင်း ထည့်တာလည်း ရတယ်၊ ဒါပေမယ့် <code>sudoers.d/</code> ဖိုင်သပ်သပ်က ပိုသန့်ရှင်းတယ် — ဖျက်ချင်ရင် ဖိုင်ဖျက်ရုံပဲ၊ တခြား setting တွေကို မထိဘူး။</li>
-    <li>Sudoers ဖိုင် mode က <code>0440</code> (root နဲ့ root group ပဲ ဖတ်နိုင်) ဖြစ်ရမယ် — permission ပွင့်နေရင် sudo က အဲဒီဖိုင်ကို လျစ်လျူရှုတတ်တယ်။</li>
+    <li><code>validate</code> က <code>copy</code>, <code>template</code>, <code>lineinfile</code> တွေမှာ ပါတယ် (Chapter 6 မှာ template validate မြင်ခဲ့ပြီးသား)။ စစ်လို့ မအောင်ရင် task ပဲ fail ဖြစ်တယ်၊ မူရင်းဖိုင်ကို မထိဘူး။ စက် lock ကျသွားမယ့် အဖြစ်ကနေ ကာပေးတာပေါ့။</li>
+    <li><code>lineinfile</code> နဲ့ <code>/etc/sudoers</code> ထဲ စာကြောင်းထည့်တာလည်း ရပါတယ်။ ဒါပေမယ့် <code>sudoers.d/</code> မှာ ဖိုင်သပ်သပ်က ပိုသန့်တယ် — ဖျက်ချင်ရင် ဖိုင်ဖျက်ရုံပဲ၊ တခြား setting ကို မထိဘူး။</li>
+    <li>Mode က <code>0440</code> ဖြစ်ရမယ် — root နဲ့ root group ပဲ ဖတ်နိုင်တာ။ Permission ပွင့်နေရင် sudo က အဲဒီဖိုင်ကို လျစ်လျူရှုပစ်တတ်တယ်။</li>
   </ul>
 
   <h2 id="packages">Packages &amp; Repositories</h2>
-  <p>Rocky/RHEL မှာ package စီမံတာက <code>ansible.builtin.dnf</code> module ပါ။ နာမည်က dnf ဖြစ်ပေမယ့် repo ဖိုင်တွေကိုတော့ <code>yum_repository</code> ဆိုတဲ့ module က စီမံတယ် — dnf က yum ရဲ့ <code>.repo</code> ဖိုင် format ကို ဆက်သုံးနေလို့ နာမည်က အဟောင်းအတိုင်း ကျန်နေတာပါ၊ အလုပ်လုပ်တာကတော့ dnf နဲ့ အတူတူပဲ —</p>
+  <p>Rocky/RHEL မှာ package က <code>ansible.builtin.dnf</code>။ Repo ဖိုင်ကျတော့ <code>yum_repository</code> ဆိုတဲ့ module က ကိုင်တယ်။ နာမည်က yum ဖြစ်နေတာ ရှုပ်စရာပေမယ့် အကြောင်းရှိတယ် — dnf က yum ရဲ့ <code>.repo</code> format ကို ဆက်သုံးနေလို့ နာမည်အဟောင်း ကျန်နေတာ။ အလုပ်လုပ်တာတော့ dnf နဲ့ အတူတူပဲ။</p>
   <div class="codeblock"><div class="head"><span>packages.yml — repo နဲ့ package</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># လိုရင် custom repo အရင် ထည့်မယ် — /etc/yum.repos.d/lab.repo ဖိုင် ဖြစ်လာမယ်</span>
-<span class="tok-k">- name</span>: Lab repository ထည့်ရန်
+<span class="tok-k">- name</span>: Add lab repository
   <span class="tok-k">ansible.builtin.yum_repository</span>:
     <span class="tok-v">name</span>: lab-repo
     <span class="tok-v">description</span>: <span class="tok-s">"Lab internal repository"</span>
@@ -147,7 +147,7 @@
     <span class="tok-v">gpgkey</span>: <span class="tok-s">"http://192.168.56.10/repo/RPM-GPG-KEY-lab"</span>
     <span class="tok-v">state</span>: present
 
-<span class="tok-k">- name</span>: Package တွေ တင်ရန်
+<span class="tok-k">- name</span>: Install packages
   <span class="tok-k">ansible.builtin.dnf</span>:
     <span class="tok-v">name</span>:
       - httpd
@@ -155,60 +155,60 @@
       - chrony
     <span class="tok-v">state</span>: present
 
-<span class="tok-k">- name</span>: Package group တင်ရန် (ဥပမာ)
+<span class="tok-k">- name</span>: Install package group (example)
   <span class="tok-k">ansible.builtin.dnf</span>:
     <span class="tok-v">name</span>: <span class="tok-s">"@Development Tools"</span>
     <span class="tok-v">state</span>: present
 
-<span class="tok-k">- name</span>: မလိုတဲ့ package ဖြုတ်ရန်
+<span class="tok-k">- name</span>: Remove unneeded package
   <span class="tok-k">ansible.builtin.dnf</span>:
     <span class="tok-v">name</span>: telnet
     <span class="tok-v">state</span>: absent</code></pre></div>
   <ul>
-    <li><code>state: present</code> က "ရှိနေရမယ်" — ရှိနေပြီးသားဆိုရင် version အဟောင်းဖြစ်နေလည်း မထိဘူး။ <code>state: latest</code> က "နောက်ဆုံးဗားရှင်း ဖြစ်ရမယ်" — repo မှာ version အသစ် ထွက်တိုင်း upgrade လုပ်လို့ run တိုင်း changed ဖြစ်နိုင်တယ်။ Exam မှာ "install" လို့ ပြောရင် ပုံမှန်အားဖြင့် <code>present</code> ပါ၊ "update/upgrade" လို့ အတိအကျ ပြောမှ <code>latest</code> သုံးပါ။</li>
-    <li>Package အများကြီးကို list တစ်ခုတည်းနဲ့ ပေးတာ loop ထက် ပိုမြန်တယ် — dnf transaction တစ်ခါတည်းနဲ့ လုပ်ပေးလို့ပါ။</li>
-    <li><code>yum_repository</code> ရဲ့ <code>name</code> က repo ID ဖြစ်ပြီး ဖိုင်နာမည်လည်း ဖြစ်တယ် (<code>lab-repo.repo</code>)။ <code>$releasever</code> နဲ့ <code>$basearch</code> ဆိုတဲ့ dnf variable တွေကို baseurl ထဲမှာ သုံးနိုင်တယ် — ဒါပေမယ့် YAML ထဲမှာ <code>$</code> က ပုံမှန်စာလုံးပဲ ဖြစ်လို့ escape လုပ်စရာ မလိုဘူး။</li>
-    <li><code>gpgcheck: false</code> ကို အလွယ်တကူ မထားပါနဲ့ — package လက်မှတ်စစ်တာကို ပိတ်လိုက်တာ ဖြစ်လို့ လုံခြုံရေး ကျဆင်းတယ်။ Lab repo လို ကိုယ်တိုင်ဆောက်တဲ့ repo မှာ key မရှိမှသာ ယာယီ သုံးပြီး အကြောင်းရင်းကို comment ရေးထားပါ။</li>
-    <li>Repo ကို ဖျက်ချင်ရင် <code>yum_repository</code> မှာ <code>state: absent</code> ပါ။ Package cache ကို ရှင်းချင်ရင် <code>dnf</code> module မှာ <code>update_cache: true</code> ရှိတယ်။</li>
-    <li>Ubuntu master မှာတော့ <code>apt</code> module ပါ — ဒီအခန်းက Rocky/RHEL worker တွေအတွက်မို့ <code>dnf</code> ကို သုံးတယ်။ OS မရွေး ရေးချင်ရင် <code>ansible.builtin.package</code> ဆိုတဲ့ generic module ရှိပေမယ့် option တွေ နည်းတယ် — exam မှာတော့ <code>dnf</code> ကို တိုက်ရိုက် သုံးတာ ပိုရှင်းတယ်။</li>
+    <li><code>state: present</code> ဆိုတာ "ရှိနေရမယ်"။ ရှိနေပြီးသားဆို version အဟောင်းဖြစ်နေလည်း သွားမထိဘူး။ <code>state: latest</code> ကျတော့ "နောက်ဆုံးဗားရှင်း ဖြစ်ရမယ်" ဆိုတော့ repo မှာ version အသစ် ထွက်တိုင်း upgrade လုပ်မယ်၊ run တိုင်း changed ဖြစ်နိုင်တယ်။ Exam မှာ "install" လို့ ပြောရင် <code>present</code>၊ "update/upgrade" လို့ အတိအကျ ပြောမှ <code>latest</code> သုံး။</li>
+    <li>Package အများကြီးဆိုရင် list တစ်ခုတည်းနဲ့ ပေး။ Loop ထက် မြန်တယ် — dnf transaction တစ်ခါတည်းနဲ့ ပြီးတာကိုး။</li>
+    <li><code>yum_repository</code> ရဲ့ <code>name</code> က repo ID လည်းဟုတ်၊ ဖိုင်နာမည်လည်း ဖြစ်တယ် (<code>lab-repo.repo</code>)။ Baseurl ထဲမှာ <code>$releasever</code> နဲ့ <code>$basearch</code> သုံးလို့ရတယ်။ YAML ထဲမှာ <code>$</code> က ပုံမှန်စာလုံးပဲမို့ escape လုပ်စရာ မလိုဘူး။</li>
+    <li><code>gpgcheck: false</code> ကို အလွယ် မထားနဲ့။ Package လက်မှတ်စစ်တာကို ပိတ်လိုက်တာမို့ လုံခြုံရေး ကျတယ်။ ကိုယ်တိုင်ဆောက်တဲ့ lab repo မှာ key မရှိမှသာ ယာယီသုံးပြီး ဘာကြောင့်လဲဆိုတာ comment ရေးထား။</li>
+    <li>Repo ဖျက်ချင်ရင် <code>state: absent</code>။ Cache ရှင်းချင်ရင်တော့ <code>dnf</code> မှာ <code>update_cache: true</code> ရှိတယ်။</li>
+    <li>Ubuntu master မှာဆိုရင်တော့ <code>apt</code> module ပေါ့။ ဒီအခန်းက Rocky/RHEL worker တွေအတွက်မို့ <code>dnf</code> သုံးနေတာ။ OS မရွေး ရေးချင်ရင် <code>ansible.builtin.package</code> ဆိုတဲ့ generic module ရှိပေမယ့် option နည်းတယ်။ Exam မှာတော့ <code>dnf</code> တိုက်ရိုက်သုံးတာ ပိုရှင်းပါတယ်။</li>
   </ul>
 
   <h2 id="services">Services (systemd)</h2>
-  <p>RHCSA မှာ <code>systemctl</code> နဲ့ လုပ်ခဲ့တာတွေကို <code>ansible.builtin.systemd</code> module က လုပ်ပေးတယ်။ အရေးကြီးတဲ့ ခွဲခြားမှုက <strong>အခုအခြေအနေ (state)</strong> နဲ့ <strong>boot မှာ စမစ (enabled)</strong> က သပ်သပ်စီ ဖြစ်တာပါ — <code>systemctl start</code> နဲ့ <code>systemctl enable</code> က မတူသလိုပဲ —</p>
-  <div class="codeblock"><div class="head"><span>services.yml — httpd ကို start + enable</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">- name</span>: httpd ကို စတင်ပြီး boot မှာ အလိုအလျောက် စရန်
+  <p><code>systemctl</code> နဲ့ လုပ်ခဲ့တာတွေကို <code>ansible.builtin.systemd</code> က လုပ်ပေးတယ်။ ဒီနေရာ ခွဲမှတ်ရမှာက <strong>အခု run နေလား (state)</strong> နဲ့ <strong>boot မှာ စမလား (enabled)</strong> က သပ်သပ်စီ။ <code>systemctl start</code> နဲ့ <code>systemctl enable</code> မတူသလိုပဲပေါ့။</p>
+  <div class="codeblock"><div class="head"><span>services.yml — httpd ကို start + enable</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">- name</span>: Start httpd and enable it at boot
   <span class="tok-k">ansible.builtin.systemd</span>:
     <span class="tok-v">name</span>: httpd
     <span class="tok-v">state</span>: started      <span class="tok-c"># အခု run နေရမယ် (= systemctl start)</span>
     <span class="tok-v">enabled</span>: <span class="tok-s">true</span>        <span class="tok-c"># boot မှာ စရမယ် (= systemctl enable)</span>
 
-<span class="tok-k">- name</span>: မလိုတဲ့ service ကို ရပ်ပြီး disable လုပ်ရန်
+<span class="tok-k">- name</span>: Stop and disable unneeded service
   <span class="tok-k">ansible.builtin.systemd</span>:
     <span class="tok-v">name</span>: cups
     <span class="tok-v">state</span>: stopped
     <span class="tok-v">enabled</span>: <span class="tok-s">false</span>
     <span class="tok-v">masked</span>: <span class="tok-s">true</span>         <span class="tok-c"># လုံးဝ စလို့မရအောင် mask လုပ်တာ (လိုမှသာ)</span></code></pre></div>
   <ul>
-    <li><code>state</code> တန်ဖိုးတွေက <code>started</code>, <code>stopped</code>, <code>restarted</code>, <code>reloaded</code> ပါ။ <strong><code>restarted</code> နဲ့ <code>reloaded</code> က idempotent မဟုတ်ဘူး</strong> — run တိုင်း restart/reload လုပ်လို့ changed အမြဲ ပြမယ်။ ဒါကြောင့် config ပြောင်းမှ restart လုပ်ဖို့ handler (Chapter 5) ထဲမှာ ထားရတယ်၊ ပုံမှန် task အနေနဲ့ မထားရဘူး။</li>
-    <li>Unit ဖိုင်အသစ် ချပြီးရင် (ဥပမာ <code>/etc/systemd/system/myapp.service</code>) <code>daemon_reload: true</code> လိုတယ် — <code>systemctl daemon-reload</code> နဲ့ အတူတူပဲ၊ မလုပ်ရင် systemd က unit အသစ်ကို မသိဘူး။</li>
-    <li><code>ansible.builtin.service</code> ဆိုတဲ့ generic module လည်း ရှိတယ် — systemd မဟုတ်တဲ့ init system တွေမှာပါ အလုပ်လုပ်တယ်။ Rocky/RHEL မှာတော့ <code>systemd</code> module က <code>masked</code>, <code>daemon_reload</code> စတဲ့ option ပိုစုံတယ်။</li>
-    <li>Exam အမှားအများဆုံးက <code>enabled: true</code> ကို မေ့တာပါ — service က အခု run နေပေမယ့် reboot လုပ်လိုက်ရင် ပြန်မစတော့ဘူး။ Task မှာ "enable and start" လို့ ပါရင် နှစ်ခုလုံး ထည့်ပါ။</li>
+    <li><code>state</code> က <code>started</code>, <code>stopped</code>, <code>restarted</code>, <code>reloaded</code> ရတယ်။ သတိထားရမှာက <strong><code>restarted</code> နဲ့ <code>reloaded</code> က idempotent မဟုတ်ဘူး</strong> — run တိုင်း restart/reload လုပ်မှာမို့ changed အမြဲ ပြမယ်။ ဒါကြောင့် restart ကို handler (Chapter 5) ထဲ ထည့်ရတာ၊ config ပြောင်းမှသာ run အောင်။ ပုံမှန် task အနေနဲ့ မထားနဲ့။</li>
+    <li>Unit ဖိုင်အသစ် ချလိုက်ရင် (ဥပမာ <code>/etc/systemd/system/myapp.service</code>) <code>daemon_reload: true</code> လိုတယ်။ <code>systemctl daemon-reload</code> နဲ့ အတူတူပဲ — မလုပ်ရင် systemd က unit အသစ်ကို သိမှာ မဟုတ်ဘူး။</li>
+    <li><code>ansible.builtin.service</code> ဆိုတဲ့ generic module လည်း ရှိသေးတယ်၊ systemd မဟုတ်တဲ့ init တွေမှာပါ ရတယ်။ ဒါပေမယ့် Rocky/RHEL မှာတော့ <code>systemd</code> module က <code>masked</code>, <code>daemon_reload</code> စတဲ့ option ပိုစုံတယ်။</li>
+    <li>Exam မှာ အမှားအများဆုံးက <code>enabled: true</code> မေ့တာ။ Service က အခု run နေတယ်၊ reboot လုပ်လိုက်မှ ပြန်မတက်တော့ဘူး။ Task မှာ "enable and start" လို့ ပါရင် နှစ်ခုလုံး ထည့်။</li>
   </ul>
 
   <h2 id="firewall">Firewalld</h2>
-  <p>RHCSA မှာ <code>firewall-cmd --add-service=http --permanent</code> ပြီးရင် <code>--reload</code> လုပ်ခဲ့ရတယ်။ အဲဒီ အဆင့်နှစ်ဆင့်ရဲ့ အကြောင်းရင်းက firewalld မှာ <strong>runtime config</strong> (အခု အလုပ်လုပ်နေတာ) နဲ့ <strong>permanent config</strong> (reboot ပြီးရင် ပြန်လာမှာ) ဆိုပြီး နှစ်လွှာ ရှိလို့ပါ။ <code>ansible.posix.firewalld</code> module က အဲဒီနှစ်လွှာကို option နှစ်ခုနဲ့ ထိန်းတယ် —</p>
+  <p>RHCSA တုန်းက <code>firewall-cmd --add-service=http --permanent</code> လုပ်ပြီး <code>--reload</code> ထပ်လုပ်ခဲ့ရတာ မှတ်မိလား။ အကြောင်းက firewalld မှာ အလွှာနှစ်လွှာ ရှိလို့ — <strong>runtime config</strong> (အခု အလုပ်လုပ်နေတာ) နဲ့ <strong>permanent config</strong> (reboot ပြီးရင် ပြန်လာမှာ)။ <code>ansible.posix.firewalld</code> က အဲဒီနှစ်လွှာကို option နှစ်ခုနဲ့ ထိန်းတယ်။</p>
   <div class="codeblock"><div class="head"><span>firewall.yml — http/https ဖွင့်နည်း</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># firewalld ကိုယ်တိုင် run နေဖို့ အရင် သေချာစေမယ်</span>
-<span class="tok-k">- name</span>: firewalld တင်ပြီး စတင်ရန်
+<span class="tok-k">- name</span>: Install firewalld
   <span class="tok-k">ansible.builtin.dnf</span>:
     <span class="tok-v">name</span>: firewalld
     <span class="tok-v">state</span>: present
 
-<span class="tok-k">- name</span>: firewalld service ကို enable + start လုပ်ရန်
+<span class="tok-k">- name</span>: Enable and start firewalld service
   <span class="tok-k">ansible.builtin.systemd</span>:
     <span class="tok-v">name</span>: firewalld
     <span class="tok-v">state</span>: started
     <span class="tok-v">enabled</span>: <span class="tok-s">true</span>
 
-<span class="tok-k">- name</span>: http နဲ့ https ကို ဖွင့်ရန် (အခုရော reboot ပြီးရင်ရော)
+<span class="tok-k">- name</span>: Allow http and https (now and after reboot)
   <span class="tok-k">ansible.posix.firewalld</span>:
     <span class="tok-v">service</span>: <span class="tok-s">"{{ item }}"</span>
     <span class="tok-v">state</span>: enabled
@@ -218,35 +218,35 @@
     - http
     - https
 
-<span class="tok-k">- name</span>: Custom port ဖွင့်ရန် (ဥပမာ 8080)
+<span class="tok-k">- name</span>: Allow custom port (example 8080)
   <span class="tok-k">ansible.posix.firewalld</span>:
     <span class="tok-v">port</span>: <span class="tok-s">"8080/tcp"</span>
     <span class="tok-v">state</span>: enabled
     <span class="tok-v">permanent</span>: <span class="tok-s">true</span>
     <span class="tok-v">immediate</span>: <span class="tok-s">true</span></code></pre></div>
   <ul>
-    <li><strong><code>permanent: true</code> + <code>immediate: true</code> နှစ်ခုလုံး ထည့်တာက စံနှုန်းပါ။</strong> <code>permanent</code> ပဲ ထည့်ရင် reboot/reload မလုပ်မချင်း အကျိုးမသက်ရောက်ဘူး — "playbook run ပြီးပြီ ဒါပေမယ့် website မရသေးဘူး" ဆိုတဲ့ ပြဿနာ ဖြစ်မယ်။ <code>immediate</code> ပဲ (ဒါမှမဟုတ် ဘာမှ မထည့်) ဆိုရင် အခု ရပေမယ့် reboot လုပ်ရင် ပျောက်သွားမယ်။</li>
-    <li><code>state: enabled</code> က ဖွင့်တာ၊ <code>state: disabled</code> က ပိတ်တာပါ။ Zone သတ်မှတ်ချင်ရင် <code>zone: public</code> လို ထည့်နိုင်တယ် — မထည့်ရင် default zone ကို သုံးတယ်။</li>
-    <li>Service နာမည်တွေက firewalld ရဲ့ service definition တွေပါ (<code>firewall-cmd --get-services</code> နဲ့ ကြည့်နိုင်တယ်) — <code>http</code> ဆိုတာ 80/tcp၊ <code>https</code> က 443/tcp ပါ။ Port ကို တိုက်ရိုက် ဖွင့်ချင်ရင် <code>port: "8080/tcp"</code> ပုံစံ သုံးတယ်။</li>
-    <li>Module က worker ပေါ်မှာ <code>python3-firewall</code> bindings လိုတယ် — Rocky/RHEL မှာ firewalld package နဲ့အတူ ပါလာတတ်တယ်။ Error တက်ရင် အဲဒီ package တင်ထားလား စစ်ပါ။</li>
-    <li>Rich rule လို အဆင့်မြင့် rule တွေအတွက် <code>rich_rule</code> option ရှိတယ် — exam မှာ ရှားပါတယ်၊ သိထားရုံ လုံလောက်တယ်။</li>
+    <li><strong><code>permanent: true</code> + <code>immediate: true</code> — နှစ်ခုလုံး ထည့်တာ စံနှုန်းပဲ။</strong> <code>permanent</code> ပဲ ထည့်ရင် reload/reboot မလုပ်မချင်း အကျိုးမသက်ရောက်ဘူး။ "Playbook run ပြီးပြီ၊ website က မရသေးဘူး" ဆိုတဲ့ ပြဿနာ အဲဒီကလာတာ။ <code>immediate</code> ပဲဆိုရင်ကျတော့ အခု ရတယ်၊ reboot လုပ်ရင် ပျောက်ရော။</li>
+    <li><code>state: enabled</code> က ဖွင့်တာ၊ <code>disabled</code> က ပိတ်တာ။ Zone သတ်မှတ်ချင်ရင် <code>zone: public</code> လို ထည့်၊ မထည့်ရင် default zone ပဲ သုံးတယ်။</li>
+    <li>Service နာမည်တွေက firewalld ရဲ့ definition တွေပါ — <code>firewall-cmd --get-services</code> နဲ့ ကြည့်လို့ရတယ်။ <code>http</code> က 80/tcp၊ <code>https</code> က 443/tcp။ Port တိုက်ရိုက် ဖွင့်ချင်ရင်တော့ <code>port: "8080/tcp"</code> ပုံစံ သုံး။</li>
+    <li>ဒီ module က worker ပေါ်မှာ <code>python3-firewall</code> bindings လိုတယ်။ Rocky/RHEL မှာ firewalld နဲ့အတူ ပါလာတတ်ပါတယ်။ Error တက်ရင် အဲဒီ package ရှိမရှိ အရင်စစ်။</li>
+    <li>Rich rule လို အဆင့်မြင့်တာတွေအတွက် <code>rich_rule</code> option ရှိတယ်။ Exam မှာ ရှားပါတယ်၊ သိထားရုံ လုံလောက်တယ်။</li>
   </ul>
-  <div class="note"><strong>အလွှာနှစ်လွှာ သတိရပါ:</strong> Firewall ဖွင့်ထားပေမယ့် SELinux က ပိတ်ထားရင် service က အလုပ်မလုပ်နိုင်ဘူး — အပြန်အလှန်လည်း မှန်တယ်။ RHCSA မှာ သင်ခဲ့တဲ့ "firewalld + SELinux နှစ်လွှာလုံး စစ်ရတယ်" ဆိုတာ Ansible မှာလည်း အတူတူပဲ — နောက်အပိုင်းမှာ SELinux ကို ကြည့်မယ်။</div>
+  <div class="note"><strong>အလွှာနှစ်လွှာ သတိရပါ:</strong> Firewall ဖွင့်ထားပေမယ့် SELinux က ပိတ်နေရင် service အလုပ်မလုပ်ဘူး။ ပြောင်းပြန်လည်း မှန်တယ်။ RHCSA တုန်းက "firewalld + SELinux နှစ်လွှာလုံး စစ်" ဆိုတာ Ansible မှာလည်း အတူတူပဲ။ နောက်အပိုင်းမှာ SELinux ကြည့်ကြမယ်။</div>
 
   <h2 id="selinux">SELinux</h2>
-  <p>SELinux automation က အပိုင်းသုံးပိုင်း ခွဲတယ် — (၁) mode (enforcing/permissive/disabled)၊ (၂) boolean တွေ၊ (၃) file context တွေပါ။ တစ်ခုချင်းစီအတွက် module သပ်သပ် ရှိတယ် —</p>
-  <div class="codeblock"><div class="head"><span>selinux.yml — mode, boolean, fcontext</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">- name</span>: SELinux ကို enforcing mode မှာ ထားရန်
+  <p>SELinux ကို automate လုပ်ရင် အပိုင်းသုံးပိုင်း ခွဲစဉ်းစား — (၁) mode (enforcing/permissive/disabled)၊ (၂) boolean၊ (၃) file context။ တစ်ခုချင်းအတွက် module သပ်သပ် ရှိတယ်။</p>
+  <div class="codeblock"><div class="head"><span>selinux.yml — mode, boolean, fcontext</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">- name</span>: Set SELinux to enforcing mode
   <span class="tok-k">ansible.posix.selinux</span>:
     <span class="tok-v">policy</span>: targeted
     <span class="tok-v">state</span>: enforcing
 
-<span class="tok-k">- name</span>: httpd ကို network connection ထွက်ခွင့်ပေးရန် (boolean)
+<span class="tok-k">- name</span>: Allow httpd network connections (boolean)
   <span class="tok-k">ansible.posix.seboolean</span>:
     <span class="tok-v">name</span>: httpd_can_network_connect
     <span class="tok-v">state</span>: <span class="tok-s">true</span>
     <span class="tok-v">persistent</span>: <span class="tok-s">true</span>    <span class="tok-c"># = setsebool -P — reboot ပြီးရင်လည်း ကျန်တယ်</span>
 
-<span class="tok-k">- name</span>: /srv/web အတွက် file context rule ထည့်ရန်
+<span class="tok-k">- name</span>: Add file context rule for /srv/web
   <span class="tok-k">community.general.sefcontext</span>:
     <span class="tok-v">target</span>: <span class="tok-s">'/srv/web(/.*)?'</span>
     <span class="tok-v">setype</span>: httpd_sys_content_t
@@ -260,27 +260,27 @@
     <span class="tok-k">register</span>: restorecon_out
     <span class="tok-k">changed_when</span>: restorecon_out.stdout != <span class="tok-s">""</span></code></pre></div>
   <ul>
-    <li><strong>Lab မှာ enforcing ထားပါ။</strong> တကယ့်အလုပ်တချို့မှာ SELinux ကို ပိတ်သုံးတတ်တာ သိပါတယ် — ဒါပေမယ့် exam က enforcing environment မှာ စစ်တာဖြစ်ပြီး၊ ပိတ်ထားရင် context/boolean task တွေက အမှတ်မရဘူး။ ပြဿနာတစ်ခုခု ဖြစ်ရင် ပိတ်ပစ်တာအစား <code>ausearch -m avc</code> / <code>sealert</code> နဲ့ ဘာကြောင့် ပိတ်ခံရလဲ ရှာတဲ့ အကျင့်က RHCE အတွက် အရေးကြီးတယ်။</li>
-    <li><code>selinux</code> module မှာ <code>state: disabled</code> ကနေ <code>enforcing</code> ကို ပြောင်းရင် <strong>reboot လိုတယ်</strong> — module က အဲဒါကို အသိပေးမယ်။ Enforcing နဲ့ permissive ကြား ပြောင်းတာကတော့ reboot မလိုဘူး။</li>
-    <li><code>seboolean</code> ရဲ့ <code>persistent: true</code> က <code>setsebool -P</code> ရဲ့ <code>-P</code> ပါ — မထည့်ရင် reboot လုပ်ရင် boolean က မူလအတိုင်း ပြန်ဖြစ်သွားမယ်။ Firewall ရဲ့ <code>permanent</code> နဲ့ သဘောတရား အတူတူပဲ။</li>
-    <li><strong><code>sefcontext</code> က rule ပဲ ထည့်ပေးတာ၊ ရှိပြီးသား ဖိုင်တွေရဲ့ label ကို မပြောင်းပေးဘူး။</strong> RHCSA မှာ <code>semanage fcontext -a</code> ပြီးရင် <code>restorecon -Rv</code> လုပ်ခဲ့ရသလိုပဲ — ဒီမှာလည်း <code>restorecon</code> ကို သပ်သပ် run ရတယ်။ Handler ထဲ ထည့်ထားရင် rule ပြောင်းတဲ့အခါမှ run လို့ idempotent ဖြစ်တယ်။ <code>changed_when</code> က restorecon က ဘာမှ မပြောင်းရင် output မထုတ်တာကို သုံးပြီး changed ကို မှန်အောင် ပြတာပါ။</li>
-    <li><code>target: '/srv/web(/.*)?'</code> ဆိုတဲ့ ပုံစံက regex ပါ — <code>/srv/web</code> folder ကိုယ်တိုင်ရော အထဲက အရာအားလုံးရော ကိုက်ညီအောင် ရေးတာပါ။ <code>semanage fcontext</code> မှာ သုံးခဲ့တဲ့ ပုံစံ အတိုင်းပဲ။</li>
-    <li><code>chcon</code> နဲ့ label ပြောင်းတာက ယာယီပဲ — relabel/restorecon လုပ်ရင် ပျောက်သွားမယ်။ အမြဲတမ်း အတွက် <code>sefcontext</code> rule က စံနှုန်းပါ။</li>
-    <li>Port label အတွက် <code>community.general.seport</code> module ရှိတယ် (ဥပမာ httpd ကို 8080 မှာ နားထောင်ခွင့်ပေးတာ) — သိထားရုံ လုံလောက်တယ်။</li>
+    <li><strong>Lab မှာ enforcing ပဲ ထား။</strong> တကယ့်အလုပ်တချို့မှာ SELinux ပိတ်သုံးတတ်တာ သိပါတယ်။ ဒါပေမယ့် exam က enforcing environment မှာ စစ်တာ — ပိတ်ထားရင် context/boolean task တွေ အမှတ်မရဘူး။ တစ်ခုခု ပိတ်ခံရရင် SELinux ကို ပိတ်ပစ်မယ့်အစား <code>ausearch -m avc</code> / <code>sealert</code> နဲ့ ဘာကြောင့်လဲ ရှာတဲ့ အကျင့် လုပ်ထား။ RHCE အတွက် အဲဒါ အရေးကြီးတယ်။</li>
+    <li><code>disabled</code> ကနေ <code>enforcing</code> ကို ပြောင်းရင် <strong>reboot လိုတယ်</strong> — module က အသိပေးလိမ့်မယ်။ Enforcing နဲ့ permissive ကြား ပြောင်းတာကတော့ reboot မလိုဘူး။</li>
+    <li><code>persistent: true</code> ဆိုတာ <code>setsebool -P</code> ရဲ့ <code>-P</code> ပဲ။ မထည့်ရင် reboot လုပ်တာနဲ့ boolean က မူလအတိုင်း ပြန်ဖြစ်သွားမယ်။ Firewall က <code>permanent</code> နဲ့ သဘောတရား အတူတူပါ။</li>
+    <li>ဒီနေရာ လူတိုင်း ချော်တယ် — <strong><code>sefcontext</code> က rule ပဲ ထည့်ပေးတာ၊ ရှိပြီးသား ဖိုင်တွေရဲ့ label ကို မပြောင်းပေးဘူး။</strong> RHCSA တုန်းက <code>semanage fcontext -a</code> ပြီးရင် <code>restorecon -Rv</code> ထပ်လုပ်ခဲ့ရသလိုပဲ၊ ဒီမှာလည်း <code>restorecon</code> သပ်သပ် run ရတယ်။ Handler ထဲ ထည့်ထားရင် rule ပြောင်းတဲ့အခါမှသာ run လို့ idempotent ဖြစ်တယ်။ <code>changed_when</code> ကတော့ restorecon က ဘာမှ မပြောင်းရင် output မထုတ်တာကို အသုံးချပြီး changed ကို မှန်အောင် ပြထားတာ။</li>
+    <li><code>target: '/srv/web(/.*)?'</code> က regex ပုံစံ — <code>/srv/web</code> folder ကိုယ်တိုင်ရော အထဲက အရာအားလုံးရော ကိုက်အောင် ရေးထားတာ။ <code>semanage fcontext</code> မှာ သုံးခဲ့တဲ့ ပုံစံအတိုင်းပဲ။</li>
+    <li><code>chcon</code> နဲ့ ပြောင်းတာက ယာယီပဲ။ Relabel/restorecon လုပ်လိုက်ရင် ပျောက်သွားမယ်။ အမြဲတမ်းအတွက်ဆို <code>sefcontext</code> rule က စံနှုန်းပါ။</li>
+    <li>Port label အတွက်ဆို <code>community.general.seport</code> ရှိတယ် — ဥပမာ httpd ကို 8080 မှာ နားထောင်ခွင့်ပေးတာမျိုး။ သိထားရုံ လုံလောက်ပါတယ်။</li>
   </ul>
 
   <h2 id="storage">Storage (LVM) — သတိနဲ့ ကိုင်တွယ်ရတဲ့ အပိုင်း</h2>
-  <p>Storage automation က အဆင့်ဆင့် သွားတယ် — partition ခွဲ (<code>parted</code>) → VG ဆောက် (<code>lvg</code>) → LV ဖြတ် (<code>lvol</code>) → filesystem တင် (<code>filesystem</code>) → mount လုပ် (<code>mount</code>)။ RHCSA မှာ လက်နဲ့လုပ်ခဲ့တဲ့ အစီအစဉ်အတိုင်းပဲ၊ module တစ်ခုချင်းစီက အဆင့်တစ်ခုချင်းစီကို တာဝန်ယူတယ် —</p>
-  <div class="note warn"><strong>အန္တရာယ် သတိပေးချက်:</strong> Storage task တွေက <strong>data ပျက်စီးစေနိုင်တယ်</strong> — device နာမည် မှားသွားရင် (ဥပမာ <code>/dev/sdb</code> အစား <code>/dev/sda</code>) OS disk ကို format လုပ်မိနိုင်တယ်။ ဒါကြောင့် (၁) device ကို variable နဲ့ ထားပြီး run မလုပ်ခင် <code>lsblk</code> နဲ့ အမြဲ စစ်ပါ၊ (၂) အရင် <code>--check --diff</code> နဲ့ run ကြည့်ပါ၊ (၃) Lab မှာဆိုရင် <strong>extra disk</strong> (VM မှာ disk အသစ် ထပ်ထည့်တာ) ဒါမှမဟုတ် loop file ပေါ်မှာပဲ စမ်းပါ။ အောက်က playbook က ဖွဲ့စည်းပုံကို ပြတာပါ — device ကို ကိုယ့် lab နဲ့ ကိုက်အောင် ပြင်ပြီးမှ၊ စစ်ဆေးပြီးမှ run ပါ။</div>
+  <p>Storage က အဆင့်ဆင့် သွားရတာ — partition ခွဲ (<code>parted</code>) → VG ဆောက် (<code>lvg</code>) → LV ဖြတ် (<code>lvol</code>) → filesystem တင် (<code>filesystem</code>) → mount လုပ် (<code>mount</code>)။ RHCSA တုန်းက လက်နဲ့လုပ်ခဲ့တဲ့ အစီအစဉ်အတိုင်းပဲ၊ module တစ်ခုက အဆင့်တစ်ခု တာဝန်ယူတယ်။</p>
+  <div class="note warn"><strong>အန္တရာယ် သတိပေးချက်:</strong> ဒီအပိုင်းကို လေးလေးနက်နက် ဖတ်ပါ။ Storage task က <strong>data တကယ် ပျက်စေနိုင်တယ်</strong> — device နာမည် မှားသွားရင် (<code>/dev/sdb</code> အစား <code>/dev/sda</code> လိုမျိုး) OS disk ကို format လုပ်မိနိုင်တယ်။ ဒါကြောင့် သုံးခု လုပ်ပါ။ (၁) Device ကို variable နဲ့ထားပြီး run မလုပ်ခင် <code>lsblk</code> နဲ့ အမြဲစစ်။ (၂) အရင် <code>--check --diff</code> နဲ့ ကြည့်။ (၃) Lab မှာဆို <strong>extra disk</strong> ဒါမှမဟုတ် loop file ပေါ်မှာပဲ စမ်း။ အောက်က playbook က ပုံစံပြတာပါ — device ကို ကိုယ့် lab နဲ့ ကိုက်အောင် ပြင်ပြီး စစ်ပြီးမှ run ပါ။</div>
   <div class="codeblock"><div class="head"><span>storage.yml — extra disk ပေါ်မှာ LVM (ဖွဲ့စည်းပုံ နမူနာ)</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">---</span>
-<span class="tok-k">- name</span>: Storage ပြင်ဆင်ရန် (extra disk ပေါ်မှာသာ)
+<span class="tok-k">- name</span>: Prepare storage (extra disk only)
   <span class="tok-k">hosts</span>: workers
   <span class="tok-k">become</span>: <span class="tok-s">true</span>
   <span class="tok-k">vars</span>:
     <span class="tok-c"># ⚠ ကိုယ့် lab ရဲ့ extra disk နဲ့ ကိုက်အောင် ပြင်ပါ — lsblk နဲ့ အရင် စစ်ပါ</span>
     <span class="tok-k">data_disk</span>: /dev/sdb
   <span class="tok-k">tasks</span>:
-    <span class="tok-k">- name</span>: LVM အတွက် partition ခွဲရန်
+    <span class="tok-k">- name</span>: Create partition for LVM
       <span class="tok-k">community.general.parted</span>:
         <span class="tok-v">device</span>: <span class="tok-s">"{{ data_disk }}"</span>
         <span class="tok-v">number</span>: <span class="tok-s">1</span>
@@ -288,49 +288,49 @@
         <span class="tok-v">state</span>: present
         <span class="tok-v">part_end</span>: <span class="tok-s">"5GiB"</span>
 
-    <span class="tok-k">- name</span>: Volume group ဆောက်ရန် (PV ကို အလိုအလျောက် ဆောက်ပေးတယ်)
+    <span class="tok-k">- name</span>: Create volume group (creates PV automatically)
       <span class="tok-k">community.general.lvg</span>:
         <span class="tok-v">vg</span>: vg_data
         <span class="tok-v">pvs</span>: <span class="tok-s">"{{ data_disk }}1"</span>
         <span class="tok-v">state</span>: present
 
-    <span class="tok-k">- name</span>: Logical volume ဖြတ်ရန်
+    <span class="tok-k">- name</span>: Create logical volume
       <span class="tok-k">community.general.lvol</span>:
         <span class="tok-v">vg</span>: vg_data
         <span class="tok-v">lv</span>: lv_web
         <span class="tok-v">size</span>: <span class="tok-s">"2G"</span>
         <span class="tok-v">state</span>: present
 
-    <span class="tok-k">- name</span>: XFS filesystem တင်ရန်
+    <span class="tok-k">- name</span>: Create XFS filesystem
       <span class="tok-k">community.general.filesystem</span>:
         <span class="tok-v">fstype</span>: xfs
         <span class="tok-v">dev</span>: /dev/vg_data/lv_web
         <span class="tok-c"># force: true ကို မထည့်ပါနဲ့ — ရှိပြီးသား filesystem ကို ဖျက်ပြီး ပြန်တင်လိမ့်မယ်</span>
 
-    <span class="tok-k">- name</span>: Mount point folder ဆောက်ရန်
+    <span class="tok-k">- name</span>: Create mount point directory
       <span class="tok-k">ansible.builtin.file</span>:
         <span class="tok-v">path</span>: /srv/web
         <span class="tok-v">state</span>: directory
         <span class="tok-v">mode</span>: <span class="tok-s">"0755"</span>
 
-    <span class="tok-k">- name</span>: fstab ထဲ ထည့်ပြီး အခု mount လုပ်ရန်
+    <span class="tok-k">- name</span>: Add to fstab and mount now
       <span class="tok-k">ansible.posix.mount</span>:
         <span class="tok-v">path</span>: /srv/web
         <span class="tok-v">src</span>: /dev/vg_data/lv_web
         <span class="tok-v">fstype</span>: xfs
         <span class="tok-v">state</span>: mounted     <span class="tok-c"># fstab ထဲလည်း ထည့်တယ်၊ အခုလည်း mount လုပ်တယ်</span></code></pre></div>
   <ul>
-    <li><code>mount</code> module ရဲ့ <code>state</code> က အရေးကြီးတယ် — <code>mounted</code> က fstab ထဲ ထည့်ပြီး အခု mount လုပ်တယ် (ပုံမှန် လိုချင်တာ ဒါပဲ)၊ <code>present</code> က fstab ထဲပဲ ထည့်တယ် (mount မလုပ်ဘူး)၊ <code>absent</code> က fstab က ဖြုတ်ပြီး unmount လုပ်တယ်၊ <code>unmounted</code> က unmount ပဲ လုပ်တယ် (fstab ကျန်တယ်)။</li>
-    <li><code>filesystem</code> module မှာ <code>force: true</code> ကို <strong>မထည့်ပါနဲ့</strong> — မပါရင် filesystem ရှိနေပြီးသားဆိုရင် မထိဘူး (idempotent)၊ ပါရင် run တိုင်း format ပြန်လုပ်ပြီး data အကုန် ပျက်မယ်။</li>
-    <li>LV ကို ကြီးချင်ရင် <code>lvol</code> မှာ <code>size</code> အသစ် ပေးပြီး <code>resizefs: true</code> ထည့်ရင် filesystem ကိုပါ ချဲ့ပေးတယ်။ XFS က ကြီးလို့ပဲ ရတယ်၊ သေးလို့ မရဘူး — RHCSA မှာ သင်ခဲ့တဲ့အတိုင်းပဲ။</li>
-    <li>Swap အတွက်ဆိုရင် <code>filesystem</code> မှာ <code>fstype: swap</code> နဲ့ <code>mount</code> မှာ <code>path: none</code>, <code>fstype: swap</code> သုံးတယ် — exam မှာ လာတတ်တယ်။</li>
-    <li>Check mode (<code>--check</code>) က storage မှာ အကန့်အသတ် ရှိတယ် — တချို့ module က check mode မှာ အတိအကျ မပြနိုင်ဘူး။ ဒါကြောင့် device စစ်တာက check mode ထက် ပိုအရေးကြီးတယ်။</li>
+    <li><code>mount</code> ရဲ့ <code>state</code> ကို သေချာခွဲမှတ်ပါ။ <code>mounted</code> က fstab ထဲလည်း ထည့်တယ်၊ အခုလည်း mount လုပ်တယ် — ပုံမှန် လိုချင်တာ ဒါပဲ။ <code>present</code> က fstab ပဲ ထည့်ပြီး mount မလုပ်ဘူး။ <code>absent</code> က fstab ကဖြုတ်၊ unmount ပါ လုပ်တယ်။ <code>unmounted</code> ကတော့ unmount ပဲလုပ်ပြီး fstab ကျန်ခဲ့တယ်။</li>
+    <li><code>filesystem</code> မှာ <code>force: true</code> <strong>မထည့်နဲ့</strong>။ မပါရင် filesystem ရှိနေပြီးသားဆို မထိဘူး၊ idempotent ဖြစ်တယ်။ ပါသွားရင်တော့ run တိုင်း format ပြန်လုပ်ပြီး data အကုန် ပျက်မယ်။</li>
+    <li>LV ကြီးချင်ရင် <code>lvol</code> မှာ <code>size</code> အသစ်ပေးပြီး <code>resizefs: true</code> ထည့်၊ filesystem ကိုပါ ချဲ့ပေးလိမ့်မယ်။ XFS က ကြီးလို့ပဲ ရတယ်၊ သေးလို့ မရဘူး — RHCSA တုန်းက သင်ခဲ့တဲ့အတိုင်းပဲ။</li>
+    <li>Swap ဆိုရင် <code>filesystem</code> မှာ <code>fstype: swap</code>၊ <code>mount</code> မှာ <code>path: none</code> နဲ့ <code>fstype: swap</code>။ Exam မှာ လာတတ်တယ်။</li>
+    <li>Check mode (<code>--check</code>) က storage မှာ အကန့်အသတ် ရှိတယ် — module တချို့က check mode မှာ အတိအကျ မပြနိုင်ဘူး။ ဒါကြောင့် device ကို ကိုယ်တိုင် စစ်တာက check mode ထက် ပိုအရေးကြီးတယ်။</li>
   </ul>
 
   <h2 id="misc">Cron, Hostname, Timezone, Archive, ACL</h2>
   <h3>Cron</h3>
-  <p><code>crontab -e</code> နဲ့ လက်နဲ့ရေးခဲ့တဲ့ cron job ကို <code>ansible.builtin.cron</code> module က စီမံတယ်။ အရေးကြီးတာက job တိုင်းမှာ <code>name</code> ပေးဖို့ပါ — အဲဒီနာမည်က crontab ထဲမှာ comment အနေနဲ့ ပါသွားပြီး Ansible က အဲဒီ job ကို နောက်တစ်ခါ မှတ်မိအောင် လုပ်ပေးတယ် (idempotency ရဲ့ သော့ချက်ပါ) —</p>
-  <div class="codeblock"><div class="head"><span>cron — နေ့တိုင်း မနက် ၂ နာရီ backup</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">- name</span>: နေ့တိုင်း backup cron job ထည့်ရန်
+  <p><code>crontab -e</code> နဲ့ လက်နဲ့ရေးခဲ့တဲ့ cron job ကို <code>ansible.builtin.cron</code> က စီမံပေးတယ်။ ဒီမှာ အရေးကြီးတာက job တိုင်းမှာ <code>name</code> ပေးဖို့ပဲ။ အဲဒီနာမည်က crontab ထဲမှာ comment အနေနဲ့ ပါသွားပြီး နောက်တစ်ခါ run ရင် Ansible က အဲဒီ job ကို မှတ်မိတယ်။ Idempotency ရဲ့ သော့ချက်က အဲဒါပဲ။</p>
+  <div class="codeblock"><div class="head"><span>cron — နေ့တိုင်း မနက် ၂ နာရီ backup</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">- name</span>: Add daily backup cron job
   <span class="tok-k">ansible.builtin.cron</span>:
     <span class="tok-v">name</span>: <span class="tok-s">"daily etc backup"</span>   <span class="tok-c"># ဒီနာမည်နဲ့ job ကို မှတ်မိတယ် — မဖြစ်မနေ ပေးပါ</span>
     <span class="tok-v">user</span>: deploy
@@ -339,28 +339,28 @@
     <span class="tok-v">job</span>: <span class="tok-s">"/usr/bin/tar czf /tmp/etc-backup-$(date +\%F).tar.gz /etc/hosts /etc/fstab"</span>
     <span class="tok-v">state</span>: present</code></pre></div>
   <ul>
-    <li>Cron အချိန်အစီအစဉ်က <strong>minute hour day month weekday</strong> ပါ — module မှာတော့ option နာမည်နဲ့ ရေးရလို့ ရောစရာ မရှိဘူး။ မသတ်မှတ်တဲ့ အကွက်က <code>*</code> (အမြဲတမ်း) ဖြစ်တယ်။</li>
-    <li><code>special_time: daily</code> (သို့ <code>weekly</code>, <code>reboot</code> စသည်) နဲ့လည်း ရေးနိုင်တယ်။</li>
-    <li>Cron job ထဲမှာ <code>%</code> က အထူးအဓိပ္ပာယ် ရှိလို့ <code>date +\%F</code> လို escape လုပ်ရတယ် — ဒါက cron ရဲ့ စည်းမျဉ်းပါ၊ Ansible ကြောင့် မဟုတ်ဘူး။</li>
-    <li>Job ကို ဖျက်ချင်ရင် <code>name</code> အတူတူ ပေးပြီး <code>state: absent</code> လုပ်ရုံပဲ — နာမည် မတူရင် Ansible က အဲဒီ job ကို မတွေ့ဘဲ အဟောင်းက ကျန်နေမယ်။</li>
-    <li>Cron အလုပ်လုပ်ဖို့ <code>crond</code> service run နေဖို့ လိုတယ် — lab မှာ enable လုပ်ထားမယ်။</li>
+    <li>Cron အချိန်အစီအစဉ်က <strong>minute hour day month weekday</strong>။ Module မှာတော့ option နာမည်နဲ့ ရေးရတော့ ရောစရာ မရှိဘူး။ မသတ်မှတ်တဲ့ အကွက်က <code>*</code> (အမြဲတမ်း) ဖြစ်သွားတယ်။</li>
+    <li><code>special_time: daily</code> လိုမျိုးလည်း ရေးလို့ရတယ် — <code>weekly</code>, <code>reboot</code> စသဖြင့်ပေါ့။</li>
+    <li>Job ထဲမှာ <code>%</code> က အထူးအဓိပ္ပာယ် ရှိလို့ <code>date +\%F</code> လို escape လုပ်ရတယ်။ ဒါ cron ရဲ့ စည်းမျဉ်းပါ၊ Ansible ကြောင့် မဟုတ်ဘူး။</li>
+    <li>Job ဖျက်ချင်ရင် <code>name</code> အတူတူပေးပြီး <code>state: absent</code> လုပ်ရုံပဲ။ နာမည်မတူရင် Ansible က အဲဒီ job ကို မတွေ့ဘဲ အဟောင်းက ကျန်နေခဲ့မယ်။</li>
+    <li>Cron အလုပ်လုပ်ဖို့ဆို <code>crond</code> service run နေမှ ရမယ် — lab မှာ enable လုပ်ထားမယ်။</li>
   </ul>
   <h3>Hostname နဲ့ Timezone</h3>
-  <div class="codeblock"><div class="head"><span>hostname + timezone</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">- name</span>: Hostname သတ်မှတ်ရန်
+  <div class="codeblock"><div class="head"><span>hostname + timezone</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">- name</span>: Set hostname
   <span class="tok-k">ansible.builtin.hostname</span>:
     <span class="tok-v">name</span>: <span class="tok-s">"{{ inventory_hostname }}.lab.local"</span>
 
-<span class="tok-k">- name</span>: Timezone သတ်မှတ်ရန်
+<span class="tok-k">- name</span>: Set timezone
   <span class="tok-k">community.general.timezone</span>:
     <span class="tok-v">name</span>: Asia/Bangkok</code></pre></div>
   <ul>
-    <li><code>hostname</code> module က <code>hostnamectl</code> ကို သုံးပြီး အမြဲတမ်း hostname ကို သတ်မှတ်တယ်။ Host တစ်ခုချင်းစီအတွက် မတူအောင် <code>inventory_hostname</code> (Chapter 4 magic variable) ကို သုံးထားတယ် — playbook တစ်ခုတည်းနဲ့ စက်တိုင်းက ကိုယ့်နာမည် ကိုယ်ရမယ်။</li>
-    <li>Timezone နာမည်တွေက <code>timedatectl list-timezones</code> မှာ ရှိတဲ့ ပုံစံအတိုင်း ရေးရတယ် (ဥပမာ <code>Asia/Bangkok</code>, <code>Asia/Yangon</code>, <code>UTC</code>)။ မှားရေးရင် module က error ပြမယ်။</li>
-    <li>အချိန်မှန်ဖို့က log တွေ၊ certificate တွေ၊ cron အတွက် အရေးကြီးတယ် — <code>chrony</code> package + <code>chronyd</code> service နဲ့ NTP sync တွဲထားတာ ကောင်းတဲ့ အကျင့်ပါ။</li>
+    <li><code>hostname</code> module က <code>hostnamectl</code> ကိုသုံးပြီး အမြဲတမ်း hostname သတ်မှတ်ပေးတယ်။ Host တစ်ခုချင်းအတွက် မတူအောင် <code>inventory_hostname</code> (Chapter 4 magic variable) သုံးထားတယ် — playbook တစ်ခုတည်းနဲ့ စက်တိုင်းက ကိုယ့်နာမည် ကိုယ်ရသွားရော။</li>
+    <li>Timezone နာမည်က <code>timedatectl list-timezones</code> ထဲက ပုံစံအတိုင်း ရေးရတယ် — <code>Asia/Bangkok</code>, <code>Asia/Yangon</code>, <code>UTC</code> လိုမျိုးပေါ့။ မှားရေးရင် module က error ပြလိမ့်မယ်။</li>
+    <li>အချိန်မှန်ဖို့က log တွေ၊ certificate တွေ၊ cron အတွက် အရေးကြီးတယ်။ <code>chrony</code> package + <code>chronyd</code> service နဲ့ NTP sync တွဲထားတာ ကောင်းတဲ့ အကျင့်ပါ။</li>
   </ul>
   <h3>Archive</h3>
-  <p><code>tar</code> နဲ့ backup လုပ်တာကို <code>community.general.archive</code> module က လုပ်ပေးတယ် —</p>
-  <div class="codeblock"><div class="head"><span>archive — config backup</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">- name</span>: Config ဖိုင်တွေကို tar.gz အဖြစ် သိမ်းရန်
+  <p><code>tar</code> နဲ့ backup လုပ်တာကိုတော့ <code>community.general.archive</code> က လုပ်ပေးတယ်။</p>
+  <div class="codeblock"><div class="head"><span>archive — config backup</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">- name</span>: Archive config files as tar.gz
   <span class="tok-k">community.general.archive</span>:
     <span class="tok-v">path</span>:
       - /etc/hosts
@@ -373,12 +373,12 @@
     <span class="tok-v">mode</span>: <span class="tok-s">"0600"</span>
     <span class="tok-v">remove</span>: <span class="tok-s">false</span>    <span class="tok-c"># true ဆိုရင် မူရင်းဖိုင်တွေ ဖျက်ပစ်မယ် — သတိထားပါ</span></code></pre></div>
   <ul>
-    <li><code>format</code> က <code>gz</code>, <code>bz2</code>, <code>xz</code>, <code>zip</code>, <code>tar</code> ရတယ်။ ဖြေချင်ရင် <code>ansible.builtin.unarchive</code> module ပါ — <code>remote_src: true</code> ဆိုရင် worker ပေါ်က archive ကို ဖြေတာ၊ မပါရင် master ကနေ ကူးပြီး ဖြေတာပါ။</li>
-    <li>Archive ဖိုင်ကို <code>mode: "0600"</code> ထားတာက config ထဲမှာ sensitive အချက်တွေ ပါနိုင်လို့ပါ။</li>
+    <li><code>format</code> က <code>gz</code>, <code>bz2</code>, <code>xz</code>, <code>zip</code>, <code>tar</code> ရတယ်။ ပြန်ဖြေချင်ရင် <code>ansible.builtin.unarchive</code>။ <code>remote_src: true</code> ဆိုရင် worker ပေါ်က archive ကို ဖြေတာ၊ မပါရင် master ကနေ ကူးပြီး ဖြေတာပါ။</li>
+    <li>Archive ကို <code>mode: "0600"</code> ထားတာက config ထဲမှာ sensitive အချက်တွေ ပါနိုင်လို့ပါ။</li>
   </ul>
   <h3>File permission နဲ့ ACL</h3>
-  <p>ပုံမှန် permission (owner/group/other) က <code>ansible.builtin.file</code> module ပါ။ User တစ်ယောက်ချင်းစီကို သပ်သပ် အခွင့်ပေးချင်တဲ့ ACL (<code>setfacl</code>) အတွက်တော့ <code>ansible.posix.acl</code> ရှိတယ် —</p>
-  <div class="codeblock"><div class="head"><span>file + acl — permission စီမံနည်း</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">- name</span>: Shared folder ဆောက်ပြီး permission သတ်မှတ်ရန်
+  <p>ပုံမှန် permission (owner/group/other) က <code>ansible.builtin.file</code>။ User တစ်ယောက်ချင်းကို သပ်သပ် အခွင့်ပေးတဲ့ ACL (<code>setfacl</code>) အတွက်ကျတော့ <code>ansible.posix.acl</code> ရှိတယ်။</p>
+  <div class="codeblock"><div class="head"><span>file + acl — permission စီမံနည်း</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">- name</span>: Create shared folder and set permissions
   <span class="tok-k">ansible.builtin.file</span>:
     <span class="tok-v">path</span>: /srv/shared
     <span class="tok-v">state</span>: directory
@@ -386,7 +386,7 @@
     <span class="tok-v">group</span>: devops
     <span class="tok-v">mode</span>: <span class="tok-s">"2770"</span>      <span class="tok-c"># setgid — အထဲမှာ ဆောက်တဲ့ ဖိုင်တွေက devops group ရမယ်</span>
 
-<span class="tok-k">- name</span>: deploy user ကို ACL နဲ့ read/write အခွင့်ပေးရန်
+<span class="tok-k">- name</span>: Grant deploy user read/write access with ACL
   <span class="tok-k">ansible.posix.acl</span>:
     <span class="tok-v">path</span>: /srv/shared
     <span class="tok-v">entity</span>: deploy
@@ -394,15 +394,15 @@
     <span class="tok-v">permissions</span>: rw
     <span class="tok-v">state</span>: present</code></pre></div>
   <ul>
-    <li>Mode ကို <strong>quote နဲ့ string အနေနဲ့</strong> ရေးပါ (<code>"2770"</code>) — quote မပါရင် YAML က ကိန်းဂဏန်းအဖြစ် ဖတ်ပြီး <code>0755</code> ကို octal အဖြစ် မှားယူနိုင်တယ်။ Exam မှာ အဖြစ်များတဲ့ အမှားပါ။</li>
-    <li><code>2770</code> ရဲ့ ပထမဂဏန်း <code>2</code> က setgid ပါ — shared folder မှာ အဖွဲ့ဝင်တွေ ဆောက်တဲ့ ဖိုင်တွေက folder ရဲ့ group ကို အမွေဆက်ခံလို့ အဖွဲ့လိုက်အလုပ်အတွက် အသုံးဝင်တယ်။ RHCSA မှာ သင်ခဲ့တဲ့ special permission တွေကို ဒီမှာ ပြန်သုံးတာပါ။</li>
-    <li>Default ACL (အထဲမှာ အသစ်ဆောက်တဲ့ ဖိုင်တွေအတွက်) ဆိုရင် <code>default: true</code> ထည့်တယ်။ ACL စစ်ချင်ရင် worker မှာ <code>getfacl /srv/shared</code> ပါ။</li>
+    <li>Mode ကို <strong>quote နဲ့ string အနေနဲ့</strong> ရေး (<code>"2770"</code>)။ Quote မပါရင် YAML က ကိန်းဂဏန်းအဖြစ် ဖတ်ပြီး <code>0755</code> ကို octal အဖြစ် မှားယူနိုင်တယ်။ Exam မှာ အဖြစ်များတဲ့ အမှားပဲ။</li>
+    <li><code>2770</code> ရဲ့ ပထမဂဏန်း <code>2</code> က setgid။ Shared folder ထဲမှာ အဖွဲ့ဝင်တွေ ဆောက်တဲ့ဖိုင်တွေက folder ရဲ့ group ကို အမွေဆက်ခံတော့ အဖွဲ့လိုက်အလုပ်မှာ အသုံးဝင်တယ်။ RHCSA က special permission တွေ ဒီမှာ ပြန်သုံးနေတာပေါ့။</li>
+    <li>Default ACL — အထဲမှာ အသစ်ဆောက်တဲ့ဖိုင်တွေအတွက်ဆိုရင် <code>default: true</code> ထည့်။ စစ်ချင်ရင် worker မှာ <code>getfacl /srv/shared</code> ရိုက်ကြည့်။</li>
   </ul>
-  <div class="note"><strong>RHCE exam tip:</strong> Task စာသားထဲက keyword တွေကို module နဲ့ ချိတ်တတ်ဖို့ လေ့ကျင့်ပါ — "ensure the service is enabled and running" → <code>systemd</code> (<code>state: started</code> + <code>enabled: true</code>)၊ "allow http through the firewall permanently" → <code>firewalld</code> (<code>permanent</code> + <code>immediate</code>)၊ "set the boolean persistently" → <code>seboolean</code> (<code>persistent: true</code>)၊ "mount persistently" → <code>mount</code> (<code>state: mounted</code>)။ "Persistently/permanently" ဆိုတဲ့ စကားလုံး ပါလာရင် reboot ခံတဲ့ option ကို မဖြစ်မနေ ထည့်ရမယ်လို့ မှတ်ထားပါ။ Option မမှတ်မိရင် <code>ansible-doc ansible.posix.firewalld</code> လို ရှာပါ — exam မှာ internet မရပေမယ့် <code>ansible-doc</code> ရတယ်။</div>
+  <div class="note"><strong>RHCE exam tip:</strong> Task စာသားထဲက keyword ကို module နဲ့ ချိတ်တတ်အောင် လေ့ကျင့်ထား။ "ensure the service is enabled and running" ဆိုရင် <code>systemd</code> (<code>state: started</code> + <code>enabled: true</code>)။ "allow http through the firewall permanently" ဆိုရင် <code>firewalld</code> (<code>permanent</code> + <code>immediate</code>)။ "set the boolean persistently" ဆိုရင် <code>seboolean</code> (<code>persistent: true</code>)။ "mount persistently" ဆိုရင် <code>mount</code> (<code>state: mounted</code>)။ "Persistently/permanently" ဆိုတဲ့ စကားလုံး တွေ့တာနဲ့ reboot ခံတဲ့ option ထည့်ရမယ်လို့ မှတ်ထား။ Option မမှတ်မိရင် <code>ansible-doc ansible.posix.firewalld</code> လို ရှာ — exam မှာ internet မရပေမယ့် <code>ansible-doc</code> ရတယ်။</div>
 
   <h2 id="lab">Lab — လက်တွေ့</h2>
-  <p>Lab topology: master Ubuntu 192.168.56.10 (control node)၊ worker1 Rocky 192.168.56.11၊ worker2 RHEL 192.168.56.12။ Chapter 2 inventory (<code>workers</code> group) ကို ဆက်သုံးမယ်။ ဒီ lab မှာ <code>rhcsa-tasks.yml</code> ဆိုတဲ့ playbook တစ်ခုတည်းနဲ့ RHCSA task အစုံကို လုပ်မယ် — group + user + SSH key + sudoers၊ package တင်၊ service enable/start၊ firewall ဖွင့်၊ cron job၊ timezone နဲ့ hostname သတ်မှတ်တာတွေပါ။ ပြီးရင် ဒုတိယအကြိမ် run ပြီး <code>changed=0</code> (idempotent) ဖြစ်ကြောင်း စစ်မယ်။</p>
-  <div class="note warn"><strong>Chapter 9 လုပ်ထားရင်:</strong> <code>group_vars/workers/vault.yml</code> ရှိနေလို့ ဒီ playbook run တဲ့အခါလည်း vault password လိုမယ် — <code>--vault-password-file ~/.vault_pass</code> ထည့်ပြီး run ပါ။ Storage task ကိုတော့ ဒီ lab မှာ မထည့်ထားဘူး — extra disk ရှိမှ သပ်သပ် စမ်းဖို့ ချန်ထားတယ် (ထပ်လေ့ကျင့်ရန် အပိုင်းမှာ ပါတယ်)။</div>
+  <p>Lab က ထုံးစံအတိုင်းပဲ — master Ubuntu 192.168.56.10 (control node)၊ worker1 Rocky 192.168.56.11၊ worker2 RHEL 192.168.56.12။ Chapter 2 inventory (<code>workers</code> group) ဆက်သုံးမယ်။ ဒီ lab မှာ <code>rhcsa-tasks.yml</code> playbook တစ်ခုတည်းနဲ့ RHCSA task အစုံ လုပ်ကြမယ် — group + user + SSH key + sudoers၊ package တင်၊ service enable/start၊ firewall ဖွင့်၊ cron job၊ timezone နဲ့ hostname။ ပြီးရင် ဒုတိယအကြိမ် run ပြီး <code>changed=0</code> ဖြစ်မဖြစ် စစ်မယ်။ အဲဒါက idempotent ဖြစ်ကြောင်း သက်သေပဲ။</p>
+  <div class="note warn"><strong>Chapter 9 လုပ်ထားရင်:</strong> <code>group_vars/workers/vault.yml</code> ရှိနေတော့ ဒီ playbook run ရင်လည်း vault password လိုမယ် — <code>--vault-password-file ~/.vault_pass</code> ထည့်ပြီး run ပါ။ Storage task ကိုတော့ ဒီ lab မှာ တမင် မထည့်ထားဘူး။ Extra disk ရှိမှ သပ်သပ် စမ်းဖို့ ချန်ထားတာ (ထပ်လေ့ကျင့်ရန် အပိုင်းမှာ ပါတယ်)။</div>
 
   <h3>အဆင့် ၁ — Collection တွေ စစ်မယ်</h3>
   <div class="codeblock"><div class="head"><span>terminal (master)</span><button class="copy-btn">Copy</button></div><pre><code>cd ~/ansible-lab
@@ -418,20 +418,20 @@ ansible-doc ansible.posix.firewalld | head -40</code></pre></div>
 
   <h3>အဆင့် ၂ — rhcsa-tasks.yml ရေးမယ်</h3>
   <div class="codeblock"><div class="head"><span>rhcsa-tasks.yml</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">---</span>
-<span class="tok-k">- name</span>: RHCSA tasks တွေကို automate လုပ်ရန်
+<span class="tok-k">- name</span>: Automate RHCSA tasks
   <span class="tok-k">hosts</span>: workers
   <span class="tok-k">become</span>: <span class="tok-s">true</span>
   <span class="tok-k">vars</span>:
     <span class="tok-k">lab_timezone</span>: Asia/Bangkok
   <span class="tok-k">tasks</span>:
     <span class="tok-c"># --- Users &amp; Groups ---</span>
-    <span class="tok-k">- name</span>: devops group ဆောက်ရန်
+    <span class="tok-k">- name</span>: Create devops group
       <span class="tok-k">ansible.builtin.group</span>:
         <span class="tok-v">name</span>: devops
         <span class="tok-v">gid</span>: <span class="tok-s">3000</span>
         <span class="tok-v">state</span>: present
 
-    <span class="tok-k">- name</span>: deploy user ဆောက်ရန်
+    <span class="tok-k">- name</span>: Create deploy user
       <span class="tok-k">ansible.builtin.user</span>:
         <span class="tok-v">name</span>: deploy
         <span class="tok-v">comment</span>: <span class="tok-s">"Deployment user"</span>
@@ -440,13 +440,13 @@ ansible-doc ansible.posix.firewalld | head -40</code></pre></div>
         <span class="tok-v">append</span>: <span class="tok-s">true</span>
         <span class="tok-v">state</span>: present
 
-    <span class="tok-k">- name</span>: deploy user အတွက် SSH public key ထည့်ရန်
+    <span class="tok-k">- name</span>: Add SSH public key for deploy user
       <span class="tok-k">ansible.posix.authorized_key</span>:
         <span class="tok-v">user</span>: deploy
         <span class="tok-v">state</span>: present
         <span class="tok-v">key</span>: <span class="tok-s">"{{ lookup('ansible.builtin.file', '~/.ssh/id_ed25519.pub') }}"</span>
 
-    <span class="tok-k">- name</span>: devops group ကို sudo အခွင့်ပေးရန် (visudo နဲ့ စစ်ပြီးမှ)
+    <span class="tok-k">- name</span>: Grant sudo to devops group (validated with visudo)
       <span class="tok-k">ansible.builtin.copy</span>:
         <span class="tok-v">dest</span>: /etc/sudoers.d/devops
         <span class="tok-v">content</span>: <span class="tok-s">"%devops ALL=(ALL) NOPASSWD: ALL\n"</span>
@@ -456,7 +456,7 @@ ansible-doc ansible.posix.firewalld | head -40</code></pre></div>
         <span class="tok-v">validate</span>: <span class="tok-s">"/usr/sbin/visudo -cf %s"</span>
 
     <span class="tok-c"># --- Packages &amp; Services ---</span>
-    <span class="tok-k">- name</span>: Package တွေ တင်ရန်
+    <span class="tok-k">- name</span>: Install packages
       <span class="tok-k">ansible.builtin.dnf</span>:
         <span class="tok-v">name</span>:
           - httpd
@@ -465,7 +465,7 @@ ansible-doc ansible.posix.firewalld | head -40</code></pre></div>
           - cronie
         <span class="tok-v">state</span>: present
 
-    <span class="tok-k">- name</span>: Service တွေကို enable + start လုပ်ရန်
+    <span class="tok-k">- name</span>: Enable and start services
       <span class="tok-k">ansible.builtin.systemd</span>:
         <span class="tok-v">name</span>: <span class="tok-s">"{{ item }}"</span>
         <span class="tok-v">state</span>: started
@@ -477,7 +477,7 @@ ansible-doc ansible.posix.firewalld | head -40</code></pre></div>
         - crond
 
     <span class="tok-c"># --- Firewall ---</span>
-    <span class="tok-k">- name</span>: http ကို firewall မှာ ဖွင့်ရန် (permanent + immediate)
+    <span class="tok-k">- name</span>: Allow http in firewall (permanent + immediate)
       <span class="tok-k">ansible.posix.firewalld</span>:
         <span class="tok-v">service</span>: http
         <span class="tok-v">state</span>: enabled
@@ -485,7 +485,7 @@ ansible-doc ansible.posix.firewalld | head -40</code></pre></div>
         <span class="tok-v">immediate</span>: <span class="tok-s">true</span>
 
     <span class="tok-c"># --- Cron, Timezone, Hostname ---</span>
-    <span class="tok-k">- name</span>: နေ့တိုင်း backup cron job ထည့်ရန်
+    <span class="tok-k">- name</span>: Add daily backup cron job
       <span class="tok-k">ansible.builtin.cron</span>:
         <span class="tok-v">name</span>: <span class="tok-s">"daily etc backup"</span>
         <span class="tok-v">user</span>: deploy
@@ -494,17 +494,17 @@ ansible-doc ansible.posix.firewalld | head -40</code></pre></div>
         <span class="tok-v">job</span>: <span class="tok-s">"/usr/bin/tar czf /tmp/etc-backup-$(date +\%F).tar.gz /etc/hosts /etc/fstab"</span>
         <span class="tok-v">state</span>: present
 
-    <span class="tok-k">- name</span>: Timezone သတ်မှတ်ရန်
+    <span class="tok-k">- name</span>: Set timezone
       <span class="tok-k">community.general.timezone</span>:
         <span class="tok-v">name</span>: <span class="tok-s">"{{ lab_timezone }}"</span>
 
-    <span class="tok-k">- name</span>: Hostname သတ်မှတ်ရန်
+    <span class="tok-k">- name</span>: Set hostname
       <span class="tok-k">ansible.builtin.hostname</span>:
         <span class="tok-v">name</span>: <span class="tok-s">"{{ inventory_hostname }}.lab.local"</span></code></pre></div>
   <ul>
-    <li>Task အစီအစဉ်ကို သတိထားပါ — group အရင်၊ ပြီးမှ user၊ package အရင်၊ ပြီးမှ service၊ firewalld service စပြီးမှ firewall rule။ အစီအစဉ် မှားရင် task က fail ဖြစ်မယ် (ဥပမာ httpd မတင်ရသေးဘဲ start လုပ်ခိုင်းတာ)။</li>
-    <li><code>cronie</code> package က <code>crond</code> service ကို ပေးတယ်၊ <code>chrony</code> package က <code>chronyd</code> ကို ပေးတယ် — package နာမည်နဲ့ service နာမည် မတူတာတွေ ရှိတတ်တယ်။</li>
-    <li>Master မှာ <code>~/.ssh/id_ed25519.pub</code> မရှိရင် ကိုယ့် key ဖိုင်လမ်းကြောင်းနဲ့ ပြင်ပါ (<code>ls ~/.ssh/</code> နဲ့ စစ်ပါ)။</li>
+    <li>Task အစီအစဉ်ကို ကြည့် — group အရင်၊ ပြီးမှ user။ Package အရင်၊ ပြီးမှ service။ Firewalld service စပြီးမှ firewall rule။ အစီအစဉ် မှားရင် fail ဖြစ်မယ်၊ ဥပမာ httpd မတင်ရသေးဘဲ start လုပ်ခိုင်းတာမျိုးပေါ့။</li>
+    <li><code>cronie</code> package က <code>crond</code> service ပေးတယ်၊ <code>chrony</code> က <code>chronyd</code> ပေးတယ်။ Package နာမည်နဲ့ service နာမည် မတူတာတွေ ရှိတတ်တာ သတိထား။</li>
+    <li>Master မှာ <code>~/.ssh/id_ed25519.pub</code> မရှိရင် ကိုယ့် key လမ်းကြောင်းနဲ့ ပြင်ပါ — <code>ls ~/.ssh/</code> နဲ့ အရင်စစ်။</li>
   </ul>
 
   <h3>အဆင့် ၃ — Check mode နဲ့ အရင် စစ်မယ်၊ ပြီးမှ run မယ်</h3>
@@ -519,13 +519,13 @@ ansible-playbook -i inventory.ini rhcsa-tasks.yml --check --diff \
 <span class="tok-c"># တကယ် run မယ်</span>
 ansible-playbook -i inventory.ini rhcsa-tasks.yml \
   --vault-password-file ~/.vault_pass</code></pre></div>
-  <p>ပထမအကြိမ် run မှာ task အများစုက <code>changed</code> ပြမယ် — user အသစ် ဆောက်တာ၊ package တင်တာ စသည်ဖြင့်ပါ။ (Chapter 9 မလုပ်ထားရင် <code>--vault-password-file</code> flag ကို ဖြုတ်ပြီး run ပါ။)</p>
+  <p>ပထမအကြိမ်မှာတော့ task အများစု <code>changed</code> ပြလိမ့်မယ် — user အသစ် ဆောက်တာ၊ package တင်တာတွေကိုး။ (Chapter 9 မလုပ်ထားရင် <code>--vault-password-file</code> flag ဖြုတ်ပြီး run ပါ။)</p>
 
   <h3>အဆင့် ၄ — Idempotent ဖြစ်မဖြစ် စစ်မယ် (အရေးအကြီးဆုံး)</h3>
   <div class="codeblock"><div class="head"><span>terminal (master) — ဒုတိယအကြိမ် run</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># ဒုတိယအကြိမ် run — အားလုံး ok, changed=0 ဖြစ်ရမယ်</span>
 ansible-playbook -i inventory.ini rhcsa-tasks.yml \
   --vault-password-file ~/.vault_pass</code></pre></div>
-  <p>Play recap မှာ <code>changed=0</code> ဖြစ်ရမယ်။ Changed တစ်ခုခု ကျန်နေရင် အဲဒီ task က idempotent မဖြစ်သေးဘူး — ဘာကြောင့်လဲ ရှာပါ။ (ဥပမာ hostname က run တိုင်း changed ပြနေရင် inventory နာမည်နဲ့ လက်ရှိ hostname ကိုက်မကိုက် စစ်ပါ။)</p>
+  <p>Play recap မှာ <code>changed=0</code> ဖြစ်ရမယ်။ Changed တစ်ခုခု ကျန်နေသေးရင် အဲဒီ task idempotent မဖြစ်သေးဘူး — ဘာကြောင့်လဲ ရှာပါ။ ဥပမာ hostname က run တိုင်း changed ပြနေရင် inventory နာမည်နဲ့ လက်ရှိ hostname ကိုက်မကိုက် စစ်ကြည့်။</p>
 
   <h3>အဆင့် ၅ — ရလဒ် စစ်မယ်</h3>
   <div class="codeblock"><div class="head"><span>terminal (master) — စစ်ဆေးမှုများ</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># user နဲ့ group စစ်မယ်</span>
@@ -547,51 +547,51 @@ ansible -i inventory.ini workers -b -m ansible.builtin.command -a "hostnamectl -
 <span class="tok-c"># website တကယ် ရလား master ကနေ စစ်မယ်</span>
 curl -s -o /dev/null -w '%{http_code}\n' http://192.168.56.11/
 curl -s -o /dev/null -w '%{http_code}\n' http://192.168.56.12/</code></pre></div>
-  <p><code>id deploy</code> မှာ devops group ပါရမယ်၊ httpd က <code>enabled</code> + <code>active</code> ဖြစ်ရမယ်၊ firewall list နှစ်ခုလုံးမှာ <code>http</code> ပါရမယ်၊ cron job က deploy ရဲ့ crontab ထဲမှာ ရှိရမယ်၊ curl က <code>200</code> (သို့ httpd default page အတွက် <code>403</code>) ပြန်ရမယ် — <code>000</code> ဆိုရင် ချိတ်လို့မရတာ ဖြစ်လို့ firewall/service ကို ပြန်စစ်ပါ။</p>
+  <p>စစ်ရမှာတွေက ဒီလိုပါ — <code>id deploy</code> မှာ devops group ပါရမယ်။ Httpd က <code>enabled</code> + <code>active</code> ဖြစ်ရမယ်။ Firewall list နှစ်ခုလုံးမှာ <code>http</code> ပါရမယ်။ Cron job က deploy ရဲ့ crontab ထဲ ရှိရမယ်။ Curl က <code>200</code> (ဒါမှမဟုတ် httpd default page အတွက် <code>403</code>) ပြန်ရမယ်။ <code>000</code> ဆိုရင်တော့ ချိတ်လို့ကို မရတာ — firewall/service ပြန်စစ်ပါ။</p>
 
   <h3>ထပ်လေ့ကျင့်ရန်</h3>
   <ol>
-    <li>SELinux အပိုင်းကို lab ထဲ ထည့်ပါ — <code>selinux</code> module နဲ့ enforcing ထားပြီး <code>seboolean</code> နဲ့ <code>httpd_can_network_connect</code> ကို <code>persistent: true</code> နဲ့ ဖွင့်ပါ။ <code>getenforce</code> နဲ့ <code>getsebool httpd_can_network_connect</code> နဲ့ စစ်ပြီး ဒုတိယအကြိမ် run မှာ changed=0 ဖြစ်မဖြစ် ကြည့်ပါ။</li>
-    <li><code>/srv/web</code> folder ဆောက်ပြီး <code>sefcontext</code> နဲ့ <code>httpd_sys_content_t</code> rule ထည့်ပါ၊ handler နဲ့ <code>restorecon</code> run ပါ။ <code>ls -Zd /srv/web</code> နဲ့ label ပြောင်းသွားတာ စစ်ပါ။ Handler က ပထမအကြိမ်ပဲ run ပြီး ဒုတိယအကြိမ် မ� run တာ သတိထားပါ။</li>
-    <li>User သုံးယောက်ကို loop နဲ့ ဆောက်ပါ — list ထဲမှာ name/uid/comment ပါတဲ့ dictionary တွေ ထားပြီး <code>item</code> နဲ့ သုံးပါ။ တစ်ယောက်ကို <code>state: absent</code> နဲ့ ပြန်ဖျက်ကြည့်ပါ။</li>
-    <li><code>archive</code> module နဲ့ <code>/etc</code> ထဲက config ဖိုင်တချို့ကို <code>/var/backups/</code> အောက်မှာ backup လုပ်ပါ။ ပြီးရင် <code>unarchive</code> နဲ့ <code>/tmp/restore-test/</code> ထဲ ဖြေကြည့်ပါ။</li>
-    <li><code>/srv/shared</code> folder ကို <code>2770</code> mode + devops group နဲ့ ဆောက်ပြီး <code>acl</code> module နဲ့ deploy user ကို rw အခွင့်ပေးပါ။ <code>getfacl /srv/shared</code> နဲ့ စစ်ပါ။</li>
-    <li>VM မှာ extra disk ထပ်ထည့်နိုင်ရင် storage playbook ကို <strong>check mode အရင်</strong> run ပြီး device ကို <code>lsblk</code> နဲ့ သေချာ စစ်ပြီးမှ တကယ် run ပါ။ <code>lsblk -f</code> နဲ့ <code>df -h /srv/web</code> နဲ့ စစ်ပါ။ Extra disk မရှိရင် playbook ကိုပဲ ရေးပြီး syntax-check လုပ်ထားပါ — device မှားပြီး OS disk ကို ထိတာထက် စာရင် မစမ်းတာက ပိုကောင်းတယ်။</li>
-    <li>Playbook ထဲက firewall task မှာ <code>immediate: true</code> ကို ဖြုတ်ပြီး run ကြည့်ပါ — permanent list မှာ http ရှိပေမယ့် runtime မှာ မရှိတာ မြင်ရမယ်။ ပြီးရင် <code>immediate: true</code> ပြန်ထည့်ပြီး ပြန် run ပါ။</li>
+    <li>SELinux အပိုင်းကို lab ထဲ ထည့်ကြည့်။ <code>selinux</code> module နဲ့ enforcing ထား၊ <code>seboolean</code> နဲ့ <code>httpd_can_network_connect</code> ကို <code>persistent: true</code> နဲ့ ဖွင့်။ <code>getenforce</code> နဲ့ <code>getsebool httpd_can_network_connect</code> နဲ့ စစ်၊ ဒုတိယအကြိမ် run မှာ changed=0 ဖြစ်မဖြစ် ကြည့်ပါ။</li>
+    <li><code>/srv/web</code> folder ဆောက်၊ <code>sefcontext</code> နဲ့ <code>httpd_sys_content_t</code> rule ထည့်၊ handler နဲ့ <code>restorecon</code> run ပါ။ <code>ls -Zd /srv/web</code> နဲ့ label ပြောင်းသွားတာ စစ်။ Handler က ပထမအကြိမ်ပဲ run ပြီး ဒုတိယအကြိမ် မ run တာ သတိထားကြည့်။</li>
+    <li>User သုံးယောက်ကို loop နဲ့ ဆောက်ကြည့် — list ထဲမှာ name/uid/comment ပါတဲ့ dictionary တွေထားပြီး <code>item</code> နဲ့ သုံး။ ပြီးရင် တစ်ယောက်ကို <code>state: absent</code> နဲ့ ပြန်ဖျက်ကြည့်ပါ။</li>
+    <li><code>archive</code> နဲ့ <code>/etc</code> ထဲက config တချို့ကို <code>/var/backups/</code> အောက်မှာ backup လုပ်ပါ။ ပြီးရင် <code>unarchive</code> နဲ့ <code>/tmp/restore-test/</code> ထဲ ဖြေကြည့်။</li>
+    <li><code>/srv/shared</code> ကို <code>2770</code> mode + devops group နဲ့ ဆောက်၊ <code>acl</code> နဲ့ deploy ကို rw ပေး။ <code>getfacl /srv/shared</code> နဲ့ စစ်ပါ။</li>
+    <li>VM မှာ extra disk ထပ်ထည့်နိုင်ရင် storage playbook ကို <strong>check mode အရင်</strong> run ပါ။ Device ကို <code>lsblk</code> နဲ့ သေချာစစ်ပြီးမှ တကယ် run ပါ။ <code>lsblk -f</code> နဲ့ <code>df -h /srv/web</code> နဲ့ ပြန်စစ်။ Extra disk မရှိရင်တော့ playbook ပဲရေးပြီး syntax-check လုပ်ထားရုံ လုံလောက်တယ် — device မှားပြီး OS disk ထိတာထက် မစမ်းတာက ပိုကောင်းပါတယ်။</li>
+    <li>Firewall task ထဲက <code>immediate: true</code> ကို ဖြုတ်ပြီး run ကြည့် — permanent list မှာ http ရှိပေမယ့် runtime မှာ မရှိတာ ကိုယ်တိုင် မြင်ရလိမ့်မယ်။ ပြီးမှ <code>immediate: true</code> ပြန်ထည့်ပြီး ပြန် run ပါ။</li>
   </ol>
 
   <h2 id="errors">အမှားများ ဖြေရှင်းနည်း</h2>
   <table>
     <tr><th>Error / လက္ခဏာ</th><th>အကြောင်းရင်း</th><th>ဖြေရှင်းနည်း</th></tr>
     <tr><td><code>couldn't resolve module/action 'ansible.posix.firewalld'</code></td><td><code>ansible.posix</code> (သို့ <code>community.general</code>) collection မတင်ထားတာ</td><td>Master မှာ <code>ansible-galaxy collection install ansible.posix community.general</code> run ပါ။ <code>ansible-galaxy collection list</code> နဲ့ စစ်ပါ။</td></tr>
-    <tr><td>Playbook run ပြီးပေမယ့် website မရဘူး၊ firewall rule လည်း ထည့်ထားတယ်</td><td>Firewall task မှာ <code>permanent: true</code> ပဲ ပါပြီး <code>immediate: true</code> မပါတာ — rule က permanent config ထဲမှာပဲ ရှိသေးတယ်</td><td><code>immediate: true</code> ထည့်ပြီး ပြန် run ပါ။ <code>firewall-cmd --list-services</code> (runtime) နဲ့ <code>--permanent --list-services</code> နှစ်ခုလုံး စစ်တဲ့ အကျင့် လုပ်ပါ။</td></tr>
-    <tr><td>Reboot လုပ်ပြီးရင် setting တွေ ပျောက်သွားတယ်</td><td>"Permanent" option တွေ မေ့ထားတာ — firewall မှာ <code>permanent</code>၊ boolean မှာ <code>persistent</code>၊ service မှာ <code>enabled</code>၊ mount မှာ <code>state: mounted</code> (fstab)</td><td>Task တစ်ခုချင်းစီမှာ reboot ခံတဲ့ option ပါမပါ ပြန်စစ်ပါ။ "အခု အလုပ်လုပ်တယ်" ဆိုတာနဲ့ "reboot ပြီးရင်လည်း အလုပ်လုပ်မယ်" က သပ်သပ်စီပါ။</td></tr>
-    <tr><td>User ရဲ့ group တချို့ ပျောက်သွားတယ်</td><td><code>user</code> module မှာ <code>append: true</code> မထည့်မိတာ — <code>groups</code> မှာ မပါတဲ့ supplementary group တွေကနေ ဖြုတ်ပစ်လိုက်တာ</td><td><code>append: true</code> ထည့်ပါ။ Group စာရင်း အတိအကျ သတ်မှတ်ချင်တာဆိုရင်တော့ <code>append: false</code> က တမင် လုပ်တာဖြစ်ကြောင်း သေချာပါစေ။</td></tr>
-    <tr><td><code>sefcontext</code> task က ok/changed ပြပေမယ့် <code>ls -Z</code> မှာ label မပြောင်းဘူး</td><td><code>sefcontext</code> က policy rule ပဲ ထည့်တာ၊ ရှိပြီးသား ဖိုင်တွေကို relabel မလုပ်ပေးဘူး</td><td><code>restorecon -Rv /path</code> ကို handler နဲ့ run ပါ။ <code>semanage fcontext -l | grep /path</code> နဲ့ rule ရှိမရှိ၊ <code>ls -Z</code> နဲ့ တကယ့် label ကို သပ်သပ်စီ စစ်ပါ။</td></tr>
-    <tr><td>Service task က run တိုင်း <code>changed</code> ပြနေတယ်</td><td><code>state: restarted</code> (သို့ <code>reloaded</code>) ကို ပုံမှန် task အနေနဲ့ ထားထားတာ</td><td>Restart/reload ကို handler ထဲ ရွှေ့ပြီး config task ကနေ <code>notify</code> လုပ်ပါ။ ပုံမှန် task မှာ <code>state: started</code> ပဲ ထားပါ။</td></tr>
-    <tr><td>Sudoers task fail ဖြစ်တယ် / sudo ပျက်သွားမှာကို ကြောက်ရတယ်</td><td>Sudoers syntax မှားတာ — ဒါပေမယ့် <code>validate: visudo -cf %s</code> ပါရင် ဖိုင်ကို မချဘဲ task ပဲ fail ဖြစ်တယ် (ကာကွယ်မှု အလုပ်လုပ်နေတာ)</td><td>Content ကို ပြင်ပြီး ပြန် run ပါ။ <code>validate</code> ကို ဘယ်တော့မှ မဖြုတ်ပါနဲ့။ Validate မပါဘဲ မှားတဲ့ sudoers ချမိရင် root login နဲ့ ပြင်ရနိုင်လို့ အန္တရာယ် ကြီးတယ်။</td></tr>
-    <tr><td>Cron job အဟောင်း ကျန်နေတယ် / job နှစ်ခု ဖြစ်နေတယ်</td><td><code>cron</code> task ရဲ့ <code>name</code> ကို ပြောင်းလိုက်တာ — Ansible က နာမည်အသစ်ကို job အသစ်လို့ ထင်ပြီး အဟောင်းကို မဖြုတ်ဘူး</td><td>Job နာမည်ကို တည်ငြိမ်အောင် ထားပါ။ အဟောင်းကို ဖြုတ်ချင်ရင် နာမည်အဟောင်းနဲ့ <code>state: absent</code> task တစ်ခု သပ်သပ် run ပါ။</td></tr>
-    <tr><td>Storage task က data ပျက်သွားတယ် / filesystem ပြန်တင်နေတယ်</td><td><code>filesystem</code> မှာ <code>force: true</code> ပါတာ၊ ဒါမှမဟုတ် device နာမည် မှားတာ</td><td><code>force</code> ကို ဖြုတ်ပါ။ Device ကို variable နဲ့ ထားပြီး run မလုပ်ခင် <code>lsblk</code> နဲ့ အမြဲ စစ်ပါ။ Lab မှာ extra disk/loop file ပေါ်မှာပဲ စမ်းပါ။</td></tr>
+    <tr><td>Playbook run ပြီးပြီ၊ website က မရသေးဘူး။ Firewall rule လည်း ထည့်ထားတာပဲ</td><td><code>permanent: true</code> ပဲပါပြီး <code>immediate: true</code> မပါတာ။ Rule က permanent config ထဲမှာပဲ ရှိနေသေးတယ်</td><td><code>immediate: true</code> ထည့်ပြီး ပြန် run ပါ။ <code>firewall-cmd --list-services</code> (runtime) ရော <code>--permanent --list-services</code> ရော နှစ်ခုလုံး စစ်တဲ့ အကျင့်လုပ်။</td></tr>
+    <tr><td>Reboot လုပ်ပြီးရင် setting တွေ ပျောက်သွားတယ်</td><td>"Permanent" option တွေ မေ့ထားတာ — firewall မှာ <code>permanent</code>၊ boolean မှာ <code>persistent</code>၊ service မှာ <code>enabled</code>၊ mount မှာ <code>state: mounted</code> (fstab)</td><td>Task တစ်ခုချင်းမှာ reboot ခံတဲ့ option ပါမပါ ပြန်စစ်ပါ။ "အခု အလုပ်လုပ်တယ်" နဲ့ "reboot ပြီးရင်လည်း အလုပ်လုပ်မယ်" က သပ်သပ်စီပါ။</td></tr>
+    <tr><td>User ရဲ့ group တချို့ ပျောက်သွားတယ်</td><td><code>append: true</code> မထည့်မိတာ — <code>groups</code> မှာ မပါတဲ့ supplementary group တွေကနေ ဖြုတ်ပစ်လိုက်တာကိုး</td><td><code>append: true</code> ထည့်ပါ။ Group စာရင်း အတိအကျ သတ်မှတ်ချင်တာဆိုရင်တော့ <code>append: false</code> က တမင်လုပ်တာဖြစ်ကြောင်း သေချာပါစေ။</td></tr>
+    <tr><td><code>sefcontext</code> task က ok/changed ပြတယ်၊ ဒါပေမယ့် <code>ls -Z</code> မှာ label မပြောင်းဘူး</td><td><code>sefcontext</code> က policy rule ပဲ ထည့်တာ၊ ရှိပြီးသားဖိုင်တွေကို relabel မလုပ်ပေးဘူး</td><td><code>restorecon -Rv /path</code> ကို handler နဲ့ run ပါ။ Rule ရှိမရှိကို <code>semanage fcontext -l | grep /path</code> နဲ့၊ တကယ့် label ကို <code>ls -Z</code> နဲ့ သပ်သပ်စီ စစ်။</td></tr>
+    <tr><td>Service task က run တိုင်း <code>changed</code> ပြနေတယ်</td><td><code>state: restarted</code> (ဒါမှမဟုတ် <code>reloaded</code>) ကို ပုံမှန် task အနေနဲ့ ထားထားတာ</td><td>Restart/reload ကို handler ထဲ ရွှေ့ပြီး config task ကနေ <code>notify</code> လုပ်ပါ။ ပုံမှန် task မှာတော့ <code>state: started</code> ပဲ ထား။</td></tr>
+    <tr><td>Sudoers task fail ဖြစ်တယ်၊ sudo ပျက်သွားမှာလည်း ကြောက်ရတယ်</td><td>Sudoers syntax မှားတာ။ ဒါပေမယ့် <code>validate: visudo -cf %s</code> ပါရင် ဖိုင်ကို မချဘဲ task ပဲ fail ဖြစ်တယ် — ကာကွယ်မှု အလုပ်လုပ်နေတာပါ</td><td>Content ပြင်ပြီး ပြန် run ပါ။ <code>validate</code> ကို ဘယ်တော့မှ မဖြုတ်နဲ့။ Validate မပါဘဲ မှားတဲ့ sudoers ချမိရင် root login နဲ့ ပြင်ရနိုင်လို့ အန္တရာယ်ကြီးတယ်။</td></tr>
+    <tr><td>Cron job အဟောင်း ကျန်နေတယ်၊ job နှစ်ခု ဖြစ်နေတယ်</td><td><code>cron</code> task ရဲ့ <code>name</code> ပြောင်းလိုက်တာ။ Ansible က နာမည်အသစ်ကို job အသစ်လို့ ထင်ပြီး အဟောင်းကို မဖြုတ်ဘူး</td><td>Job နာမည်ကို တည်ငြိမ်အောင် ထား။ အဟောင်း ဖြုတ်ချင်ရင် နာမည်အဟောင်းနဲ့ <code>state: absent</code> task သပ်သပ် run ပါ။</td></tr>
+    <tr><td>Storage task က data ပျက်သွားတယ်၊ filesystem ပြန်တင်နေတယ်</td><td><code>filesystem</code> မှာ <code>force: true</code> ပါတာ၊ ဒါမှမဟုတ် device နာမည် မှားတာ</td><td><code>force</code> ဖြုတ်ပါ။ Device ကို variable နဲ့ထားပြီး run မလုပ်ခင် <code>lsblk</code> နဲ့ အမြဲစစ်။ Lab မှာ extra disk/loop file ပေါ်မှာပဲ စမ်း။</td></tr>
   </table>
 
   <h2 id="quiz">Check Questions</h2>
-  <details><summary>၁။ Firewall rule တစ်ခုကို အခုချက်ချင်း အကျိုးသက်ရောက်ပြီး reboot ပြီးရင်လည်း ကျန်အောင် ဘယ်လို ရေးရမလဲ? တစ်ခုပဲ ထည့်ရင် ဘာဖြစ်မလဲ?</summary><p><code>ansible.posix.firewalld</code> မှာ <code>permanent: true</code> နဲ့ <code>immediate: true</code> နှစ်ခုလုံး ထည့်ရပါမယ်။ <code>permanent</code> ပဲ ထည့်ရင် rule က permanent config ထဲမှာ ရှိပေမယ့် runtime မှာ မသက်ရောက်သေးဘူး — reload/reboot မလုပ်မချင်း website မရဘူး။ <code>immediate</code> ပဲ ဆိုရင် အခု ရပေမယ့် reboot လုပ်ရင် ပျောက်သွားမယ်။ ဒီသဘောတရားက SELinux boolean ရဲ့ <code>persistent: true</code>၊ service ရဲ့ <code>enabled: true</code>၊ mount ရဲ့ <code>state: mounted</code> တို့မှာလည်း အတူတူပဲ — "အခု" နဲ့ "reboot ပြီးရင်" ကို သပ်သပ်စီ သတ်မှတ်ရတယ်။</p></details>
-  <details><summary>၂။ <code>user</code> module မှာ <code>append: true</code> က ဘာလုပ်လဲ? မထည့်ရင် ဘာဖြစ်နိုင်လဲ?</summary><p><code>groups</code> မှာ ရေးထားတဲ့ supplementary group တွေကို ရှိပြီးသား group တွေအပေါ် ထပ်ထည့်ပေးတာပါ — RHCSA က <code>usermod -aG</code> ရဲ့ <code>-a</code> နဲ့ အတူတူပဲ။ မထည့်ရင် (default <code>false</code>) Ansible က <code>groups</code> စာရင်းကို အတိအကျ အခြေအနေလို့ သတ်မှတ်ပြီး စာရင်းမှာ မပါတဲ့ supplementary group အားလုံးကနေ user ကို ဖြုတ်ပစ်လိမ့်မယ်။ ဒါကြောင့် group ထပ်ထည့်ချင်ရုံဆိုရင် <code>append: true</code> က မဖြစ်မနေပါ။</p></details>
-  <details><summary>၃။ <code>sefcontext</code> task run ပြီးပေမယ့် ဖိုင်ရဲ့ SELinux label က မပြောင်းသေးဘူး — ဘာကြောင့်လဲ၊ ဘာထပ်လုပ်ရမလဲ?</summary><p><code>community.general.sefcontext</code> က <code>semanage fcontext</code> လိုပဲ policy rule (mapping) ကိုပဲ ထည့်ပေးတာ၊ ရှိပြီးသား ဖိုင်တွေရဲ့ label ကို မပြောင်းပေးဘူး။ <code>restorecon -Rv /path</code> ကို သပ်သပ် run မှ label အသစ် သက်ရောက်မယ်။ အကောင်းဆုံး pattern က <code>sefcontext</code> task ကနေ handler ကို <code>notify</code> လုပ်ပြီး handler ထဲမှာ restorecon run တာပါ — rule ပြောင်းတဲ့အခါမှ run လို့ idempotent ဖြစ်တယ်။ <code>chcon</code> နဲ့ တိုက်ရိုက် ပြောင်းတာက ယာယီပဲ ဖြစ်ပြီး relabel လုပ်ရင် ပျောက်သွားမယ်။</p></details>
-  <details><summary>၄။ Service ကို restart လုပ်တဲ့ task ကို ပုံမှန် task အနေနဲ့ ဘာကြောင့် မထားရတာလဲ? ဘယ်မှာ ထားရမလဲ?</summary><p><code>state: restarted</code> နဲ့ <code>state: reloaded</code> က idempotent မဟုတ်ဘူး — run တိုင်း restart/reload လုပ်လို့ <code>changed</code> အမြဲ ပြမယ်၊ service က မလိုဘဲ ပြန်စနေမယ်။ Restart ကို handler ထဲမှာ ထားပြီး config ဖိုင် ပြောင်းတဲ့ task ကနေ <code>notify</code> လုပ်ရပါမယ် — config တကယ် ပြောင်းတဲ့အခါမှ restart ဖြစ်မယ်။ ပုံမှန် task မှာတော့ <code>state: started</code> နဲ့ <code>enabled: true</code> ပဲ ထားရပါမယ်။</p></details>
-  <details><summary>၅။ Sudoers ဖိုင် ရေးတဲ့အခါ <code>validate: "/usr/sbin/visudo -cf %s"</code> က ဘာကြောင့် အရေးကြီးတာလဲ? Storage မှာ <code>force: true</code> ကို ဘာကြောင့် မထည့်ရတာလဲ?</summary><p><code>validate</code> က ရေးမယ့် အကြောင်းအရာကို ယာယီဖိုင်အနေနဲ့ <code>visudo -cf</code> နဲ့ အရင် စစ်တယ် — syntax မှားရင် task fail ဖြစ်ပြီး မူရင်းဖိုင်ကို မထိဘူး။ Validate မပါဘဲ မှားတဲ့ sudoers ချမိရင် sudo တစ်ခုလုံး ပျက်ပြီး စက်ကို စီမံလို့မရတော့ဘဲ ဖြစ်နိုင်တယ်။ Storage မှာ <code>filesystem</code> ရဲ့ <code>force: true</code> က ရှိပြီးသား filesystem ကို ဖျက်ပြီး format ပြန်လုပ်တာမို့ run တိုင်း data အကုန် ပျက်မယ် — မထည့်ရင် filesystem ရှိနေပြီးသားဆိုရင် module က မထိဘဲ idempotent ဖြစ်တယ်။ နှစ်ခုလုံးက "အန္တရာယ်ရှိတဲ့ အလုပ်ကို ကာကွယ်မှုနဲ့ လုပ်တာ" ဆိုတဲ့ သဘောတရားပါ။</p></details>
+  <details><summary>၁။ Firewall rule တစ်ခုကို အခုချက်ချင်း အကျိုးသက်ရောက်ပြီး reboot ပြီးရင်လည်း ကျန်အောင် ဘယ်လို ရေးရမလဲ? တစ်ခုပဲ ထည့်ရင် ဘာဖြစ်မလဲ?</summary><p><code>ansible.posix.firewalld</code> မှာ <code>permanent: true</code> နဲ့ <code>immediate: true</code> နှစ်ခုလုံး ထည့်ရမယ်။ <code>permanent</code> ပဲဆိုရင် rule က permanent config ထဲမှာပဲ ရှိသေးတယ်၊ runtime မှာ မသက်ရောက်သေးဘူး — reload/reboot မလုပ်မချင်း website မရဘူး။ <code>immediate</code> ပဲဆိုရင်တော့ အခု ရတယ်၊ reboot လုပ်ရင် ပျောက်ရော။ ဒီသဘောတရားက SELinux boolean ရဲ့ <code>persistent: true</code>၊ service ရဲ့ <code>enabled: true</code>၊ mount ရဲ့ <code>state: mounted</code> တို့မှာလည်း အတူတူပဲ။ "အခု" နဲ့ "reboot ပြီးရင်" က သပ်သပ်စီ သတ်မှတ်ရတာ။</p></details>
+  <details><summary>၂။ <code>user</code> module မှာ <code>append: true</code> က ဘာလုပ်လဲ? မထည့်ရင် ဘာဖြစ်နိုင်လဲ?</summary><p><code>groups</code> မှာ ရေးထားတဲ့ supplementary group တွေကို ရှိပြီးသားအပေါ် ထပ်ထည့်ပေးတာပါ။ RHCSA က <code>usermod -aG</code> ရဲ့ <code>-a</code> နဲ့ အတူတူပဲ။ မထည့်ရင် default <code>false</code> ဆိုတော့ Ansible က <code>groups</code> စာရင်းကို အတိအကျ အခြေအနေလို့ သတ်မှတ်ပြီး စာရင်းမှာ မပါတဲ့ supplementary group အားလုံးကနေ user ကို ဖြုတ်ပစ်လိမ့်မယ်။ Group ထပ်ထည့်ချင်ရုံဆိုရင် <code>append: true</code> က မဖြစ်မနေပါ။</p></details>
+  <details><summary>၃။ <code>sefcontext</code> task run ပြီးပေမယ့် ဖိုင်ရဲ့ SELinux label က မပြောင်းသေးဘူး — ဘာကြောင့်လဲ၊ ဘာထပ်လုပ်ရမလဲ?</summary><p><code>community.general.sefcontext</code> က <code>semanage fcontext</code> လိုပဲ policy rule (mapping) ပဲ ထည့်ပေးတာ။ ရှိပြီးသားဖိုင်တွေရဲ့ label ကို မပြောင်းပေးဘူး။ <code>restorecon -Rv /path</code> သပ်သပ် run မှ label အသစ် သက်ရောက်မယ်။ အကောင်းဆုံး pattern က <code>sefcontext</code> task ကနေ handler ကို <code>notify</code> လုပ်ပြီး handler ထဲမှာ restorecon run တာ — rule ပြောင်းတဲ့အခါမှသာ run လို့ idempotent ဖြစ်တယ်။ <code>chcon</code> နဲ့ တိုက်ရိုက်ပြောင်းတာကတော့ ယာယီပဲ၊ relabel လုပ်ရင် ပျောက်သွားမယ်။</p></details>
+  <details><summary>၄။ Service ကို restart လုပ်တဲ့ task ကို ပုံမှန် task အနေနဲ့ ဘာကြောင့် မထားရတာလဲ? ဘယ်မှာ ထားရမလဲ?</summary><p><code>state: restarted</code> နဲ့ <code>state: reloaded</code> က idempotent မဟုတ်ဘူး။ Run တိုင်း restart/reload လုပ်မှာမို့ <code>changed</code> အမြဲ ပြမယ်၊ service ကလည်း မလိုဘဲ ပြန်စနေမယ်။ Restart ကို handler ထဲထားပြီး config ပြောင်းတဲ့ task ကနေ <code>notify</code> လုပ်ရမယ် — config တကယ် ပြောင်းတဲ့အခါမှသာ restart ဖြစ်အောင်ပေါ့။ ပုံမှန် task မှာတော့ <code>state: started</code> နဲ့ <code>enabled: true</code> ပဲ ထားပါ။</p></details>
+  <details><summary>၅။ Sudoers ဖိုင် ရေးတဲ့အခါ <code>validate: "/usr/sbin/visudo -cf %s"</code> က ဘာကြောင့် အရေးကြီးတာလဲ? Storage မှာ <code>force: true</code> ကို ဘာကြောင့် မထည့်ရတာလဲ?</summary><p><code>validate</code> က ရေးမယ့် content ကို ယာယီဖိုင်အနေနဲ့ <code>visudo -cf</code> နဲ့ အရင်စစ်တယ်။ Syntax မှားရင် task fail ဖြစ်ပြီး မူရင်းဖိုင်ကို မထိဘူး။ Validate မပါဘဲ မှားတဲ့ sudoers ချမိရင် sudo တစ်ခုလုံး ပျက်ပြီး စက်ကို စီမံလို့မရတော့ဘဲ ဖြစ်နိုင်တယ်။ Storage မှာတော့ <code>filesystem</code> ရဲ့ <code>force: true</code> က ရှိပြီးသား filesystem ကို ဖျက်ပြီး format ပြန်လုပ်တာမို့ run တိုင်း data အကုန် ပျက်မယ်။ မထည့်ရင် filesystem ရှိနေပြီးသားဆို module က မထိဘူး၊ idempotent ဖြစ်တယ်။ နှစ်ခုလုံးက အန္တရာယ်ရှိတဲ့ အလုပ်ကို ကာကွယ်မှုနဲ့ လုပ်တဲ့ သဘောတရားပါပဲ။</p></details>
 
   <div class="card">
     <h3>နောက်အခန်း</h3>
-    <p>Chapter 11 — Git, VS Code &amp; Navigator: project structure၊ ansible.cfg၊ Git workflow၊ lint၊ VS Code နဲ့ ansible-navigator/EE။</p>
+    <p>နောက်တစ်ခန်းက Chapter 11 — Git, VS Code &amp; Navigator။ Project structure၊ ansible.cfg၊ Git workflow၊ lint၊ VS Code နဲ့ ansible-navigator/EE တွေ လာမယ်။</p>
     <a class="btn" href="chapter-11.html">Chapter 11 →</a>
     <a class="btn ghost" href="chapter-9.html">← Chapter 9</a>
     <a class="btn ghost" href="./">Roadmap ပြန်ကြည့်မယ်</a>
   </div>
-  <p style="color:var(--muted);font-size:14px">မူရင်း: <a href="https://docs.ansible.com/ansible/latest/collections/ansible/builtin/user_module.html" target="_blank" rel="noopener">ansible.builtin.user</a> · <a href="https://docs.ansible.com/ansible/latest/collections/ansible/builtin/dnf_module.html" target="_blank" rel="noopener">ansible.builtin.dnf</a> · <a href="https://docs.ansible.com/ansible/latest/collections/ansible/builtin/systemd_module.html" target="_blank" rel="noopener">ansible.builtin.systemd</a> · <a href="https://docs.ansible.com/ansible/latest/collections/ansible/posix/firewalld_module.html" target="_blank" rel="noopener">ansible.posix.firewalld</a> · <a href="https://docs.ansible.com/ansible/latest/collections/ansible/posix/selinux_module.html" target="_blank" rel="noopener">ansible.posix.selinux</a> · <a href="https://docs.ansible.com/ansible/latest/collections/community/general/sefcontext_module.html" target="_blank" rel="noopener">community.general.sefcontext</a> · <a href="https://docs.ansible.com/ansible/latest/collections/community/general/lvol_module.html" target="_blank" rel="noopener">community.general.lvol</a> · <a href="https://docs.ansible.com/ansible/latest/collections/ansible/posix/mount_module.html" target="_blank" rel="noopener">ansible.posix.mount</a> · <a href="https://docs.ansible.com/ansible/latest/collections/ansible/builtin/cron_module.html" target="_blank" rel="noopener">ansible.builtin.cron</a> (CC BY-SA 4.0)</p>
+  <p style="color:var(--muted);font-size:14px">မူရင်း: <a href="https://docs.ansible.com/ansible/latest/collections/ansible/builtin/user_module.html" target="_blank" rel="noopener">ansible.builtin.user</a> · <a href="https://docs.ansible.com/ansible/latest/collections/ansible/builtin/dnf_module.html" target="_blank" rel="noopener">ansible.builtin.dnf</a> · <a href="https://docs.ansible.com/ansible/latest/collections/ansible/builtin/systemd_module.html" target="_blank" rel="noopener">ansible.builtin.systemd</a> · <a href="https://docs.ansible.com/ansible/latest/collections/ansible/posix/firewalld_module.html" target="_blank" rel="noopener">ansible.posix.firewalld</a> · <a href="https://docs.ansible.com/ansible/latest/collections/ansible/posix/selinux_module.html" target="_blank" rel="noopener">ansible.posix.selinux</a> · <a href="https://docs.ansible.com/ansible/latest/collections/community/general/sefcontext_module.html" target="_blank" rel="noopener">community.general.sefcontext</a> · <a href="https://docs.ansible.com/ansible/latest/collections/community/general/lvol_module.html" target="_blank" rel="noopener">community.general.lvol</a> · <a href="https://docs.ansible.com/ansible/latest/collections/ansible/posix/mount_module.html" target="_blank" rel="noopener">ansible.posix.mount</a> · <a href="https://docs.ansible.com/ansible/latest/collections/ansible/builtin/cron_module.html" target="_blank" rel="noopener">ansible.builtin.cron</a></p>
 </main>
 </div>
-<footer>Ansible မြန်မာ Docs — by <a href="../">Win Paing Soe</a> · Based on Ansible official documentation (CC BY-SA 4.0) · Ansible is a trademark of Red Hat, Inc. Unofficial study notes.</footer>
+<footer>Ansible မြန်မာ Docs — by <a href="../">Win Paing Soe</a></footer>
 <script src="app.js"></script>
 </body>
 </html>

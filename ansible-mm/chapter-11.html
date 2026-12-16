@@ -48,21 +48,21 @@
 <main>
   <div class="eyebrow">Chapter 11 · Git, VS Code &amp; Navigator · RHCE EX294</div>
   <h1>Git, VS Code &amp; Navigator</h1>
-  <p class="lead">Chapter 1–10 မှာ playbook ရေးတတ်ပြီ၊ role ခွဲတတ်ပြီ၊ Vault နဲ့ secret သိမ်းတတ်ပြီ။ ဒါပေမယ့် အလုပ်ခွင်မှာ playbook ဆိုတာ <strong>code</strong> ပဲ — code ဆိုရင် မေးခွန်းတွေ ရှိလာတယ်။ မနေ့က အလုပ်လုပ်တဲ့ playbook ကို ဒီနေ့ ပြင်လိုက်တာ ပျက်သွားရင် အဟောင်းကို ဘယ်လို ပြန်ယူမလဲ? အဖွဲ့သား နှစ်ယောက် ဖိုင်တစ်ခုတည်းကို တပြိုင်နက် ပြင်ရင် ဘယ်သူ့ဟာ အမှန်လဲ? ကိုယ့်စက်မှာ run လို့ ရပြီး သူများစက်မှာ collection version မတူလို့ ပျက်ရင် ဘာလုပ်မလဲ? ဒီအခန်းက အဲဒီ မေးခွန်းတွေရဲ့ အဖြေပါ — <strong>VS Code</strong> နဲ့ မှန်မှန်ရေး၊ <strong>lint</strong> နဲ့ run မလုပ်ခင် စစ်၊ <strong>Git</strong> နဲ့ version သိမ်း၊ <strong>ansible-navigator + Execution Environment</strong> နဲ့ စက်တိုင်းမှာ ရလဒ်တူအောင် run။ Playbook ရေးတာက အလုပ်တစ်ဝက်၊ ကျန်တစ်ဝက်က ဒီ workflow ပါ။</p>
-  <div class="note"><strong>RHCE EX294:</strong> ဒီအခန်းက exam objectives ထဲက "Configure Ansible — ansible.cfg, ansible-navigator.yml", "Run playbooks with ansible-navigator and ansible-playbook", "Use Git / VS Code workflow" ဆိုတဲ့ အပိုင်းတွေကို cover လုပ်တယ်။ Exam မှာ playbook ကို VS Code နဲ့ ရေးခိုင်းတာ၊ Git repo ကို clone လုပ်ပြီး ပြင်/commit/push လုပ်ခိုင်းတာ၊ <code>ansible-navigator run</code> နဲ့ playbook run ခိုင်းတာတွေ ပါတတ်တယ်။ ဒါကြောင့် ဒီ tool တွေကို "နောက်မှ သင်မယ်" လို့ မထားဘဲ လက်တွေ့ ကျင့်ထားရမယ်။</div>
+  <p class="lead">Chapter 1–10 ပြီးတော့ playbook ရေးတတ်ပြီ၊ role ခွဲတတ်ပြီ၊ Vault နဲ့ secret သိမ်းတတ်ပြီ။ ဒါပေမယ့် အလုပ်ခွင်မှာ playbook ဆိုတာ <strong>code</strong> ပဲ။ Code ဆိုရင် မေးခွန်းတွေ ပါလာတယ်။ မနေ့က အလုပ်လုပ်တဲ့ playbook ကို ဒီနေ့ ပြင်လိုက်တာ ပျက်သွားရင် အဟောင်းကို ဘယ်လို ပြန်ယူမလဲ။ အဖွဲ့သားနှစ်ယောက် ဖိုင်တစ်ခုတည်းကို တပြိုင်နက် ပြင်ရင် ဘယ်သူ့ဟာ အမှန်လဲ။ ကိုယ့်စက်မှာ run လို့ရပြီး သူများစက်မှာ collection version မတူလို့ ပျက်ရင်ရော။ ဒီအခန်းက အဲဒီမေးခွန်းတွေရဲ့ အဖြေပါ — <strong>VS Code</strong> နဲ့ မှန်မှန်ရေး၊ <strong>lint</strong> နဲ့ run မလုပ်ခင် စစ်၊ <strong>Git</strong> နဲ့ version သိမ်း၊ <strong>ansible-navigator + Execution Environment</strong> နဲ့ စက်တိုင်းမှာ ရလဒ်တူအောင် run။ Playbook ရေးတာက အလုပ်တစ်ဝက်၊ ကျန်တစ်ဝက်က ဒီ workflow ပဲ။</p>
+  <div class="note"><strong>RHCE EX294:</strong> Exam objectives ထဲက "Configure Ansible — ansible.cfg, ansible-navigator.yml", "Run playbooks with ansible-navigator and ansible-playbook", "Use Git / VS Code workflow" ဆိုတဲ့ အပိုင်းတွေပါ။ Exam မှာ VS Code နဲ့ playbook ရေးခိုင်းတာ၊ Git repo clone လုပ်ပြီး ပြင်/commit/push လုပ်ခိုင်းတာ၊ <code>ansible-navigator run</code> နဲ့ run ခိုင်းတာတွေ ပါတတ်တယ်။ ဒီ tool တွေကို "နောက်မှ သင်မယ်" လို့ မထားနဲ့ — လက်တွေ့ ကျင့်ထားရမယ်။</div>
 
   <h2 id="why">ဘာကြောင့် ဒီ Workflow လိုတာလဲ</h2>
-  <p>Playbook ဖိုင်တွေကို folder ထဲ ဒီအတိုင်း ပစ်ထားပြီး <code>site.yml.bak</code>, <code>site-final.yml</code>, <code>site-final2.yml</code> လို နာမည်တွေ ပေးဖူးလား? အဲဒါက version control မရှိတဲ့ လက္ခဏာပါ။ ပြဿနာက သုံးခု —</p>
+  <p>Playbook ဖိုင်တွေကို folder ထဲ ပစ်ထားပြီး <code>site.yml.bak</code>, <code>site-final.yml</code>, <code>site-final2.yml</code> လို နာမည်ပေးဖူးလား။ အဲဒါ version control မရှိတဲ့ လက္ခဏာပဲ။ ပြဿနာက သုံးခုရှိတယ်။</p>
   <ul>
-    <li><strong>ပြန်လှည့်လို့ မရတာ:</strong> ပြင်လိုက်တာ ပျက်သွားရင် အရင် အလုပ်လုပ်တဲ့ အခြေအနေကို ပြန်သွားဖို့ လမ်းမရှိဘူး။ Git မှာ commit တိုင်းက snapshot တစ်ခုစီ — ဘယ် commit ကိုမဆို ပြန်သွားလို့ ရတယ်။</li>
-    <li><strong>ဘယ်သူ ဘာပြင်လဲ မသိတာ:</strong> အဖွဲ့နဲ့ လုပ်ရင် "ဒီ line ကို ဘယ်သူ ဘယ်တုန်းက ဘာကြောင့် ပြင်တာလဲ" ဆိုတာ အရေးကြီးတယ်။ Git commit message က အဲဒီ မှတ်တမ်းကို ပေးတယ်။</li>
-    <li><strong>စက်တိုင်းမှာ မတူတာ:</strong> ကိုယ့်စက်က ansible version၊ collection version၊ Python library တွေက သူများစက်နဲ့ မတူရင် "ငါ့စက်မှာ ရတယ်" ဆိုတဲ့ ပြဿနာ ဖြစ်တယ်။ Execution Environment (container image) က အဲဒီ ပတ်ဝန်းကျင်တစ်ခုလုံးကို ပုံသေ သတ်မှတ်ပေးတယ်။</li>
+    <li><strong>ပြန်လှည့်လို့ မရတာ။</strong> ပြင်လိုက်တာ ပျက်သွားရင် အရင် အလုပ်လုပ်တဲ့ အခြေအနေကို ပြန်သွားဖို့ လမ်းမရှိဘူး။ Git မှာတော့ commit တိုင်းက snapshot တစ်ခုစီ — ဘယ် commit ကိုမဆို ပြန်သွားလို့ရတယ်။</li>
+    <li><strong>ဘယ်သူ ဘာပြင်လဲ မသိတာ။</strong> အဖွဲ့နဲ့လုပ်ရင် "ဒီ line ကို ဘယ်သူ၊ ဘယ်တုန်းက၊ ဘာကြောင့် ပြင်တာလဲ" ဆိုတာ အရေးကြီးတယ်။ Git commit message က အဲဒီမှတ်တမ်းကို ပေးတယ်။</li>
+    <li><strong>စက်တိုင်းမှာ မတူတာ။</strong> ကိုယ့်စက်က Ansible version၊ collection version၊ Python library တွေက သူများစက်နဲ့ မတူရင် "ငါ့စက်မှာ ရတယ်" ဆိုတဲ့ ပြဿနာ တက်ရော။ Execution Environment (container image) က အဲဒီပတ်ဝန်းကျင်တစ်ခုလုံးကို ပုံသေ သတ်မှတ်ပေးတယ်။</li>
   </ul>
   <img src="assets/git-workflow-diagram.svg" alt="Git VS Code Navigator workflow diagram" style="width:100%;border-radius:14px;border:1px solid var(--line);margin:16px 0">
-  <p>ပုံထဲက အစီအစဉ်ကို မှတ်ထားပါ — <strong>ရေး (VS Code) → စစ် (lint) → သိမ်း (Git) → run (navigator/ansible-playbook)</strong>။ <code>ansible.cfg</code> က project တစ်ခုလုံးရဲ့ setting ကို တစ်နေရာတည်းမှာ ထိန်းထားပေးလို့ command တိုင်းမှာ option တွေ အရှည်ကြီး ရိုက်စရာ မလိုဘူး။</p>
+  <p>ပုံထဲက အစီအစဉ်ကို မှတ်ထား — <strong>ရေး (VS Code) → စစ် (lint) → သိမ်း (Git) → run (navigator/ansible-playbook)</strong>။ <code>ansible.cfg</code> က project setting ကို တစ်နေရာတည်းမှာ ထိန်းထားပေးတော့ command တိုင်းမှာ option အရှည်ကြီး ရိုက်စရာ မလိုတော့ဘူး။</p>
 
   <h2 id="structure">Project Structure — Best Practice</h2>
-  <p>Ansible က folder structure ကို အတင်း မသတ်မှတ်ဘူး — ဒါပေမယ့် လူတိုင်း သုံးတဲ့ ပုံစံတစ်ခု ရှိတယ်။ အကြောင်းရင်းက ရှင်းတယ် — <strong>အဖွဲ့သားအသစ် ဝင်လာရင် ဖိုင်တွေ ဘယ်မှာလဲ ချက်ချင်း သိရမယ်</strong>၊ Ansible ကိုယ်တိုင်ကလည်း တချို့နေရာတွေကို အလိုအလျောက် ရှာတယ် (ဥပမာ <code>group_vars/</code> နဲ့ <code>host_vars/</code> က inventory ဖိုင်ရဲ့ ဘေးမှာ ရှိရမယ်၊ <code>roles/</code> က playbook ရဲ့ ဘေးမှာ ရှိရင် အလိုအလျောက် တွေ့တယ်) —</p>
+  <p>Ansible က folder structure ကို အတင်း မသတ်မှတ်ဘူး။ ဒါပေမယ့် လူတိုင်းသုံးတဲ့ ပုံစံတစ်ခု ရှိတယ်။ အကြောင်းက ရှင်းတယ် — <strong>အဖွဲ့သားအသစ် ဝင်လာရင် ဖိုင်တွေ ဘယ်မှာလဲ ချက်ချင်း သိရမယ်</strong>။ ပြီးတော့ Ansible ကိုယ်တိုင်ကလည်း တချို့နေရာတွေကို အလိုအလျောက် ရှာတယ်။ ဥပမာ <code>group_vars/</code> နဲ့ <code>host_vars/</code> က inventory ဖိုင်ရဲ့ ဘေးမှာ ရှိရမယ်၊ <code>roles/</code> က playbook ရဲ့ ဘေးမှာ ရှိရင် အလိုအလျောက် တွေ့တယ်။</p>
   <div class="codeblock"><div class="head"><span>ansible-project/ — အကြံပြု structure</span><button class="copy-btn">Copy</button></div><pre><code>ansible-project/
 ├── ansible.cfg              <span class="tok-c"># project setting (inventory, roles_path, ...)</span>
 ├── ansible-navigator.yml    <span class="tok-c"># navigator + EE setting</span>
@@ -91,15 +91,15 @@
 └── collections/
     └── requirements.yml     <span class="tok-c"># လိုတဲ့ collection စာရင်း (Chapter 8)</span></code></pre></div>
   <ul>
-    <li><strong><code>group_vars/</code> နဲ့ <code>host_vars/</code> ကို inventory ရဲ့ ဘေးမှာ ထားပါ</strong> — Ansible က inventory ဖိုင်ရှိတဲ့ folder ထဲမှာ အဲဒီ folder နှစ်ခုကို အလိုအလျောက် ရှာတယ်။ တခြားနေရာမှာ ထားရင် variable တွေ မတွေ့ဘဲ တိတ်တိတ်လေး ကျော်သွားတတ်တယ် — error မတက်ဘဲ တန်ဖိုး မရောက်တာက ရှာရအခက်ဆုံး bug ပါ။</li>
-    <li><strong>Playbook တွေကို <code>playbooks/</code> ထဲ စုထားပါ</strong> — ဒါပေမယ့် သတိထားရမှာက <code>roles/</code> ကို Ansible က playbook ဖိုင်ရဲ့ ဘေးကနေ အရင် ရှာတယ်။ Playbook က <code>playbooks/</code> ထဲမှာ၊ role က project root က <code>roles/</code> ထဲမှာ ဆိုရင် <code>ansible.cfg</code> မှာ <code>roles_path</code> သတ်မှတ်ပေးရမယ် (နောက်အပိုင်း)။ Exam/lab အသေးတွေမှာတော့ playbook နဲ့ <code>roles/</code> ကို root မှာပဲ တစ်တန်းတည်း ထားတာ ပိုလွယ်တယ်။</li>
-    <li><strong><code>requirements.yml</code> ကို Git ထဲ ထည့်ပါ၊ download လုပ်ထားတဲ့ collection ဖိုင်တွေကိုတော့ မထည့်ပါနဲ့</strong> — စာရင်းပဲ သိမ်းပြီး စက်အသစ်မှာ <code>ansible-galaxy collection install -r collections/requirements.yml</code> နဲ့ ပြန်တင်တာက သန့်ရှင်းတယ်။ Version ကို pin လုပ်ထားရင် (ဥပမာ <code>version: "==2.0.0"</code>) စက်တိုင်းမှာ တူတဲ့ version ရတယ်။</li>
-    <li><strong>README က အလှဆင်တာ မဟုတ်ဘူး</strong> — project က ဘာလုပ်လဲ၊ ဘယ်လို run လဲ၊ vault password က ဘယ်က ရလဲ (password ကိုယ်တိုင်တော့ မရေးရ!) ဆိုတာ ရေးထားရင် နောက် ၆ လကြာလို့ ကိုယ်တိုင် ပြန်ကြည့်ရင်တောင် နားလည်တယ်။</li>
-    <li>Environment ခွဲချင်ရင် (dev/prod) <code>inventory/dev/</code>, <code>inventory/prod/</code> လို ခွဲပြီး <code>-i inventory/prod</code> နဲ့ ရွေးတာ ပုံမှန် pattern ပါ — playbook က တစ်ခုတည်း၊ inventory ပဲ ကွဲတယ်။</li>
+    <li><strong><code>group_vars/</code> နဲ့ <code>host_vars/</code> ကို inventory ရဲ့ ဘေးမှာ ထား။</strong> Ansible က inventory ဖိုင်ရှိတဲ့ folder ထဲမှာ အဲဒီနှစ်ခုကို အလိုအလျောက် ရှာတာ။ တခြားနေရာမှာ ထားရင် variable တွေ မတွေ့ဘဲ တိတ်တိတ်လေး ကျော်သွားတတ်တယ်။ Error မတက်ဘဲ တန်ဖိုး မရောက်တာက ရှာရအခက်ဆုံး bug ပဲ။</li>
+    <li><strong>Playbook တွေကို <code>playbooks/</code> ထဲ စုထား။</strong> ဒါပေမယ့် သတိထားရမှာက <code>roles/</code> ကို Ansible က playbook ဖိုင်ရဲ့ ဘေးကနေ အရင်ရှာတယ်။ Playbook က <code>playbooks/</code> ထဲမှာ၊ role က project root က <code>roles/</code> ထဲမှာဆိုရင် <code>ansible.cfg</code> မှာ <code>roles_path</code> သတ်မှတ်ပေးရမယ် (နောက်အပိုင်း)။ Exam/lab အသေးတွေမှာတော့ playbook နဲ့ <code>roles/</code> ကို root မှာပဲ တစ်တန်းတည်း ထားတာ ပိုလွယ်ပါတယ်။</li>
+    <li><strong><code>requirements.yml</code> ကို Git ထဲ ထည့်၊ download လုပ်ထားတဲ့ collection ဖိုင်တွေကိုတော့ မထည့်နဲ့။</strong> စာရင်းပဲ သိမ်းပြီး စက်အသစ်မှာ <code>ansible-galaxy collection install -r collections/requirements.yml</code> နဲ့ ပြန်တင်တာက သန့်ရှင်းတယ်။ Version ကို pin လုပ်ထားရင် (ဥပမာ <code>version: "==2.0.0"</code>) စက်တိုင်းမှာ တူတဲ့ version ရတယ်။</li>
+    <li><strong>README က အလှဆင်တာ မဟုတ်ဘူး။</strong> Project က ဘာလုပ်လဲ၊ ဘယ်လို run လဲ၊ vault password က ဘယ်ကရလဲ (password ကိုယ်တိုင်တော့ မရေးရ!) ဆိုတာ ရေးထားရင် နောက် ၆ လကြာလို့ ကိုယ်တိုင် ပြန်ကြည့်ရင်တောင် နားလည်တယ်။</li>
+    <li>Environment ခွဲချင်ရင် (dev/prod) <code>inventory/dev/</code>, <code>inventory/prod/</code> လို ခွဲပြီး <code>-i inventory/prod</code> နဲ့ ရွေးတာ ပုံမှန် pattern ပါ။ Playbook က တစ်ခုတည်း၊ inventory ပဲ ကွဲတယ်။</li>
   </ul>
 
   <h2 id="cfg">ansible.cfg — Project ရဲ့ Setting အလယ်ဗဟို</h2>
-  <p>Chapter 4 မှာ <code>ansible.cfg</code> ကို အနည်းငယ် မြင်ခဲ့တယ်။ အခု အသေးစိတ် ကြည့်မယ်။ အတွေးက ဒီလိုပါ — command တိုင်းမှာ <code>ansible-playbook -i inventory/hosts.ini --vault-password-file ~/.vault_pass site.yml</code> လို အရှည်ကြီး ရိုက်နေရရင် တစ်ခါမေ့တာနဲ့ error တက်မယ်၊ လူတိုင်းက option မတူဘဲ run ကြမယ်။ <code>ansible.cfg</code> က အဲဒီ setting တွေကို <strong>project ထဲမှာ ဖိုင်အနေနဲ့ သိမ်း</strong>ထားပေးတယ် — Git ထဲ ပါသွားလို့ clone လုပ်တဲ့ လူတိုင်း setting တူတူ ရတယ်။</p>
+  <p>Chapter 4 မှာ <code>ansible.cfg</code> ကို အနည်းငယ် မြင်ခဲ့တယ်။ အခု အသေးစိတ် ကြည့်ကြမယ်။ စဉ်းစားကြည့် — command တိုင်းမှာ <code>ansible-playbook -i inventory/hosts.ini --vault-password-file ~/.vault_pass site.yml</code> လို အရှည်ကြီး ရိုက်နေရရင် တစ်ခါမေ့တာနဲ့ error တက်မယ်၊ လူတိုင်းကလည်း option မတူဘဲ run ကြမယ်။ <code>ansible.cfg</code> က အဲဒီ setting တွေကို <strong>project ထဲမှာ ဖိုင်အနေနဲ့ သိမ်း</strong>ထားပေးတယ်။ Git ထဲ ပါသွားတော့ clone လုပ်တဲ့ လူတိုင်း setting တူတူ ရတယ်။</p>
   <div class="codeblock"><div class="head"><span>ansible.cfg — lab project အတွက် နမူနာ</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># ansible.cfg — project root မှာ ထားတယ်၊ Git ထဲ ထည့်တယ်</span>
 <span class="tok-k">[defaults]</span>
 <span class="tok-v">inventory</span> = inventory/hosts.ini
@@ -122,25 +122,25 @@
 <span class="tok-v">pipelining</span> = True</code></pre></div>
   <table>
     <tr><th>Setting</th><th>ဘာလုပ်လဲ</th><th>ဘာကြောင့် / သတိ</th></tr>
-    <tr><td><code>inventory</code></td><td>Default inventory လမ်းကြောင်း</td><td><code>-i</code> မထည့်ဘဲ run လို့ ရတယ်။ Relative path က cfg ဖိုင်ရှိတဲ့ နေရာကနေ မဟုတ်ဘဲ <strong>run တဲ့ folder (cwd)</strong> ကနေ တွက်တယ် — project root ကနေ run တာ အကျင့်လုပ်ပါ။</td></tr>
+    <tr><td><code>inventory</code></td><td>Default inventory လမ်းကြောင်း</td><td><code>-i</code> မထည့်ဘဲ run လို့ရတယ်။ Relative path က cfg ဖိုင်ရှိတဲ့နေရာကနေ မဟုတ်ဘဲ <strong>run တဲ့ folder (cwd)</strong> ကနေ တွက်တာနော် — project root ကနေ run တာ အကျင့်လုပ်။</td></tr>
     <tr><td><code>roles_path</code></td><td>Role တွေ ရှာမယ့် folder တွေ (<code>:</code> နဲ့ ခွဲ)</td><td>Playbook နဲ့ role folder မတူတဲ့နေရာမှာ ရှိရင် လိုတယ်။</td></tr>
-    <tr><td><code>collections_path</code></td><td>Collection တွေ ရှာမယ့်/တင်မယ့် နေရာ</td><td><code>collections</code> လို project ထဲ သတ်မှတ်ရင် <code>ansible-galaxy collection install</code> က project ထဲ တင်ပေးတယ် — version ထိန်းရလွယ်တယ်။ (အဟောင်း <code>collections_paths</code> က deprecated ပါ။)</td></tr>
-    <tr><td><code>host_key_checking</code></td><td>SSH host key စစ်မစစ်</td><td>Lab မှာ VM ဖျက်/ပြန်ဆောက်တိုင်း key ပြောင်းလို့ <code>False</code> ထားရင် အဆင်ပြေတယ်။ <strong>Production မှာတော့ <code>True</code> (default) ထားပါ</strong> — <code>False</code> ဆိုတာ ကြားကနေ ခိုးနားထောင်တဲ့ (MITM) တိုက်ခိုက်မှုကို မကာကွယ်တော့တာပါ။</td></tr>
-    <tr><td><code>vault_password_file</code></td><td>Vault password ဖိုင် လမ်းကြောင်း</td><td>Run တိုင်း <code>--vault-password-file</code> မထည့်ရတော့ဘူး။ ဖိုင်ကိုယ်တိုင်က <strong>project အပြင်မှာ</strong> (<code>~/.vault_pass</code>) ထားပြီး permission <code>600</code> ပေးပါ — Git ထဲ လုံးဝ မဝင်ရဘူး (Chapter 9)။</td></tr>
-    <tr><td><code>forks</code></td><td>တပြိုင်နက် ဆက်သွယ်မယ့် host အရေအတွက် (default 5)</td><td>Host များရင် တိုးရင် မြန်တယ် — ဒါပေမယ့် control node ရဲ့ CPU/RAM/network ကို စားတယ်။ Lab မှာ 10 ဆိုရင် လုံလောက်တယ်။</td></tr>
-    <tr><td><code>remote_user</code> / <code>private_key_file</code></td><td>SSH login user နဲ့ key</td><td>Inventory ထဲမှာ host တိုင်း ထပ်ရေးစရာ မလိုဘူး။</td></tr>
-    <tr><td><code>retry_files_enabled</code></td><td>Fail တဲ့ host စာရင်း <code>.retry</code> ဖိုင် ထုတ်မထုတ်</td><td><code>False</code> ထားရင် folder မညစ်ပတ်ဘူး။ ထားချင်ရင် <code>.gitignore</code> ထဲ <code>*.retry</code> ထည့်ပါ။</td></tr>
-    <tr><td><code>pipelining</code></td><td>SSH connection ပြန်သုံးပြီး မြန်အောင် လုပ်တာ</td><td>Managed node မှာ sudo <code>requiretty</code> ဖွင့်ထားရင် ပြဿနာ ရှိနိုင်တယ် — ပုံမှန်အားဖြင့် ဖွင့်ထားလို့ ရတယ်။</td></tr>
+    <tr><td><code>collections_path</code></td><td>Collection တွေ ရှာမယ့်/တင်မယ့် နေရာ</td><td><code>collections</code> လို project ထဲ သတ်မှတ်ရင် <code>ansible-galaxy collection install</code> က project ထဲ တင်ပေးတယ်၊ version ထိန်းရလွယ်တယ်။ (အဟောင်း <code>collections_paths</code> က deprecated ပါ။)</td></tr>
+    <tr><td><code>host_key_checking</code></td><td>SSH host key စစ်မစစ်</td><td>Lab မှာ VM ဖျက်/ပြန်ဆောက်တိုင်း key ပြောင်းနေတော့ <code>False</code> ထားရင် အဆင်ပြေတယ်။ <strong>Production မှာတော့ <code>True</code> (default) ပဲ ထား</strong> — <code>False</code> ဆိုတာ ကြားကနေ ခိုးနားထောင်တဲ့ (MITM) တိုက်ခိုက်မှုကို မကာကွယ်တော့တာ။</td></tr>
+    <tr><td><code>vault_password_file</code></td><td>Vault password ဖိုင် လမ်းကြောင်း</td><td>Run တိုင်း <code>--vault-password-file</code> မထည့်ရတော့ဘူး။ ဖိုင်ကိုယ်တိုင်ကတော့ <strong>project အပြင်မှာ</strong> (<code>~/.vault_pass</code>) ထားပြီး permission <code>600</code> ပေး။ Git ထဲ လုံးဝ မဝင်ရဘူး (Chapter 9)။</td></tr>
+    <tr><td><code>forks</code></td><td>တပြိုင်နက် ဆက်သွယ်မယ့် host အရေအတွက် (default 5)</td><td>Host များရင် တိုးထားရင် မြန်တယ်။ ဒါပေမယ့် control node ရဲ့ CPU/RAM/network ကို စားတယ် — lab မှာ 10 ဆိုရင် လုံလောက်ပါတယ်။</td></tr>
+    <tr><td><code>remote_user</code> / <code>private_key_file</code></td><td>SSH login user နဲ့ key</td><td>Inventory ထဲမှာ host တိုင်း ထပ်ရေးစရာ မလိုတော့ဘူး။</td></tr>
+    <tr><td><code>retry_files_enabled</code></td><td>Fail တဲ့ host စာရင်း <code>.retry</code> ဖိုင် ထုတ်မထုတ်</td><td><code>False</code> ထားရင် folder မညစ်ပတ်ဘူး။ ထားချင်ရင်တော့ <code>.gitignore</code> ထဲ <code>*.retry</code> ထည့်ပါ။</td></tr>
+    <tr><td><code>pipelining</code></td><td>SSH connection ပြန်သုံးပြီး မြန်အောင် လုပ်တာ</td><td>Managed node မှာ sudo <code>requiretty</code> ဖွင့်ထားရင် ပြဿနာ ရှိနိုင်တယ်။ ပုံမှန်အားဖြင့်တော့ ဖွင့်ထားလို့ ရပါတယ်။</td></tr>
   </table>
   <h3>Precedence — ဘယ် cfg ကို ယူလဲ</h3>
-  <p><code>ansible.cfg</code> က နေရာ လေးနေရာမှာ ရှိနိုင်ပြီး Ansible က အစဉ်လိုက် ရှာတယ် — <strong>အရင်တွေ့တဲ့ တစ်ခုတည်းကိုပဲ</strong> သုံးတယ်၊ ပေါင်းမသုံးဘူး —</p>
+  <p><code>ansible.cfg</code> က နေရာ လေးနေရာမှာ ရှိနိုင်တယ်။ Ansible က အစဉ်လိုက် ရှာပြီး <strong>အရင်တွေ့တဲ့ တစ်ခုတည်းကိုပဲ</strong> သုံးတယ် — ပေါင်းမသုံးဘူးနော်။</p>
   <ol>
     <li><code>ANSIBLE_CONFIG</code> environment variable ညွှန်တဲ့ ဖိုင်</li>
     <li>လက်ရှိ folder (cwd) ထဲက <code>./ansible.cfg</code> ← project cfg က ဒီနေရာမှာ အလုပ်လုပ်တာ</li>
     <li><code>~/.ansible.cfg</code> (ကိုယ့်ရဲ့ personal default)</li>
     <li><code>/etc/ansible/ansible.cfg</code> (system-wide)</li>
   </ol>
-  <p>ဒါကြောင့် "cfg ပြင်ထားပေမယ့် အလုပ်မလုပ်ဘူး" ဆိုတဲ့ ပြဿနာ အများစုက <strong>project root ကနေ run မလုပ်တာ</strong> ဒါမှမဟုတ် <strong>တခြား cfg တစ်ခုက အရင် တွေ့သွားတာ</strong> ပါ။ ဘယ် cfg ကို သုံးနေလဲ စစ်နည်း သုံးခု ရှိတယ် —</p>
+  <p>ဒါကြောင့် "cfg ပြင်ထားပေမယ့် အလုပ်မလုပ်ဘူး" ဆိုတဲ့ ပြဿနာ အများစုက <strong>project root ကနေ run မလုပ်တာ</strong>၊ ဒါမှမဟုတ် <strong>တခြား cfg တစ်ခုက အရင် တွေ့သွားတာ</strong>။ ဘယ် cfg သုံးနေလဲ စစ်နည်း သုံးခု ရှိတယ်။</p>
   <div class="codeblock"><div class="head"><span>terminal (master) — cfg စစ်နည်း</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># သုံးနေတဲ့ config file လမ်းကြောင်းကို ပထမဆုံးစာကြောင်းမှာ ပြတယ်</span>
 ansible --version
 
@@ -149,11 +149,11 @@ ansible-config dump --only-changed
 
 <span class="tok-c"># လက်ရှိ cfg ဖိုင်အကြောင်းအရာကို ပြတယ်</span>
 ansible-config view</code></pre></div>
-  <div class="note warn"><strong>လုံခြုံရေး မှတ်ချက်:</strong> လက်ရှိ folder က <code>ansible.cfg</code> ကို Ansible က သုံးပေမယ့် folder ကို လူတိုင်း ရေးလို့ရအောင် (world-writable) ဖွင့်ထားရင် လုံခြုံရေးအရ အဲဒီ cfg ကို <strong>လျစ်လျူရှု</strong>တယ်။ သူများ project ကို clone လုပ်ပြီး run တဲ့အခါလည်း cfg ထဲမှာ ဘာပါလဲ အရင် ဖတ်ပါ — cfg က command တွေ run ခိုင်းနိုင်တဲ့ setting တွေ ပါနိုင်လို့ပါ။</div>
-  <p>Environment variable နဲ့လည်း setting ကို ယာယီ override လုပ်လို့ ရတယ် — ဥပမာ <code>ANSIBLE_HOST_KEY_CHECKING=False ansible-playbook site.yml</code>။ အစဉ်က <strong>command-line option &gt; environment variable &gt; ansible.cfg &gt; default</strong> ပါ။</p>
+  <div class="note warn"><strong>လုံခြုံရေး မှတ်ချက်:</strong> လက်ရှိ folder က <code>ansible.cfg</code> ကို Ansible က သုံးပေမယ့် folder ကို လူတိုင်း ရေးလို့ရအောင် (world-writable) ဖွင့်ထားရင် လုံခြုံရေးအရ အဲဒီ cfg ကို <strong>လျစ်လျူရှု</strong>ပစ်တယ်။ သူများ project ကို clone လုပ်ပြီး run မယ်ဆိုရင်လည်း cfg ထဲ ဘာပါလဲ အရင်ဖတ်ပါ — cfg ထဲမှာ command တွေ run ခိုင်းနိုင်တဲ့ setting တွေ ပါနိုင်လို့ပါ။</div>
+  <p>Environment variable နဲ့လည်း setting ကို ယာယီ override လုပ်လို့ရတယ် — ဥပမာ <code>ANSIBLE_HOST_KEY_CHECKING=False ansible-playbook site.yml</code>။ ဦးစားပေး အစဉ်က <strong>command-line option &gt; environment variable &gt; ansible.cfg &gt; default</strong> ပါ။</p>
 
   <h2 id="git">Git Workflow — Playbook ကို Version ထိန်းနည်း</h2>
-  <p>Git ကို "backup" လို့ မမြင်ပါနဲ့ — <strong>မှတ်တမ်း (history)</strong> လို့ မြင်ပါ။ Commit တစ်ခုချင်းစီမှာ "ဘာပြောင်းလဲ + ဘာကြောင့်လဲ" ပါတယ်။ နောက်မှ ပြဿနာ တက်ရင် ဘယ် commit က စပျက်လဲ ရှာလို့ ရတယ်၊ အဲဒီ commit ကိုပဲ ပြန်လှည့်လို့ ရတယ်။</p>
+  <p>Git ကို "backup" လို့ မမြင်နဲ့။ <strong>မှတ်တမ်း (history)</strong> လို့ မြင်ပါ။ Commit တစ်ခုချင်းမှာ "ဘာပြောင်းလဲ + ဘာကြောင့်လဲ" ပါတယ်။ နောက်မှ ပြဿနာ တက်ရင် ဘယ် commit က စပျက်လဲ ရှာလို့ရတယ်၊ အဲဒီ commit ကိုပဲ ပြန်လှည့်လို့လည်း ရတယ်။</p>
   <h3>အခြေခံ အစီအစဉ်</h3>
   <div class="codeblock"><div class="head"><span>terminal — Git အခြေခံ workflow</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># ပထမဆုံးတစ်ခါ — ကိုယ် ဘယ်သူလဲ သတ်မှတ်မယ် (commit တိုင်းမှာ ပါမယ့် နာမည်/email)</span>
 git config --global user.name "Win Paing Soe"
@@ -178,12 +178,12 @@ git commit -m "Add initial Ansible project structure with lab inventory"
 <span class="tok-c"># မှတ်တမ်း ကြည့်မယ်</span>
 git log --oneline</code></pre></div>
   <ul>
-    <li><strong><code>git add .</code> ကို မျက်စိမှိတ် မသုံးပါနဲ့</strong> — vault password ဖိုင်၊ private key တွေ ပါသွားနိုင်တယ်။ <code>git status</code> ကြည့်ပြီး ဖိုင်ရွေးထည့်တာ၊ ဒါမှမဟုတ် <code>.gitignore</code> ကို သေချာ ပြင်ထားပြီးမှ <code>git add .</code> သုံးတာက လုံခြုံတယ်။</li>
-    <li>Commit message ကောင်းကောင်းက "fix"၊ "update" လို မဟုတ်ဘဲ <strong>"ဘာကို ဘာကြောင့်"</strong> ပါ — ဥပမာ <code>"Open https in firewall for new web vhost"</code>။ နောက် ၆ လကြာရင် ကိုယ်တိုင်က အဲဒီ message ကို ကျေးဇူးတင်လိမ့်မယ်။</li>
-    <li>Commit က သေးသေးနဲ့ မကြာခဏ လုပ်ပါ — အလုပ်တစ်ခုပြီးတိုင်း တစ်ခု။ ဖိုင် ၃၀ လုံး တစ်ခါတည်း commit လုပ်ထားရင် တစ်ခုပျက်လို့ ပြန်လှည့်ရင် ကျန်တာတွေပါ ပြန်ပါသွားမယ်။</li>
+    <li><strong><code>git add .</code> ကို မျက်စိမှိတ် မသုံးနဲ့။</strong> Vault password ဖိုင်၊ private key တွေ ပါသွားနိုင်တယ်။ <code>git status</code> ကြည့်ပြီး ဖိုင်ရွေးထည့်တာ၊ ဒါမှမဟုတ် <code>.gitignore</code> ကို သေချာ ပြင်ထားပြီးမှ <code>git add .</code> သုံးတာက လုံခြုံတယ်။</li>
+    <li>Commit message ကောင်းကောင်းဆိုတာ "fix"၊ "update" လိုမျိုး မဟုတ်ဘူး။ <strong>"ဘာကို ဘာကြောင့်"</strong> ဆိုတာ ပါရမယ် — ဥပမာ <code>"Open https in firewall for new web vhost"</code>။ နောက် ၆ လကြာရင် ကိုယ်တိုင်က အဲဒီ message ကို ကျေးဇူးတင်လိမ့်မယ်။</li>
+    <li>Commit က သေးသေးနဲ့ မကြာခဏ လုပ်ပါ — အလုပ်တစ်ခုပြီးတိုင်း တစ်ခု။ ဖိုင် ၃၀ လုံး တစ်ခါတည်း commit လုပ်ထားရင် တစ်ခုပျက်လို့ ပြန်လှည့်တဲ့အခါ ကျန်တာတွေပါ ပြန်ပါသွားမယ်။</li>
   </ul>
   <h3>.gitignore — Secret ကို ကာကွယ်တာ</h3>
-  <p>Chapter 9 မှာ သင်ခဲ့တဲ့အတိုင်း <strong>encrypt လုပ်ထားတဲ့ vault ဖိုင်ကို Git ထဲ ထည့်လို့ ရတယ်</strong> — အဲဒါက Vault ရဲ့ ရည်ရွယ်ချက်ပဲ။ <strong>လုံးဝ မထည့်ရတာက password/key ကိုယ်တိုင်</strong>ပါ။ <code>.gitignore</code> က အဲဒါကို အလိုအလျောက် ကာပေးတယ် —</p>
+  <p>Chapter 9 မှာ သင်ခဲ့တဲ့အတိုင်းပဲ — <strong>encrypt လုပ်ထားတဲ့ vault ဖိုင်ကို Git ထဲ ထည့်လို့ရတယ်</strong>၊ အဲဒါက Vault ရဲ့ ရည်ရွယ်ချက်ကိုး။ <strong>လုံးဝ မထည့်ရတာက password/key ကိုယ်တိုင်</strong>။ <code>.gitignore</code> က အဲဒါကို အလိုအလျောက် ကာပေးတယ်။</p>
   <div class="codeblock"><div class="head"><span>.gitignore — Ansible project အတွက်</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># Vault password ဖိုင်များ — လုံးဝ commit မလုပ်ရ</span>
 .vault_pass
 .vault_password
@@ -209,7 +209,7 @@ collections/ansible_collections/
 .vscode/
 *.swp
 .DS_Store</code></pre></div>
-  <div class="note warn"><strong>Secret ကို commit လုပ်မိသွားရင်:</strong> ဖိုင်ကို ဖျက်ပြီး commit အသစ် လုပ်ရုံနဲ့ မလုံလောက်ဘူး — အဟောင်း commit ထဲမှာ history အနေနဲ့ ကျန်နေသေးတယ်၊ clone လုပ်ဖူးတဲ့ လူတိုင်း ဆီမှာ ရှိနေပြီ။ လုပ်ရမှာက (၁) အဲဒီ password/key ကို <strong>ချက်ချင်း ပြောင်း (rotate)</strong> ပါ — ပေါက်သွားပြီလို့ သတ်မှတ်ရမယ်၊ (၂) ပြီးမှ history ကနေ ဖယ်ဖို့ <code>git filter-repo</code> လို tool သုံးပါ။ ဒါကြောင့် <code>.gitignore</code> ကို <strong>ပထမဆုံး commit မလုပ်ခင်</strong> အရင် ဆောက်ရတာပါ။</div>
+  <div class="note warn"><strong>Secret ကို commit လုပ်မိသွားရင်:</strong> ဖိုင်ဖျက်ပြီး commit အသစ် လုပ်ရုံနဲ့ မလုံလောက်ဘူး။ အဟောင်း commit ထဲမှာ history အနေနဲ့ ကျန်နေသေးတယ်၊ clone လုပ်ဖူးတဲ့ လူတိုင်းဆီမှာလည်း ရှိနေပြီ။ လုပ်ရမှာက (၁) အဲဒီ password/key ကို <strong>ချက်ချင်း ပြောင်း (rotate)</strong> ပါ — ပေါက်သွားပြီလို့ သတ်မှတ်ရမယ်။ (၂) ပြီးမှ history ကနေ ဖယ်ဖို့ <code>git filter-repo</code> လို tool သုံးပါ။ ဒါကြောင့် <code>.gitignore</code> ကို <strong>ပထမဆုံး commit မလုပ်ခင်</strong> အရင် ဆောက်ရတာ။</div>
   <h3>Branch, Clone, Remote</h3>
   <div class="codeblock"><div class="head"><span>terminal — branch နဲ့ remote workflow</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># အသစ်တစ်ခုကို စမ်းချင်ရင် branch ခွဲမယ် — main ကို မထိဘူး</span>
 git switch -c feature/add-https
@@ -227,10 +227,10 @@ git pull                 <span class="tok-c"># အလုပ်မစခင် �
 git clone git@github.com:winpaing/ansible-project.git
 cd ansible-project
 ansible-galaxy collection install -r collections/requirements.yml</code></pre></div>
-  <p>ဒီနေရာမှာ အရေးကြီးတဲ့ အတွေးအခေါ် တစ်ခုရှိတယ် — <strong>Git repo က "အမှန်တရား တစ်ခုတည်း (single source of truth)"</strong> ပါ။ Control node (master .10) ပေါ်က playbook ကို လက်နဲ့ တိုက်ရိုက် ပြင်ပြီး repo ထဲ ပြန်မထည့်ရင် နောက်တစ်ခါ clone/pull လုပ်တဲ့အခါ အဲဒီ ပြင်ဆင်မှု ပျောက်သွားမယ်၊ ဒါမှမဟုတ် conflict တက်မယ်။ အကျင့်က — <strong>ပြင် → lint → commit → push → control node မှာ pull → run</strong>။ Exam မှာလည်း ဒီအတိုင်းပဲ လုပ်ခိုင်းတတ်တယ် — repo ကို clone လုပ်၊ playbook ရေး၊ commit + push လုပ်ခိုင်းတာမျိုး။</p>
+  <p>ဒီနေရာမှာ အတွေးတစ်ခု ခေါင်းထဲ ထည့်ထားပါ — <strong>Git repo က "အမှန်တရား တစ်ခုတည်း (single source of truth)"</strong>။ Control node (master .10) ပေါ်က playbook ကို လက်နဲ့ တိုက်ရိုက်ပြင်ပြီး repo ထဲ ပြန်မထည့်ရင် နောက်တစ်ခါ clone/pull လုပ်တဲ့အခါ အဲဒီပြင်ဆင်မှု ပျောက်သွားမယ်၊ ဒါမှမဟုတ် conflict တက်မယ်။ အကျင့်က ဒီလိုပါ — <strong>ပြင် → lint → commit → push → control node မှာ pull → run</strong>။ Exam မှာလည်း ဒီအတိုင်းပဲ လုပ်ခိုင်းတတ်တယ်၊ repo clone လုပ်၊ playbook ရေး၊ commit + push လုပ်ခိုင်းတာမျိုးပေါ့။</p>
 
   <h2 id="lint">ansible-lint &amp; yamllint — Run မလုပ်ခင် စစ်တာ</h2>
-  <p><code>--syntax-check</code> (Chapter 3) က YAML ဖွဲ့စည်းပုံ မှန်မမှန်ပဲ စစ်တယ်။ ဒါပေမယ့် syntax မှန်ပြီး <strong>အကျင့်ဆိုး</strong> ဖြစ်နေတာတွေ အများကြီး ရှိတယ် — task မှာ <code>name</code> မပါတာ၊ module ကို FQCN မသုံးတာ၊ <code>shell</code> module ကို မလိုဘဲ သုံးတာ၊ <code>changed_when</code> မပါလို့ အမြဲ changed ပြတာ။ ဒါတွေက error မတက်ဘဲ နောက်မှ ဒုက္ခပေးတယ်။ <strong>Lint</strong> ဆိုတာ အဲဒီ အကျင့်တွေကို code မ� run ခင် စစ်ပေးတဲ့ tool ပါ — စာလုံးပေါင်း စစ်ပေးတဲ့ spell-checker လိုပါပဲ၊ ဒါပေမယ့် Ansible အတွက်ပါ။</p>
+  <p><code>--syntax-check</code> (Chapter 3) က YAML ဖွဲ့စည်းပုံ မှန်မမှန်ပဲ စစ်တယ်။ ဒါပေမယ့် syntax မှန်ပြီး <strong>အကျင့်ဆိုး</strong> ဖြစ်နေတာတွေ အများကြီး ရှိသေးတယ် — task မှာ <code>name</code> မပါတာ၊ FQCN မသုံးတာ၊ <code>shell</code> ကို မလိုဘဲ သုံးတာ၊ <code>changed_when</code> မပါလို့ အမြဲ changed ပြတာ။ ဒါတွေက error မတက်ဘဲ နောက်မှ ဒုက္ခပေးတာ။ <strong>Lint</strong> ဆိုတာ အဲဒီအကျင့်တွေကို code မ run ခင် စစ်ပေးတဲ့ tool ပါ။ စာလုံးပေါင်း စစ်ပေးတဲ့ spell-checker လိုပါပဲ၊ ဒါပေမယ့် Ansible အတွက်ပေါ့။</p>
   <table>
     <tr><th>Tool</th><th>ဘာစစ်လဲ</th><th>ဥပမာ</th></tr>
     <tr><td><code>yamllint</code></td><td>YAML style သက်သက်</td><td>Indent မှားတာ၊ စာကြောင်း ရှည်လွန်းတာ၊ tab သုံးမိတာ၊ trailing space</td></tr>
@@ -252,7 +252,7 @@ ansible-lint playbooks/site.yml
 
 <span class="tok-c"># အလိုအလျောက် ပြင်လို့ရတာတွေကို ပြင်ခိုင်းမယ် (အရင် git commit လုပ်ထားပါ!)</span>
 ansible-lint --fix</code></pre></div>
-  <p>Lint output ကို ဖတ်နည်း — rule နာမည်၊ ဖိုင်၊ စာကြောင်း ပါတယ် —</p>
+  <p>Lint output ဖတ်နည်းက လွယ်တယ် — rule နာမည်၊ ဖိုင်၊ စာကြောင်း ပါတယ်။</p>
   <div class="codeblock"><div class="head"><span>ansible-lint output နမူနာ</span><button class="copy-btn">Copy</button></div><pre><code>WARNING  Listing 3 violation(s) that are fatal
 name[missing]: All tasks should be named.
 playbooks/site.yml:5
@@ -264,34 +264,34 @@ no-changed-when: Commands should not change things if nothing needs doing.
 playbooks/site.yml:10</code></pre></div>
   <ul>
     <li><code>name[missing]</code> — task တိုင်းမှာ <code>name</code> ထည့်ပါ။ Output မှာ ဘယ် task လဲ သိရဖို့နဲ့ နောက်လူ ဖတ်ရလွယ်ဖို့ပါ။</li>
-    <li><code>fqcn[action-core]</code> — <code>dnf</code> အစား <code>ansible.builtin.dnf</code> လို အပြည့်အစုံ ရေးပါ (Chapter 8)။ Collection version ပြောင်းရင် နာမည်တိုက တခြား module ကို ညွှန်သွားနိုင်တယ်။</li>
-    <li><code>no-changed-when</code> — <code>command</code>/<code>shell</code> task မှာ <code>changed_when</code> ဒါမှမဟုတ် <code>creates</code> ထည့်ပါ၊ မဟုတ်ရင် run တိုင်း changed ပြပြီး idempotent မဖြစ်တော့ဘူး (Chapter 5/10)။</li>
+    <li><code>fqcn[action-core]</code> — <code>dnf</code> အစား <code>ansible.builtin.dnf</code> လို အပြည့်အစုံ ရေးပါ (Chapter 8)။ Collection version ပြောင်းရင် နာမည်တိုက တခြား module ကို ညွှန်သွားနိုင်လို့ပါ။</li>
+    <li><code>no-changed-when</code> — <code>command</code>/<code>shell</code> task မှာ <code>changed_when</code> ဒါမှမဟုတ် <code>creates</code> ထည့်ပါ။ မဟုတ်ရင် run တိုင်း changed ပြပြီး idempotent မဖြစ်တော့ဘူး (Chapter 5/10)။</li>
     <li><code>risky-shell-pipe</code> — <code>shell: cat file | grep x</code> လို pipe သုံးရင် ပထမ command fail ဖြစ်တာကို မသိနိုင်ဘူး။ <code>set -o pipefail</code> ထည့်ဖို့ သတိပေးတာပါ။</li>
   </ul>
   <h3>Rule ကို ချိန်ညှိတာ — .ansible-lint</h3>
-  <p>Lint rule အားလုံးက project တိုင်းနဲ့ မကိုက်ဘူး။ ဥပမာ စာကြောင်း အရှည် ကန့်သတ်ချက် (line-length) က Burmese comment ရှည်ရင် ထိတတ်တယ်။ အဲဒီအခါ rule ကို ပိတ်လို့ ရတယ် — ဒါပေမယ့် <strong>အကြောင်းရင်းနဲ့တကွ</strong> ပိတ်ပါ၊ အားလုံး ပိတ်ပစ်တာက lint သုံးတဲ့ အဓိပ္ပာယ် ပျောက်တယ် —</p>
+  <p>Lint rule အားလုံးက project တိုင်းနဲ့ မကိုက်ဘူး။ ဥပမာ စာကြောင်းအရှည် ကန့်သတ်ချက် (line-length) က Burmese comment ရှည်ရင် ထိတတ်တယ်။ အဲဒီအခါ rule ကို ပိတ်လို့ရတယ် — ဒါပေမယ့် <strong>အကြောင်းရင်းနဲ့တကွ</strong> ပိတ်ပါ။ အားလုံး ပိတ်ပစ်ရင် lint သုံးတဲ့ အဓိပ္ပာယ် ပျောက်သွားရော။</p>
   <div class="codeblock"><div class="head"><span>.ansible-lint — rule ချိန်ညှိချက် နမူနာ</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># .ansible-lint</span>
 <span class="tok-k">profile</span>: basic          <span class="tok-c"># min / basic / moderate / safety / shared / production</span>
 <span class="tok-k">skip_list</span>:
   - yaml[line-length]   <span class="tok-c"># Burmese comment တွေက ရှည်တတ်လို့</span>
 <span class="tok-k">exclude_paths</span>:
   - collections/        <span class="tok-c"># download လုပ်ထားတဲ့ collection ကို မစစ်ဘူး</span></code></pre></div>
-  <p>နေရာတစ်ခုတည်းမှာပဲ ကျော်ချင်ရင် စာကြောင်းအဆုံးမှာ <code># noqa: rule-name</code> comment ထည့်လို့ ရတယ် — ဥပမာ <code>shell: ...  # noqa: risky-shell-pipe</code>။ ဒါပေမယ့် noqa သုံးတိုင်း ဘာကြောင့်လဲ ဆိုတာ comment နဲ့ ရှင်းထားပါ၊ မဟုတ်ရင် နောက်လူက အမှားကို ဖုံးထားတာလို့ ထင်မယ်။</p>
-  <div class="note"><strong>အစီအစဉ် မှတ်ထားပါ:</strong> ရေး → <code>ansible-lint</code> → <code>--syntax-check</code> → <code>--check --diff</code> → အမှန် run။ Lint က အမြန်ဆုံးနဲ့ အစောဆုံး ဖမ်းပေးတယ် — server ကို ထိစရာတောင် မလိုဘူး။ CI/CD မှာဆိုရင် lint fail ဖြစ်ရင် pipeline ရပ်အောင် လုပ်ထားတတ်တယ်။</div>
+  <p>နေရာတစ်ခုတည်းမှာပဲ ကျော်ချင်ရင် စာကြောင်းအဆုံးမှာ <code># noqa: rule-name</code> ထည့်လို့ရတယ် — ဥပမာ <code>shell: ...  # noqa: risky-shell-pipe</code>။ ဒါပေမယ့် noqa သုံးတိုင်း ဘာကြောင့်လဲဆိုတာ comment နဲ့ ရှင်းထားပါ။ မဟုတ်ရင် နောက်လူက အမှားကို ဖုံးထားတာလို့ ထင်လိမ့်မယ်။</p>
+  <div class="note"><strong>အစီအစဉ် မှတ်ထားပါ:</strong> အစီအစဉ်က ဒီလိုပါ — ရေး → <code>ansible-lint</code> → <code>--syntax-check</code> → <code>--check --diff</code> → အမှန် run။ Lint က အမြန်ဆုံးနဲ့ အစောဆုံး ဖမ်းပေးတယ်၊ server ကို ထိစရာတောင် မလိုဘူး။ CI/CD မှာဆိုရင် lint fail ဖြစ်တာနဲ့ pipeline ရပ်အောင် လုပ်ထားတတ်တယ်။</div>
 
   <h2 id="vscode">VS Code + Ansible Extension</h2>
-  <p>Playbook ကို <code>vim</code>/<code>nano</code> နဲ့ ရေးလို့ ရတယ် — ဒါပေမယ့် YAML က indent တစ်ခုလွဲတာနဲ့ ပျက်တဲ့ ဘာသာစကားပါ။ VS Code ရဲ့ <strong>Ansible extension</strong> (Red Hat က ထုတ်တာ) က အဲဒီ အမှားတွေကို ရေးနေတုန်းမှာတင် ဖမ်းပေးတယ် —</p>
+  <p>Playbook ကို <code>vim</code>/<code>nano</code> နဲ့ ရေးလို့တော့ ရတယ်။ ဒါပေမယ့် YAML က indent တစ်ခုလွဲတာနဲ့ ပျက်တဲ့ ဘာသာစကားကိုး။ VS Code ရဲ့ <strong>Ansible extension</strong> (Red Hat က ထုတ်တာ) က အဲဒီအမှားတွေကို ရေးနေတုန်းမှာတင် ဖမ်းပေးတယ်။</p>
   <ul>
-    <li><strong>Syntax highlighting + autocomplete:</strong> Module နာမည် ရိုက်လိုက်ရင် option တွေ အလိုအလျောက် ပေါ်လာတယ် — <code>ansible-doc</code> ကို ခဏခဏ သွားကြည့်စရာ နည်းသွားတယ်။</li>
-    <li><strong>YAML validation:</strong> Indent မှားတာ၊ colon မေ့တာကို ချက်ချင်း မျဉ်းနီနဲ့ ပြတယ်။</li>
-    <li><strong>ansible-lint integration:</strong> Save လုပ်တိုင်း (ဒါမှမဟုတ် ရေးနေတုန်း) lint စစ်ပြီး ပြဿနာကို Problems panel မှာ ပြတယ် — terminal သွားစရာ မလိုဘူး။</li>
-    <li><strong>Git integration:</strong> ဘယ်ဖိုင် ပြောင်းနေလဲ၊ diff က ဘာလဲ ဆိုတာ editor ထဲမှာတင် မြင်ရတယ်၊ commit/push လည်း လုပ်လို့ ရတယ်။</li>
+    <li><strong>Syntax highlighting + autocomplete။</strong> Module နာမည် ရိုက်လိုက်ရင် option တွေ အလိုအလျောက် ပေါ်လာတယ် — <code>ansible-doc</code> ကို ခဏခဏ သွားကြည့်စရာ နည်းသွားရော။</li>
+    <li><strong>YAML validation။</strong> Indent မှားတာ၊ colon မေ့တာကို ချက်ချင်း မျဉ်းနီနဲ့ ပြတယ်။</li>
+    <li><strong>ansible-lint integration။</strong> Save လုပ်တိုင်း (ဒါမှမဟုတ် ရေးနေတုန်း) lint စစ်ပြီး ပြဿနာကို Problems panel မှာ ပြတယ် — terminal သွားစရာ မလိုဘူး။</li>
+    <li><strong>Git integration။</strong> ဘယ်ဖိုင် ပြောင်းနေလဲ၊ diff က ဘာလဲဆိုတာ editor ထဲမှာတင် မြင်ရတယ်။ Commit/push လည်း လုပ်လို့ရတယ်။</li>
   </ul>
   <h3>တင်နည်း နဲ့ Setting</h3>
   <ol>
-    <li>VS Code မှာ Extensions panel (Ctrl+Shift+X) ဖွင့်ပြီး <strong>"Ansible"</strong> (Red Hat) ကို install လုပ်ပါ။ YAML extension (Red Hat) ကိုလည်း တွဲတင်ထားပါ။</li>
-    <li>Control node (master .10) ပေါ်မှာပဲ ရေးချင်ရင် <strong>Remote-SSH</strong> extension နဲ့ VS Code ကနေ master ကို SSH ချိတ်ပြီး ဖိုင်တွေကို တိုက်ရိုက် ပြင်လို့ ရတယ် — ဒါပေမယ့် Git workflow ကိုတော့ မကျော်ပါနဲ့၊ ပြင်ပြီးရင် commit လုပ်ပါ။</li>
-    <li>Project folder ထဲမှာ <code>.vscode/settings.json</code> ထားရင် အဖွဲ့သားတိုင်း setting တူတူ ရတယ် —</li>
+    <li>VS Code မှာ Extensions panel (Ctrl+Shift+X) ဖွင့်ပြီး <strong>"Ansible"</strong> (Red Hat) ကို install လုပ်ပါ။ YAML extension (Red Hat) ကိုလည်း တွဲတင်ထား။</li>
+    <li>Control node (master .10) ပေါ်မှာပဲ ရေးချင်ရင် <strong>Remote-SSH</strong> extension နဲ့ VS Code ကနေ master ကို SSH ချိတ်ပြီး ဖိုင်တွေကို တိုက်ရိုက် ပြင်လို့ရတယ်။ ဒါပေမယ့် Git workflow ကိုတော့ မကျော်နဲ့ — ပြင်ပြီးရင် commit လုပ်ပါ။</li>
+    <li>Project folder ထဲမှာ <code>.vscode/settings.json</code> ထားရင် အဖွဲ့သားတိုင်း setting တူတူ ရတယ်။</li>
   </ol>
   <div class="codeblock"><div class="head"><span>.vscode/settings.json — Ansible project အတွက်</span><button class="copy-btn">Copy</button></div><pre><code>{
   <span class="tok-s">"editor.tabSize"</span>: 2,
@@ -309,12 +309,12 @@ playbooks/site.yml:10</code></pre></div>
     <span class="tok-s">"**/roles/**/*.yml"</span>: "ansible"
   }
 }</code></pre></div>
-  <div class="note warn"><strong>Tab ပြဿနာ:</strong> YAML မှာ indent အတွက် <strong>tab လုံးဝ သုံးလို့ မရဘူး</strong> — space ပဲ သုံးရတယ်။ Editor က tab ထည့်မိရင် playbook က parse error တက်မယ်၊ မျက်စိနဲ့ ကြည့်ရင် မမြင်ရလို့ ရှာရခက်တယ်။ <code>insertSpaces: true</code> + <code>tabSize: 2</code> က အဲဒါကို ကာပေးတယ်။ Indent က ၂ space စီ တိုးတာက Ansible ရဲ့ ပုံမှန် style ပါ။</div>
-  <p>Extension က <code>ansible-lint</code> ကို ရှာမတွေ့ရင် Problems panel မှာ error ပြတတ်တယ် — အရင် terminal မှာ <code>ansible-lint --version</code> ရမရ စစ်ပါ၊ ပြီးရင် extension setting ထဲမှာ lint executable လမ်းကြောင်း သတ်မှတ်ပေးပါ။ VS Code ကို exam မှာလည်း သုံးရမှာမို့ shortcut အချို့ ကျင့်ထားပါ — <code>Ctrl+Shift+P</code> (command palette), <code>Ctrl+`</code> (terminal), <code>Ctrl+Shift+F</code> (project တစ်ခုလုံး ရှာ)။</p>
+  <div class="note warn"><strong>Tab ပြဿနာ:</strong> YAML မှာ indent အတွက် <strong>tab လုံးဝ သုံးလို့ မရဘူး</strong> — space ပဲ သုံးရတယ်။ Editor က tab ထည့်မိရင် playbook က parse error တက်မယ်၊ မျက်စိနဲ့ ကြည့်ရင် မမြင်ရတော့ ရှာရခက်တယ်။ <code>insertSpaces: true</code> + <code>tabSize: 2</code> က အဲဒါကို ကာပေးတယ်။ Indent ၂ space စီ တိုးတာက Ansible ရဲ့ ပုံမှန် style ပါ။</div>
+  <p>Extension က <code>ansible-lint</code> ကို ရှာမတွေ့ရင် Problems panel မှာ error ပြတတ်တယ်။ အရင် terminal မှာ <code>ansible-lint --version</code> ရမရ စစ်ပါ၊ ပြီးရင် extension setting ထဲမှာ lint executable လမ်းကြောင်း သတ်မှတ်ပေးပါ။ VS Code ကို exam မှာလည်း သုံးရမှာမို့ shortcut အချို့ ကျင့်ထားပါ — <code>Ctrl+Shift+P</code> (command palette), <code>Ctrl+`</code> (terminal), <code>Ctrl+Shift+F</code> (project တစ်ခုလုံး ရှာ)။</p>
 
   <h2 id="navigator">ansible-navigator &amp; Execution Environment</h2>
-  <p>အခုထိ playbook ကို <code>ansible-playbook</code> နဲ့ run ခဲ့တယ် — အဲဒါက ကိုယ့်စက်မှာ တင်ထားတဲ့ Ansible ကို သုံးတာပါ။ ပြဿနာက <strong>စက်တိုင်းမှာ Ansible version၊ collection version၊ Python library တွေ မတူတာ</strong>ပါ။ ကိုယ့်စက်မှာ အလုပ်လုပ်တဲ့ playbook က အဖွဲ့သားစက်မှာ collection version ကွဲလို့ ပျက်နိုင်တယ်၊ production control node မှာ Python library မရှိလို့ ပျက်နိုင်တယ်။ "ငါ့စက်မှာ ရတယ်" ဆိုတာ အဖွဲ့အလုပ်မှာ အသုံးမဝင်တဲ့ စကားပါ။</p>
-  <p><strong>Execution Environment (EE)</strong> က အဲဒီ ပြဿနာရဲ့ အဖြေပါ — Ansible core + collection တွေ + Python dependency တွေ အားလုံးကို <strong>container image တစ်ခု</strong>ထဲ ထုပ်ထားလိုက်တာပါ။ Docker/Podman image နဲ့ သဘောတရား အတူတူပဲ။ ဘယ်စက်မှာ run run image တူရင် ပတ်ဝန်းကျင် တူတယ်၊ ရလဒ် တူတယ်။ <strong>ansible-navigator</strong> က အဲဒီ EE image ထဲမှာ playbook run ပေးတဲ့၊ lint/doc/inventory ကိုပါ တစ်နေရာတည်းက လုပ်ပေးတဲ့ command-line tool ပါ။</p>
+  <p>အခုထိ playbook ကို <code>ansible-playbook</code> နဲ့ run ခဲ့တယ် — ကိုယ့်စက်မှာ တင်ထားတဲ့ Ansible ကို သုံးတာပေါ့။ ပြဿနာက <strong>စက်တိုင်းမှာ Ansible version၊ collection version၊ Python library တွေ မတူတာ</strong>။ ကိုယ့်စက်မှာ အလုပ်လုပ်တဲ့ playbook က အဖွဲ့သားစက်မှာ collection version ကွဲလို့ ပျက်နိုင်တယ်။ Production control node မှာ Python library မရှိလို့ ပျက်နိုင်တယ်။ "ငါ့စက်မှာ ရတယ်" ဆိုတာ အဖွဲ့အလုပ်မှာ အသုံးမဝင်တဲ့ စကားပါ။</p>
+  <p><strong>Execution Environment (EE)</strong> က အဲဒီပြဿနာရဲ့ အဖြေ။ Ansible core + collection တွေ + Python dependency အားလုံးကို <strong>container image တစ်ခု</strong>ထဲ ထုပ်ထားလိုက်တာ။ Docker/Podman image နဲ့ သဘောတရား အတူတူပဲ — ဘယ်စက်မှာ run run image တူရင် ပတ်ဝန်းကျင် တူတယ်၊ ရလဒ် တူတယ်။ <strong>ansible-navigator</strong> ကတော့ အဲဒီ EE image ထဲမှာ playbook run ပေးတဲ့ tool။ Lint/doc/inventory ကိုပါ တစ်နေရာတည်းက လုပ်ပေးတယ်။</p>
   <table>
     <tr><th></th><th><code>ansible-playbook</code></th><th><code>ansible-navigator run</code></th></tr>
     <tr><td>Ansible ဘယ်ကလဲ</td><td>ကိုယ့်စက်မှာ တင်ထားတာ</td><td>EE container image ထဲက</td></tr>
@@ -341,7 +341,7 @@ ansible-navigator inventory -i inventory/hosts.ini --list
 ansible-navigator images          <span class="tok-c"># EE image စာရင်း</span>
 ansible-navigator collections     <span class="tok-c"># EE ထဲက collection စာရင်း</span></code></pre></div>
   <h3>ansible-navigator.yml — Setting ဖိုင်</h3>
-  <p>Navigator setting ကို project root မှာ <code>ansible-navigator.yml</code> အနေနဲ့ သိမ်းထားရင် command တိုင်း option ရိုက်စရာ မလိုဘူး၊ Git ထဲ ပါသွားလို့ အဖွဲ့သားတိုင်း EE တူတူ သုံးဖြစ်တယ် —</p>
+  <p>Navigator setting ကို project root မှာ <code>ansible-navigator.yml</code> အနေနဲ့ သိမ်းထားရင် command တိုင်း option ရိုက်စရာ မလိုဘူး။ Git ထဲ ပါသွားတော့ အဖွဲ့သားတိုင်း EE တူတူ သုံးဖြစ်တယ်။</p>
   <div class="codeblock"><div class="head"><span>ansible-navigator.yml</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># ansible-navigator.yml — project root မှာ ထားတယ်</span>
 <span class="tok-k">ansible-navigator</span>:
   <span class="tok-k">execution-environment</span>:
@@ -360,25 +360,25 @@ ansible-navigator collections     <span class="tok-c"># EE ထဲက collection 
   <span class="tok-k">logging</span>:
     <span class="tok-v">level</span>: info</code></pre></div>
   <ul>
-    <li><strong>EE image ကို tag နဲ့ pin လုပ်ပါ</strong> — <code>:latest</code> က နမူနာအတွက်ပဲ ကောင်းတယ်၊ အလုပ်ခွင်မှာ version အတိအကျ (ဥပမာ <code>:1.2.0</code>) သတ်မှတ်မှ "မနေ့က ရပြီး ဒီနေ့ မရတာ" မဖြစ်ဘူး။ ကိုယ်ပိုင် EE ဆောက်ချင်ရင် <code>ansible-builder</code> ဆိုတဲ့ tool နဲ့ collection/Python dependency စာရင်းကနေ image ဆောက်လို့ ရတယ်။</li>
-    <li>Container ထဲက run တာမို့ <strong>SSH key နဲ့ vault password ကို container က မြင်အောင်</strong> လုပ်ပေးရတယ် — volume-mount ဒါမှမဟုတ် environment variable နဲ့ pass လုပ်တာ။ ဒါက navigator စသုံးသူတွေ အများဆုံး ခလုတ်တိုက်တဲ့ နေရာပါ — playbook က SSH ချိတ်မရဘူးဆိုရင် key mount လုပ်ထားလား အရင် စစ်ပါ။</li>
-    <li>TUI mode မှာ run ပြီးရင် task တစ်ခုချင်းစီကို ဝင်ကြည့်ပြီး output အသေးစိတ်၊ variable တန်ဖိုးတွေ စစ်လို့ ရတယ် — debug လုပ်ရင် အသုံးဝင်တယ်။ Script/CI မှာတော့ <code>--mode stdout</code> ကိုပဲ သုံးပါ၊ TUI က လူကြည့်ဖို့ပါ။</li>
-    <li>Exam မှာ EE image က ကြိုတင် download လုပ်ပေးထားတတ်တယ် (internet မရလို့) — <code>ansible-navigator images</code> နဲ့ ဘာရှိလဲ စစ်တတ်ဖို့ လိုတယ်။ Pull policy က <code>missing</code> ဆိုရင် ရှိပြီးသား image ကို သုံးပြီး internet မလိုဘူး။</li>
+    <li><strong>EE image ကို tag နဲ့ pin လုပ်ပါ။</strong> <code>:latest</code> က နမူနာအတွက်ပဲ ကောင်းတယ်။ အလုပ်ခွင်မှာ version အတိအကျ (ဥပမာ <code>:1.2.0</code>) သတ်မှတ်မှ "မနေ့က ရပြီး ဒီနေ့ မရတာ" မဖြစ်ဘူး။ ကိုယ်ပိုင် EE ဆောက်ချင်ရင် <code>ansible-builder</code> နဲ့ collection/Python dependency စာရင်းကနေ image ဆောက်လို့ရတယ်။</li>
+    <li>Container ထဲက run တာမို့ <strong>SSH key နဲ့ vault password ကို container က မြင်အောင်</strong> လုပ်ပေးရတယ် — volume-mount ဒါမှမဟုတ် environment variable နဲ့ pass လုပ်တာပေါ့။ Navigator စသုံးသူတွေ အများဆုံး ခလုတ်တိုက်တာ ဒီနေရာပဲ။ Playbook က SSH ချိတ်မရဘူးဆိုရင် key mount လုပ်ထားလား အရင် စစ်ပါ။</li>
+    <li>TUI mode မှာ run ပြီးရင် task တစ်ခုချင်းကို ဝင်ကြည့်ပြီး output အသေးစိတ်၊ variable တန်ဖိုးတွေ စစ်လို့ရတယ် — debug လုပ်ရင် အသုံးဝင်တယ်။ Script/CI မှာတော့ <code>--mode stdout</code> ပဲ သုံးပါ၊ TUI က လူကြည့်ဖို့ပါ။</li>
+    <li>Exam မှာ EE image က ကြိုတင် download လုပ်ပေးထားတတ်တယ် (internet မရလို့)။ <code>ansible-navigator images</code> နဲ့ ဘာရှိလဲ စစ်တတ်ဖို့ လိုတယ်။ Pull policy က <code>missing</code> ဆိုရင် ရှိပြီးသား image ကို သုံးပြီး internet မလိုဘူး။</li>
   </ul>
 
   <h2 id="aap">Automation Platform — သဘောတရား မိတ်ဆက်</h2>
-  <p><strong>Red Hat Ansible Automation Platform (AAP)</strong> ဆိုတာ Ansible ကို အဖွဲ့အစည်းအဆင့် သုံးဖို့ ထုပ်ထားတဲ့ enterprise product ပါ။ Exam အတွက် တင်တတ်ဖို့ မလိုဘူး၊ ဒါပေမယ့် အလုပ်ခွင်မှာ နာမည်တွေ ကြားရမှာမို့ သဘောတရား သိထားသင့်တယ် —</p>
+  <p><strong>Red Hat Ansible Automation Platform (AAP)</strong> ဆိုတာ Ansible ကို အဖွဲ့အစည်းအဆင့် သုံးဖို့ ထုပ်ထားတဲ့ enterprise product ပါ။ Exam အတွက် တင်တတ်ဖို့ မလိုဘူး။ ဒါပေမယ့် အလုပ်ခွင်မှာ ဒီနာမည်တွေ ကြားရမှာမို့ သဘောတရားတော့ သိထားသင့်တယ်။</p>
   <table>
     <tr><th>အစိတ်အပိုင်း</th><th>ဘာလုပ်လဲ</th></tr>
-    <tr><td><strong>Automation Controller</strong> (အရင် Tower)</td><td>Playbook တွေကို web UI ကနေ run တာ၊ schedule လုပ်တာ၊ ဘယ်သူ run ခွင့်ရှိလဲ ထိန်းတာ (RBAC)၊ credential တွေ လုံခြုံစွာ သိမ်းတာ။ Git repo နဲ့ ချိတ်ထားပြီး repo ထဲက playbook ကိုပဲ run တယ် — "source of truth" သဘောတရားရဲ့ ဆက်လက်ပုံစံပါ။</td></tr>
-    <tr><td><strong>Automation Hub</strong></td><td>Collection တွေကို ကိုယ်ပိုင် registry အနေနဲ့ သိမ်း/ဖြန့်တာ — Galaxy ရဲ့ private ပုံစံ။</td></tr>
-    <tr><td><strong>Execution Environment</strong></td><td>အပေါ်မှာ သင်ခဲ့တဲ့ container image — Controller က playbook ကို EE ထဲမှာပဲ run တယ်။</td></tr>
+    <tr><td><strong>Automation Controller</strong> (အရင် Tower)</td><td>Playbook တွေကို web UI ကနေ run တာ၊ schedule လုပ်တာ၊ ဘယ်သူ run ခွင့်ရှိလဲ ထိန်းတာ (RBAC)၊ credential တွေ လုံခြုံစွာ သိမ်းတာ။ Git repo နဲ့ ချိတ်ထားပြီး repo ထဲက playbook ကိုပဲ run တယ် — "source of truth" သဘောတရားရဲ့ ဆက်လက်ပုံစံပေါ့။</td></tr>
+    <tr><td><strong>Automation Hub</strong></td><td>Collection တွေကို ကိုယ်ပိုင် registry အနေနဲ့ သိမ်း/ဖြန့်တာ။ Galaxy ရဲ့ private ပုံစံလို့ မြင်လို့ရတယ်။</td></tr>
+    <tr><td><strong>Execution Environment</strong></td><td>အပေါ်မှာ သင်ခဲ့တဲ့ container image ပဲ။ Controller က playbook ကို EE ထဲမှာပဲ run တယ်။</td></tr>
     <tr><td><strong>Event-Driven Ansible (EDA)</strong></td><td>Event တစ်ခု ဖြစ်တာနဲ့ (ဥပမာ alert တက်လာရင်) playbook ကို အလိုအလျောက် run ပေးတာ။</td></tr>
   </table>
-  <p>အနှစ်ချုပ်က — ကိုယ်တစ်ယောက်တည်း lab မှာ လုပ်နေတာက <strong>ansible-core + navigator</strong> အဆင့်၊ အဖွဲ့လိုက် production မှာ လုပ်တာက <strong>AAP</strong> အဆင့်။ ဒါပေမယ့် အောက်ခံ playbook/role/collection က အတူတူပဲ — ဒီအခန်းက workflow (Git + lint + EE) က AAP ဆီ သွားဖို့ တံတားပါ။</p>
+  <p>အနှစ်ချုပ်ရရင် ကိုယ်တစ်ယောက်တည်း lab မှာ လုပ်နေတာက <strong>ansible-core + navigator</strong> အဆင့်၊ အဖွဲ့လိုက် production မှာ လုပ်တာက <strong>AAP</strong> အဆင့်။ ဒါပေမယ့် အောက်ခံ playbook/role/collection က အတူတူပဲ။ ဒီအခန်းက workflow (Git + lint + EE) က AAP ဆီ သွားဖို့ တံတားပါ။</p>
 
   <h2 id="lab">Lab — လက်တွေ့</h2>
-  <p>Master (Ubuntu, 192.168.56.10) ပေါ်မှာ project အသစ် ဆောက်မယ် — structure ချ၊ <code>ansible.cfg</code> ရေး၊ lint နဲ့ စစ်ပြီး ပြင်၊ Git commit လုပ်တဲ့အထိ။ Worker တွေက Rocky .11 နဲ့ RHEL .12 ပါ။ Chapter 9 ရဲ့ vault password ဖိုင် (<code>~/.vault_pass</code>) ရှိထားရင် ပိုကောင်းတယ် — မရှိသေးရင်လည်း ဒီ lab က run လို့ ရတယ်။</p>
+  <p>Master (Ubuntu, 192.168.56.10) ပေါ်မှာ project အသစ် ဆောက်ကြမယ် — structure ချ၊ <code>ansible.cfg</code> ရေး၊ lint နဲ့ စစ်ပြီး ပြင်၊ Git commit လုပ်တဲ့အထိ။ Worker တွေက Rocky .11 နဲ့ RHEL .12 ပါ။ Chapter 9 ရဲ့ vault password ဖိုင် (<code>~/.vault_pass</code>) ရှိထားရင် ပိုကောင်းတယ်။ မရှိသေးရင်လည်း ဒီ lab က run လို့ရပါတယ်။</p>
 
   <h3>အဆင့် ၁ — Project structure ဆောက်မယ်</h3>
   <div class="codeblock"><div class="head"><span>terminal (master)</span><button class="copy-btn">Copy</button></div><pre><code>mkdir -p ~/ansible-project/{inventory/group_vars/workers,playbooks,roles,collections}
@@ -434,12 +434,12 @@ EOF
 <span class="tok-c"># cfg ကို Ansible က မြင်လား၊ inventory ကို တွေ့လား စစ်မယ်</span>
 ansible --version | head -n 3
 ansible workers -m ping</code></pre></div>
-  <p><code>ansible workers -m ping</code> က <code>-i</code> မထည့်ဘဲ အလုပ်လုပ်ရင် <code>ansible.cfg</code> က inventory ကို ဖတ်နေပြီလို့ အဓိပ္ပာယ်ရတယ်။ Ping မရရင် Chapter 1 ရဲ့ SSH key/sudo ပြင်ဆင်မှုကို ပြန်စစ်ပါ။</p>
+  <p><code>ansible workers -m ping</code> က <code>-i</code> မထည့်ဘဲ အလုပ်လုပ်ရင် <code>ansible.cfg</code> က inventory ကို ဖတ်နေပြီလို့ အဓိပ္ပာယ်ရတယ်။ Ping မရရင်တော့ Chapter 1 ရဲ့ SSH key/sudo ပြင်ဆင်မှုကို ပြန်စစ်ပါ။</p>
 
   <h3>အဆင့် ၃ — Playbook ရေးမယ် (တမင် အမှားပါအောင်)</h3>
-  <p>Lint က ဘာတွေ ဖမ်းလဲ မြင်ရအောင် အကျင့်ဆုံး သုံးခုကို တမင် ထည့်ရေးမယ် — <code>name</code> မပါတာ၊ FQCN မသုံးတာ၊ <code>shell</code> မှာ <code>changed_when</code> မပါတာ —</p>
+  <p>Lint က ဘာတွေ ဖမ်းလဲ မြင်ရအောင် အကျင့်ဆိုး သုံးခုကို တမင် ထည့်ရေးမယ် — <code>name</code> မပါတာ၊ FQCN မသုံးတာ၊ <code>shell</code> မှာ <code>changed_when</code> မပါတာ။</p>
   <div class="codeblock"><div class="head"><span>playbooks/site.yml — မပြင်ရသေးတဲ့ ပုံစံ</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">---</span>
-<span class="tok-k">- name</span>: Web server ပြင်ဆင်ရန်
+<span class="tok-k">- name</span>: Configure web server
   <span class="tok-k">hosts</span>: workers
   <span class="tok-k">become</span>: <span class="tok-s">true</span>
   <span class="tok-k">tasks</span>:
@@ -447,13 +447,13 @@ ansible workers -m ping</code></pre></div>
         <span class="tok-v">name</span>: <span class="tok-s">"{{ web_package }}"</span>
         <span class="tok-v">state</span>: present
 
-    <span class="tok-k">- name</span>: httpd ကို စတင်ပြီး enable လုပ်ရန်
+    <span class="tok-k">- name</span>: Start and enable httpd
       <span class="tok-k">ansible.builtin.systemd</span>:
         <span class="tok-v">name</span>: <span class="tok-s">"{{ web_service }}"</span>
         <span class="tok-v">state</span>: started
         <span class="tok-v">enabled</span>: <span class="tok-s">true</span>
 
-    <span class="tok-k">- name</span>: Uptime စစ်ရန်
+    <span class="tok-k">- name</span>: Check uptime
       <span class="tok-k">ansible.builtin.shell</span>: uptime</code></pre></div>
 
   <h3>အဆင့် ၄ — Lint စစ်ပြီး ပြင်မယ်</h3>
@@ -465,24 +465,24 @@ pipx install ansible-lint yamllint
 
 cd ~/ansible-project
 ansible-lint playbooks/site.yml</code></pre></div>
-  <p><code>name[missing]</code>, <code>fqcn[action-core]</code>, <code>no-changed-when</code> ဆိုတဲ့ warning တွေ တွေ့ရမယ်။ တစ်ခုချင်း ပြင်မယ် — ပထမ task ကို name ထည့် + FQCN ပြောင်း၊ uptime task ကို <code>changed_when: false</code> ထည့်မယ် (ဖတ်ရုံပဲ ဖတ်တာမို့ changed မဖြစ်ရဘူး) —</p>
+  <p><code>name[missing]</code>, <code>fqcn[action-core]</code>, <code>no-changed-when</code> ဆိုတဲ့ warning တွေ တွေ့ရလိမ့်မယ်။ တစ်ခုချင်း ပြင်ကြမယ် — ပထမ task ကို name ထည့် + FQCN ပြောင်း၊ uptime task ကို <code>changed_when: false</code> ထည့်။ ဖတ်ရုံပဲ ဖတ်တာမို့ changed မဖြစ်ရဘူးလေ။</p>
   <div class="codeblock"><div class="head"><span>playbooks/site.yml — ပြင်ပြီးသား ပုံစံ</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">---</span>
-<span class="tok-k">- name</span>: Web server ပြင်ဆင်ရန်
+<span class="tok-k">- name</span>: Configure web server
   <span class="tok-k">hosts</span>: workers
   <span class="tok-k">become</span>: <span class="tok-s">true</span>
   <span class="tok-k">tasks</span>:
-    <span class="tok-k">- name</span>: Web package တင်ရန်
+    <span class="tok-k">- name</span>: Install web package
       <span class="tok-k">ansible.builtin.dnf</span>:
         <span class="tok-v">name</span>: <span class="tok-s">"{{ web_package }}"</span>
         <span class="tok-v">state</span>: present
 
-    <span class="tok-k">- name</span>: httpd ကို စတင်ပြီး enable လုပ်ရန်
+    <span class="tok-k">- name</span>: Start and enable httpd
       <span class="tok-k">ansible.builtin.systemd</span>:
         <span class="tok-v">name</span>: <span class="tok-s">"{{ web_service }}"</span>
         <span class="tok-v">state</span>: started
         <span class="tok-v">enabled</span>: <span class="tok-s">true</span>
 
-    <span class="tok-k">- name</span>: Uptime စစ်ရန်
+    <span class="tok-k">- name</span>: Check uptime
       <span class="tok-k">ansible.builtin.command</span>: uptime
       <span class="tok-k">changed_when</span>: <span class="tok-s">false</span>   <span class="tok-c"># ဖတ်ရုံပဲမို့ changed မပြရဘူး</span></code></pre></div>
   <div class="codeblock"><div class="head"><span>terminal (master) — ပြန်စစ်၊ syntax စစ်၊ check mode</span><button class="copy-btn">Copy</button></div><pre><code>ansible-lint playbooks/site.yml     <span class="tok-c"># warning မရှိတော့ရမယ်</span>
@@ -510,7 +510,7 @@ git log --oneline</code></pre></div>
 git switch -c feature/add-firewall
 
 <span class="tok-c"># playbooks/site.yml မှာ firewall task ထပ်ထည့်ပါ (ansible.posix လိုတယ် — Chapter 8/10)</span>
-<span class="tok-c">#   - name: http ကို firewall မှာ ဖွင့်ရန်</span>
+<span class="tok-c">#   - name: Allow http in firewall</span>
 <span class="tok-c">#     ansible.posix.firewalld:</span>
 <span class="tok-c">#       service: http</span>
 <span class="tok-c">#       state: enabled</span>
@@ -548,51 +548,51 @@ ansible-navigator:
     enable: false
 EOF
 ansible-navigator run playbooks/site.yml --mode stdout</code></pre></div>
-  <p>Navigator run က SSH ချိတ်မရဘူးဆိုရင် စိတ်မပျက်ပါနဲ့ — အဲဒါက ဒီအခန်းရဲ့ သင်ခန်းစာပဲ။ Container ထဲကနေ worker တွေဆီ network ရောက်လား၊ SSH key mount ဖြစ်လား၊ <code>ansible.cfg</code> ကို container က မြင်လား ဆိုတာ တစ်ခုချင်း စစ်ပါ။ Lab network (host-only 192.168.56.0/24) ကို container ကနေ ရောက်ဖို့ Podman network setting လိုနိုင်တယ်။ အဓိကက <strong>သဘောတရားကို နားလည်ပြီး error ကို ဖတ်တတ်ဖို့</strong>ပါ — exam environment မှာတော့ ဒါတွေ ကြိုပြင်ပေးထားတတ်တယ်။</p>
-  <div class="note"><strong>Lab ပြီးရင် ရမယ့်အရာ:</strong> structure ကျတဲ့ project တစ်ခု၊ အလုပ်လုပ်တဲ့ <code>ansible.cfg</code>၊ lint pass ဖြစ်တဲ့ playbook၊ commit နှစ်ခုပါတဲ့ Git history၊ branch/merge လုပ်ဖူးတဲ့ အတွေ့အကြုံ။ ဒါက အလုပ်ခွင် Ansible project ရဲ့ အသေးစား ပုံစံပါပဲ။</div>
+  <p>Navigator run က SSH ချိတ်မရဘူးဆိုရင် စိတ်မပျက်နဲ့ — အဲဒါက ဒီအခန်းရဲ့ သင်ခန်းစာပဲ။ Container ထဲကနေ worker တွေဆီ network ရောက်လား၊ SSH key mount ဖြစ်လား၊ <code>ansible.cfg</code> ကို container က မြင်လားဆိုတာ တစ်ခုချင်း စစ်ပါ။ Lab network (host-only 192.168.56.0/24) ကို container ကနေ ရောက်ဖို့ Podman network setting လိုနိုင်တယ်။ အဓိကက <strong>သဘောတရားကို နားလည်ပြီး error ကို ဖတ်တတ်ဖို့</strong>ပါ။ Exam environment မှာတော့ ဒါတွေ ကြိုပြင်ပေးထားတတ်ပါတယ်။</p>
+  <div class="note"><strong>Lab ပြီးရင် ရမယ့်အရာ:</strong> Structure ကျတဲ့ project တစ်ခု၊ အလုပ်လုပ်တဲ့ <code>ansible.cfg</code>၊ lint pass ဖြစ်တဲ့ playbook၊ commit နှစ်ခုပါတဲ့ Git history၊ branch/merge လုပ်ဖူးတဲ့ အတွေ့အကြုံ။ ဒါက အလုပ်ခွင် Ansible project ရဲ့ အသေးစား ပုံစံပါပဲ။</div>
 
   <h3>ထပ်လေ့ကျင့်ရန်</h3>
   <ol>
-    <li><code>collections/requirements.yml</code> ဆောက်ပြီး <code>ansible.posix</code> နဲ့ <code>community.general</code> ကို version pin နဲ့ ထည့်ပါ။ <code>ansible-galaxy collection install -r collections/requirements.yml</code> run ပြီး collection က <code>collections/</code> ထဲ ရောက်မရောက် စစ်ပါ။ ပြီးရင် commit လုပ်ပါ။</li>
+    <li><code>collections/requirements.yml</code> ဆောက်ပြီး <code>ansible.posix</code> နဲ့ <code>community.general</code> ကို version pin နဲ့ ထည့်ပါ။ <code>ansible-galaxy collection install -r collections/requirements.yml</code> run ပြီး collection က <code>collections/</code> ထဲ ရောက်မရောက် စစ်။ ပြီးရင် commit လုပ်ပါ။</li>
     <li>Chapter 9 ရဲ့ vault ဖိုင်ကို ဒီ project ရဲ့ <code>inventory/group_vars/workers/vault.yml</code> ဆီ ရွှေ့ပြီး commit လုပ်ပါ။ <code>git status</code> နဲ့ vault password ဖိုင် မပါတာ သေချာ စစ်ပါ။</li>
     <li>VS Code မှာ project ကို ဖွင့်ပြီး Ansible extension တင်ပါ။ Playbook မှာ တမင် indent မှားအောင် လုပ်ကြည့်ပြီး extension က ဘယ်လို ပြလဲ ကြည့်ပါ။</li>
-    <li><code>.ansible-lint</code> ဖိုင် ဆောက်ပြီး profile ကို <code>moderate</code> ထားကြည့်ပါ — warning အသစ် ဘာတွေ ထွက်လာလဲ ကြည့်ပြီး တစ်ခုချင်း ပြင်ပါ။</li>
+    <li><code>.ansible-lint</code> ဖိုင် ဆောက်ပြီး profile ကို <code>moderate</code> ထားကြည့်ပါ။ Warning အသစ် ဘာတွေ ထွက်လာလဲ ကြည့်ပြီး တစ်ခုချင်း ပြင်ပါ။</li>
     <li>GitHub မှာ private repo ဆောက်ပြီး project ကို push လုပ်ပါ။ ပြီးရင် တခြား folder မှာ clone လုပ်ပြီး <code>ansible-playbook --syntax-check</code> ရမရ စမ်းပါ — "clone လုပ်ရုံနဲ့ အလုပ်လုပ်တဲ့ project" ဖြစ်မဖြစ် စစ်တာပါ။</li>
-    <li><code>ANSIBLE_CONFIG</code> environment variable နဲ့ cfg အစားထိုး run ကြည့်ပါ။ <code>ansible-config dump --only-changed</code> နဲ့ ဘယ် setting က ဘယ်ကလာလဲ ဖတ်ပါ။</li>
+    <li><code>ANSIBLE_CONFIG</code> environment variable နဲ့ cfg အစားထိုး run ကြည့်ပါ။ <code>ansible-config dump --only-changed</code> နဲ့ ဘယ် setting က ဘယ်ကလာလဲ ဖတ်ကြည့်ပါ။</li>
   </ol>
 
   <h2 id="errors">အမှားများ ဖြေရှင်းနည်း</h2>
   <table>
     <tr><th>လက္ခဏာ</th><th>အကြောင်းရင်း</th><th>ဖြေရှင်းနည်း</th></tr>
-    <tr><td>Vault password / private key ကို commit လုပ်မိသွားတယ်</td><td><code>.gitignore</code> မရှိတာ ဒါမှမဟုတ် <code>git add .</code> မျက်စိမှိတ် သုံးမိတာ</td><td>Password/key ကို <strong>ချက်ချင်း rotate</strong> လုပ်ပါ (ပေါက်ပြီလို့ သတ်မှတ်ရမယ်)။ ပြီးမှ <code>git filter-repo</code> နဲ့ history က ဖယ်ပါ။ နောက်ဆို <code>.gitignore</code> ကို ပထမ commit မတိုင်ခင် ဆောက်ပြီး <code>git status</code> ကို add မလုပ်ခင် အမြဲ ကြည့်ပါ။</td></tr>
-    <tr><td><code>ansible.cfg</code> ပြင်ထားပေမယ့် အကျိုးမသက်ရောက်ဘူး</td><td>Project root ကနေ run မလုပ်တာ (cwd ထဲက cfg ကိုပဲ ယူတယ်)၊ ဒါမှမဟုတ် <code>ANSIBLE_CONFIG</code> env က တခြားဖိုင်ကို ညွှန်နေတာ၊ ဒါမှမဟုတ် folder က world-writable ဖြစ်လို့ cfg ကို လျစ်လျူရှုခံရတာ</td><td><code>ansible --version</code> ရဲ့ ပထမစာကြောင်းမှာ ဘယ် cfg သုံးနေလဲ စစ်ပါ။ <code>ansible-config dump --only-changed</code> နဲ့ setting အရင်းအမြစ်ကို ကြည့်ပါ။ Project root ကနေ run တာ အကျင့်လုပ်ပါ။</td></tr>
-    <tr><td>Lint warning က မှားနေတယ် / ကိုယ့် project နဲ့ မကိုက်ဘူး (false positive)</td><td>Rule က ယေဘုယျ best practice — တချို့နေရာမှာ တမင် ချိုးဖောက်ရတာ ရှိတယ် (ဥပမာ line-length၊ role နာမည်ပုံစံ)</td><td>အရင် rule က ဘာကြောင့် ရှိတာလဲ နားလည်အောင် ဖတ်ပါ — အများစုက မှန်တယ်။ တကယ် မကိုက်ရင် <code>.ansible-lint</code> ရဲ့ <code>skip_list</code> မှာ အကြောင်းရင်း comment နဲ့တကွ ထည့်ပါ၊ နေရာတစ်ခုတည်းဆိုရင် <code># noqa: rule</code> သုံးပါ။ Warning အားလုံးကို ပိတ်ပစ်တာမျိုး မလုပ်ပါနဲ့။</td></tr>
+    <tr><td>Vault password / private key ကို commit လုပ်မိသွားတယ်</td><td><code>.gitignore</code> မရှိတာ ဒါမှမဟုတ် <code>git add .</code> မျက်စိမှိတ် သုံးမိတာ</td><td>Password/key ကို <strong>ချက်ချင်း rotate</strong> လုပ်ပါ — ပေါက်ပြီလို့ သတ်မှတ်ရမယ်။ ပြီးမှ <code>git filter-repo</code> နဲ့ history က ဖယ်ပါ။ နောက်ဆို <code>.gitignore</code> ကို ပထမ commit မတိုင်ခင် ဆောက်ပြီး add မလုပ်ခင် <code>git status</code> အမြဲ ကြည့်ပါ။</td></tr>
+    <tr><td><code>ansible.cfg</code> ပြင်ထားပေမယ့် အကျိုးမသက်ရောက်ဘူး</td><td>Project root ကနေ run မလုပ်တာ (cwd ထဲက cfg ကိုပဲ ယူတယ်)။ ဒါမှမဟုတ် <code>ANSIBLE_CONFIG</code> env က တခြားဖိုင်ကို ညွှန်နေတာ။ ဒါမှမဟုတ် folder က world-writable ဖြစ်လို့ cfg ကို လျစ်လျူရှုခံရတာ</td><td><code>ansible --version</code> ရဲ့ ပထမစာကြောင်းမှာ ဘယ် cfg သုံးနေလဲ စစ်ပါ။ <code>ansible-config dump --only-changed</code> နဲ့ setting အရင်းအမြစ်ကို ကြည့်ပါ။ Project root ကနေ run တာ အကျင့်လုပ်ပါ။</td></tr>
+    <tr><td>Lint warning က မှားနေတယ် / ကိုယ့် project နဲ့ မကိုက်ဘူး (false positive)</td><td>Rule က ယေဘုယျ best practice ကိုး — တချို့နေရာမှာ တမင် ချိုးဖောက်ရတာ ရှိတယ် (ဥပမာ line-length၊ role နာမည်ပုံစံ)</td><td>အရင် rule က ဘာကြောင့် ရှိတာလဲ နားလည်အောင် ဖတ်ပါ၊ အများစုက မှန်တယ်။ တကယ် မကိုက်ရင် <code>.ansible-lint</code> ရဲ့ <code>skip_list</code> မှာ အကြောင်းရင်း comment နဲ့တကွ ထည့်ပါ။ နေရာတစ်ခုတည်းဆိုရင် <code># noqa: rule</code> သုံးပါ။ Warning အားလုံးကို ပိတ်ပစ်တာမျိုး မလုပ်နဲ့။</td></tr>
     <tr><td><code>git commit</code> လုပ်ရင် "Please tell me who you are" error တက်တယ်</td><td><code>user.name</code> / <code>user.email</code> မသတ်မှတ်ရသေးတာ</td><td><code>git config --global user.name "..."</code> နဲ့ <code>user.email</code> သတ်မှတ်ပါ။ Exam မှာလည်း ဒါ လိုတတ်တယ်။</td></tr>
-    <tr><td>Playbook က YAML parse error တက်တယ်၊ မျက်စိနဲ့ ကြည့်ရင် မှန်နေသလိုပဲ</td><td>Indent မှာ tab ပါသွားတာ (editor က ထည့်မိတာ)</td><td><code>cat -A playbook.yml</code> နဲ့ tab (<code>^I</code>) ရှာပါ။ VS Code setting မှာ <code>insertSpaces: true</code> ထားပါ။ <code>yamllint</code> ကလည်း ဖမ်းပေးတယ်။</td></tr>
-    <tr><td><code>ansible-navigator</code> က "podman not found" / image pull fail ဖြစ်တယ်</td><td>Podman/Docker မတင်ရသေးတာ၊ ဒါမှမဟုတ် internet မရဘဲ image download လုပ်ဖို့ ကြိုးစားနေတာ</td><td>Podman တင်ပါ။ <code>ansible-navigator images</code> နဲ့ ရှိပြီးသား image စစ်ပါ။ Offline environment မှာ pull policy ကို <code>missing</code> ထားပါ။</td></tr>
-    <tr><td>Navigator run က SSH ချိတ်မရဘူး၊ <code>ansible-playbook</code> နဲ့ဆို ရတယ်</td><td>Container ထဲမှာ SSH key မရှိတာ / network က lab subnet ကို မရောက်တာ</td><td><code>ansible-navigator.yml</code> မှာ <code>~/.ssh</code> ကို volume-mount လုပ်ပါ။ Container network က worker IP တွေကို ရောက်မရောက် စစ်ပါ။</td></tr>
+    <tr><td>Playbook က YAML parse error တက်တယ်၊ မျက်စိနဲ့ ကြည့်ရင် မှန်နေသလိုပဲ</td><td>Indent မှာ tab ပါသွားတာ — editor က ထည့်မိတာပေါ့</td><td><code>cat -A playbook.yml</code> နဲ့ tab (<code>^I</code>) ရှာပါ။ VS Code setting မှာ <code>insertSpaces: true</code> ထား။ <code>yamllint</code> ကလည်း ဖမ်းပေးတယ်။</td></tr>
+    <tr><td><code>ansible-navigator</code> က "podman not found" / image pull fail ဖြစ်တယ်</td><td>Podman/Docker မတင်ရသေးတာ။ ဒါမှမဟုတ် internet မရဘဲ image download လုပ်ဖို့ ကြိုးစားနေတာ</td><td>Podman တင်ပါ။ <code>ansible-navigator images</code> နဲ့ ရှိပြီးသား image စစ်ပါ။ Offline environment မှာ pull policy ကို <code>missing</code> ထားပါ။</td></tr>
+    <tr><td>Navigator run က SSH ချိတ်မရဘူး၊ <code>ansible-playbook</code> နဲ့ဆို ရတယ်</td><td>Container ထဲမှာ SSH key မရှိတာ၊ ဒါမှမဟုတ် network က lab subnet ကို မရောက်တာ</td><td><code>ansible-navigator.yml</code> မှာ <code>~/.ssh</code> ကို volume-mount လုပ်ပါ။ Container network က worker IP တွေကို ရောက်မရောက် စစ်ပါ။</td></tr>
     <tr><td>Collection ကို တင်ထားပေမယ့် module မတွေ့ဘူး</td><td><code>collections_path</code> က တင်ထားတဲ့နေရာကို မညွှန်တာ</td><td><code>ansible-config dump | grep COLLECTIONS</code> နဲ့ path စစ်ပါ။ Project ထဲ တင်ချင်ရင် cfg မှာ <code>collections_path = collections:~/.ansible/collections</code> ထားပြီး <code>ansible-galaxy collection install -r collections/requirements.yml</code> ပြန် run ပါ။</td></tr>
-    <tr><td><code>host_key_checking = False</code> ထားပေမယ့် SSH က host key မေးနေတုန်းပဲ</td><td>cfg ကို Ansible က မဖတ်မိတာ (အပေါ်က precedence ပြဿနာ) ဒါမှမဟုတ် setting ကို section မှားထဲ ထည့်ထားတာ</td><td>Setting က <code>[defaults]</code> အောက်မှာ ရှိရမယ်။ <code>ansible-config dump --only-changed</code> မှာ <code>HOST_KEY_CHECKING</code> ပေါ်လား စစ်ပါ။</td></tr>
+    <tr><td><code>host_key_checking = False</code> ထားပေမယ့် SSH က host key မေးနေတုန်းပဲ</td><td>cfg ကို Ansible က မဖတ်မိတာ (အပေါ်က precedence ပြဿနာ)၊ ဒါမှမဟုတ် setting ကို section မှားထဲ ထည့်ထားတာ</td><td>Setting က <code>[defaults]</code> အောက်မှာ ရှိရမယ်။ <code>ansible-config dump --only-changed</code> မှာ <code>HOST_KEY_CHECKING</code> ပေါ်လား စစ်ပါ။</td></tr>
   </table>
-  <div class="note"><strong>RHCE exam tip:</strong> Exam မှာ Git task လာရင် အစီအစဉ်က ပုံမှန်အားဖြင့် — repo ကို <code>git clone</code> လုပ်၊ VS Code (သို့ editor) နဲ့ playbook ရေး/ပြင်၊ <code>ansible-navigator run ... --mode stdout</code> (သို့ <code>ansible-playbook</code>) နဲ့ စမ်း၊ <code>git add</code> + <code>git commit</code> + <code>git push</code> လုပ်။ ဒီ အစီအစဉ်ကို လက်က အလိုအလျောက် လုပ်တတ်အောင် ကျင့်ထားပါ — exam အချိန်က ကန့်သတ်ထားလို့ command စဉ်းစားနေရတဲ့ အချိန်က အမှတ်ဆုံးရှုံးတာပါ။ <code>git status</code> ကို အဆင့်တိုင်းမှာ ကြည့်တဲ့ အကျင့်က အမှား အများကြီးကို ကာပေးတယ်။</div>
+  <div class="note"><strong>RHCE exam tip:</strong> Exam မှာ Git task လာရင် အစီအစဉ်က ပုံမှန်အားဖြင့် ဒီလိုပါ — repo ကို <code>git clone</code> လုပ်၊ VS Code (ဒါမှမဟုတ် editor) နဲ့ playbook ရေး/ပြင်၊ <code>ansible-navigator run ... --mode stdout</code> (ဒါမှမဟုတ် <code>ansible-playbook</code>) နဲ့ စမ်း၊ ပြီးရင် <code>git add</code> + <code>git commit</code> + <code>git push</code>။ ဒီအစီအစဉ်ကို လက်က အလိုအလျောက် လုပ်တတ်အောင် ကျင့်ထားပါ။ Exam အချိန်က ကန့်သတ်ထားတော့ command စဉ်းစားနေရတဲ့ အချိန်က အမှတ်ဆုံးရှုံးတာပဲ။ <code>git status</code> ကို အဆင့်တိုင်းမှာ ကြည့်တဲ့ အကျင့်က အမှားအများကြီးကို ကာပေးတယ်။</div>
 
   <h2 id="quiz">Check Questions</h2>
-  <details><summary>၁။ Encrypt လုပ်ထားတဲ့ vault ဖိုင်ကို Git ထဲ ထည့်လို့ ရလား? Vault password ဖိုင်ကိုရော? ဘာကြောင့်လဲ?</summary><p>Vault ဖိုင်ကို <strong>ထည့်လို့ ရတယ်</strong> — အဲဒါက Vault ရဲ့ ရည်ရွယ်ချက်ပဲ၊ encrypt လုပ်ထားလို့ repo ထဲမှာ လုံခြုံတယ်၊ အဖွဲ့သားတိုင်း တူတဲ့ secret ကို သုံးနိုင်တယ်။ Password ဖိုင်ကိုတော့ <strong>လုံးဝ မထည့်ရဘူး</strong> — password ပါသွားရင် encrypt လုပ်ထားတာက အဓိပ္ပာယ် မရှိတော့ဘူး၊ repo ကို ရတဲ့ လူတိုင်း ဖွင့်လို့ ရသွားမယ်။ Password ဖိုင်ကို project အပြင်မှာ (<code>~/.vault_pass</code>, permission 600) ထားပြီး <code>.gitignore</code> နဲ့ ကာထားရတယ်။ မတော်တဆ commit လုပ်မိရင် ဖိုင်ဖျက်ရုံ မလုံလောက်ဘူး — history ထဲ ကျန်နေလို့ password ကို ချက်ချင်း rotate လုပ်ရမယ်။</p></details>
-  <details><summary>၂။ <code>ansible.cfg</code> ကို ပြင်ထားပေမယ့် setting က အကျိုးမသက်ရောက်ဘူး။ ဘာတွေ စစ်မလဲ?</summary><p>Precedence ကို စစ်ရမယ် — Ansible က cfg တစ်ခုတည်းကိုပဲ သုံးတယ်၊ အစဉ်က <code>ANSIBLE_CONFIG</code> env &gt; လက်ရှိ folder ထဲက <code>./ansible.cfg</code> &gt; <code>~/.ansible.cfg</code> &gt; <code>/etc/ansible/ansible.cfg</code>။ အများဆုံး အကြောင်းရင်းက project root ကနေ run မလုပ်တာပါ — တခြား folder ကနေ run ရင် project cfg ကို မတွေ့ဘူး။ <code>ansible --version</code> ရဲ့ ပထမစာကြောင်းမှာ သုံးနေတဲ့ cfg လမ်းကြောင်း ပြတယ်၊ <code>ansible-config dump --only-changed</code> က setting တစ်ခုချင်း ဘယ်ကလာလဲ ပြတယ်။ Folder က world-writable ဖြစ်နေရင်လည်း လုံခြုံရေးအရ cfg ကို လျစ်လျူရှုတတ်တယ်။</p></details>
-  <details><summary>၃။ <code>ansible-lint</code> နဲ့ <code>--syntax-check</code> က ဘာကွာလဲ? နှစ်ခုလုံး လိုလား?</summary><p><code>--syntax-check</code> က YAML/playbook ဖွဲ့စည်းပုံ မှန်မမှန်ပဲ စစ်တယ် — parse လုပ်လို့ ရရင် pass ဖြစ်တယ်။ <code>ansible-lint</code> က <strong>best practice</strong> ကို စစ်တယ် — task name မပါတာ၊ FQCN မသုံးတာ၊ <code>command</code> မှာ <code>changed_when</code> မပါတာ၊ risky shell pipe စတဲ့ syntax မှန်ပေမယ့် နောက်မှ ဒုက္ခပေးမယ့် အကျင့်တွေကို ဖမ်းတယ်။ နှစ်ခုလုံး လိုတယ် — lint က အစောဆုံး၊ syntax-check က နောက်၊ ပြီးမှ <code>--check --diff</code>၊ နောက်ဆုံးမှ အမှန် run ဆိုတဲ့ အစီအစဉ်ပါ။</p></details>
-  <details><summary>၄။ Execution Environment ဆိုတာ ဘာလဲ? <code>ansible-playbook</code> တိုက်ရိုက် run တာနဲ့ ဘာကွာလဲ?</summary><p>EE က Ansible core + collection တွေ + Python dependency အားလုံးကို ထုပ်ထားတဲ့ <strong>container image</strong> ပါ။ <code>ansible-playbook</code> က ကိုယ့်စက်မှာ တင်ထားတဲ့ Ansible ကို သုံးလို့ စက်အလိုက် version ကွဲပြီး "ငါ့စက်မှာ ရတယ်" ပြဿနာ ဖြစ်နိုင်တယ်။ <code>ansible-navigator run</code> က EE image ထဲမှာ run ပေးလို့ ဘယ်စက်မှာဖြစ်ဖြစ် image tag တူရင် ပတ်ဝန်းကျင် တူတယ်၊ ရလဒ် တူတယ်။ အစားထိုးရတာက Podman/Docker လိုတာနဲ့ SSH key/vault password ကို container ထဲ mount/pass လုပ်ပေးရတာပါ။</p></details>
-  <details><summary>၅။ <code>host_key_checking = False</code> ကို lab မှာ ဘာကြောင့် ထားလဲ? Production မှာရော ထားသင့်လား?</summary><p>Lab မှာ VM တွေကို ဖျက်/ပြန်ဆောက်တိုင်း SSH host key ပြောင်းသွားလို့ checking ဖွင့်ထားရင် run တိုင်း "host key changed" error နဲ့ ရပ်နေမယ် — ဒါကြောင့် lab မှာ ပိတ်ထားတာ အဆင်ပြေတယ်။ Production မှာတော့ <strong>မထားသင့်ဘူး</strong> — host key checking က ကြားကနေ ခိုးနားထောင်တဲ့ (man-in-the-middle) တိုက်ခိုက်မှုကို ကာကွယ်ပေးတာပါ၊ ပိတ်လိုက်ရင် တခြားစက်ကို ချိတ်မိနေတာကို မသိနိုင်တော့ဘူး။ Production မှာ host key တွေကို ကြိုတင် ဖြန့်ထားပြီး checking ကို ဖွင့်ထားရမယ်။</p></details>
+  <details><summary>၁။ Encrypt လုပ်ထားတဲ့ vault ဖိုင်ကို Git ထဲ ထည့်လို့ ရလား? Vault password ဖိုင်ကိုရော? ဘာကြောင့်လဲ?</summary><p>Vault ဖိုင်ကို <strong>ထည့်လို့ရတယ်</strong> — အဲဒါက Vault ရဲ့ ရည်ရွယ်ချက်ပဲ။ Encrypt လုပ်ထားလို့ repo ထဲမှာ လုံခြုံတယ်၊ အဖွဲ့သားတိုင်း တူတဲ့ secret ကို သုံးနိုင်တယ်။ Password ဖိုင်ကိုတော့ <strong>လုံးဝ မထည့်ရဘူး</strong>။ Password ပါသွားရင် encrypt လုပ်ထားတာက အဓိပ္ပာယ် မရှိတော့ဘူး၊ repo ကို ရတဲ့ လူတိုင်း ဖွင့်လို့ရသွားမယ်။ Password ဖိုင်ကို project အပြင်မှာ (<code>~/.vault_pass</code>, permission 600) ထားပြီး <code>.gitignore</code> နဲ့ ကာထားရတယ်။ မတော်တဆ commit လုပ်မိရင် ဖိုင်ဖျက်ရုံ မလုံလောက်ဘူး — history ထဲ ကျန်နေလို့ password ကို ချက်ချင်း rotate လုပ်ရမယ်။</p></details>
+  <details><summary>၂။ <code>ansible.cfg</code> ကို ပြင်ထားပေမယ့် setting က အကျိုးမသက်ရောက်ဘူး။ ဘာတွေ စစ်မလဲ?</summary><p>Precedence ကို စစ်ရမယ်။ Ansible က cfg တစ်ခုတည်းကိုပဲ သုံးတယ် — အစဉ်က <code>ANSIBLE_CONFIG</code> env &gt; လက်ရှိ folder ထဲက <code>./ansible.cfg</code> &gt; <code>~/.ansible.cfg</code> &gt; <code>/etc/ansible/ansible.cfg</code>။ အများဆုံး အကြောင်းရင်းက project root ကနေ run မလုပ်တာပါ၊ တခြား folder ကနေ run ရင် project cfg ကို မတွေ့ဘူး။ <code>ansible --version</code> ရဲ့ ပထမစာကြောင်းမှာ သုံးနေတဲ့ cfg လမ်းကြောင်း ပြတယ်။ <code>ansible-config dump --only-changed</code> က setting တစ်ခုချင်း ဘယ်ကလာလဲ ပြတယ်။ Folder က world-writable ဖြစ်နေရင်လည်း လုံခြုံရေးအရ cfg ကို လျစ်လျူရှုတတ်တယ်။</p></details>
+  <details><summary>၃။ <code>ansible-lint</code> နဲ့ <code>--syntax-check</code> က ဘာကွာလဲ? နှစ်ခုလုံး လိုလား?</summary><p><code>--syntax-check</code> က YAML/playbook ဖွဲ့စည်းပုံ မှန်မမှန်ပဲ စစ်တယ် — parse လုပ်လို့ရရင် pass ဖြစ်တယ်။ <code>ansible-lint</code> က <strong>best practice</strong> ကို စစ်တယ်။ Task name မပါတာ၊ FQCN မသုံးတာ၊ <code>command</code> မှာ <code>changed_when</code> မပါတာ၊ risky shell pipe စတဲ့ syntax မှန်ပေမယ့် နောက်မှ ဒုက္ခပေးမယ့် အကျင့်တွေကို ဖမ်းတာ။ နှစ်ခုလုံး လိုတယ် — lint က အစောဆုံး၊ syntax-check က နောက်၊ ပြီးမှ <code>--check --diff</code>၊ နောက်ဆုံးမှ အမှန် run ဆိုတဲ့ အစီအစဉ်ပါ။</p></details>
+  <details><summary>၄။ Execution Environment ဆိုတာ ဘာလဲ? <code>ansible-playbook</code> တိုက်ရိုက် run တာနဲ့ ဘာကွာလဲ?</summary><p>EE က Ansible core + collection တွေ + Python dependency အားလုံးကို ထုပ်ထားတဲ့ <strong>container image</strong> ပါ။ <code>ansible-playbook</code> က ကိုယ့်စက်မှာ တင်ထားတဲ့ Ansible ကို သုံးတော့ စက်အလိုက် version ကွဲပြီး "ငါ့စက်မှာ ရတယ်" ပြဿနာ ဖြစ်နိုင်တယ်။ <code>ansible-navigator run</code> ကတော့ EE image ထဲမှာ run ပေးလို့ ဘယ်စက်မှာဖြစ်ဖြစ် image tag တူရင် ပတ်ဝန်းကျင် တူတယ်၊ ရလဒ် တူတယ်။ အစားထိုးရတာက Podman/Docker လိုတာနဲ့ SSH key/vault password ကို container ထဲ mount/pass လုပ်ပေးရတာပါ။</p></details>
+  <details><summary>၅။ <code>host_key_checking = False</code> ကို lab မှာ ဘာကြောင့် ထားလဲ? Production မှာရော ထားသင့်လား?</summary><p>Lab မှာ VM တွေကို ဖျက်/ပြန်ဆောက်တိုင်း SSH host key ပြောင်းသွားတယ်။ Checking ဖွင့်ထားရင် run တိုင်း "host key changed" error နဲ့ ရပ်နေမယ် — ဒါကြောင့် lab မှာ ပိတ်ထားတာ အဆင်ပြေတယ်။ Production မှာတော့ <strong>မထားသင့်ဘူး</strong>။ Host key checking က ကြားကနေ ခိုးနားထောင်တဲ့ (man-in-the-middle) တိုက်ခိုက်မှုကို ကာကွယ်ပေးတာ၊ ပိတ်လိုက်ရင် တခြားစက်ကို ချိတ်မိနေတာကို မသိနိုင်တော့ဘူး။ Production မှာ host key တွေကို ကြိုတင် ဖြန့်ထားပြီး checking ကို ဖွင့်ထားရမယ်။</p></details>
 
   <div class="card">
     <h3>နောက်အခန်း</h3>
-    <p>Chapter 12 — RHCE Exam Lab Practice: EX294 ပုံစံ timed task ၁၀ ခုနဲ့ grading checklist။</p>
+    <p>နောက်တစ်ခန်းက Chapter 12 — RHCE Exam Lab Practice။ EX294 ပုံစံ timed task ၁၀ ခုနဲ့ grading checklist လာမယ်။</p>
     <a class="btn ghost" href="chapter-10.html">← Chapter 10</a>
     <a class="btn" href="chapter-12.html">Chapter 12 →</a>
   </div>
-  <p style="color:var(--muted);font-size:14px">မူရင်း: <a href="https://docs.ansible.com/ansible/latest/reference_appendices/config.html" target="_blank" rel="noopener">Ansible Configuration Settings</a> · <a href="https://docs.ansible.com/ansible/latest/tips_tricks/sample_setup.html" target="_blank" rel="noopener">Sample Ansible Setup (project structure)</a> · <a href="https://ansible.readthedocs.io/projects/navigator/" target="_blank" rel="noopener">ansible-navigator Documentation</a> · <a href="https://ansible.readthedocs.io/projects/lint/" target="_blank" rel="noopener">ansible-lint Documentation</a> · <a href="https://marketplace.visualstudio.com/items?itemName=redhat.ansible" target="_blank" rel="noopener">VS Code Ansible Extension</a> · <a href="https://git-scm.com/book/en/v2" target="_blank" rel="noopener">Pro Git Book</a> · <a href="https://docs.redhat.com/en/documentation/red_hat_ansible_automation_platform" target="_blank" rel="noopener">Ansible Automation Platform</a> (CC BY-SA 4.0)</p>
+  <p style="color:var(--muted);font-size:14px">မူရင်း: <a href="https://docs.ansible.com/ansible/latest/reference_appendices/config.html" target="_blank" rel="noopener">Ansible Configuration Settings</a> · <a href="https://docs.ansible.com/ansible/latest/tips_tricks/sample_setup.html" target="_blank" rel="noopener">Sample Ansible Setup (project structure)</a> · <a href="https://ansible.readthedocs.io/projects/navigator/" target="_blank" rel="noopener">ansible-navigator Documentation</a> · <a href="https://ansible.readthedocs.io/projects/lint/" target="_blank" rel="noopener">ansible-lint Documentation</a> · <a href="https://marketplace.visualstudio.com/items?itemName=redhat.ansible" target="_blank" rel="noopener">VS Code Ansible Extension</a> · <a href="https://git-scm.com/book/en/v2" target="_blank" rel="noopener">Pro Git Book</a> · <a href="https://docs.redhat.com/en/documentation/red_hat_ansible_automation_platform" target="_blank" rel="noopener">Ansible Automation Platform</a></p>
 </main>
 </div>
-<footer>Ansible မြန်မာ Docs — by <a href="../">Win Paing Soe</a> · Based on Ansible official documentation (CC BY-SA 4.0) · Ansible is a trademark of Red Hat, Inc. Unofficial study notes.</footer>
+<footer>Ansible မြန်မာ Docs — by <a href="../">Win Paing Soe</a></footer>
 <script src="app.js"></script>
 </body>
 </html>
