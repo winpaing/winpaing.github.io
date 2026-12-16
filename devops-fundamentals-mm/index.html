@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DevOps Fundamentals မြန်မာ Notes — Day 1–68</title>
+<meta name="description" content="DevOps Fundamentals playlist ကို အခြေခံထားတဲ့ မြန်မာ study notes။ Day 1 ready, Day 2–68 မကြာမီ။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <h4>စတင်ရန်</h4>
+  <a href="./" class="active">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-1.html">Day 1 — Intro to DevOps <span class="badge done">Ready</span></a>
+  <h4>နောက်နေ့များ</h4>
+  <a href="./#roadmap">Day 2–68 <span class="badge">Soon</span></a>
+</nav>
+<main>
+
+<p class="eyebrow">DevOps Fundamentals · 68 Days</p>
+<h1>DevOps ကို အခြေခံကနေ မြန်မာလို လေ့လာကြမယ်</h1>
+<p class="lead">Git ကနေ စပြီး Container၊ Kubernetes၊ Helm/Kustomize၊ CI/CD၊ GitOps အထိ — video တစ်ပုဒ်ကို chapter တစ်ခုစီ ခွဲပြီး လိုတိုရှင်း မြန်မာရှင်းပြချက်၊ ပြန်ဆွဲထားတဲ့ diagram၊ workflow animation၊ လက်တွေ့ lab နဲ့ check questions တွေ ထည့်ထားတဲ့ study notes။</p>
+<p><a class="btn" href="day-1.html">Day 1 စဖတ်မယ် →</a>
+<a class="btn ghost" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener">မူရင်း Playlist ကြည့်မယ် ↗</a></p>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit — မူရင်း creator ကို ကျေးဇူးတင်ပါတယ်</span></h3>
+  <p>ဒီ site က အောက်ပါ မူရင်း video series ကို အခြေခံပြီး ကိုယ်ပိုင်စကားလုံးနဲ့ ပြန်ရေးထားတဲ့ <strong>မြန်မာ study notes</strong> ဖြစ်ပါတယ်။ Transcript ကို အတိအကျ ကူးထားတာ မဟုတ်ပါ၊ diagram နဲ့ animation တွေကလည်း ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ။</p>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“DevOps Fundamentals [Burmese]”</strong> playlist (Day 1–68)</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=NSOZx15wAxc" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/NSOZx15wAxc/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:05:17</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 1: Intro to DevOps</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+  <a class="playlist-row" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener">
+    <span class="pl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h11M3 10h11M3 15h7"/><path d="m16 13 5 3-5 3z"/></svg></span>
+    <span><span class="pl-t">DevOps Fundamentals — Playlist အပြည့်အစုံ</span><br><span class="pl-s">Day 1–68 · Know Your Linux</span></span>
+    <span class="pl-go">ကြည့်မယ် ↗</span>
+  </a>
+  <p class="thanks">ဒီလို အခမဲ့ သင်ကြားပေးတဲ့ မူရင်း creator ကို အထူးကျေးဇူးတင်ပါတယ်။ အပြည့်အစုံ နားထောင်ချင်ရင် မူရင်း video ကို သွားကြည့်ပါ။</p>
+</section>
+
+<h2>ဒီ notes က ဘယ်လို ဖတ်ရမလဲ</h2>
+<div class="grid">
+  <div class="card"><h3>မြန်မာလို ရှင်းပြချက်</h3><p>Technical term တွေကို English လိုပဲ ထားပြီး သဘောတရားကို မြန်မာလို လွယ်လွယ်ကူကူ ရှင်းပြထားပါတယ်။ “ဘာကြောင့်လဲ၊ ဘာဖြစ်သွားလဲ” ဆိုတာ ပါမယ် — copy-paste မဟုတ်ဘူး။</p></div>
+  <div class="card"><h3>Diagram + Animation</h3><p>Workflow တွေကို ပုံနဲ့တင် မဟုတ်ဘဲ လှုပ်ရှားပြတဲ့ animation နဲ့ပါ ပြထားတယ်။</p></div>
+  <div class="card"><h3>Lab + Check Questions</h3><p>Chapter တိုင်းရဲ့ အဆုံးမှာ လက်တွေ့ စမ်းကြည့်စရာနဲ့ ကိုယ့်ကိုယ်ကို စစ်နိုင်တဲ့ မေးခွန်း ၅ ခု ပါမယ်။</p></div>
+</div>
+<p><strong>Course outline:</strong> Intro to DevOps → Git Basic → Linux Containers → Container Orchestration with Kubernetes → Helm and Kustomization → Microservices Design Patterns → CI/CD Basic → GitLab CI → GitOps Basic</p>
+<p><strong>လိုအပ်ချက်:</strong> Ubuntu 24.04 LTS (Native/WSL) ဒါမှမဟုတ် Mac အတွက် Multipass၊ Git၊ VSCode/VSCodium၊ Podman၊ KinD၊ Helm၊ GitLab account၊ Quay account။</p>
+
+<h2 id="roadmap">Roadmap — Day 1–68</h2>
+<p>အခုလောလောဆယ် Day 1 ကို မူကြမ်းအဖြစ် အရင် ထုတ်ထားပါတယ်။ ပုံစံ အဆင်ပြေရင် ကျန်တဲ့ Day တွေ အစဉ်လိုက် ဆက်ထွက်လာမယ်။</p>
+<div class="roadmap">
+<a class="day-card live" href="day-1.html"><span class="no">DAY 1 · READY · 2:05:17</span><p>Day 1: Intro to DevOps</p></a>
+<div class="day-card"><span class="no">DAY 2 · SOON · 2:01:37</span><p>Day 2: Git Basic</p></div>
+<div class="day-card"><span class="no">DAY 3 · SOON · 2:02:58</span><p>Day 3: GitLab</p></div>
+<div class="day-card"><span class="no">DAY 4 · SOON · 1:50:18</span><p>Day 4: Git Branching Models</p></div>
+<div class="day-card"><span class="no">DAY 5 · SOON · 2:09:22</span><p>Day 5: Linux Containers</p></div>
+<div class="day-card"><span class="no">DAY 6 · SOON · 1:56:42</span><p>Day 6: Podman Basic</p></div>
+<div class="day-card"><span class="no">DAY 7 · SOON · 2:16:30</span><p>Day 7: Podman Container Management</p></div>
+<div class="day-card"><span class="no">DAY 8 · SOON · 1:49:06</span><p>Day 8: Rootless vs Rootful Container</p></div>
+<div class="day-card"><span class="no">DAY 9 · SOON · 2:12:52</span><p>Day 9: Container Networking</p></div>
+<div class="day-card"><span class="no">DAY 10 · SOON · 2:04:34</span><p>Day 10: Building Container Image</p></div>
+<div class="day-card"><span class="no">DAY 11 · SOON · 2:13:36</span><p>Day 11: Building Container Image (Cont.)</p></div>
+<div class="day-card"><span class="no">DAY 12 · SOON · 1:54:02</span><p>Day 12: Image-building Best Practices</p></div>
+<div class="day-card"><span class="no">DAY 13 · SOON · 1:59:45</span><p>Day 13: Container Registries and Orchestration Platforms</p></div>
+<div class="day-card"><span class="no">DAY 14 · SOON · 1:59:47</span><p>Day 14: Kubernetes Distributions</p></div>
+<div class="day-card"><span class="no">DAY 15 · SOON · 1:59:18</span><p>Day 15: Creating a Cluster with kubeadm</p></div>
+<div class="day-card"><span class="no">DAY 16 · SOON · 2:09:39</span><p>Day 16: Kubernetes Architecture Overview</p></div>
+<div class="day-card"><span class="no">DAY 17 · SOON · 1:58:19</span><p>Day 17: Pods, Deployments, and ReplicaSet</p></div>
+<div class="day-card"><span class="no">DAY 18 · SOON · 1:58:22</span><p>Day 18: Kubernetes components and workflow</p></div>
+<div class="day-card"><span class="no">DAY 19 · SOON · 2:14:19</span><p>Day 19: StatefulSet and DaemonSet</p></div>
+<div class="day-card"><span class="no">DAY 20 · SOON · 2:03:42</span><p>Day 20: Jobs, CronJobs, and ConfigMaps</p></div>
+<div class="day-card"><span class="no">DAY 21 · SOON · 2:05:22</span><p>Day 21: Secrets</p></div>
+<div class="day-card"><span class="no">DAY 22 · SOON · 2:02:02</span><p>Day 22: Service</p></div>
+<div class="day-card"><span class="no">DAY 23 · SOON · 2:02:03</span><p>Day 23: Endpoint and Headless Service</p></div>
+<div class="day-card"><span class="no">DAY 24 · SOON · 2:05:36</span><p>Day 24: Ingress</p></div>
+<div class="day-card"><span class="no">DAY 25 · SOON · 1:51:54</span><p>Day 25: Secure Ingress</p></div>
+<div class="day-card"><span class="no">DAY 26 · SOON · 2:14:33</span><p>Day 26: Gateway API</p></div>
+<div class="day-card"><span class="no">DAY 27 · SOON · 2:02:39</span><p>Day 27: Taint and Toleration</p></div>
+<div class="day-card"><span class="no">DAY 28 · SOON · 2:00:02</span><p>Day 28: Affinity and Anti-affinity</p></div>
+<div class="day-card"><span class="no">DAY 29 · SOON · 1:47:55</span><p>Day 29: Resource Request and Limit</p></div>
+<div class="day-card"><span class="no">DAY 30 · SOON · 2:00:01</span><p>Day 30: Auto Scaling</p></div>
+<div class="day-card"><span class="no">DAY 31 · SOON · 2:05:21</span><p>Day 31: Health Probes</p></div>
+<div class="day-card"><span class="no">DAY 32 · SOON · 2:13:30</span><p>Day 32: RBAC - Role and Role Binding</p></div>
+<div class="day-card"><span class="no">DAY 33 · SOON · 2:10:37</span><p>Day 33: Service Account</p></div>
+<div class="day-card"><span class="no">DAY 34 · SOON · 2:02:08</span><p>Day 34: RBAC - Cluster Role and Cluster Role Binding</p></div>
+<div class="day-card"><span class="no">DAY 35 · SOON · 2:15:18</span><p>Day 35: RBAC with OIDC Lab</p></div>
+<div class="day-card"><span class="no">DAY 36 · SOON · 2:09:14</span><p>Day 36: RBAC with OIDC Lab (Cont.)</p></div>
+<div class="day-card"><span class="no">DAY 37 · SOON · 1:58:43</span><p>Day 37: Storage</p></div>
+<div class="day-card"><span class="no">DAY 38 · SOON · 2:08:19</span><p>Day 38: NFS CSI</p></div>
+<div class="day-card"><span class="no">DAY 39 · SOON · 2:07:02</span><p>Day 39: HostPath and Local Volume</p></div>
+<div class="day-card"><span class="no">DAY 40 · SOON · 1:54:43</span><p>Day 40: Local Static Provisioner</p></div>
+<div class="day-card"><span class="no">DAY 41 · SOON · 2:18:54</span><p>Day 41: Network Policy</p></div>
+<div class="day-card"><span class="no">DAY 42 · SOON · 1:56:44</span><p>Day 42: Kube-DNS</p></div>
+<div class="day-card"><span class="no">DAY 43 · SOON · 2:08:12</span><p>Day 43: Deployment Strategies and Image Pull Policies</p></div>
+<div class="day-card"><span class="no">DAY 44 · SOON · 1:59:32</span><p>Day 44: Helm</p></div>
+<div class="day-card"><span class="no">DAY 45 · SOON · 2:03:11</span><p>Day 45: Developing Helm Chart</p></div>
+<div class="day-card"><span class="no">DAY 46 · SOON · 2:00:51</span><p>Day 46: Helm Template Language</p></div>
+<div class="day-card"><span class="no">DAY 47 · SOON · 2:19:34</span><p>Day 47: Kustomization</p></div>
+<div class="day-card"><span class="no">DAY 48 · SOON · 2:20:04</span><p>Day 48: Kustomization (Cont.)</p></div>
+<div class="day-card"><span class="no">DAY 49 · SOON · 1:49:30</span><p>Day 49: Kustomization (Cont.)</p></div>
+<div class="day-card"><span class="no">DAY 50 · SOON · 2:00:32</span><p>Day 50: Operators</p></div>
+<div class="day-card"><span class="no">DAY 51 · SOON · 2:00:42</span><p>Day 51: OperatorSDK</p></div>
+<div class="day-card"><span class="no">DAY 52 · SOON · 2:26:12</span><p>Day 52: Operator Development Lab</p></div>
+<div class="day-card"><span class="no">DAY 53 · SOON · 1:47:09</span><p>Day 53: Kubernetes for 12 factor Apps</p></div>
+<div class="day-card"><span class="no">DAY 54 · SOON · 1:47:44</span><p>Day 54: Microservices Design Patterns</p></div>
+<div class="day-card"><span class="no">DAY 55 · SOON · 1:56:17</span><p>Day 55: Introduction to CI/CD</p></div>
+<div class="day-card"><span class="no">DAY 56 · SOON · 1:52:22</span><p>Day 56: GitLab Runners and Executors</p></div>
+<div class="day-card"><span class="no">DAY 57 · SOON · 1:51:21</span><p>Day 57: Code Integration Process</p></div>
+<div class="day-card"><span class="no">DAY 58 · SOON · 2:17:17</span><p>Day 58: Building Container Image in GitLab CI</p></div>
+<div class="day-card"><span class="no">DAY 59 · SOON · 1:55:50</span><p>Day 59: GitLab CI Predefined Variables and K8s Runner</p></div>
+<div class="day-card"><span class="no">DAY 60 · SOON · 2:06:38</span><p>Day 60: K8s Deploy Job in GitLab CI</p></div>
+<div class="day-card"><span class="no">DAY 61 · SOON · 1:59:06</span><p>Day 61: Making Pipeline Jobs Dynamic</p></div>
+<div class="day-card"><span class="no">DAY 62 · SOON · 1:55:53</span><p>Day 62: Release Management with Tag and Creating Job Templates</p></div>
+<div class="day-card"><span class="no">DAY 63 · SOON · 1:58:09</span><p>Day 63: GitLab Agent</p></div>
+<div class="day-card"><span class="no">DAY 64 · SOON · 1:53:13</span><p>Day 64: GitOps</p></div>
+<div class="day-card"><span class="no">DAY 65 · SOON · 1:59:13</span><p>Day 65: FluxCD</p></div>
+<div class="day-card"><span class="no">DAY 66 · SOON · 2:12:56</span><p>Day 66: FluxCD Auto Image Update</p></div>
+<div class="day-card"><span class="no">DAY 67 · SOON · 2:21:39</span><p>Day 67: SealedSecret and Mozilla SOPS</p></div>
+<div class="day-card"><span class="no">DAY 68 · SOON · 1:50:26</span><p>Day 68: Structuring GitOps Repos</p></div>
+</div>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>
