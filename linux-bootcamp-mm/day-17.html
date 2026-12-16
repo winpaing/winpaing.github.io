@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 17 — Storage Management — Disk, RAID, Partition နဲ့ Mount | Linux Bootcamp မြန်မာ Notes</title>
+<meta name="description" content="Linux Bootcamp Day 17 မြန်မာ notes — Storage Management: spinning disk vs SSD, SATA/IDE (sdx/hdx), NVMe, RAID 0/1/5/6, filesystem အမျိုးအစားများ (ext4/xfs/ZFS/Btrfs), LVM, NAS/SAN, Ceph, lsblk, MBR vs GPT, fdisk partition, mkfs.ext4, mount/umount, df -hT။">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>
+    <span class="brand-text"><span class="brand-name">Linux Bootcamp</span><span class="brand-sub"><b>မြန်မာ</b> Notes · Ubuntu Server</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <h4>စတင်ရန်</h4>
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-1.html">Day 1 — Linux အခြေခံနဲ့ History <span class="badge done">Ready</span></a>
+  <a href="day-2.html">Day 2 — Install နဲ့ FHS <span class="badge done">Ready</span></a>
+  <a href="day-3.html">Day 3 — SSH နဲ့ Key Authentication <span class="badge done">Ready</span></a>
+  <a href="day-4.html">Day 4 — SSH Agent, Tunnel နဲ့ Shell <span class="badge done">Ready</span></a>
+  <a href="day-5.html">Day 5 — Redirection နဲ့ Filters <span class="badge done">Ready</span></a>
+  <a href="day-6.html">Day 6 — VIM မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-7.html">Day 7 — VIM နဲ့ File Permissions <span class="badge done">Ready</span></a>
+  <a href="day-8.html">Day 8 — Special Permissions နဲ့ umask <span class="badge done">Ready</span></a>
+  <a href="day-9.html">Day 9 — Users နဲ့ Groups <span class="badge done">Ready</span></a>
+  <a href="day-10.html">Day 10 — su, sudo နဲ့ Shared Folder <span class="badge done">Ready</span></a>
+  <a href="day-11.html">Day 11 — Permissions Lab နဲ့ ACL <span class="badge done">Ready</span></a>
+  <a href="day-12.html">Day 12 — Netplan နဲ့ DNS <span class="badge done">Ready</span></a>
+  <a href="day-13.html">Day 13 — Package Management (apt) <span class="badge done">Ready</span></a>
+  <a href="day-14.html">Day 14 — Compile from Source <span class="badge done">Ready</span></a>
+  <a href="day-15.html">Day 15 — Firewall (iptables) <span class="badge done">Ready</span></a>
+  <a href="day-16.html">Day 16 — Port Forwarding နဲ့ NFTables <span class="badge done">Ready</span></a>
+  <a href="day-17.html" class="active">Day 17 — Storage Management <span class="badge done">Ready</span></a>
+  <h4>နောက်နေ့များ</h4>
+  <a href="./#roadmap">Day 18–24 <span class="badge">Soon</span></a>
+</nav>
+<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol><symbol id="i-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol><symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol><symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></symbol><symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol><symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol><symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="9" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/><rect x="9" y="2" width="6" height="6" rx="1"/></symbol><symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/></symbol><symbol id="i-package" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol><symbol id="i-harddrive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/></symbol><symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol><symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></symbol><symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol><symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol><symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol><symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M9 2v2M9 20v2M2 15h2M2 9h2M20 15h2M20 9h2"/></symbol><symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol><symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol><symbol id="i-container" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7"/><path d="M2 7h20"/><path d="M7 7v12M12 7v12M17 7v12"/></symbol><symbol id="i-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol><symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol><symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></symbol><symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol></defs></svg>
+<p class="eyebrow">Day 17 · Ubuntu Server Administration</p>
+<h1>Storage Management — Disk, RAID, Partition နဲ့ Mount</h1>
+<p class="lead">Disk အမျိုးအစား (SATA/IDE/NVMe) ကနေ RAID, filesystem, NAS/SAN/Ceph အထိ storage မြေပုံကို အရင် ကြည့်ပြီး၊ နောက်ဆုံး VM ထဲ disk အသစ်ထည့်၊ fdisk နဲ့ partition ခွဲ၊ mkfs.ext4 format ချ၊ /data မှာ mount လုပ်တဲ့ လက်တွေ့ အဆင့်ဆင့်ကို လိုက်လုပ်မယ်။</p>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit — မူရင်း creator ကို ကျေးဇူးတင်ပါတယ်</span></h3>
+  <p>ဒီ page က အောက်ပါ မူရင်း video series ကို အခြေခံပြီး ကိုယ်ပိုင်စကားလုံးနဲ့ ပြန်ရေးထားတဲ့ <strong>မြန်မာ study notes</strong> ဖြစ်ပါတယ်။ Transcript ကို အတိအကျ ကူးထားတာ မဟုတ်ပါ၊ diagram တွေကလည်း ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ။</p>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration) ထဲက <strong>“Linux Bootcamp [Day 17]”</strong> video</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=A0PqCQzqpxs" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 17 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/A0PqCQzqpxs/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:08:30</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 17]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <a class="playlist-row" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">
+    <span class="pl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h11M3 10h11M3 15h7"/><path d="m16 13 5 3-5 3z"/></svg></span>
+    <span><span class="pl-t">Linux Bootcamp — Playlist အပြည့်အစုံ</span><br><span class="pl-s">Ubuntu Server Administration · Day 1–24 · Know Your Linux</span></span>
+    <span class="pl-go">ကြည့်မယ် ↗</span>
+  </a>
+  <p class="thanks">ဒီလို အခမဲ့ သင်ကြားပေးတဲ့ မူရင်း creator ကို အထူးကျေးဇူးတင်ပါတယ်။ အပြည့်အစုံ နားထောင်ချင်ရင် မူရင်း video ကို သွားကြည့်ပါ။</p>
+</section>
+
+<div class="card">
+  <strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong>
+  <ul>
+    <li>Spinning disk နဲ့ SSD ကွာခြားချက်၊ interface တွေ — SATA (<code>sdx</code>)၊ IDE (<code>hdx</code>)၊ NVMe ဆိုတာ ဘာလဲ</li>
+    <li>RAID 0 / 1 / 5 / 6 က disk တွေကို ဘယ်လို ပေါင်းလဲ — speed လား၊ disk ပျက်ရင် ခံနိုင်မှုလား</li>
+    <li>Partition နဲ့ filesystem မတူပုံ — <code>fat32 / exFAT / NTFS / ext4 / xfs / zfs</code> နဲ့ LVM, Btrfs, Stratis တို့ ဘယ်နေရာမှာ ဝင်လဲ</li>
+    <li>Local disk အပြင် NAS/SAN (<code>NFS/SMB</code>, <code>iSCSI/Fiber Channel</code>)၊ vSAN/HCI၊ Ceph ဆိုတဲ့ network storage ပုံစံတွေ</li>
+    <li><code>lsblk</code> output ကို ဖတ်တတ်ပုံ — disk / part / lvm / loop / rom ခွဲခြားပြီး system disk ကို မထိမိအောင် ရွေးတတ်ပုံ</li>
+    <li>MBR/DOS နဲ့ GPT ကွာခြားချက် — 32-bit vs 64-bit sector လိပ်စာ၊ 2 TiB ကန့်သတ်ချက်၊ primary ၄ ခု vs partition 128 ခု</li>
+    <li><code>fdisk</code> နဲ့ partition ခွဲ၊ <code>mkfs.ext4</code> နဲ့ format ချ၊ <code>mount</code> လုပ်ပြီး <code>df -hT</code> နဲ့ စစ်၊ <code>umount</code> ပြန်ဖြုတ်တဲ့ အဆင့်ဆင့်</li>
+  </ul>
+</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-harddrive"/></svg>1. Disk အမျိုးအစားနဲ့ Interface — SATA, IDE, NVMe <a class="ts" href="https://www.youtube.com/watch?v=A0PqCQzqpxs&amp;t=90s" target="_blank" rel="noopener">[video 0:01:30–0:19:30 ဝန်းကျင် ↗]</a></h2>
+<p>ဒီနေ့ whiteboard က စာနှစ်ကြောင်းနဲ့ စတယ်:</p>
+<div class="codeblock"><div class="head"><span>whiteboard</span></div><pre><code>Spinning Disk - SATA (sdx), IDE (hdx)
+SSD           - SATA, NVMe</code></pre></div>
+<p><strong>Spinning disk (HDD)</strong> ဆိုတာ အထဲမှာ သံလိုက်ပြား (platter) တွေ တကယ် လည်နေတဲ့ disk ပဲ။ Video ထဲမှာ စက်ဝိုင်းပြားနဲ့ အပေါ်က read/write head လက်တံကို ဆွဲပြပြီး <code>rpm</code> (revolutions per minute — တစ်မိနစ် အပတ်ရေ) လို့ မှတ်ထားတယ်။ ပြားလည်နှုန်းနဲ့ head ရွေ့ရတဲ့ အချိန်က ဒီ disk ရဲ့ speed ကို ကန့်သတ်ထားတယ် — လိုချင်တဲ့ data နေရာကို head ရောက်ဖို့ စောင့်ရတာကိုး။</p>
+<p><strong>SSD</strong> မှာတော့ လည်တဲ့ အပိုင်း လုံးဝ မရှိဘူး — flash memory chip တွေထဲမှာ data သိမ်းတာ။ ဒါကြောင့် head စောင့်ချိန် မရှိဘဲ အများကြီး မြန်တယ်။</p>
+<p>ဒါပေမယ့် disk အမျိုးအစားနဲ့ <strong>interface</strong> (computer နဲ့ ချိတ်ဆက်တဲ့ လမ်းကြောင်း/စံ) က သပ်သပ်စီနော်:</p>
+<table>
+  <tr><th>Interface</th><th>ဘယ် disk တွေမှာ</th><th>Linux device နာမည်</th></tr>
+  <tr><td>IDE (အဟောင်း)</td><td>Spinning disk အဟောင်းတွေ</td><td><code>/dev/hda</code>, <code>/dev/hdb</code> … (<code>hdx</code>)</td></tr>
+  <tr><td>SATA</td><td>Spinning disk လည်း ရ၊ SSD လည်း ရ</td><td><code>/dev/sda</code>, <code>/dev/sdb</code> … (<code>sdx</code>)</td></tr>
+  <tr><td>NVMe</td><td>SSD (PCIe လမ်းကြောင်းကနေ တိုက်ရိုက်)</td><td><code>/dev/nvme0n1</code> စသည်</td></tr>
+</table>
+<p>Video ထဲမှာ SATA နဲ့ NVMe ကို Wikipedia မှာ ဖွင့်ကြည့်တယ်။ SATA က Parallel ATA (PATA/IDE) ရဲ့ နောက်ဆက်တွဲ စံဖြစ်ပြီး spinning disk, SSD, optical drive တွေကို host bus adapter နဲ့ ချိတ်ပေးတယ်။ NVMe ကတော့ flash storage အတွက် သီးသန့် ဒီဇိုင်းလုပ်ထားတဲ့ စံဖြစ်ပြီး PCIe bus ကနေ တိုက်ရိုက် ဆက်သွယ်လို့ SATA ထက် အများကြီး မြန်တယ် — SATA က spinning disk ခေတ်က စံကို SSD မှာပါ ဆက်သုံးနေရတဲ့ သဘောပေါ့။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> <code>sdx</code> ဆိုတဲ့ နာမည်က မူလက SCSI disk တွေအတွက် သုံးခဲ့တာပေမယ့် ဒီနေ့ခေတ်မှာ SATA, USB storage, VM virtual disk အများစုက <code>/dev/sd*</code> နာမည်နဲ့ပဲ ပေါ်တယ်။ NVMe partition နာမည်ကတော့ <code>/dev/nvme0n1p1</code> လို <code>p</code> ခံပြီး ရေးတယ်။ နာမည်ပုံစံကို ကြည့်ရုံနဲ့ disk အမျိုးအစားကို ခန့်မှန်းလို့ ရတယ်။</div>
+<p>Disk ပြားရဲ့ အတွင်းပိုင်း ဖွဲ့စည်းပုံကိုလည်း video နောက်ပိုင်းမှာ ပုံနဲ့ ပြတယ် — <strong>track</strong> (ပြားပေါ်က စက်ဝိုင်းလမ်းကြောင်း)၊ <strong>sector</strong> (track ကို ဖြတ်ထားတဲ့ အပိုင်းသေး — data သိမ်းတဲ့ အသေးဆုံး ယူနစ်၊ ဒီနေ့ ဥပမာမှာ 512 bytes)၊ <strong>cluster</strong> (sector အစုအဝေး) ဆိုပြီးပေါ့။ ဒီ sector ဆိုတဲ့ ယူနစ်က နောက်မှာ MBR/GPT အကြောင်း ပြောတဲ့အခါ ပြန်ပါလာမယ်။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-layers"/></svg>2. RAID — Disk အများကြီးကို တစ်ခုတည်းလို ပေါင်းသုံးခြင်း <a class="ts" href="https://www.youtube.com/watch?v=A0PqCQzqpxs&amp;t=1215s" target="_blank" rel="noopener">[video 0:20:15–0:33:45 ဝန်းကျင် ↗]</a></h2>
+<p>Server တွေမှာ disk တစ်လုံးတည်းနဲ့ မလုံလောက်ဘူး — ပိုမြန်ချင်တယ်၊ disk တစ်လုံး ပျက်သွားရင်လည်း data မပျောက်ချင်ဘူး။ <strong>RAID</strong> ဆိုတာ disk အများကြီးကို array တစ်ခုအဖြစ် ပေါင်းပြီး OS ကို disk တစ်ခုတည်းလို မြင်စေတဲ့ နည်းပညာပဲ။ Video ထဲမှာ RAID level တွေကို Wikipedia ပုံတွေနဲ့ လိုက်ကြည့်တယ်:</p>
+<table>
+  <tr><th>Level</th><th>လုပ်ပုံ</th><th>ရလဒ်</th><th>Disk ပျက်ရင်</th></tr>
+  <tr><td><strong>RAID 0</strong> (striping)</td><td>Data ကို အပိုင်းခွဲပြီး disk တွေပေါ် ဖြန့်ရေး</td><td>Speed တက်၊ capacity အပြည့်ရ</td><td>တစ်လုံး ပျက်ရင် အကုန် ပျောက် — redundancy လုံးဝ မရှိ</td></tr>
+  <tr><td><strong>RAID 1</strong> (mirroring)</td><td>Disk နှစ်လုံးမှာ data အတိအကျ ပုံတူ (mirror) ရေး</td><td>Capacity တစ်ဝက်ပဲ ရ</td><td>တစ်လုံး ကျန်နေသရွေ့ ဆက်သုံး</td></tr>
+  <tr><td><strong>RAID 5</strong></td><td>Striping + parity (ပြန်တွက်ဖို့ အချက်အလက်) ကို disk အားလုံးပေါ် ဖြန့်ထား</td><td>Capacity = disk စုစုပေါင်း − ၁ လုံးစာ</td><td>တစ်လုံး ပျက်တာ ခံနိုင်</td></tr>
+  <tr><td><strong>RAID 6</strong></td><td>RAID 5 လိုပဲ ဒါပေမယ့် parity နှစ်ထပ်</td><td>Capacity = စုစုပေါင်း − ၂ လုံးစာ</td><td>နှစ်လုံး တစ်ပြိုင်နက် ပျက်တာ ခံနိုင်</td></tr>
+</table>
+<p>Whiteboard မှာ disk ၄ လုံး (တစ်လုံး 1T စီ) ကို သေတ္တာတစ်ခုထဲ ထည့်ပြီး အပြင်ကနေ <code>2T</code> လို့ မြင်ရတဲ့ ပုံ ဆွဲပြတယ် — ဆိုလိုတာက အထဲက disk တွေရဲ့ capacity အပြည့် မရဘူး၊ တစ်စိတ်တစ်ပိုင်းကို redundancy (အပို ကာကွယ်မှု) အတွက် ပေးဆပ်ရတယ်၊ အပြင်က OS ကတော့ disk တစ်ခုတည်းလို့ပဲ မြင်တယ်။</p>
+<p>ဒီ RAID အလုပ်ကို ဘယ်သူ လုပ်ပေးလဲဆိုရင် <strong>disk array controller</strong> (hardware card) က လုပ်ပေးနိုင်သလို OS ကိုယ်တိုင် software နဲ့လည်း လုပ်နိုင်တယ်။ Video ထဲမှာ controller ရဲ့ front-end (computer ဘက်) နဲ့ back-end (disk ဘက်) interface တွေအကြောင်းပါ ဖတ်ပြတယ်။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> RAID က <strong>backup မဟုတ်ဘူး</strong>။ Disk ပျက်တာကို ကာကွယ်ပေးပေမယ့် file မှားဖျက်မိတာ၊ ransomware၊ မီးလောင်တာမျိုးကနေ မကာကွယ်နိုင်ဘူး — mirror ထဲကိုပါ ဖျက်ပြီးသား အခြေအနေက ချက်ချင်း ကူးသွားမှာကိုး။ Backup က သပ်သပ် ထားရတယ်။</div>
+<p>ဒီနေရာမှာ <code>lsblk</code> ကို ပထမဆုံး တစ်ခါ ပြေးပြတယ် — VM ထဲက disk တွေ ဘယ်လို ပေါ်နေလဲ ကြည့်ဖို့ပေါ့။ <code>lsblk</code> အသေးစိတ်ကိုတော့ အပိုင်း ၅ မှာ ပြန်လာမယ်။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-folder"/></svg>3. Partition နဲ့ Filesystem — C:\ D:\ ကနေ ext4 / ZFS အထိ <a class="ts" href="https://www.youtube.com/watch?v=A0PqCQzqpxs&amp;t=2070s" target="_blank" rel="noopener">[video 0:34:30–1:01:30 ဝန်းကျင် ↗]</a></h2>
+<p>Whiteboard မှာ အနီရောင် သေတ္တာနှစ်ခု ဆွဲပြတယ် — <code>C:\</code> နဲ့ <code>D:\</code>။ Windows မှာ disk တစ်ခုကို partition နှစ်ခု ခွဲလိုက်ရင် drive letter နှစ်ခု ဖြစ်သွားတဲ့ သဘောပဲ။ Linux မှာတော့ drive letter မရှိဘူး — partition တစ်ခုချင်းစီကို folder တစ်ခု (mount point) မှာ ချိတ်သုံးရတယ်၊ ဒါကို ဒီနေ့ အဆုံးမှာ လက်တွေ့ လုပ်ပြမယ်။</p>
+<p>Partition ဆိုတာ disk ကို အပိုင်းခွဲထားတဲ့ <strong>နေရာလွတ် အပိုင်းအခြား</strong> သက်သက်ပဲ။ အဲဒီ အပိုင်းထဲမှာ file တွေ တကယ် သိမ်းလို့ရအောင် <strong>filesystem</strong> ဆိုတဲ့ စည်းမျဉ်း/ဖွဲ့စည်းပုံ တစ်ခုကို အရင် တင်ပေးရတယ် (format ချတယ်လို့ ပြောကြတာ ဒါပဲ)။ Whiteboard ဘယ်ဘက်မှာ filesystem စာရင်း ချရေးပြတယ်:</p>
+<table>
+  <tr><th>Filesystem</th><th>ဘယ်မှာ အတွေ့များလဲ</th></tr>
+  <tr><td><code>fat32</code> / <code>exFAT</code></td><td>USB stick, SD card — OS အမျိုးမျိုး ဖတ်လို့ရအောင်</td></tr>
+  <tr><td><code>NTFS</code></td><td>Windows ရဲ့ အဓိက filesystem</td></tr>
+  <tr><td><code>ext4</code></td><td>Linux (Ubuntu အပါအဝင်) ရဲ့ အဓိက filesystem — ဒီနေ့ လက်တွေ့မှာ သုံးမယ်</td></tr>
+  <tr><td><code>xfs</code></td><td>Linux server တွေမှာ အသုံးများတဲ့ နောက်တစ်ခု</td></tr>
+  <tr><td><code>zfs / OpenZFS</code></td><td>Oracle / UNIX - Solaris ကနေ လာတာ — filesystem + volume manager ပေါင်းထားတဲ့ စနစ်</td></tr>
+</table>
+<p>ZFS အကြောင်း video ထဲမှာ အချိန်ယူ ပြောတယ် — OpenZFS ကို ရှာကြည့်ပြီး သူ့ရဲ့ license ဖြစ်တဲ့ <strong>CDDL</strong> အကြောင်းပါ ဖတ်ပြတယ်။ CDDL က GPL နဲ့ မကိုက်ညီ (incompatible) တဲ့အတွက် ZFS ကို Linux kernel ထဲ တိုက်ရိုက် ထည့်လို့ မရတဲ့ သမိုင်းကြောင်း ရှိတယ် — ဒါကြောင့် Ubuntu လို distro တွေက ZFS ကို kernel အပြင်ဘက်က module အဖြစ် သပ်သပ် ပေးရတာ။</p>
+<p>နောက်ထပ် နာမည်တွေလည်း ဖြတ်သွား ဖော်ပြတယ် — <strong>LVM</strong> (Logical Volume Manager — partition အသေမထားဘဲ volume တွေကို လိုသလို ချဲ့/ကျုံ့နိုင်တဲ့ အလွှာ၊ နောက်ရက်တွေမှာ အသေးစိတ် လာမယ်)၊ <strong>Stratis</strong> (LVM အပေါ်မှာ လွယ်အောင် ထုပ်ထားတဲ့ storage manager)၊ <strong>Btrfs</strong> (copy-on-write, snapshot, subvolume ပါတဲ့ filesystem — Manjaro လို distro တွေမှာ default သုံးတာကို ဥပမာ ပြတယ်)။</p>
+<div class="note"><strong>မှတ်ထားရန်:</strong> ဒီနေ့ရဲ့ အဓိက အချက်က အလွှာတွေ ခွဲမြင်ဖို့ပဲ — <strong>disk → partition → filesystem → mount point</strong>။ တစ်ခုချင်းစီက သပ်သပ် ဆုံးဖြတ်ချက်တွေ။ Diagram မှာ ဒီအလွှာတွေကို ပုံနဲ့ ပြထားတယ်။</div>
+<figure><img src="diagram-day17-storage-layers.svg" alt="Disk ကနေ partition, filesystem, mount point /data အထိ storage အလွှာများ diagram"><figcaption>ပုံ ၁ — Disk → Partition → Filesystem → Mount point အလွှာများ နဲ့ MBR/GPT နှိုင်းယှဉ်ချက် (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption></figure>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-network"/></svg>4. Network Storage — NAS/SAN, vSAN/HCI, Ceph <a class="ts" href="https://www.youtube.com/watch?v=A0PqCQzqpxs&amp;t=3735s" target="_blank" rel="noopener">[video 1:02:15–1:12:00 ဝန်းကျင် ↗]</a></h2>
+<p>Storage က ကိုယ့်စက်ထဲက disk တွေချည်း မဟုတ်ဘူး — network ကနေ လှမ်းသုံးတဲ့ ပုံစံတွေလည်း ရှိတယ်။ Whiteboard ညာဘက်မှာ ချရေးပြထားတာက:</p>
+<div class="codeblock"><div class="head"><span>whiteboard</span></div><pre><code>NAS/SAN
+NFS/SMB          iSCSI/Fiber Channel
+vSAN             HCI
+Ceph</code></pre></div>
+<ul>
+  <li><strong>NAS</strong> (Network Attached Storage) — network ပေါ်က <strong>file</strong> မျှသုံးတာ။ Protocol တွေက <code>NFS</code> (Linux/UNIX ဘက်) နဲ့ <code>SMB</code> (Windows ဘက်)။ Client က folder တစ်ခုကို mount လုပ်သုံးတဲ့ ပုံစံ။</li>
+  <li><strong>SAN</strong> (Storage Area Network) — network ပေါ်က <strong>block device (disk)</strong> ကို လှမ်းပေးတာ။ <code>iSCSI</code> (ပုံမှန် network ကနေ) နဲ့ <code>Fiber Channel</code> (သီးသန့် မြန်တဲ့ network ကနေ) သုံးတယ်။ Client ဘက်မှာ disk တစ်ခုလို ပေါ်လာပြီး ကိုယ်တိုင် partition/filesystem တင်ရတယ်။</li>
+  <li><strong>vSAN / HCI</strong> (Hyper-Converged Infrastructure) — server အများကြီးရဲ့ local disk တွေကို software နဲ့ ပေါင်းပြီး storage pool တစ်ခုလို လုပ်သုံးတာ။ သီးသန့် storage သေတ္တာ မလိုတော့ဘူး။</li>
+  <li><strong>Ceph</strong> — whiteboard အောက်မှာ server သုံးလုံး ဆွဲပြီး disk တွေကို မျဉ်းနဲ့ ချိတ်ပြထားတယ်။ Server အများကြီးပေါ် data ကို ပွားပြီး (replication) ဖြန့်သိမ်းတဲ့ distributed storage စနစ် — server တစ်လုံး ကျသွားလည်း data ဆက်ရနေတယ်။</li>
+</ul>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> NAS နဲ့ SAN ကွာခြားချက်ကို တစ်ကြောင်းတည်း မှတ်ရင် — NAS က <em>file</em> ပေးတယ် (filesystem က server ဘက်မှာ ရှိတယ်)၊ SAN က <em>disk</em> ပေးတယ် (filesystem က client ဘက်မှာ ကိုယ်တိုင် တင်ရတယ်)။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-terminal"/></svg>5. lsblk ဖတ်မယ် — System Disk ကို အရင် ခွဲခြားမယ် <a class="ts" href="https://www.youtube.com/watch?v=A0PqCQzqpxs&amp;t=4455s" target="_blank" rel="noopener">[video 1:14:15–1:29:15 ဝန်းကျင် ↗]</a></h2>
+<p>လက်တွေ့ မစခင် အရေးကြီးဆုံး အဆင့်က ကိုယ့်စက်မှာ disk တွေ ဘာရှိလဲ၊ ဘယ်ဟာက system disk လဲ ဆိုတာ သေချာ သိဖို့ပဲ။ <code>lsblk</code> (list block devices) က ဒါကို သစ်ပင်ပုံစံ (tree) နဲ့ ပြပေးတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>lsblk</code></pre></div>
+<p>Video ထဲက VM ရဲ့ output ကို ဖတ်ကြည့်ရအောင်:</p>
+<div class="codeblock"><div class="head"><span>terminal — output ဥပမာ</span></div><pre><code>NAME                    MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS
+loop0                     7:0    0 63.9M  1 loop /snap/core20/2105
+loop1                     7:1    0 63.5M  1 loop /snap/core20/2015
+...
+sda                       8:0    0   40G  0 disk
+├─sda1                    8:1    0    1M  0 part
+├─sda2                    8:2    0    2G  0 part /boot
+└─sda3                    8:3    0   38G  0 part
+  └─ubuntu--vg-ubuntu--lv 253:0  0   19G  0 lvm  /
+sr0                      11:0    1 1024M  0 rom</code></pre></div>
+<ul>
+  <li><code>sda</code> 40G <code>disk</code> — ဒါက <strong>system disk</strong>။ သူ့အောက်မှာ partition သုံးခု — <code>sda1</code> 1M၊ <code>sda2</code> 2G က <code>/boot</code> မှာ mount ထားတယ်၊ <code>sda3</code> 38G ထဲမှာမှ LVM volume (<code>ubuntu--vg-ubuntu--lv</code> 19G) က <code>/</code> (root) ဖြစ်နေတယ်။</li>
+  <li><code>loop0</code>…<code>loop5</code> — snap package တွေအတွက် loop device တွေ။ <code>RO</code> column မှာ 1 (read-only) ဖြစ်နေတာ သတိထားမိမယ်။ ဒါတွေက physical disk မဟုတ်ဘူး။</li>
+  <li><code>sr0</code> <code>rom</code> — CD/DVD drive (VM မှာ ISO တပ်ထားတဲ့ နေရာ)။</li>
+  <li><code>MOUNTPOINTS</code> column က ဘယ် partition က ဘယ် folder မှာ ချိတ်ထားလဲ ပြတယ် — mount မလုပ်ရသေးရင် အလွတ် ဖြစ်နေမယ်။</li>
+</ul>
+<p>Video ထဲမှာ <code>ls /</code> နဲ့ <code>ls /boot/</code> ကို ဖွင့်ပြပြီး <code>/boot</code> ထဲမှာ kernel file တွေ (<code>vmlinuz-5.15.0-91-generic</code>, <code>initrd.img-…</code>) ရှိနေတာ၊ <code>uname -a</code> / <code>uname -r</code> နဲ့ အဲဒီ kernel version ကိုပဲ အခု run နေတာ တိုက်စစ်ပြတယ် — <code>/boot</code> partition က ဘာအတွက် သပ်သပ် ခွဲထားလဲ မြင်သာအောင်ပေါ့။</p>
+<p>နောက် VirtualBox settings ထဲ ဝင်ပြီး VM ကို <strong>disk အသစ် သုံးလုံး</strong> ထပ်ထည့်ပြတယ် (dynamically allocated — သုံးသလောက်ပဲ host ပေါ်မှာ နေရာယူတဲ့ ပုံစံကို ရွေးပြတယ်)။ ပြန်ပြီး <code>lsblk</code> ပြေးတော့:</p>
+<div class="codeblock"><div class="head"><span>terminal — disk အသစ်တွေ ပေါ်လာပြီ</span></div><pre><code>sdb                       8:16   0   10G  0 disk
+sdc                       8:32   0   10G  0 disk
+sdd                       8:48   0   10G  0 disk</code></pre></div>
+<p>10G စီ disk သုံးလုံး အသစ် ပေါ်လာပြီ — partition မရှိသေး၊ mount point မရှိသေး ဆိုတာ အလွတ်တွေ ဖြစ်နေတဲ့ column တွေက ပြောနေတယ်။ ဒီနေ့ လက်တွေ့က <code>sdb</code> ကို သုံးမယ်။ <code>sdc</code>/<code>sdd</code> က နောက်ရက် RAID/LVM လက်တွေ့တွေအတွက် ဖြစ်ဖို့ များတယ်။</p>
+<div class="note"><strong>သတိ — အရေးကြီးဆုံး စည်းမျဉ်း:</strong> Disk နဲ့ ပတ်သက်တဲ့ command (<code>fdisk</code>, <code>mkfs</code>) တွေ မလုပ်ခင် <code>lsblk</code> နဲ့ disk နာမည်၊ size၊ mount point ကို အမြဲ အရင် စစ်ပါ။ <code>sda</code> (system disk) နဲ့ <code>sdb</code> (အသစ်) မှားလိုက်တာနဲ့ OS တစ်ခုလုံး ပျက်သွားနိုင်တယ်။ ပြန်ပြင်လို့ မရတဲ့ အမှားမျိုး ဖြစ်တယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-database"/></svg>6. MBR vs GPT နဲ့ fdisk — Partition Table ရေးမယ် <a class="ts" href="https://www.youtube.com/watch?v=A0PqCQzqpxs&amp;t=5355s" target="_blank" rel="noopener">[video 1:29:15–1:59:15 ဝန်းကျင် ↗]</a></h2>
+<p>အရင် disk အသစ်ရဲ့ အခြေအနေကို <code>fdisk -l</code> နဲ့ ကြည့်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo fdisk -l /dev/sdb
+# Disk /dev/sdb: 10 GiB, 10737418240 bytes, 20971520 sectors
+# Disk model: VBOX HARDDISK
+# Units: sectors of 1 * 512 = 512 bytes
+# Sector size (logical/physical): 512 bytes / 512 bytes</code></pre></div>
+<p>Partition table ဆိုတာ disk ရဲ့ အစပိုင်းမှာ သိမ်းထားတဲ့ "ဘယ် partition က sector ဘယ်ကနေ ဘယ်အထိ" ဆိုတဲ့ စာရင်းပဲ။ ဒီစာရင်း ရေးတဲ့ စံနှစ်ခု ရှိတယ် — whiteboard မှာ နှိုင်းယှဉ်ပြထားတယ်:</p>
+<table>
+  <tr><th></th><th>MBR / DOS</th><th>GPT</th></tr>
+  <tr><td>Sector လိပ်စာ အကျယ်</td><td>32 bits</td><td>64 bits</td></tr>
+  <tr><td>Disk size အများဆုံး (512B sector နဲ့)</td><td>2 TiB = 2048 GiB</td><td>အလွန် ကြီးမား (whiteboard မှာ 8 Bil TiB ဝန်းကျင် လို့ တွက်ပြတယ်)</td></tr>
+  <tr><td>Partition အရေအတွက်</td><td>Primary ၄ ခု — ပိုလိုရင် တစ်ခုကို Extended လုပ်ပြီး အထဲမှာ Logical partition တွေ ခွဲ</td><td>128 ခုအထိ (tool အများစုရဲ့ default)</td></tr>
+</table>
+<p>2 TiB ကန့်သတ်ချက်က ဘယ်က လာလဲဆိုရင် — 32-bit နဲ့ ရေတွက်နိုင်တဲ့ sector အရေအတွက်က 2<sup>32</sup> = 4,294,967,296 sector၊ sector တစ်ခုကို 512 bytes ဆိုတော့ 2<sup>32</sup> × 512 = 2 TiB ပဲ ရတယ်။ Video ထဲမှာ calculator နဲ့ ဒီဂဏန်းတွေ တွက်ပြတယ်။ GPT က 64-bit သုံးတော့ ဒီကန့်သတ်ချက် လက်တွေ့မှာ မရှိသလောက် ဖြစ်သွားတယ်။</p>
+<p>အခု <code>fdisk</code> interactive mode ထဲ ဝင်မယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo fdisk /dev/sdb</code></pre></div>
+<p>အထဲမှာ <code>m</code> နှိပ်ရင် help menu ပေါ်လာတယ်။ ဒီနေ့ သုံးတဲ့ key တွေက:</p>
+<table>
+  <tr><th>Key</th><th>အဓိပ္ပာယ်</th></tr>
+  <tr><td><code>m</code></td><td>Help menu ပြမယ်</td></tr>
+  <tr><td><code>g</code></td><td>GPT partition table အသစ် ဖန်တီးမယ်</td></tr>
+  <tr><td><code>o</code></td><td>DOS (MBR) partition table အသစ် ဖန်တီးမယ်</td></tr>
+  <tr><td><code>n</code></td><td>Partition အသစ် ထည့်မယ်</td></tr>
+  <tr><td><code>p</code></td><td>လက်ရှိ partition table ကို print ထုတ်ပြမယ်</td></tr>
+  <tr><td><code>d</code></td><td>Partition ဖျက်မယ်</td></tr>
+  <tr><td><code>w</code></td><td><strong>Table ကို disk ပေါ် တကယ် ရေးပြီး ထွက်မယ်</strong></td></tr>
+  <tr><td><code>q</code></td><td><strong>ဘာမှ မရေးဘဲ ထွက်မယ်</strong> (quit without saving)</td></tr>
+</table>
+<p>Video ထဲက အစီအစဉ်က စိတ်ဝင်စားဖို့ ကောင်းတယ် — အရင် <code>g</code> နဲ့ GPT label ဖန်တီးပြတယ် (<code>Created a new GPT disklabel</code> လို့ ပေါ်ပြီး <code>p</code> နဲ့ <code>Disklabel type: gpt</code> စစ်ပြတယ်၊ partition number က 1-128 အထိ ရတာ မြင်ရတယ်)။ နောက် DOS/MBR ဘက် ပြောင်းပြီး <code>n</code> နဲ့ primary partition တွေ စမ်းခွဲပြတယ် — ပထမတစ်ခုကို <code>+1G</code>၊ ဒုတိယတစ်ခုကို <code>+2G</code> လို့ size ပေးပြီး <code>p</code> နဲ့ စစ်ပြတယ်။</p>
+<div class="codeblock"><div class="head"><span>fdisk အတွင်း — partition ခွဲပုံ</span></div><pre><code>Command (m for help): n
+Partition type
+   p   primary (0 primary, 0 extended, 4 free)
+   e   extended (container for logical partitions)
+Select (default p):            &lt;-- Enter (primary ရွေး)
+Partition number (1-4, default 1):   &lt;-- Enter
+First sector (2048-20971519, default 2048):   &lt;-- Enter
+Last sector, +/-sectors or +/-size{K,M,G,T,P} (2048-20971519, default 20971519): +2G
+# Created a new partition 1 of type 'Linux' and of size 2 GiB.</code></pre></div>
+<p>အရေးကြီးတဲ့ အချက်က — <code>fdisk</code> ထဲမှာ လုပ်သမျှက <strong>memory ထဲမှာပဲ</strong> ရှိသေးတယ်။ <code>w</code> နှိပ်မှ disk ပေါ် တကယ် ရေးတာ။ Video ထဲမှာ စမ်းခွဲထားတဲ့ 1G+2G layout ကို <code>q</code> နဲ့ မသိမ်းဘဲ ထွက်ပြတယ် — ဒါက လေ့ကျင့်တဲ့အခါ အရမ်း အသုံးဝင်တဲ့ အလေ့အကျင့်ပဲ။ နောက် <code>sudo fdisk /dev/sdb</code> ပြန်ဝင်ပြီး အတည်အကျ <strong>2G + 2G primary partition နှစ်ခု</strong> ခွဲပြီး <code>w</code> နဲ့ ရေးချလိုက်တယ် (<code>The partition table has been altered. Calling ioctl() to re-read partition table. Syncing disks.</code> လို့ ပေါ်လာတယ်)။</p>
+<div class="codeblock"><div class="head"><span>terminal — အတည်ပြု စစ်ဆေးချက်</span></div><pre><code>sudo fdisk -l /dev/sdb
+# Disklabel type: dos
+# Device     Boot   Start     End Sectors Size Id Type
+# /dev/sdb1         2048 4196351 4194304   2G 83 Linux
+# /dev/sdb2      4196352 8390655 4194304   2G 83 Linux
+
+lsblk
+# sdb    10G disk
+# ├─sdb1  2G part
+# └─sdb2  2G part</code></pre></div>
+<div class="note"><strong>သတိ:</strong> <code>g</code> / <code>o</code> နဲ့ label အသစ် ဖန်တီးတာနဲ့ <code>w</code> နှိပ်လိုက်ရင် အဲဒီ disk ပေါ်က partition အဟောင်းတွေ အကုန် ပျောက်သွားမယ်။ VM snapshot ယူထားပြီး၊ blank disk အသစ်ပေါ်မှာပဲ လေ့ကျင့်ပါ။ မသေချာရင် <code>q</code> နဲ့ ထွက်လိုက်ပါ — <code>w</code> မနှိပ်သရွေ့ disk ကို မထိသေးဘူး။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-save"/></svg>7. mkfs.ext4, Mount, df -hT, Umount — File သုံးလို့ရအောင် လုပ်မယ် <a class="ts" href="https://www.youtube.com/watch?v=A0PqCQzqpxs&amp;t=7200s" target="_blank" rel="noopener">[video 2:00:00–2:08:30 ဝန်းကျင် ↗]</a></h2>
+<p>Partition ခွဲပြီးပေမယ့် အထဲမှာ filesystem မရှိသေးဘူး — file သိမ်းလို့ မရသေးဘူး။ <code>sudo mkfs</code> လို့ ရိုက်ပြီး Tab နှိပ်ပြတော့ ရနိုင်တဲ့ filesystem အမျိုးအစားတွေ စာရင်း ပေါ်လာတယ် — <code>mkfs.btrfs</code>, <code>mkfs.ext2/3/4</code>, <code>mkfs.xfs</code>, <code>mkfs.vfat</code>, <code>mkfs.ntfs</code> စသည်ပေါ့။ ဒီနေ့ ရွေးတာက ext4:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo mkfs.ext4 /dev/sdb1</code></pre></div>
+<div class="note"><strong>သတိ — ဒီနေရာက အန္တရာယ် အရှိဆုံး အဆင့်:</strong> Video ထဲမှာ <code>sudo mkfs.ext4 /dev/sda</code> လို့ အရင် ရိုက်မိပြီး Tab နှိပ်လိုက်တော့ <code>sda sda1 sda2 sda3</code> လို့ completion ပေါ်လာတာ မြင်ရတယ် — အဲဒီမှာ ရပ်ပြီး <code>lsblk</code> နဲ့ ပြန်စစ်၊ <code>sdb1</code> မှန်မှ ဆက်လုပ်တယ်။ <code>mkfs</code> က ရွေးလိုက်တဲ့ partition ပေါ်က data အားလုံးကို ဖျက်ပစ်တယ်။ <strong>Enter မနှိပ်ခင် device နာမည်ကို အသံထွက် ဖတ်ပြီး စစ်ပါ</strong> — <code>sdb1</code> လား၊ <code>sda</code> လား ဆိုတာ။</div>
+<p>Filesystem တင်ပြီးရင် mount point folder တစ်ခု လိုတယ်။ <code>mkdir /data</code> လို့ အရင် ကြိုးစားတော့ <code>Permission denied</code> ရတယ် — <code>/</code> အောက်မှာ folder ဆောက်ဖို့ root အခွင့် လိုတာကိုး။ ဒါကြောင့်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo mkdir /data
+sudo mount /dev/sdb1 /data
+lsblk
+# sdb1  2G part /data     &lt;-- MOUNTPOINTS မှာ /data ပေါ်လာပြီ</code></pre></div>
+<p>အခု <code>/data</code> folder ထဲ ရေးသမျှ file က <code>sdb1</code> partition ပေါ်မှာ တကယ် သိမ်းနေပြီ။ Video ထဲမှာ <code>touch /data/file{1..10}.txt</code> လို့ file ၁၀ ခု ဆောက်ဖို့ ကြိုးစားတော့ <code>Permission denied</code> ထပ်ရတယ် — mount လုပ်ထားတဲ့ filesystem ရဲ့ အမြစ် folder က root ပိုင်ဖြစ်နေလို့ ပုံမှန် user က မရေးနိုင်ဘူး။ <code>sudo touch /data/file{1..10}.txt</code> နဲ့ ဆောက်ပြတယ်။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> လက်တွေ့ အလုပ်မှာတော့ <code>sudo</code> နဲ့ file ဆောက်တာထက် <code>sudo chown $USER:$USER /data</code> လို mount point ပိုင်ရှင်ကို ကိုယ့် user ပြောင်းပေးလိုက်တာ ပိုမှန်တယ်။ ဒါမှ ပုံမှန် user အနေနဲ့ လွတ်လွတ်လပ်လပ် ရေးလို့ရမယ်။</div>
+<p>Mount ဖြစ်နေတဲ့ filesystem တွေ၊ နေရာလွတ် ဘယ်လောက် ကျန်လဲ စစ်ဖို့ <code>df</code> သုံးတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>df -hT
+# Filesystem                    Type  Size  Used Avail Use% Mounted on
+# /dev/mapper/ubuntu--vg-ubuntu--lv ext4 19G 7.9G 9.8G 45% /
+# /dev/sda2                     ext4  2.0G  251M  1.6G  14% /boot
+# /dev/sdb1                     ext4  2.0G   24K  1.8G   1% /data</code></pre></div>
+<p><code>-h</code> က size ကို လူဖတ်လွယ်တဲ့ unit (G, M) နဲ့ ပြတယ်၊ <code>-T</code> က filesystem type column ထည့်ပြတယ်။ <code>/dev/sdb1</code> ext4 2.0G က <code>/data</code> မှာ mount ဖြစ်နေတာ အတည်ပြုလို့ ရပြီ။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> <code>df</code> က filesystem တစ်ခုလုံးရဲ့ နေရာလွတ်ကို ပြတာ၊ <code>du -sh /data</code> ကတော့ folder တစ်ခုက နေရာ ဘယ်လောက် ယူထားလဲ ပြတာ။ Disk ပြည့်လာရင် <code>df -h</code> နဲ့ ဘယ် filesystem ပြည့်နေလဲ အရင် ကြည့်၊ ပြီးမှ <code>du</code> နဲ့ ဘယ် folder က ကြီးနေလဲ လိုက်ရှာရတယ်။</div>
+<p>နောက်ဆုံး mount ပြန်ဖြုတ်ပြတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo umount /data
+ls /data/        # အလွတ် — file တွေ မမြင်ရတော့ဘူး
+sudo mount /dev/sdb1 /data/
+ls /data/        # file1.txt ... file10.txt lost+found — ပြန်ပေါ်လာပြီ</code></pre></div>
+<p>ဒါက mount ရဲ့ သဘောကို အရှင်းဆုံး ပြတာပဲ — <code>umount</code> လုပ်လိုက်ရင် <code>/data</code> က folder အလွတ်တစ်ခု ပြန်ဖြစ်သွားပြီး file တွေ "ပျောက်" သွားသလို ထင်ရပေမယ့် တကယ်တော့ <code>sdb1</code> ပေါ်မှာ ရှိနေဆဲပဲ။ ပြန် mount လိုက်တာနဲ့ file တွေ ပြန်ပေါ်လာတယ်။ <code>lost+found</code> folder က ext4 filesystem ဆောက်တုန်းက အလိုအလျောက် ပါလာတဲ့ ပြန်ဆယ်ရေးသုံး folder ဖြစ်တယ်။</p>
+<div class="note"><strong>မှတ်ထားရန်:</strong> ဒီနေ့ mount က <strong>ယာယီ</strong> ပဲ — reboot လုပ်ရင် ပျောက်သွားမယ်။ အမြဲတမ်း mount ဖြစ်အောင် <code>/etc/fstab</code> မှာ ရေးရတဲ့ အကြောင်းနဲ့ swap အကြောင်းက နောက်နေ့ (Day 18) မှာ လာမယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-flask"/></svg>Lab — VM ထဲ Disk အသစ် ထည့်ပြီး /data Mount လုပ်မယ်</h2>
+<div class="note"><strong>သတိ:</strong> ဒီ Lab ကို Ubuntu VM ထဲမှာပဲ လုပ်ပါ။ စမလုပ်ခင် VM snapshot ယူထားပါ။ Host စက်ရဲ့ တကယ့် disk ပေါ်မှာ လုံးဝ မစမ်းပါနဲ့။ အဆင့်တိုင်းမှာ disk နာမည်ကို <code>lsblk</code> နဲ့ ပြန်စစ်ပါ — system disk (<code>/</code> mount ထားတဲ့ disk) ကို ဘယ်တော့မှ မရွေးပါနဲ့။</div>
+<ol>
+  <li><strong>Disk အသစ် ထည့်ပါ</strong> — VM ကို ပိတ်၊ VirtualBox Settings → Storage မှာ 10G virtual disk အသစ် တစ်လုံး ထည့် (dynamically allocated ရွေးလို့ရတယ်)၊ VM ပြန်ဖွင့်ပါ။ <em>မျှော်လင့်ရလဒ်:</em> <code>lsblk</code> မှာ partition မရှိ၊ mount point မရှိတဲ့ disk အသစ် (ဥပမာ <code>sdb 10G disk</code>) ပေါ်လာမယ်။ <em>ဘာဖြစ်သွားလဲ:</em> OS က disk အသစ်ကို မြင်ပေမယ့် အထဲမှာ ဘာဖွဲ့စည်းပုံမှ မရှိသေးဘူး။</li>
+  <li><strong>Disk ကို အတည်ပြုပါ</strong> — <code>lsblk</code> နဲ့ <code>sudo fdisk -l /dev/sdb</code> (ကိုယ့် disk နာမည်နဲ့ အစားထိုးပါ) ပြေးပြီး size 10 GiB မှန်မမှန်၊ partition စာရင်း အလွတ် ဖြစ်မဖြစ် စစ်ပါ။</li>
+  <li><strong>Partition ခွဲပါ</strong> — <code>sudo fdisk /dev/sdb</code> ဝင်၊ <code>g</code> (GPT) နှိပ်၊ <code>n</code> နဲ့ partition 1 ကို <code>+2G</code>၊ နောက်တစ်ခါ <code>n</code> နဲ့ partition 2 ကို <code>+2G</code> ခွဲပါ။ <code>p</code> နဲ့ table ကို စစ်၊ မှန်မှ <code>w</code> နှိပ်ပါ။ <em>မျှော်လင့်ရလဒ်:</em> <code>lsblk</code> မှာ <code>sdb1 2G part</code> နဲ့ <code>sdb2 2G part</code> ပေါ်လာမယ်။ <em>ဘာဖြစ်သွားလဲ:</em> Disk အစပိုင်းမှာ partition စာရင်း ရေးပြီးသွားပြီ၊ ဒါပေမယ့် file သိမ်းလို့ မရသေးဘူး။</li>
+  <li><strong>Filesystem တင်ပါ</strong> — Device နာမည် သေချာ စစ်ပြီးမှ <code>sudo mkfs.ext4 /dev/sdb1</code> ပြေးပါ။ <em>မျှော်လင့်ရလဒ်:</em> ext4 filesystem ဖန်တီးပြီးကြောင်း output ပေါ်လာမယ်။ <em>ဘာဖြစ်သွားလဲ:</em> Partition ထဲမှာ file/folder သိမ်းနိုင်တဲ့ ဖွဲ့စည်းပုံ ရသွားပြီ — အထဲက data အဟောင်း ရှိရင် အကုန် ပျက်သွားမယ် ဆိုတာ သတိရပါ။</li>
+  <li><strong>Mount လုပ်ပါ</strong> — <code>sudo mkdir /data</code>၊ <code>sudo mount /dev/sdb1 /data</code>၊ ပြီးရင် <code>lsblk</code> နဲ့ <code>df -hT</code> နှစ်ခုလုံးနဲ့ <code>/data</code> ပေါ်နေတာ စစ်ပါ။</li>
+  <li><strong>File ရေးကြည့်ပါ</strong> — <code>sudo chown $USER:$USER /data</code> လုပ်ပြီး <code>touch /data/file{1..10}.txt</code> နဲ့ <code>ls /data/</code> စစ်ပါ။</li>
+  <li><strong>Umount / remount စမ်းပါ</strong> — <code>sudo umount /data</code> လုပ်ပြီး <code>ls /data/</code> (အလွတ် ဖြစ်နေမယ်)၊ ပြန် <code>sudo mount /dev/sdb1 /data</code> လုပ်ပြီး <code>ls /data/</code> (file တွေ ပြန်ပေါ်လာမယ်)။ <em>ဘာဖြစ်သွားလဲ:</em> File တွေက folder ထဲမှာ မဟုတ်ဘဲ partition ပေါ်မှာ ရှိနေတာ၊ mount က အဲဒီ partition ကို folder နေရာမှာ "တပ်ဆင်" ပေးတာပဲ ဆိုတာ လက်တွေ့ မြင်ရမယ်။</li>
+</ol>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-check"/></svg>Check Questions — ပြန်စစ်မေးခွန်းများ</h2>
+<details><summary>1. SATA SSD နဲ့ NVMe SSD ဘာကွာလဲ? Linux မှာ device နာမည် ဘယ်လို ပေါ်လဲ?</summary><p>SATA က spinning disk ခေတ်က interface စံကို SSD မှာပါ ဆက်သုံးတာ ဖြစ်ပြီး <code>/dev/sda</code>, <code>/dev/sdb</code> (<code>sdx</code>) လို့ ပေါ်တယ်။ NVMe က flash storage အတွက် သီးသန့် ဒီဇိုင်းလုပ်ထားပြီး PCIe ကနေ တိုက်ရိုက် ဆက်သွယ်လို့ အများကြီး မြန်တယ်၊ နာမည်က <code>/dev/nvme0n1</code> ပုံစံ ဖြစ်တယ်။ IDE အဟောင်းကတော့ <code>/dev/hdx</code> ပါ။</p></details>
+<details><summary>2. RAID 0, 1, 5, 6 တို့ disk ပျက်တာကို ဘယ်လို ကာကွယ်လဲ? RAID က backup လား?</summary><p>RAID 0 (striping) က speed ပဲ ရပြီး redundancy လုံးဝ မရှိ — တစ်လုံး ပျက်ရင် အကုန် ပျောက်တယ်။ RAID 1 (mirroring) က ပုံတူ ရေးထားလို့ တစ်လုံး ကျန်ရင် ရတယ်၊ capacity တစ်ဝက်ပဲ ရတယ်။ RAID 5 က parity ဖြန့်ထားလို့ တစ်လုံး၊ RAID 6 က parity နှစ်ထပ်မို့ နှစ်လုံး ပျက်တာ ခံနိုင်တယ်။ RAID က backup မဟုတ်ဘူး — မှားဖျက်မိတာ၊ ransomware ကနေ မကာကွယ်နိုင်လို့ backup သပ်သပ် ထားရတယ်။</p></details>
+<details><summary>3. MBR က ဘာလို့ 2 TiB အထိပဲ ရတာလဲ? GPT နဲ့ partition အရေအတွက် ဘယ်လို ကွာလဲ?</summary><p>MBR က sector လိပ်စာကို 32-bit နဲ့ သိမ်းလို့ sector 2<sup>32</sup> ခု × 512 bytes = 2 TiB အထိပဲ ညွှန်းနိုင်တယ်။ Primary partition ၄ ခုပဲ ရပြီး ပိုလိုရင် Extended + Logical သုံးရတယ်။ GPT က 64-bit လိပ်စာ သုံးလို့ disk အကြီးကြီးတွေ ရပြီး partition 128 ခုအထိ (tool အများစု) ခွဲလို့ရတယ်။</p></details>
+<details><summary>4. fdisk ထဲမှာ n နဲ့ partition ခွဲပြီးတာနဲ့ disk ပေါ် တကယ် ရောက်သွားပြီလား? q နဲ့ w ဘာကွာလဲ?</summary><p>မရောက်သေးဘူး — fdisk ထဲက ပြင်ဆင်မှုတွေက memory ထဲမှာပဲ ရှိသေးတယ်။ <code>w</code> နှိပ်မှ partition table ကို disk ပေါ် တကယ် ရေးပြီး ထွက်တယ်။ <code>q</code> က ဘာမှ မရေးဘဲ ထွက်တာ ဖြစ်လို့ စမ်းသပ်လေ့ကျင့်ဖို့နဲ့ မသေချာတဲ့အခါ နောက်ဆုတ်ဖို့ သုံးရတယ်။</p></details>
+<details><summary>5. Partition ခွဲပြီးရင် file တန်းသိမ်းလို့ ရပြီလား? mkfs နဲ့ mount က ဘာတွေ လုပ်ပေးလဲ? umount လုပ်ရင် file တွေ ပျောက်သွားလား?</summary><p>မရသေးဘူး။ Partition က နေရာအပိုင်းအခြား သက်သက်ပဲ — <code>mkfs.ext4 /dev/sdb1</code> နဲ့ filesystem တင်ပေးရတယ် (အထဲက data အဟောင်း ပျက်သွားမယ်)၊ ပြီးမှ <code>mount /dev/sdb1 /data</code> နဲ့ folder တစ်ခုမှာ ချိတ်မှ file သုံးလို့ရတယ်။ <code>umount</code> လုပ်ရင် file တွေ မပျောက်ဘူး — partition ပေါ်မှာ ရှိနေဆဲဖြစ်ပြီး folder က အလွတ် ပြန်ဖြစ်သွားတာပဲ၊ ပြန် mount ရင် ပြန်ပေါ်လာတယ်။ <code>df -hT</code> နဲ့ mount ဖြစ်နေတဲ့ filesystem နဲ့ နေရာလွတ်ကို စစ်လို့ရတယ်။</p></details>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-link"/></svg>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>မူရင်း video</h3>
+<ul class="refs">
+  <li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">Linux Bootcamp playlist — Know Your Linux</a> — မူရင်း series တစ်ခုလုံး<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW</span></li>
+  <li><a href="https://www.youtube.com/watch?v=A0PqCQzqpxs" target="_blank" rel="noopener">Linux Bootcamp [Day 17] — Storage Management</a> — ဒီနေ့ chapter ရဲ့ မူရင်း video (2:08:30)<br><span class="ref-url">youtube.com/watch?v=A0PqCQzqpxs</span></li>
+</ul>
+<h3>Ubuntu official documentation</h3>
+<ul class="refs">
+  <li><a href="https://documentation.ubuntu.com/server/explanation/storage/" target="_blank" rel="noopener">Ubuntu Server — Storage</a> — Ubuntu server storage အကြောင်း ရှင်းလင်းချက် (LVM အပါအဝင်)<br><span class="ref-url">documentation.ubuntu.com/server/explanation/storage</span></li>
+</ul>
+<h3>Man pages (Ubuntu)</h3>
+<ul class="refs">
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man8/lsblk.8.html" target="_blank" rel="noopener">lsblk(8)</a> — block device တွေကို tree ပုံစံ စာရင်းပြတဲ့ command<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man8/lsblk.8.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man8/fdisk.8.html" target="_blank" rel="noopener">fdisk(8)</a> — partition table စီမံမှု၊ GPT/MBR ကွာခြားချက် အသေးစိတ်<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man8/fdisk.8.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man8/mke2fs.8.html" target="_blank" rel="noopener">mke2fs(8) / mkfs.ext4</a> — ext4 filesystem ဖန်တီးတဲ့ command<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man8/mke2fs.8.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man8/mount.8.html" target="_blank" rel="noopener">mount(8)</a> — filesystem ကို mount point မှာ ချိတ်တဲ့ command<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man8/mount.8.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man1/df.1.html" target="_blank" rel="noopener">df(1)</a> — filesystem နေရာလွတ် စစ်တဲ့ command (<code>-h</code>, <code>-T</code> option တွေ)<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man1/df.1.html</span></li>
+</ul>
+<h3>Filesystem / distributed storage project များ</h3>
+<ul class="refs">
+  <li><a href="https://openzfs.github.io/openzfs-docs/" target="_blank" rel="noopener">OpenZFS documentation</a> — ZFS filesystem + volume manager ရဲ့ မူရင်း docs<br><span class="ref-url">openzfs.github.io/openzfs-docs</span></li>
+  <li><a href="https://btrfs.readthedocs.io/en/latest/" target="_blank" rel="noopener">Btrfs documentation</a> — copy-on-write filesystem Btrfs ရဲ့ မူရင်း docs<br><span class="ref-url">btrfs.readthedocs.io</span></li>
+  <li><a href="https://docs.ceph.com/en/latest/" target="_blank" rel="noopener">Ceph documentation</a> — distributed storage စနစ် Ceph ရဲ့ မူရင်း docs<br><span class="ref-url">docs.ceph.com</span></li>
+</ul>
+
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card prev" href="day-16.html"><span class="pn-k">← အရင် Chapter</span><span class="pn-t">Day 16 — Port Forwarding နဲ့ NFTables</span></a><span class="pn-card empty"></span></nav>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit &amp; Source</span></h3>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration)</span></div>
+    <div class="credit-row"><span class="k">ဒီ Chapter</span><span class="v"><strong>“Linux Bootcamp [Day 17]”</strong> video ကို အခြေခံထားတဲ့ မြန်မာ study notes · Diagram တွေက ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=A0PqCQzqpxs" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 17 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/A0PqCQzqpxs/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:08:30</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 17]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <p class="thanks">မူရင်း creator ကို ကျေးဇူးအထူးတင်ပါတယ် — အပြည့်အစုံကိုတော့ မူရင်း video မှာ သွားနားထောင်ပါ။</p>
+</section>
+<p><a href="./">← Roadmap သို့ ပြန်သွားမယ်</a></p>
+</main>
+</div>
+<footer>Linux Bootcamp မြန်မာ Notes — Know Your Linux channel ရဲ့ Linux Bootcamp series ကို အခြေခံထားတဲ့ study notes။ မူရင်း creator: Naing Ye Min ကို ကျေးဇူးတင်ပါတယ်။</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+</script>
+</body>
+</html>

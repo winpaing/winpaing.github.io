@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 16 — Port Forwarding (iptables DNAT) နဲ့ NFTables အခြေခံ | Linux Bootcamp မြန်မာ Notes</title>
+<meta name="description" content="Linux Bootcamp Day 16 မြန်မာ notes — iptables port forwarding: nat PREROUTING DNAT 80 → 127.0.0.1:8000, INPUT allow, route_localnet sysctl, packet flow, conntrack, load balancing အခြေခံနဲ့ nftables (family/table/base chain/hook/rule, jump vs goto, nft script, server/router ruleset နမူနာ)။">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>
+    <span class="brand-text"><span class="brand-name">Linux Bootcamp</span><span class="brand-sub"><b>မြန်မာ</b> Notes · Ubuntu Server</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <h4>စတင်ရန်</h4>
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-1.html">Day 1 — Linux အခြေခံနဲ့ History <span class="badge done">Ready</span></a>
+  <a href="day-2.html">Day 2 — Install နဲ့ FHS <span class="badge done">Ready</span></a>
+  <a href="day-3.html">Day 3 — SSH နဲ့ Key Authentication <span class="badge done">Ready</span></a>
+  <a href="day-4.html">Day 4 — SSH Agent, Tunnel နဲ့ Shell <span class="badge done">Ready</span></a>
+  <a href="day-5.html">Day 5 — Redirection နဲ့ Filters <span class="badge done">Ready</span></a>
+  <a href="day-6.html">Day 6 — VIM မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-7.html">Day 7 — VIM နဲ့ File Permissions <span class="badge done">Ready</span></a>
+  <a href="day-8.html">Day 8 — Special Permissions နဲ့ umask <span class="badge done">Ready</span></a>
+  <a href="day-9.html">Day 9 — Users နဲ့ Groups <span class="badge done">Ready</span></a>
+  <a href="day-10.html">Day 10 — su, sudo နဲ့ Shared Folder <span class="badge done">Ready</span></a>
+  <a href="day-11.html">Day 11 — Permissions Lab နဲ့ ACL <span class="badge done">Ready</span></a>
+  <a href="day-12.html">Day 12 — Netplan နဲ့ DNS <span class="badge done">Ready</span></a>
+  <a href="day-13.html">Day 13 — Package Management (apt) <span class="badge done">Ready</span></a>
+  <a href="day-14.html">Day 14 — Compile from Source <span class="badge done">Ready</span></a>
+  <a href="day-15.html">Day 15 — Firewall (iptables) <span class="badge done">Ready</span></a>
+  <a href="day-16.html" class="active">Day 16 — Port Forwarding နဲ့ NFTables <span class="badge done">Ready</span></a>
+  <h4>နောက်နေ့များ</h4>
+  <a href="./#roadmap">Day 17–24 <span class="badge">Soon</span></a>
+</nav>
+<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol><symbol id="i-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol><symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol><symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></symbol><symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol><symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol><symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="9" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/><rect x="9" y="2" width="6" height="6" rx="1"/></symbol><symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/></symbol><symbol id="i-package" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol><symbol id="i-harddrive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/></symbol><symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol><symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></symbol><symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol><symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol><symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol><symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M9 2v2M9 20v2M2 15h2M2 9h2M20 15h2M20 9h2"/></symbol><symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol><symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol><symbol id="i-container" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7"/><path d="M2 7h20"/><path d="M7 7v12M12 7v12M17 7v12"/></symbol><symbol id="i-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol><symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol><symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></symbol><symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol></defs></svg>
+<p class="eyebrow">Day 16 · Ubuntu Server Administration</p>
+<h1>Port Forwarding (iptables DNAT) နဲ့ NFTables အခြေခံ</h1>
+<p class="lead">အပြင်က port 80 ကို ခေါ်လာတဲ့ packet ကို စက်အတွင်းက web:8000 ဆီ iptables DNAT နဲ့ လွှဲပို့မယ် — route_localnet ဘာလို့ လိုလဲဆိုတာပါ ပါမယ်။ ပြီးရင် iptables ရဲ့ ဆက်ခံသူ nftables ကို family/table/chain/rule ကနေ script file အထိ လိုက်ကြည့်မယ်။</p>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit — မူရင်း creator ကို ကျေးဇူးတင်ပါတယ်</span></h3>
+  <p>ဒီ page က အောက်ပါ မူရင်း video series ကို အခြေခံပြီး ကိုယ်ပိုင်စကားလုံးနဲ့ ပြန်ရေးထားတဲ့ <strong>မြန်မာ study notes</strong> ဖြစ်ပါတယ်။ Transcript ကို အတိအကျ ကူးထားတာ မဟုတ်ပါ၊ diagram တွေကလည်း ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ။</p>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration) ထဲက <strong>“Linux Bootcamp [Day 16]”</strong> video</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=QhTY6A1x6NA" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 16 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/QhTY6A1x6NA/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:01:58</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 16]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <a class="playlist-row" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">
+    <span class="pl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h11M3 10h11M3 15h7"/><path d="m16 13 5 3-5 3z"/></svg></span>
+    <span><span class="pl-t">Linux Bootcamp — Playlist အပြည့်အစုံ</span><br><span class="pl-s">Ubuntu Server Administration · Day 1–24 · Know Your Linux</span></span>
+    <span class="pl-go">ကြည့်မယ် ↗</span>
+  </a>
+  <p class="thanks">ဒီလို အခမဲ့ သင်ကြားပေးတဲ့ မူရင်း creator ကို အထူးကျေးဇူးတင်ပါတယ်။ အပြည့်အစုံ နားထောင်ချင်ရင် မူရင်း video ကို သွားကြည့်ပါ။</p>
+</section>
+
+<div class="card">
+  <strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong>
+  <ul>
+    <li>Port forwarding ဆိုတာ ဘာလဲ — အပြင်က <code>:80</code> ကို ခေါ်ရင် အတွင်းက <code>web:8000</code> ဆီ ရောက်အောင် packet ရဲ့ destination ကို ပြင်ရေးပေးပုံ</li>
+    <li><code>iptables -t nat -A PREROUTING … -j DNAT --to-destination 127.0.0.1:8000</code> ကို အပိုင်းလိုက် ဖတ်တတ်ပုံ၊ DNAT နဲ့ SNAT ဘယ် chain မှာ နေလဲ</li>
+    <li>DNAT တစ်ခုတည်းနဲ့ ဘာလို့ မလုံလောက်လဲ — INPUT policy DROP ဆိုရင် <code>127.0.0.1:8000</code> ကို INPUT မှာ allow ထပ်လိုပုံ</li>
+    <li><code>route_localnet</code> sysctl ဘာလို့ လိုလဲ၊ runtime နဲ့ persistent (reboot ခံအောင်) ဘယ်လို ထားလဲ၊ <code>ip_forward</code> နဲ့ ဘာကွာလဲ</li>
+    <li>Packet တစ်ခု netfilter ထဲ ဘယ်လမ်းကြောင်း သွားလဲ (PREROUTING → routing decision → INPUT/FORWARD → POSTROUTING) နဲ့ conntrack state တွေ (NEW/ESTABLISHED/RELATED/INVALID)</li>
+    <li>nftables ရဲ့ တည်ဆောက်ပုံ — family (<code>ip/ip6/inet</code>) → table → base chain (type/hook/priority/policy) → rule၊ iptables နဲ့ အဓိက ကွာခြားချက်</li>
+    <li><code>nft add table/chain/rule</code>, <code>list</code>, <code>delete</code> လက်တွေ့နဲ့ <code>#!/usr/sbin/nft -f</code> script file (<code>lbc.nft</code>) ရေးပြီး run ပုံ၊ <code>flush ruleset</code> ရဲ့ အန္တရာယ်</li>
+  </ul>
+</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-network"/></svg>1. ပြဿနာ — web က 8000 မှာ၊ အပြင်က 80 ကို ခေါ်ချင်တယ် <a class="ts" href="https://www.youtube.com/watch?v=QhTY6A1x6NA&amp;t=0s" target="_blank" rel="noopener">[video 0:00:00–0:11:00 ဝန်းကျင် ↗]</a></h2>
+<p>ဒီနေ့ အစမှာ အရင်နေ့က whiteboard ကို ပြန်ဖွင့်ပြတယ် — kernel ထဲက packet စစ်ဆေးတဲ့ subsystem က <strong>netfilter</strong>၊ သူ့ကို command line ကနေ ကိုင်တွယ်တဲ့ tool တွေက <strong>iptables/ip6tables</strong> (အဟောင်း) နဲ့ <strong>nftables</strong> (အသစ်)။ iptables မှာ table လေးခု (<code>raw</code>, <code>mangle</code>, <code>nat</code>, <code>filter</code>) နဲ့ chain ငါးခု (<code>INPUT</code>, <code>OUTPUT</code>, <code>PREROUTING</code>, <code>POSTROUTING</code>, <code>FORWARD</code>) ရှိပြီး၊ <code>nat</code> table မှာ <code>PREROUTING</code> က <strong>DNAT</strong> (destination ပြင်ရေး)၊ <code>POSTROUTING</code> က <strong>SNAT</strong> (source ပြင်ရေး) လုပ်တဲ့ နေရာတွေ ဖြစ်တယ်။ <code>filter</code> က default table ဖြစ်လို့ <code>-t</code> မပါရင် သူ့ဆီ ရောက်တယ်။</p>
+<p>ဒီနေ့ လက်တွေ့ ပြဿနာက ရှင်းတယ် — server ထဲမှာ web service က port <strong>8000</strong> မှာ run နေတယ် (<code>web:8000</code>)၊ ဒါပေမဲ့ အပြင်က client က interface (<code>enp0s8</code>) ရဲ့ port <strong>80</strong> ကို ခေါ်လာရင် အဲဒီ web ဆီ ရောက်စေချင်တယ်။ Service ကို 80 မှာ တိုက်ရိုက် run ခိုင်းလို့ မရတဲ့ အခြေအနေတွေ ရှိတယ် — ဥပမာ app ကို root မဟုတ်တဲ့ user နဲ့ run ထားရင် 1024 အောက် port တွေကို bind လုပ်ခွင့် မရှိတတ်ဘူး၊ ဒါမှမဟုတ် load balancer က TLS ကို ဖြတ်ပြီး အတွင်းဘက်ကို plain HTTP 80 နဲ့ ပို့လာတာမျိုး (နောက်ပိုင်းမှာ ပုံဆွဲပြတယ်)။ အဲဒီအခါ firewall ကိုပဲ "80 ကို လာတဲ့ packet ရဲ့ destination ကို 8000 လို့ ပြင်ရေးလိုက်" လို့ ခိုင်းတာက <strong>port forwarding</strong> ပဲ။</p>
+<p>အရင်ဆုံး လက်ရှိ အခြေအနေကို စစ်ပြတယ်။ Client စက်ကနေ server ရဲ့ IP ကို 8000 နဲ့ ခေါ်ရင် အလုပ်လုပ်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal (client)</span></div><pre><code>curl http://192.168.58.100:8000
+# HELLO WORLD</code></pre></div>
+<p>Server ဘက်မှာ rule စာရင်းကို ကြည့်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal (server)</span></div><pre><code>sudo iptables -L
+sudo iptables -P INPUT DROP
+sudo iptables -L -n -v
+sudo iptables -L -n -v --line-number</code></pre></div>
+<p><code>-L</code> က list၊ <code>-n</code> က IP/port ကို နာမည်အဖြစ် မပြောင်းဘဲ ဂဏန်းအတိုင်း ပြတာ (DNS lookup စောင့်စရာ မလိုဘူး)၊ <code>-v</code> က packet/byte counter တွေ ပါလာတယ်၊ <code>--line-number</code> က rule နံပါတ်တွေ ပြတယ် — နောက်မှာ rule ဖျက်တဲ့အခါ အဲဒီ နံပါတ်ကို သုံးရမှာမို့ အရေးကြီးတယ်။ အဲဒီအချိန်မှာ INPUT chain ထဲမှာ accept rule နှစ်ခု ရှိတယ် — <code>tcp dpt:8000</code> နဲ့ <code>tcp dpt:22</code> (SSH)။ ပြီးတော့ <code>-t nat</code> နဲ့ nat table ကိုလည်း စစ်ပြတယ် — <code>PREROUTING</code>, <code>INPUT</code>, <code>OUTPUT</code>, <code>POSTROUTING</code> chain တွေ အလွတ်ဖြစ်နေတယ်။</p>
+<p>ပြီးရင် 8000 accept rule ကို ဖျက်ပစ်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal (server)</span></div><pre><code>sudo iptables -D INPUT 1
+sudo iptables -L -n -v --line-number
+# INPUT မှာ tcp dpt:22 accept တစ်ခုပဲ ကျန်တယ်</code></pre></div>
+<p>ဆိုလိုတာက အခု အပြင်က 8000 ကို တိုက်ရိုက် ခေါ်လို့ မရတော့ဘူး (INPUT policy က DROP)၊ 80 ကိုလည်း ဘာမှ နားမထောင်သေးဘူး။ ဒီ အခြေအနေကနေ port forwarding နဲ့ 80 → 8000 လမ်းကြောင်း ဖောက်ပြမှာပဲ — ဒါမှ forwarding အလုပ်လုပ်တာ သေချာ မြင်ရမယ်။</p>
+<div class="note"><strong>အန္တရာယ် သတိပေးချက် (lockout):</strong> <code>iptables -P INPUT DROP</code> ကို SSH allow rule (<code>tcp dpt:22 accept</code>) မရှိဘဲ လုပ်မိရင် ကိုယ် ဝင်ထားတဲ့ SSH connection အသစ် ဝင်လို့ မရတော့ဘဲ စက်ထဲကနေ ပိတ်မိသွားမယ်။ စည်းကမ်းက — <strong>allow rule အရင် ထည့်၊ ပြီးမှ policy ကို DROP ချ</strong>။ ဒီနေ့ လက်တွေ့ကို ကိုယ့် VM မှာပဲ လုပ်ပါ၊ VM snapshot အရင် ယူထားပါ၊ ဖြစ်နိုင်ရင် VM console ကနေ လုပ်ပါ။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-swap"/></svg>2. DNAT rule — PREROUTING မှာ destination ပြင်ရေးမယ် <a class="ts" href="https://www.youtube.com/watch?v=QhTY6A1x6NA&amp;t=675s" target="_blank" rel="noopener">[video 0:11:15–0:19:00 ဝန်းကျင် ↗]</a></h2>
+<p>Rule မရေးခင် packet လမ်းကြောင်းပုံ (iptables Process Flow) ကို ဖွင့်ပြတယ်။ အပြင်က ဝင်လာတဲ့ packet က <code>raw PREROUTING</code> → conntrack → <code>mangle PREROUTING</code> → <code>nat PREROUTING</code> ကို ဖြတ်ပြီးမှ "ဒီ packet က ကိုယ့်စက်အတွက်လား" ဆိုတဲ့ <strong>routing decision</strong> လာတယ်။ ကိုယ့်စက်အတွက်ဆိုရင် <code>mangle INPUT</code> → <code>filter INPUT</code> → local process ဆီ၊ မဟုတ်ဘဲ တခြားစက်ဆီ ပို့ရမယ်ဆိုရင် <code>FORWARD</code> chain တွေကို ဖြတ်ပြီး <code>nat POSTROUTING</code> ကနေ ထွက်သွားတယ်။ ကိုယ့်စက်က ထုတ်တဲ့ packet ကတော့ <code>OUTPUT</code> chain တွေကနေ စတယ်။</p>
+<p>ဒီပုံက ဘာလို့ အရေးကြီးလဲဆိုတော့ DNAT ကို <strong>PREROUTING</strong> မှာပဲ လုပ်ရတဲ့ အကြောင်းရင်းက ဒါပဲ — destination ကို routing decision မချခင် ပြင်ရေးမှ kernel က destination အသစ်အပေါ် မူတည်ပြီး "ကိုယ့်စက်အတွက်လား၊ forward လုပ်ရမှာလား" ဆုံးဖြတ်နိုင်မယ်။ Routing ပြီးမှ ပြင်ရေးရင် နောက်ကျသွားပြီ။</p>
+<p>အခု အဓိက rule ကို ရေးတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal (server)</span></div><pre><code>sudo iptables -t nat -A PREROUTING -p tcp --dport 80 -j DNAT --to-destination 127.0.0.1:8000</code></pre></div>
+<table>
+  <tr><th>အပိုင်း</th><th>အဓိပ္ပာယ်</th></tr>
+  <tr><td><code>-t nat</code></td><td>default <code>filter</code> မဟုတ်ဘဲ <code>nat</code> table ထဲ ထည့်မယ် — DNAT/SNAT target တွေက nat table မှာပဲ ရှိတယ်</td></tr>
+  <tr><td><code>-A PREROUTING</code></td><td>PREROUTING chain ရဲ့ အဆုံးမှာ append လုပ်မယ် — packet ဝင်ဝင်ချင်း၊ routing မချခင် နေရာ</td></tr>
+  <tr><td><code>-p tcp --dport 80</code></td><td>match အခြေအနေ — TCP protocol၊ destination port 80 ဖြစ်တဲ့ packet တွေပဲ</td></tr>
+  <tr><td><code>-j DNAT</code></td><td>match ဖြစ်ရင် DNAT target ဆီ jump လုပ်မယ် (destination ပြင်ရေးမယ်)</td></tr>
+  <tr><td><code>--to-destination 127.0.0.1:8000</code></td><td>destination အသစ် — IP ကို <code>127.0.0.1</code> (localhost)၊ port ကို <code>8000</code> လို့ ပြင်ရေးမယ်</td></tr>
+</table>
+<p>ဒါပေမဲ့ ဒီ rule တစ်ခုတည်းနဲ့ မပြီးသေးဘူး။ Destination ပြင်ရေးပြီးတဲ့ packet က routing decision မှာ "127.0.0.1 ဆိုတော့ ကိုယ့်စက်အတွက်ပဲ" ဖြစ်သွားပြီး <code>filter INPUT</code> chain ကို ရောက်လာမယ် — အဲဒီမှာ policy က DROP ဖြစ်နေပြီး 8000 accept rule ကိုလည်း ဖျက်ထားပြီးသားမို့ packet က drop ခံရမယ်။ ဒါကြောင့် INPUT မှာ allow တစ်ခု ထပ်ထည့်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal (server)</span></div><pre><code>sudo iptables -A INPUT -p tcp --destination 127.0.0.1/32 --dport 8000 --jump ACCEPT
+sudo iptables -L -n -v --line-number</code></pre></div>
+<p>သတိထားစရာက ဒီ allow rule က <code>--dport 80</code> မဟုတ်ဘဲ <code>8000</code> ဖြစ်နေတာပဲ — INPUT chain ကို ရောက်တဲ့အချိန်မှာ packet ရဲ့ destination က DNAT ပြင်ရေးပြီးသား <code>127.0.0.1:8000</code> ဖြစ်နေပြီ။ <code>--destination 127.0.0.1/32</code> လို့ တိတိကျကျ ကန့်သတ်ထားတာကလည်း ကောင်းတယ် — အပြင်က 8000 ကို တိုက်ရိုက် ခေါ်လာတဲ့ packet (destination က server ရဲ့ တကယ့် IP) က ဒီ rule နဲ့ မကိုက်ဘဲ DROP ခံရဦးမှာမို့ forwarding လမ်းကြောင်းကလွဲရင် 8000 ကို ဖွင့်မပေးထားဘူး။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> Video ထဲက terminal history မှာ <code>REDIRECT</code> target သုံးထားတာလည်း တွေ့ရတယ် — <code>sudo iptables -t nat -A PREROUTING -p tcp --dport 80 -j REDIRECT --to-port 8000</code>။ REDIRECT က DNAT ရဲ့ အထူးပုံစံပဲ — destination ကို ကိုယ့်စက်ရဲ့ interface IP ဆီ လွှဲပြီး port ပဲ ပြင်ပေးတာ။ Local service ဆီ လွှဲတာချင်း တူပေမဲ့ DNAT to 127.0.0.1 နဲ့ မတူတဲ့ အချက်က နောက်အပိုင်းက <code>route_localnet</code> ပြဿနာ မရှိတာပဲ။ နှစ်မျိုးလုံး သိထားသင့်တယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-gear"/></svg>3. route_localnet — 127.0.0.1 ကို အပြင် interface က လက်ခံဖို့ <a class="ts" href="https://www.youtube.com/watch?v=QhTY6A1x6NA&amp;t=1170s" target="_blank" rel="noopener">[video 0:19:00–0:41:00 ဝန်းကျင် ↗]</a></h2>
+<p>Rule နှစ်ခု ထည့်ပြီးပေမဲ့ တစ်ခုခု လိုနေသေးတယ်။ စဉ်းစားကြည့်ပါ — packet က <code>enp0s8</code> interface ကနေ ဝင်လာတယ်၊ DNAT က destination ကို <code>127.0.0.1</code> လို့ ပြင်ရေးလိုက်တယ်။ ဒါပေမဲ့ <code>127.0.0.0/8</code> ဆိုတာ loopback (<code>lo</code>) အတွက်ပဲ သီးသန့် သတ်မှတ်ထားတဲ့ လိပ်စာအပိုင်းအခြား ဖြစ်တယ်။ Kernel ရဲ့ ပုံမှန် အပြုအမူက — loopback လိပ်စာကို အပြင် interface ကနေ ဝင်လာတဲ့ packet ဆိုရင် အဲဒါ ပုံမှန်မဟုတ်ဘူး (martian packet လို့ ခေါ်တယ်၊ spoofing ဖြစ်နိုင်တယ်) ဆိုပြီး လက်မခံဘဲ ပစ်ချပစ်တယ်။</p>
+<p>ဒါကို ခွင့်ပြုပေးတဲ့ sysctl က <code>route_localnet</code> ပဲ။ Video ထဲမှာ <code>sysctl -a | grep …</code> နဲ့ လိုက်ရှာပြီး runtime မှာ ဖွင့်ပြတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal (server)</span></div><pre><code>sudo sysctl -a | grep forward
+sudo sysctl net.ipv4.conf.all.route_localnet=1
+# net.ipv4.conf.all.route_localnet = 1
+sudo sysctl net.ipv4.conf.all.route_localnet</code></pre></div>
+<p>ဒါပေမဲ့ <code>sysctl key=value</code> နဲ့ ပြောင်းတာက <strong>runtime ပဲ</strong> — reboot လုပ်ရင် ပျောက်သွားမယ်။ Persistent ဖြစ်အောင် config file ထဲ ရေးထည့်ရတယ်။ Video ထဲမှာ <code>/etc/sysctl.d/99-sysctl.conf</code> ကို vi နဲ့ ဖွင့်ပြီး အောက်ဆုံးမှာ တစ်ကြောင်း ထပ်ထည့်ပြတယ်:</p>
+<div class="codeblock"><div class="head"><span>/etc/sysctl.d/99-sysctl.conf</span></div><pre><code>net.ipv4.conf.all.route_localnet = 1</code></pre></div>
+<p>အဲဒီ file ထဲမှာပဲ <code>#net.ipv4.ip_forward=1</code> ဆိုတဲ့ comment လုပ်ထားတဲ့ ကြောင်းကိုလည်း မြင်ရတယ် — ဒီနှစ်ခု မရောပါနဲ့:</p>
+<table>
+  <tr><th>sysctl</th><th>ဘာလုပ်လဲ</th><th>ဒီနေ့ ကိစ္စမှာ လိုလား</th></tr>
+  <tr><td><code>net.ipv4.conf.all.route_localnet</code></td><td>127.0.0.0/8 destination ကို loopback မဟုတ်တဲ့ interface က ဝင်လာရင်လည်း လက်ခံပြီး local အဖြစ် route လုပ်ပေးတယ်</td><td><strong>လိုတယ်</strong> — DNAT destination က 127.0.0.1 ဖြစ်နေလို့</td></tr>
+  <tr><td><code>net.ipv4.ip_forward</code></td><td>Packet ကို interface တစ်ခုကနေ နောက်တစ်ခုဆီ <strong>forward</strong> လုပ်ခွင့် (router အဖြစ် လုပ်ဆောင်ခွင့်) ပေးတယ်</td><td>ဒီကိစ္စမှာ <strong>မလိုဘူး</strong> — packet က ကိုယ့်စက်ထဲက process ဆီပဲ သွားတာ (INPUT)၊ တခြားစက်ဆီ forward မလုပ်ဘူး</td></tr>
+</table>
+<p>Whiteboard ပုံမှာ အကျဉ်းချုပ် ပြန်ဆွဲပြတယ် — အပြင်က <code>enp0s8:80</code> ကို ဝင်လာတယ်၊ netfilter/iptables ရဲ့ PREROUTING က <code>80 → 127.0.0.1:8000</code> ပြင်ရေးတယ်၊ <code>route_localnet</code> က အဲဒီ packet ကို local အဖြစ် လက်ခံပေးတယ်၊ INPUT က <code>allow 127.0.0.1:8000</code> နဲ့ ခွင့်ပြုတယ်၊ နောက်ဆုံး <code>web:8000</code> ဆီ ရောက်တယ်။ အပိုင်းတစ်ခုခု ပျောက်နေရင် လမ်းကြောင်း ပြတ်တယ် — ဒါ port forwarding troubleshooting ရဲ့ အခြေခံပဲ။</p>
+<figure><img src="diagram-day16-port-forward.svg" alt="Port 80 ကနေ 127.0.0.1:8000 ဆီ DNAT port forwarding flow diagram"><figcaption>ပုံ ၁ — enp0s8:80 → PREROUTING DNAT → route_localnet + INPUT allow → web:8000 (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption></figure>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> <code>conf.all</code> က interface အားလုံးအတွက် ဖွင့်ပေးတာမို့ လိုတာထက် ပိုကျယ်တယ်။ ပိုပြီး ကန့်သတ်ချင်ရင် interface တစ်ခုတည်းအတွက်ပဲ ဖွင့်လို့ရတယ် — ဥပမာ <code>net.ipv4.conf.enp0s8.route_localnet=1</code>။ ပြီးတော့ sysctl file ထဲ ရေးပြီးရင် reboot မစောင့်ဘဲ ချက်ချင်း သက်ရောက်အောင် <code>sudo sysctl --system</code> (သို့) <code>sudo sysctl -p /etc/sysctl.d/99-sysctl.conf</code> run ပေးရတယ် — file ထဲ ရေးထားရုံနဲ့ runtime တန်ဖိုး မပြောင်းသေးဘူး။</div>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက် (persistence):</strong> iptables rule တွေကလည်း runtime ပဲ ရှိတယ် — reboot လုပ်ရင် ပျောက်ကုန်တယ်။ Video ထဲမှာ persistence အပိုင်းကို မလုပ်ပြခဲ့ဘူး။ Ubuntu မှာ ပုံမှန် နည်းလမ်းက <code>iptables-persistent</code> package တပ်ပြီး <code>sudo netfilter-persistent save</code> လုပ်ထားတာပဲ (rule တွေကို <code>/etc/iptables/rules.v4</code> မှာ သိမ်းပြီး boot မှာ ပြန်တင်ပေးတယ်)။ Lab မှာတော့ reboot မလုပ်ခင် rule တွေ ပျောက်မယ်ဆိုတာ သိထားရင် လုံလောက်တယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-globe"/></svg>4. ဘယ်မှာ သုံးလဲ — load balancer၊ SSH port ပြောင်းတာ၊ conntrack <a class="ts" href="https://www.youtube.com/watch?v=QhTY6A1x6NA&amp;t=2430s" target="_blank" rel="noopener">[video 0:40:30–0:56:00 ဝန်းကျင် ↗]</a></h2>
+<p>Whiteboard မှာ နောက်ထပ် ပုံတစ်ပုံ ထပ်ဆွဲပြတယ် — အပြင်က <code>443</code> (HTTPS) ကို <strong>load balancer (LB)</strong> က လက်ခံပြီး TLS ကို ဖြတ် (terminate လုပ်) ပြီးမှ အတွင်းက server ရဲ့ <code>80</code> ကို ပို့တယ်၊ server က အဲဒီ 80 ကို သူ့ရဲ့ web:8000 ဆီ ထပ်လွှဲတယ်။ ဒါက တကယ့် production မှာ တွေ့ရတဲ့ ပုံစံပဲ — app က 8000 လို port မှာ run နေပြီး အပြင်ဘက်က စံ port (80/443) နဲ့ပဲ ဝင်လာစေချင်တဲ့ အခြေအနေ။</p>
+<p>ပြီးတော့ web page တစ်ခုမှာ တွေ့ရတဲ့ ဥပမာ နှစ်ခုကို ဖတ်ပြတယ်။ ပထမတစ်ခုက iptables နဲ့ပဲ အကြမ်းဖျင်း load balancing လုပ်တာ — <code>nth</code> module နဲ့ HTTPS traffic ကို server သုံးလုံးဆီ အလှည့်ကျ ခွဲပို့တာ:</p>
+<div class="codeblock"><div class="head"><span>terminal (ဥပမာ)</span></div><pre><code>iptables -t nat -A PREROUTING -i eth0 -p tcp --dport 443 -m state --state NEW -m nth --counter 0 --every 3 --packet 0 -j DNAT --to-destination 192.168.1.101:443
+iptables -t nat -A PREROUTING -i eth0 -p tcp --dport 443 -m state --state NEW -m nth --counter 0 --every 3 --packet 1 -j DNAT --to-destination 192.168.1.102:443
+iptables -t nat -A PREROUTING -i eth0 -p tcp --dport 443 -m state --state NEW -m nth --counter 0 --every 3 --packet 2 -j DNAT --to-destination 192.168.1.103:443</code></pre></div>
+<p>ဆိုလိုတာက connection အသစ် (<code>--state NEW</code>) တွေ ဝင်လာတိုင်း counter က တိုးပြီး ၃ ခုမြောက်တိုင်းကို server တစ်လုံးစီ အလှည့်ကျ DNAT လုပ်ပေးတယ်။ Page ထဲမှာကိုက "crude load-balancing" (အကြမ်းဖျင်း) လို့ ရေးထားပြီး fail-back (server တစ်လုံး ကျသွားရင် ရှောင်ပို့တာ) မပါဘူးလို့ သတိပေးထားတယ် — တကယ့် load balancer အစားထိုး မဟုတ်ဘူး၊ DNAT ကို ဘယ်လောက် ချဲ့သုံးလို့ရလဲ ဆိုတဲ့ ဥပမာပဲ။</p>
+<p>ဒုတိယ ဥပမာက SSH port ပြောင်းတာ — အပြင်က <code>442</code> ကို ခေါ်ရင် SSH ရဲ့ <code>22</code> ဆီ လွှဲပေးတာ၊ ဒါဆို SSH ကို port နှစ်ခုလုံးကနေ ဝင်လို့ရတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal (ဥပမာ)</span></div><pre><code>iptables -t nat -A PREROUTING -p tcp -d 192.168.102.37 --dport 442 -j DNAT --to 192.168.102.37:22</code></pre></div>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> အဲဒီ page ထဲက ဥပမာတွေမှာ အမှားလေးတွေ ပါတယ် — nth ဥပမာမှာ <code>-t nat</code> ကျန်ခဲ့တယ် (DNAT target က nat table မှာပဲ အလုပ်လုပ်တယ်)၊ SSH ဥပမာမှာ INPUT allow ကို <code>--dport 442</code> လို့ ရေးထားတယ်။ တကယ်တော့ INPUT chain ကို ရောက်တဲ့အချိန်မှာ destination port က DNAT ပြင်ရေးပြီးသား <code>22</code> ဖြစ်နေပြီမို့ allow rule က <code>--dport 22</code> ဖြစ်ရမယ်။ Internet က တွေ့တဲ့ rule တွေကို copy-paste မလုပ်ခင် ဒီလို စစ်ဆေးတဲ့ အကျင့် လိုတယ်။</div>
+<p>နောက်ပြီး connection tracking (<strong>conntrack</strong>) အကြောင်း စာမျက်နှာတွေ ဖတ်ပြတယ်။ NAT က အလုပ်လုပ်ဖို့ kernel က connection တစ်ခုချင်းစီကို မှတ်ထားရတယ် — ပထမ packet ကို DNAT ပြင်ရေးလိုက်ရင် အဲဒီ connection ရဲ့ နောက် packet တွေနဲ့ ပြန်လာတဲ့ reply packet တွေကို အလိုအလျောက် ပြောင်းပြန် ပြင်ရေးပေးနိုင်အောင်ပဲ။ Conntrack state လေးခု:</p>
+<table>
+  <tr><th>State</th><th>အဓိပ္ပာယ်</th></tr>
+  <tr><td><code>NEW</code></td><td>Connection အသစ် တောင်းတဲ့ packet (ဥပမာ HTTP request အစ)</td></tr>
+  <tr><td><code>ESTABLISHED</code></td><td>ရှိပြီးသား connection ရဲ့ အစိတ်အပိုင်း ဖြစ်တဲ့ packet</td></tr>
+  <tr><td><code>RELATED</code></td><td>Connection အသစ် ဖြစ်ပေမဲ့ ရှိပြီးသား connection နဲ့ ဆက်နွယ်နေတာ (ဥပမာ FTP data channel)</td></tr>
+  <tr><td><code>INVALID</code></td><td>ဘယ် connection နဲ့မှ မဆိုင်တဲ့ packet</td></tr>
+</table>
+<p>ဒါကြောင့် firewall rule တွေမှာ <code>-m state --state ESTABLISHED,RELATED -j ACCEPT</code> ဆိုတဲ့ ပုံစံကို ခဏခဏ တွေ့ရတာ — ကိုယ်က စခေါ်ထားတဲ့ connection ရဲ့ reply တွေကို ပြန်ဝင်ခွင့် ပေးတာပဲ။ နောက်ပိုင်း nftables ဥပမာတွေမှာ <code>ct state established,related accept</code> ဆိုပြီး ပုံစံအသစ်နဲ့ ပြန်တွေ့ရမယ်။ ဒီအပိုင်းမှာ IP Virtual Server (IPVS) — kernel ထဲက layer-4 load balancer — ကိုလည်း ရှာဖတ်ပြသေးတယ်၊ အသေးစိတ် မလုပ်ပြခဲ့ဘူး။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-layers"/></svg>5. NFTables — family / table / chain / rule <a class="ts" href="https://www.youtube.com/watch?v=QhTY6A1x6NA&amp;t=2745s" target="_blank" rel="noopener">[video 0:45:45–1:11:00 ဝန်းကျင် ↗]</a></h2>
+<p>နေ့ရဲ့ ဒုတိယတစ်ဝက်က <strong>nftables</strong> ကို လေ့လာတာ — netfilter ရဲ့ packet classification framework အသစ်ဖြစ်ပြီး <code>iptables</code>, <code>ip6tables</code>, <code>arptables</code>, <code>ebtables</code> အားလုံးရဲ့ ဆက်ခံသူ ဖြစ်တယ်။ Kernel ထဲက hook infrastructure, conntrack, NAT စတာတွေကိုတော့ အရင်အတိုင်း ပြန်သုံးတယ်၊ ပြောင်းသွားတာက userspace tool (<code>nft</code>) နဲ့ rule ရေးတဲ့ syntax ပဲ။ Video ထဲမှာ nftables wiki ကို ဖွင့်ပြီး စာမျက်နှာ တစ်ခုချင်း လိုက်ဖတ်ပြတယ်။</p>
+<figure><img src="diagram-day16-nft-structure.svg" alt="nftables family table chain rule တည်ဆောက်ပုံ diagram"><figcaption>ပုံ ၂ — nftables: family → table → chain (hook) → rule (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption></figure>
+<p><strong>Family</strong> ဆိုတာ traffic အမျိုးအစားပဲ။ iptables ခေတ်မှာ IPv4 အတွက် <code>iptables</code>, IPv6 အတွက် <code>ip6tables</code> ဆိုပြီး tool ခွဲသုံးရတယ်။ nftables မှာတော့ tool တစ်ခုတည်း (<code>nft</code>) က family တွေကို ကိုင်တွယ်တယ်:</p>
+<table>
+  <tr><th>Family</th><th>မြင်ရတဲ့ traffic</th></tr>
+  <tr><td><code>ip</code></td><td>IPv4 ပဲ (iptables နဲ့ တူတယ်)</td></tr>
+  <tr><td><code>ip6</code></td><td>IPv6 ပဲ (ip6tables နဲ့ တူတယ်)</td></tr>
+  <tr><td><code>inet</code></td><td>IPv4 + IPv6 နှစ်မျိုးလုံး — rule တစ်ခုတည်းနဲ့ နှစ်မျိုးလုံးကို ကိုင်တွယ်နိုင်လို့ dual-stack စက်တွေမှာ အဆင်ပြေတယ်</td></tr>
+  <tr><td><code>arp</code> / <code>bridge</code> / <code>netdev</code></td><td>ARP traffic / bridge traffic / network device အဆင့် (ingress hook)</td></tr>
+</table>
+<p><strong>Table</strong> က chain တွေ၊ rule တွေ ထည့်ထားတဲ့ အပေါ်ဆုံး container ပဲ။ iptables မှာ <code>filter/nat/mangle/raw</code> table တွေ အသင့်ပါလာပေမဲ့ nftables မှာ table ကို ကိုယ်တိုင် ဆောက်ရတယ်၊ နာမည်လည်း ကိုယ်ကြိုက်တာ ပေးလို့ရတယ်။ Wiki က command တွေ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>nft add table ip filter      # table ဆောက်မယ်
+nft list tables              # table စာရင်း ကြည့်မယ်
+nft delete table ip foo      # table နဲ့ အထဲက အရာအားလုံး ဖျက်မယ်
+nft flush table ip filter    # table ထဲက rule တွေ ရှင်းမယ် (table ကျန်မယ်)</code></pre></div>
+<p><strong>Chain</strong> မှာလည်း အလားတူပဲ — nftables မှာ <code>INPUT</code>, <code>OUTPUT</code> ဆိုတဲ့ chain အသင့် မပါဘူး။ Packet လမ်းကြောင်းရဲ့ နေရာတစ်ခုခုမှာ စစ်ချင်ရင် <strong>base chain</strong> တစ်ခုကို ကိုယ်တိုင် ဆောက်ပြီး netfilter <strong>hook</strong> တစ်ခုမှာ ချိတ်ပေးရတယ်။ Hook တွေက iptables chain နာမည်တွေနဲ့ ဆင်တယ် — <code>prerouting</code> (routing မချခင် ဝင်လာသမျှ), <code>input</code> (ကိုယ့်စက်ဆီ ရောက်လာတာ), <code>forward</code> (ကိုယ့်စက် မဟုတ်ဘဲ ဖြတ်သွားတာ), <code>output</code> (ကိုယ့်စက်က ထုတ်တာ), <code>postrouting</code> (routing ပြီးမှ ထွက်ခါနီး), <code>ingress</code> (NIC ကနေ တက်လာလာချင်း)။</p>
+<p>Base chain ဆောက်တဲ့ syntax:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>nft add chain [&lt;family&gt;] &lt;table_name&gt; &lt;chain_name&gt; { type &lt;type&gt; hook &lt;hook&gt; priority &lt;value&gt; \; [policy &lt;policy&gt; \;] }
+# ဥပမာ (wiki):
+nft 'add chain ip foo input { type filter hook input priority 0 ; }'</code></pre></div>
+<ul>
+  <li><strong>type</strong> — <code>filter</code> (packet စစ်ဖို့), <code>route</code> (output မှာ reroute လုပ်ဖို့), <code>nat</code> (NAT လုပ်ဖို့ — connection ရဲ့ ပထမ packet ပဲ ဒီ chain ကို ထိတယ်၊ နောက် packet တွေက ကျော်သွားတယ်၊ ဒါကြောင့် nat chain ကို filtering အတွက် မသုံးရဘူး)</li>
+  <li><strong>priority</strong> — hook တစ်ခုတည်းမှာ base chain အများကြီး ရှိရင် ဘယ်သူ အရင် စစ်မလဲ ဆုံးဖြတ်တဲ့ ဂဏန်း (ငယ်လေ အရင် စစ်လေ)</li>
+  <li><strong>policy</strong> — rule တစ်ခုနဲ့မှ မကိုက်တဲ့ packet ကို ဘာလုပ်မလဲ: <code>accept</code> (default) ဒါမှမဟုတ် <code>drop</code></li>
+</ul>
+<div class="note"><strong>သတိထားရန်:</strong> <code>{ }</code> နဲ့ <code>;</code> တွေက shell (bash) အတွက် အထူး အဓိပ္ပာယ် ရှိတယ်။ ဒါကြောင့် command တစ်ခုလုံးကို single quote (<code>'…'</code>) နဲ့ ပတ်ထားရတယ် — video ထဲမှာလည်း အဲဒီလို လုပ်ပြတယ်။ နောက်တစ်နည်းက <code>nft -i</code> interactive mode ထဲ ဝင်ရေးတာပဲ။</div>
+<p>နောက်ထပ် အရေးကြီးတဲ့ အချက်တစ်ခုက wiki မှာ ဖော်ပြထားတယ် — base chain တစ်ခုမှာ packet က <code>accept</code> ခံရရင်တောင် နောက် base chain (priority နောက်ကျတဲ့) က ဆက်စစ်ဦးမှာပဲ၊ accept က အပြီးသတ် မဟုတ်ဘူး။ <code>drop</code> ကတော့ ချက်ချင်း အပြီးသတ် ဖြစ်တယ်။ ဒါက iptables နဲ့ အတွေးအခေါ် ကွာတဲ့ နေရာပဲ။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-terminal"/></svg>6. nft လက်တွေ့ — table/chain/rule ဆောက်၊ စစ်၊ ဖျက် <a class="ts" href="https://www.youtube.com/watch?v=QhTY6A1x6NA&amp;t=3465s" target="_blank" rel="noopener">[video 0:57:45–1:29:00 ဝန်းကျင် ↗]</a></h2>
+<p>Wiki ကို ဖတ်ရင်း terminal မှာ လက်တွေ့ စမ်းပြတယ်။ အရင် table တစ်ခု ဆောက်ပြီး ပြန်ဖျက်ပြတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal (server)</span></div><pre><code>sudo nft add table ip foo
+sudo nft list tables
+# table ip filter
+# table ip nat
+# table ip foo
+sudo nft delete table ip foo
+sudo nft list tables
+# table ip filter
+# table ip nat</code></pre></div>
+<p>သတိထားမိစရာက <code>foo</code> မဆောက်ခင်ကတည်းက <code>table ip filter</code> နဲ့ <code>table ip nat</code> ရှိနေတာပဲ — အဲဒါတွေက ဒီနေ့ အစောပိုင်းက iptables နဲ့ ထည့်ခဲ့တဲ့ rule တွေပဲ။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> ခေတ်သစ် Ubuntu မှာ <code>iptables</code> command က နောက်ကွယ်မှာ nftables backend ကို သုံးတဲ့ compatibility layer (<code>iptables-nft</code>) ဖြစ်နေတတ်တယ် — ဒါကြောင့် iptables နဲ့ ထည့်တဲ့ rule တွေက <code>nft list tables</code> မှာ <code>ip filter</code>/<code>ip nat</code> table အဖြစ် မြင်နေရတာ။ ဆိုလိုတာက tool နှစ်ခုက kernel ထဲက ruleset တစ်ခုတည်းကို ကြည့်နေတာမို့ တစ်ခုနဲ့ ထည့်ထားတာကို နောက်တစ်ခုနဲ့ ရမ်းဖျက်ရင် ရှုပ်ကုန်မယ် — အထူးသဖြင့် <code>flush ruleset</code> ဆိုရင် အားလုံး ပျောက်သွားမယ်။</div>
+<p>ပြီးတော့ base chain ဆောက်ပြတယ် — chain နာမည်ကို <code>myinput</code> လို့ ကိုယ်ပိုင် နာမည် ပေးထားတာ သတိထားပါ၊ hook က <code>input</code> ဖြစ်နေလို့ packet တွေကို မြင်ရတာပဲ၊ နာမည်က အရေးမကြီးဘူး:</p>
+<div class="codeblock"><div class="head"><span>terminal (server)</span></div><pre><code>sudo nft 'add chain ip foo myinput { type filter hook input priority 0; }'
+sudo nft list table foo
+# table ip foo {
+#     chain myinput {
+#         type filter hook input priority filter; policy accept;
+#     }
+# }</code></pre></div>
+<p><code>priority 0</code> လို့ ရေးလိုက်တာကို <code>list</code> မှာ <code>priority filter</code> လို့ ပြန်ပြတယ် — 0 က filter အဆင့်ရဲ့ စံ priority ဖြစ်လို့ နာမည်နဲ့ ပြတာပဲ။ Policy မသတ်မှတ်ထားရင် default က <code>accept</code> ဖြစ်တယ်။</p>
+<p>နောက်ပိုင်းမှာ အဲဒီ chain ကို ဖျက်ပြီး policy drop နဲ့ ပြန်ဆောက်၊ rule တွေ ထည့်ပြတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal (server)</span></div><pre><code>sudo nft 'delete chain ip foo myinput'
+sudo nft 'add chain ip foo myinput { type filter hook input priority 0; policy drop; }'
+sudo nft add rule ip foo myinput tcp dport 8000 accept
+sudo nft list table foo
+# table ip foo {
+#     chain myinput {
+#         type filter hook input priority filter; policy drop;
+#         tcp dport 22 accept
+#         tcp dport 8000 accept
+#     }
+# }</code></pre></div>
+<p>Rule syntax က ဖတ်ရလွယ်တယ် — <code>tcp dport 8000 accept</code> ဆိုတာ "TCP destination port 8000 ဆိုရင် accept လုပ်" ပဲ။ iptables ရဲ့ <code>-p tcp --dport 8000 -j ACCEPT</code> နဲ့ ယှဉ်ကြည့်ပါ။ Rule တစ်ခုမှာ match အခြေအနေ (expression) တွေ အရင် လာပြီး နောက်ဆုံးမှာ လုပ်ဆောင်ချက် (statement/verdict) လာတယ်။</p>
+<div class="note"><strong>အန္တရာယ် သတိပေးချက် (lockout):</strong> <code>policy drop</code> ရှိတဲ့ input base chain ကို ဆောက်လိုက်တာနဲ့ rule ထဲ မပါတဲ့ traffic အားလုံး drop ခံရမယ် — SSH (22) accept rule မပါသေးခင် ဆောက်မိရင် ကိုယ့် SSH connection အသစ် ဝင်မရတော့ဘူး။ Video ထဲမှာလည်း 22 accept က 8000 ထက် အရင် ရောက်နေတာ တွေ့ရတယ်။ စည်းကမ်းက iptables နဲ့ အတူတူပဲ — <strong>SSH allow အရင် သေချာစေ၊ ပြီးမှ drop policy ချ</strong>။ VM snapshot/console ရှိတဲ့ နေရာမှာပဲ စမ်းပါ။</div>
+<p>Wiki ရဲ့ Simple rule management စာမျက်နှာကနေ rule ကိုင်တွယ်ပုံ အခြေခံတွေကိုလည်း ဖတ်ပြတယ် — rule ထည့်တာ (<code>add rule</code>၊ iptables ရဲ့ <code>-A</code> နဲ့ တူတယ်)၊ စာရင်း ကြည့်တာ (<code>list table/chain</code>)၊ <code>counter</code> ထည့်ပြီး packet အရေအတွက် ရေတွက်တာ (ဥပမာ <code>nft add rule filter output ip daddr 8.8.8.8 counter</code> ပြီးရင် ping ပို့ပြီး counter တက်လာတာ စစ်တာ)၊ handle နံပါတ်နဲ့ rule ကို နေရာရွေး ထည့်တာ/အစားထိုးတာ (<code>insert</code>/<code>replace</code>/<code>delete … handle</code>) စတာတွေ။</p>
+<p>နောက်ထပ် နှစ်ခု မှတ်ထားသင့်တယ်:</p>
+<ul>
+  <li><strong>jump vs goto</strong> — regular chain (hook မရှိတဲ့ chain) ဆီ သွားခိုင်းတဲ့အခါ <code>jump</code> ဆိုရင် အဲဒီ chain ပြီးရင် မူလ chain ဆီ <strong>ပြန်လာတယ်</strong>၊ <code>goto</code> ဆိုရင် <strong>ပြန်မလာတော့ဘူး</strong> — နောက်ဆုံး policy က မူလ base chain ရဲ့ policy ပဲ သက်ရောက်တယ်။</li>
+  <li><strong>reject vs drop</strong> — <code>drop</code> က တိတ်တဆိတ် ပစ်ချတာ၊ <code>reject</code> က အကြောင်းပြချက် (ဥပမာ <code>reject with icmp type host-unreachable</code>) ပြန်ပို့ပေးတာ။ Client ဘက်က timeout စောင့်စရာ မလိုဘဲ ချက်ချင်း သိရတယ်။</li>
+</ul>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-file"/></svg>7. nft script file နဲ့ server/router နမူနာ ruleset <a class="ts" href="https://www.youtube.com/watch?v=QhTY6A1x6NA&amp;t=4860s" target="_blank" rel="noopener">[video 1:21:00–2:02:00 ဝန်းကျင် ↗]</a></h2>
+<p>Command တစ်ခုချင်း ရိုက်ထည့်တာက စမ်းသပ်ဖို့ပဲ ကောင်းတယ်။ တကယ့် firewall ကို file တစ်ခုထဲ ရေးထားပြီး တစ်ခါတည်း load လုပ်တာက ထိန်းသိမ်းရ လွယ်တယ်၊ version control ထဲလည်း ထည့်လို့ရတယ်။ Wiki မှာ server အတွက် နမူနာ ruleset (<code>nftables.conf</code>) နဲ့ home router အတွက် နမူနာ နှစ်ခု ဖတ်ပြပြီး ကိုယ်ပိုင် file တစ်ခု ရေးပြတယ်။</p>
+<p>Server နမူနာရဲ့ ပုံစံက — <code>flush ruleset</code> နဲ့ စတယ်၊ <code>table inet firewall</code> ထဲမှာ IPv4/IPv6 အတွက် regular chain နှစ်ခု (<code>inbound_ipv4</code>, <code>inbound_ipv6</code>) ခွဲထားပြီး base chain <code>inbound</code> က policy drop နဲ့ <code>ct state vmap { established : accept, related : accept, invalid : drop }</code>၊ loopback accept၊ ပြီးမှ <code>meta protocol vmap { ip : jump inbound_ipv4, ip6 : jump inbound_ipv6 }</code> နဲ့ ခွဲပို့တယ်။ Ping ကိုတောင် <code>icmp type echo-request limit rate 5/second accept</code> လို့ rate limit နဲ့ ခွင့်ပြုထားတယ်။</p>
+<p>ကိုယ်ပိုင် file <code>lbc.nft</code> က အဲဒီ ပုံစံကို ရိုးရိုးရှင်းရှင်း ယူထားတာပဲ:</p>
+<div class="codeblock"><div class="head"><span>lbc.nft</span></div><pre><code>#!/usr/sbin/nft -f
+
+flush ruleset
+
+table ip lbc_table {
+    chain local_net {
+        ip saddr 192.168.58.1 tcp dport ssh accept
+        icmp type echo-request limit rate 5/second accept
+    }
+    chain inbound {
+        type filter hook input priority 0; policy drop;
+        iifname vmap { enp0s8 : jump local_net }
+    }
+}</code></pre></div>
+<ul>
+  <li><code>#!/usr/sbin/nft -f</code> — shebang ကြောင့် file ကို executable လုပ်ပြီး တိုက်ရိုက် run လို့ရတယ် (<code>which nft</code> နဲ့ လမ်းကြောင်း စစ်ပြတယ်)</li>
+  <li><code>flush ruleset</code> — လက်ရှိ ruleset အားလုံးကို အရင် ရှင်းပစ်တယ် (အောက်က သတိပေးချက် ကြည့်ပါ)</li>
+  <li><code>chain local_net</code> — hook မရှိတဲ့ <strong>regular chain</strong>၊ သူ့ဆီ jump လာမှ အလုပ်လုပ်တယ်။ SSH ကို source IP တစ်ခု (<code>192.168.58.1</code>) ကပဲ ခွင့်ပြုပြီး ping ကို rate limit နဲ့ ခွင့်ပြုထားတယ်</li>
+  <li><code>chain inbound</code> — base chain၊ policy drop၊ <code>enp0s8</code> interface က ဝင်လာရင် <code>local_net</code> ဆီ jump လုပ်တယ် (<code>iifname vmap</code> = interface နာမည်အလိုက် ခွဲပို့တဲ့ verdict map)</li>
+</ul>
+<div class="codeblock"><div class="head"><span>terminal (server)</span></div><pre><code>vi lbc.nft
+sudo ./lbc.nft</code></pre></div>
+<p>Run ပြီးရင် client ကနေ ping ပို့ပြီး စမ်းပြတယ် — reply ပြန်လာတယ်။ ပြီးတော့ rate limit ကို <code>5/second</code> ကနေ <code>5/minute</code> လို့ ပြင်ပြီး rate limit သက်ရောက်ပုံကို စမ်းပြသေးတယ် — ping တွေ များလာရင် limit ကျော်တဲ့ packet တွေက accept rule နဲ့ မကိုက်တော့ဘဲ policy drop ခံရတယ်။</p>
+<div class="note"><strong>အန္တရာယ် သတိပေးချက်:</strong> <code>flush ruleset</code> က ကိုယ့် table တင်မကဘဲ kernel ထဲက ruleset <strong>အားလုံး</strong> ကို ရှင်းပစ်တယ် — Docker/container runtime တွေ၊ တခြား tool တွေ ထည့်ထားတဲ့ NAT/filter rule တွေပါ ပျောက်သွားနိုင်တယ်။ ကိုယ့် lab VM မှာပဲ သုံးပါ၊ တကယ့် စက်မှာဆိုရင် ကိုယ့် table ကိုပဲ flush/delete လုပ်တဲ့ နည်းကို စဉ်းစားပါ။ နောက်ပြီး ဒီ <code>lbc.nft</code> နမူနာမှာ <code>ct state established,related accept</code> နဲ့ loopback accept မပါဘူး — server နမူနာမှာ ပါတဲ့ အဲဒီ နှစ်ကြောင်းက တကယ့် စက်မှာ လိုတယ် (ကိုယ်က စခေါ်တဲ့ connection ရဲ့ reply တွေ ပြန်ဝင်ဖို့နဲ့ localhost traffic အတွက်)။</div>
+<p>Router နမူနာ (home router) မှာတော့ <code>define</code> နဲ့ variable တွေ သတ်မှတ်ထားတယ် — <code>define DEV_PRIVATE = eth1</code>, <code>define DEV_WORLD = ppp0</code>, <code>define NET_PRIVATE = 192.168.0.0/16</code>။ Chain တွေက <code>inbound_world</code> (အပြင်ဘက်က ဝင်လာတာ — SSH ကို သိထားတဲ့ IP တစ်ခုကပဲ ခွင့်၊ ping rate limit), <code>inbound_private</code> (အတွင်း network က — DHCP/DNS/SSH ခွင့်), <code>inbound</code> (base chain, policy drop, ct state, loopback, interface အလိုက် jump), <code>forward</code> (policy drop, established/related accept, အတွင်းက အပြင်ကို ထွက်ခွင့်), <code>postrouting</code> (<code>type nat hook postrouting priority 100</code> နဲ့ <code>ip saddr $NET_PRIVATE oifname $DEV_WORLD masquerade</code> — အတွင်း private IP တွေကို အပြင် interface ရဲ့ IP အဖြစ် ပြောင်းပြီး ထွက်စေတာ၊ SNAT ရဲ့ အထူးပုံစံပဲ)။</p>
+<p>Router အဖြစ် လုပ်ဆောင်ဖို့ ruleset တင်မကဘဲ packet forwarding ကိုပါ ဖွင့်ရတယ်လို့ wiki က သတိပေးထားတာကို နောက်ဆုံးမှာ ထပ်ပြတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>echo 1 &gt; /proc/sys/net/ipv4/ip_forward
+# persistent ဖြစ်အောင် /etc/sysctl.conf ထဲမှာလည်း ဖွင့်ထားရမယ်</code></pre></div>
+<p>ဒါက အပိုင်း ၃ က <code>ip_forward</code> နဲ့ ပြန်ဆက်တယ် — packet ကို တခြားစက်ဆီ forward လုပ်ရတဲ့ အခြေအနေ (router, DNAT to တခြား host) မှာမှ <code>ip_forward=1</code> လိုတာ၊ ကိုယ့်စက်ထဲက process ဆီ လွှဲတဲ့ port forwarding မှာ မလိုဘူး။ နောက်ဆုံး whiteboard မှာ host (<code>192.168.1.100</code>) ရဲ့ port တွေ (<code>443</code>, <code>2255</code>) ကနေ အတွင်းက စက် (<code>10.1.1.11:22</code> စသည်) ဆီ forward လုပ်တဲ့ ပုံစံကို ဆွဲပြပြီး အဆုံးသတ်တယ် — host ရဲ့ SSH (<code>22</code>) က သီးသန့် ကျန်ပြီး တခြား port တွေက အတွင်းစက်တွေဆီ သွားတဲ့ ပုံစံပဲ။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက် (persistence):</strong> <code>lbc.nft</code> ကို run လိုက်တာက runtime ruleset ကို ပြောင်းတာပဲ — reboot လုပ်ရင် ပျောက်မယ်။ Boot တိုင်း အလိုအလျောက် တင်ချင်ရင် Ubuntu မှာ ruleset ကို <code>/etc/nftables.conf</code> ထဲ ထားပြီး <code>sudo systemctl enable nftables</code> လုပ်ထားတဲ့ နည်းလမ်း ရှိတယ်။ Load မလုပ်ခင် syntax စစ်ချင်ရင် <code>sudo nft -c -f lbc.nft</code> (<code>-c</code> = check only, တကယ် မသက်ရောက်ဘူး) နဲ့ အရင် စစ်တာ အကျင့်ကောင်းပဲ — syntax မှားတဲ့ file ကို policy drop နဲ့ load လုပ်မိရင် lockout ဖြစ်နိုင်တယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-flask"/></svg>Lab — 80 → 8000 forward လုပ်ပြီး nft table စမ်းမယ်</h2>
+<div class="note"><strong>မစခင် သတိပေးချက်:</strong> ဒီ Lab ကို ကိုယ့် Ubuntu VM ထဲမှာပဲ လုပ်ပါ၊ VM snapshot အရင် ယူထားပါ၊ ဖြစ်နိုင်ရင် VM console ကနေ လုပ်ပါ။ SSH နဲ့ပဲ ဝင်လို့ရတဲ့ စက်မှာ INPUT policy DROP ဒါမှမဟုတ် nft policy drop ကို SSH allow rule မသေချာဘဲ မချပါနဲ့ — ပိတ်မိသွားမယ်။ IP/interface နာမည်တွေက ဥပမာတွေပါ၊ ကိုယ့် VM နဲ့ ကိုက်တာ အစားထိုးပါ။</div>
+<p><strong>အဆင့် ၁ — web service တစ်ခု 8000 မှာ တင်ပါ။</strong> VM ထဲမှာ folder တစ်ခုကနေ Python HTTP server ကို run ထားပါ (terminal တစ်ခု သီးသန့် ဖွင့်ထားပါ):</p>
+<div class="codeblock"><div class="head"><span>terminal (VM)</span></div><pre><code>mkdir -p ~/www &amp;&amp; cd ~/www
+echo "HELLO WORLD" &gt; index.html
+python3 -m http.server 8000</code></pre></div>
+<p>နောက် terminal တစ်ခုကနေ အခြေခံ အခြေအနေ စစ်ပါ:</p>
+<div class="codeblock"><div class="head"><span>terminal (VM)</span></div><pre><code>curl http://127.0.0.1:8000
+# HELLO WORLD  ← 8000 အလုပ်လုပ်တယ်
+curl -m 3 http://127.0.0.1:80
+# connection refused / timeout  ← 80 မှာ ဘာမှ မရှိသေးဘူး</code></pre></div>
+<p><strong>အဆင့် ၂ — လက်ရှိ rule တွေ မှတ်ထားပါ။</strong> ဘာမှ မပြောင်းခင် အခြေအနေကို သိထားမှ ပြန်ဖြုတ်တဲ့အခါ လွယ်မယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal (VM)</span></div><pre><code>sudo iptables -L -n -v --line-number
+sudo iptables -t nat -L -n -v --line-number
+sysctl net.ipv4.conf.all.route_localnet</code></pre></div>
+<p><strong>အဆင့် ၃ — DNAT rule နဲ့ INPUT allow ထည့်ပါ။</strong> (INPUT policy က ACCEPT ဖြစ်နေရင် allow rule က မလိုသေးပေမဲ့ video ထဲက ပုံစံအတိုင်း ထည့်ထားပါ — policy DROP ရှိတဲ့ စက်မှာ လိုအပ်ကြောင်း မြင်ရအောင်ပါ။)</p>
+<div class="codeblock"><div class="head"><span>terminal (VM)</span></div><pre><code>sudo iptables -t nat -A PREROUTING -p tcp --dport 80 -j DNAT --to-destination 127.0.0.1:8000
+sudo iptables -A INPUT -p tcp --destination 127.0.0.1/32 --dport 8000 --jump ACCEPT</code></pre></div>
+<p><strong>အဆင့် ၄ — route_localnet ဖွင့်ပါ (runtime ပဲ၊ Lab အတွက်).</strong></p>
+<div class="codeblock"><div class="head"><span>terminal (VM)</span></div><pre><code>sudo sysctl net.ipv4.conf.all.route_localnet=1</code></pre></div>
+<p><strong>အဆင့် ၅ — အခြားစက်/host ကနေ စမ်းပါ။</strong> VM ရဲ့ IP ကို 80 နဲ့ ခေါ်ပါ (VM အတွင်းက <code>curl http://127.0.0.1:80</code> က PREROUTING ကို မဖြတ်ဘူး — locally ထုတ်တဲ့ packet က OUTPUT chain က သွားတာမို့ ဒီ rule နဲ့ မကိုက်ဘူး၊ အပြင်က ခေါ်မှ စစ်လို့ရမယ်):</p>
+<div class="codeblock"><div class="head"><span>terminal (host / အခြား VM)</span></div><pre><code>curl http://&lt;VM-IP&gt;:80
+# HELLO WORLD  ← 80 ကို ခေါ်တာ 8000 က web ဆီ ရောက်သွားပြီ</code></pre></div>
+<p><strong>ဘာဖြစ်သွားလဲ:</strong> Packet က VM ရဲ့ interface ကို port 80 နဲ့ ဝင်လာတယ် → nat PREROUTING က destination ကို <code>127.0.0.1:8000</code> ပြင်ရေးတယ် → <code>route_localnet=1</code> ကြောင့် kernel က loopback destination ကို local အဖြစ် လက်ခံတယ် → filter INPUT က allow rule နဲ့ ကိုက်လို့ ခွင့်ပြုတယ် → Python server က reply ပြန်တယ် → conntrack က reply ရဲ့ source ကို မူလ <code>&lt;VM-IP&gt;:80</code> အဖြစ် ပြောင်းပြန် ပြင်ရေးပေးလို့ client က သူခေါ်တဲ့ လိပ်စာကပဲ reply ရတယ်လို့ မြင်တယ်။ Counter တွေနဲ့ အတည်ပြုပါ:</p>
+<div class="codeblock"><div class="head"><span>terminal (VM)</span></div><pre><code>sudo iptables -t nat -L -n -v --line-number
+sudo iptables -L -n -v --line-number
+# DNAT rule နဲ့ INPUT allow rule ရဲ့ pkts counter တက်နေရမယ်</code></pre></div>
+<p><strong>အဆင့် ၆ — nft table အသေးလေး စမ်းပါ (policy accept နဲ့၊ lockout မဖြစ်အောင်).</strong></p>
+<div class="codeblock"><div class="head"><span>terminal (VM)</span></div><pre><code>sudo nft add table ip foo
+sudo nft 'add chain ip foo myinput { type filter hook input priority 0; policy accept; }'
+sudo nft add rule ip foo myinput tcp dport 8000 counter accept
+sudo nft list table foo
+curl http://127.0.0.1:8000
+sudo nft list table foo
+# counter packets တက်လာတာ မြင်ရမယ်
+sudo nft delete table ip foo
+sudo nft list tables</code></pre></div>
+<p><strong>ဘာဖြစ်သွားလဲ:</strong> ကိုယ်ပိုင် table/chain ကို ဆောက်ပြီး rule တစ်ခု ထည့်လိုက်တာပဲ — policy accept ဖြစ်လို့ ဘာမှ မပိတ်ဘူး၊ counter က packet ဖြတ်သွားတာ မှတ်ပေးတယ်။ <code>delete table</code> က table နဲ့ အထဲက chain/rule အားလုံးကို တစ်ခါတည်း ရှင်းပေးတယ်။</p>
+<p><strong>အဆင့် ၇ — သန့်ရှင်းရေး (cleanup)။</strong> Lab ပြီးရင် ထည့်ထားတာတွေ ပြန်ဖြုတ်ပါ — rule ကို အတိအကျ ပြန်ရေးပြီး <code>-D</code> နဲ့ ဖျက်တာ အလုံခြုံဆုံးပဲ:</p>
+<div class="codeblock"><div class="head"><span>terminal (VM)</span></div><pre><code>sudo iptables -t nat -D PREROUTING -p tcp --dport 80 -j DNAT --to-destination 127.0.0.1:8000
+sudo iptables -D INPUT -p tcp --destination 127.0.0.1/32 --dport 8000 --jump ACCEPT
+sudo sysctl net.ipv4.conf.all.route_localnet=0
+sudo iptables -t nat -L -n -v --line-number
+sudo iptables -L -n -v --line-number</code></pre></div>
+<p>Python server ကို <code>Ctrl+C</code> နဲ့ ရပ်ပါ။ Persistent လုပ်ချင်ရင်တော့ အပိုင်း ၃ က sysctl file နည်းနဲ့ iptables-persistent ကို ကိုယ့် VM မှာပဲ စမ်းကြည့်ပါ — reboot လုပ်ပြီး rule တွေ ကျန်သေးလား စစ်တာက အကောင်းဆုံး အတည်ပြုချက်ပဲ။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-check"/></svg>Check Questions — ပြန်စစ်ဆေးရန် မေးခွန်းများ</h2>
+<details><summary>1. DNAT rule ကို ဘာလို့ PREROUTING chain မှာပဲ ထည့်ရတာလဲ? INPUT chain မှာ ထည့်ရင် ဘာဖြစ်မလဲ?</summary><p>Destination ကို routing decision မချခင် ပြင်ရေးမှ kernel က destination အသစ်အပေါ် မူတည်ပြီး "ကိုယ့်စက်အတွက်လား၊ forward လုပ်ရမှာလား" ဆုံးဖြတ်နိုင်တယ်။ PREROUTING က အဲဒီ ဆုံးဖြတ်ချက် မချခင် နေရာပဲ။ INPUT က routing ပြီးမှ ရောက်တဲ့ နေရာဖြစ်ပြီး filter table ရဲ့ chain လည်း ဖြစ်တယ် — DNAT target က nat table မှာပဲ ရှိတာမို့ INPUT မှာ DNAT ထည့်လို့လည်း မရဘူး၊ ထည့်လို့ရရင်တောင် routing ဆုံးဖြတ်ချက် ချပြီးသား ဖြစ်နေမယ်။</p></details>
+<details><summary>2. DNAT rule ထည့်ပြီးတာတောင် port 80 က အလုပ်မလုပ်ဘူး။ ဖြစ်နိုင်တဲ့ အကြောင်း သုံးခု ပြောပါ။</summary><p>(၁) INPUT policy က DROP ဖြစ်ပြီး ပြင်ရေးပြီးသား destination (<code>127.0.0.1:8000</code>) အတွက် INPUT allow rule မရှိတာ။ (၂) DNAT destination က 127.0.0.1 ဖြစ်နေပြီး <code>route_localnet</code> မဖွင့်ထားလို့ kernel က martian packet အဖြစ် ပစ်ချနေတာ။ (၃) Web service က 8000 မှာ တကယ် run မနေတာ (သို့) 127.0.0.1 မှာ နားမထောင်တာ။ စစ်နည်းက — <code>curl http://127.0.0.1:8000</code> အရင် စမ်း၊ ပြီးရင် nat/INPUT counter တွေ တက်မတက် ကြည့်၊ <code>sysctl net.ipv4.conf.all.route_localnet</code> စစ်။</p></details>
+<details><summary>3. <code>route_localnet</code> နဲ့ <code>ip_forward</code> ဘာကွာလဲ? DNAT to 127.0.0.1:8000 မှာ ဘယ်ဟာ လိုလဲ?</summary><p><code>route_localnet</code> က loopback လိပ်စာ (127.0.0.0/8) destination ကို အပြင် interface က ဝင်လာရင်လည်း local အဖြစ် လက်ခံခွင့် ပေးတာ။ <code>ip_forward</code> က packet ကို interface တစ်ခုကနေ နောက်တစ်ခုဆီ forward လုပ်ခွင့် (router အဖြစ်) ပေးတာ။ DNAT to 127.0.0.1:8000 မှာ packet က ကိုယ့်စက်ထဲက process ဆီပဲ သွားတာမို့ <code>route_localnet=1</code> ပဲ လိုတယ်၊ <code>ip_forward</code> မလိုဘူး။ DNAT destination က တခြားစက် ဖြစ်ရင်တော့ <code>ip_forward=1</code> နဲ့ FORWARD chain allow လိုလာမယ်။</p></details>
+<details><summary>4. nftables မှာ chain နာမည်ကို <code>myinput</code> လို့ ပေးထားပေမဲ့ packet တွေကို မြင်နေရတာ ဘာလို့လဲ? iptables နဲ့ ဘာကွာလဲ?</summary><p>nftables မှာ chain နာမည်က ကိုယ်ကြိုက်တာ ပေးလို့ရတယ် — packet မြင်ရမရ ဆုံးဖြတ်တာက နာမည်မဟုတ်ဘဲ base chain ကို ချိတ်ထားတဲ့ <strong>hook</strong> (<code>hook input</code>) ပဲ။ iptables မှာတော့ <code>INPUT/OUTPUT/FORWARD</code> chain တွေ အသင့်ပါလာပြီး နာမည်ကိုက နေရာကို ဖော်ပြတယ်။ nftables မှာတော့ table/chain အားလုံးကို ကိုယ်တိုင် ဆောက်ရတယ် — မလိုတဲ့ chain တွေ မရှိလို့ ပိုပြီး ပြောင်းလွယ်ပြင်လွယ် ရှိတယ်။</p></details>
+<details><summary>5. <code>lbc.nft</code> file ရဲ့ ပထမကြောင်း <code>#!/usr/sbin/nft -f</code> နဲ့ <code>flush ruleset</code> က ဘာလုပ်လဲ? ဘယ်ဟာက အန္တရာယ် ရှိလဲ?</summary><p>Shebang က file ကို executable အဖြစ် တိုက်ရိုက် run လို့ရအောင် လုပ်ပေးတာ — <code>sudo ./lbc.nft</code> လို့ run ရင် kernel က <code>/usr/sbin/nft -f lbc.nft</code> အဖြစ် ခေါ်ပေးတယ်။ <code>flush ruleset</code> က လက်ရှိ ruleset အားလုံးကို ရှင်းပစ်တာမို့ အန္တရာယ် ရှိတယ် — ကိုယ့် table တင်မကဘဲ Docker စတဲ့ တခြား tool တွေ ထည့်ထားတဲ့ rule တွေပါ ပျောက်သွားနိုင်တယ်။ Load မလုပ်ခင် <code>sudo nft -c -f lbc.nft</code> နဲ့ syntax အရင် စစ်သင့်တယ်။</p></details>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-link"/></svg>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>မူရင်း video</h3>
+<ul class="refs">
+  <li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">Linux Bootcamp playlist — Know Your Linux</a> — မူရင်း series တစ်ခုလုံး<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW</span></li>
+  <li><a href="https://www.youtube.com/watch?v=QhTY6A1x6NA" target="_blank" rel="noopener">Linux Bootcamp [Day 16] — Port Forwarding with IPTables / Exploring NFTables</a> — ဒီနေ့ chapter ရဲ့ မူရင်း video (2:01:58)<br><span class="ref-url">youtube.com/watch?v=QhTY6A1x6NA</span></li>
+</ul>
+<h3>nftables official (netfilter project)</h3>
+<ul class="refs">
+  <li><a href="https://wiki.nftables.org/wiki-nftables/index.php/Main_Page" target="_blank" rel="noopener">nftables wiki — Main Page</a> — video ထဲမှာ ဖွင့်ဖတ်ပြတဲ့ အဓိက စာမျက်နှာ၊ အခန်းအားလုံးရဲ့ အစ<br><span class="ref-url">wiki.nftables.org/wiki-nftables/index.php/Main_Page</span></li>
+  <li><a href="https://wiki.nftables.org/wiki-nftables/index.php/Configuring_tables" target="_blank" rel="noopener">Configuring tables</a> — <code>add/list/delete/flush table</code> command တွေ<br><span class="ref-url">wiki.nftables.org/wiki-nftables/index.php/Configuring_tables</span></li>
+  <li><a href="https://wiki.nftables.org/wiki-nftables/index.php/Configuring_chains" target="_blank" rel="noopener">Configuring chains</a> — base chain ဆောက်ပုံ၊ type/hook/priority/policy အသေးစိတ်<br><span class="ref-url">wiki.nftables.org/wiki-nftables/index.php/Configuring_chains</span></li>
+  <li><a href="https://wiki.nftables.org/wiki-nftables/index.php/Nftables_families" target="_blank" rel="noopener">Nftables families</a> — <code>ip/ip6/inet/arp/bridge/netdev</code> family တွေ ကွာခြားချက်<br><span class="ref-url">wiki.nftables.org/wiki-nftables/index.php/Nftables_families</span></li>
+  <li><a href="https://wiki.nftables.org/wiki-nftables/index.php/Simple_rule_management" target="_blank" rel="noopener">Simple rule management</a> — rule ထည့်/စာရင်းကြည့်/counter/handle နဲ့ insert/replace လုပ်ပုံ<br><span class="ref-url">wiki.nftables.org/wiki-nftables/index.php/Simple_rule_management</span></li>
+  <li><a href="https://wiki.nftables.org/wiki-nftables/index.php/Jumping_to_chain" target="_blank" rel="noopener">Jumping to chain (jump vs goto)</a> — regular chain ဆီ jump/goto ကွာခြားချက်<br><span class="ref-url">wiki.nftables.org/wiki-nftables/index.php/Jumping_to_chain</span></li>
+  <li><a href="https://wiki.nftables.org/wiki-nftables/index.php/Rejecting_traffic" target="_blank" rel="noopener">Rejecting traffic</a> — <code>reject with icmp type …</code> အကြောင်းပြချက်တွေ<br><span class="ref-url">wiki.nftables.org/wiki-nftables/index.php/Rejecting_traffic</span></li>
+  <li><a href="https://wiki.nftables.org/wiki-nftables/index.php/Simple_ruleset_for_a_server" target="_blank" rel="noopener">Simple ruleset for a server</a> — <code>table inet firewall</code> နမူနာ ruleset အပြည့်အစုံ<br><span class="ref-url">wiki.nftables.org/wiki-nftables/index.php/Simple_ruleset_for_a_server</span></li>
+  <li><a href="https://wiki.nftables.org/wiki-nftables/index.php/Simple_ruleset_for_a_home_router" target="_blank" rel="noopener">Simple ruleset for a home router</a> — masquerade, forward chain နဲ့ <code>ip_forward</code> ဖွင့်ဖို့ သတိပေးချက် ပါတဲ့ router နမူနာ<br><span class="ref-url">wiki.nftables.org/wiki-nftables/index.php/Simple_ruleset_for_a_home_router</span></li>
+  <li><a href="https://wiki.nftables.org/wiki-nftables/index.php/Performing_Network_Address_Translation_(NAT)" target="_blank" rel="noopener">Performing Network Address Translation (NAT)</a> — nftables မှာ SNAT/DNAT/masquerade/redirect ရေးပုံ<br><span class="ref-url">wiki.nftables.org/wiki-nftables/index.php/Performing_Network_Address_Translation_(NAT)</span></li>
+  <li><a href="https://www.netfilter.org/projects/nftables/index.html" target="_blank" rel="noopener">netfilter.org — nftables project</a> — nftables က iptables ကို အစားထိုးပုံနဲ့ အဓိက feature တွေ<br><span class="ref-url">netfilter.org/projects/nftables/index.html</span></li>
+</ul>
+<h3>Ubuntu / kernel official documentation</h3>
+<ul class="refs">
+  <li><a href="https://documentation.ubuntu.com/server/how-to/security/firewalls/" target="_blank" rel="noopener">Ubuntu Server — Firewall</a> — netfilter/iptables အခြေခံ၊ masquerading နဲ့ <code>ip_forward</code> ဖွင့်ပုံ<br><span class="ref-url">documentation.ubuntu.com/server/how-to/security/firewalls</span></li>
+  <li><a href="https://docs.kernel.org/networking/ip-sysctl.html" target="_blank" rel="noopener">Linux Kernel — IP Sysctl</a> — <code>ip_forward</code>, <code>route_localnet</code> စတဲ့ sysctl တွေရဲ့ တရားဝင် အဓိပ္ပာယ်<br><span class="ref-url">docs.kernel.org/networking/ip-sysctl.html</span></li>
+</ul>
+
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card prev" href="day-15.html"><span class="pn-k">← အရင် Chapter</span><span class="pn-t">Day 15 — Firewall (iptables)</span></a><span class="pn-card empty"></span></nav>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit &amp; Source</span></h3>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration)</span></div>
+    <div class="credit-row"><span class="k">ဒီ Chapter</span><span class="v"><strong>“Linux Bootcamp [Day 16]”</strong> video ကို အခြေခံထားတဲ့ မြန်မာ study notes · Diagram တွေက ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=QhTY6A1x6NA" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 16 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/QhTY6A1x6NA/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:01:58</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 16]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <p class="thanks">မူရင်း creator ကို ကျေးဇူးအထူးတင်ပါတယ် — အပြည့်အစုံကိုတော့ မူရင်း video မှာ သွားနားထောင်ပါ။</p>
+</section>
+<p><a href="./">← Roadmap သို့ ပြန်သွားမယ်</a></p>
+</main>
+</div>
+<footer>Linux Bootcamp မြန်မာ Notes — Know Your Linux channel ရဲ့ Linux Bootcamp series ကို အခြေခံထားတဲ့ study notes။ မူရင်း creator: Naing Ye Min ကို ကျေးဇူးတင်ပါတယ်။</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+</script>
+</body>
+</html>

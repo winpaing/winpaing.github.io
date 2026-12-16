@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 14 — Source Code ကနေ Compile လုပ်ပြီး Install လုပ်ခြင်း | Linux Bootcamp မြန်မာ Notes</title>
+<meta name="description" content="Linux Bootcamp Day 14 မြန်မာ notes — Compiling and Installing Software From Source: binary package vs source build, .orig.tar.gz/.dsc, README/Makefile (prefix, BINDIR), make figlet, gcc မရှိတဲ့ error, sudo make install နဲ့ /usr/local, ./configure && make, libpcap-dev/libncurses5-dev dependency error များ၊ linker multiple definition error, debian/control Build-Depends, apt source နဲ့ deb-src။">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>
+    <span class="brand-text"><span class="brand-name">Linux Bootcamp</span><span class="brand-sub"><b>မြန်မာ</b> Notes · Ubuntu Server</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <h4>စတင်ရန်</h4>
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-1.html">Day 1 — Linux အခြေခံနဲ့ History <span class="badge done">Ready</span></a>
+  <a href="day-2.html">Day 2 — Install နဲ့ FHS <span class="badge done">Ready</span></a>
+  <a href="day-3.html">Day 3 — SSH နဲ့ Key Authentication <span class="badge done">Ready</span></a>
+  <a href="day-4.html">Day 4 — SSH Agent, Tunnel နဲ့ Shell <span class="badge done">Ready</span></a>
+  <a href="day-5.html">Day 5 — Redirection နဲ့ Filters <span class="badge done">Ready</span></a>
+  <a href="day-6.html">Day 6 — VIM မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-7.html">Day 7 — VIM နဲ့ File Permissions <span class="badge done">Ready</span></a>
+  <a href="day-8.html">Day 8 — Special Permissions နဲ့ umask <span class="badge done">Ready</span></a>
+  <a href="day-9.html">Day 9 — Users နဲ့ Groups <span class="badge done">Ready</span></a>
+  <a href="day-10.html">Day 10 — su, sudo နဲ့ Shared Folder <span class="badge done">Ready</span></a>
+  <a href="day-11.html">Day 11 — Permissions Lab နဲ့ ACL <span class="badge done">Ready</span></a>
+  <a href="day-12.html">Day 12 — Netplan နဲ့ DNS <span class="badge done">Ready</span></a>
+  <a href="day-13.html">Day 13 — Package Management (apt) <span class="badge done">Ready</span></a>
+  <a href="day-14.html" class="active">Day 14 — Compile from Source <span class="badge done">Ready</span></a>
+  <h4>နောက်နေ့များ</h4>
+  <a href="./#roadmap">Day 15–24 <span class="badge">Soon</span></a>
+</nav>
+<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol><symbol id="i-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol><symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol><symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></symbol><symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol><symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol><symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="9" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/><rect x="9" y="2" width="6" height="6" rx="1"/></symbol><symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/></symbol><symbol id="i-package" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol><symbol id="i-harddrive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/></symbol><symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol><symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></symbol><symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol><symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol><symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol><symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M9 2v2M9 20v2M2 15h2M2 9h2M20 15h2M20 9h2"/></symbol><symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol><symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol><symbol id="i-container" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7"/><path d="M2 7h20"/><path d="M7 7v12M12 7v12M17 7v12"/></symbol><symbol id="i-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol><symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol><symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></symbol><symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol></defs></svg>
+<p class="eyebrow">Day 14 · Ubuntu Server Administration</p>
+<h1>Source Code ကနေ Compile လုပ်ပြီး Install လုပ်ခြင်း</h1>
+<p class="lead">apt က binary package (.deb) ကို တပ်ပေးတာဖြစ်ပြီး source build ကတော့ .c file တွေကို ကိုယ့်စက်ပေါ်မှာ compiler နဲ့ binary ပြောင်းပြီး ကိုယ်တိုင် တပ်ရတာပါ။ ဒီနေ့ figlet ကို Makefile နဲ့ build လုပ်တာ၊ iftop ကို ./configure && make နဲ့ စမ်းတာ၊ dependency error တွေ ဖတ်ပုံနဲ့ debian/ packaging file တွေအထိ လိုက်ကြည့်မယ်။</p>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit — မူရင်း creator ကို ကျေးဇူးတင်ပါတယ်</span></h3>
+  <p>ဒီ page က အောက်ပါ မူရင်း video series ကို အခြေခံပြီး ကိုယ်ပိုင်စကားလုံးနဲ့ ပြန်ရေးထားတဲ့ <strong>မြန်မာ study notes</strong> ဖြစ်ပါတယ်။ Transcript ကို အတိအကျ ကူးထားတာ မဟုတ်ပါ၊ diagram တွေကလည်း ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ။</p>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration) ထဲက <strong>“Linux Bootcamp [Day 14]”</strong> video</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=FIY7cUk0tMk" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 14 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/FIY7cUk0tMk/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">1:53:04</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 14]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <a class="playlist-row" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">
+    <span class="pl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h11M3 10h11M3 15h7"/><path d="m16 13 5 3-5 3z"/></svg></span>
+    <span><span class="pl-t">Linux Bootcamp — Playlist အပြည့်အစုံ</span><br><span class="pl-s">Ubuntu Server Administration · Day 1–24 · Know Your Linux</span></span>
+    <span class="pl-go">ကြည့်မယ် ↗</span>
+  </a>
+  <p class="thanks">ဒီလို အခမဲ့ သင်ကြားပေးတဲ့ မူရင်း creator ကို အထူးကျေးဇူးတင်ပါတယ်။ အပြည့်အစုံ နားထောင်ချင်ရင် မူရင်း video ကို သွားကြည့်ပါ။</p>
+</section>
+
+<div class="card">
+  <strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong>
+  <ul>
+    <li>Binary package (<code>.deb</code>) နဲ့ source build ဘာကွာလဲ — <code>source → binary</code> ပြောင်းဖို့ C compiler နဲ့ library တွေ ဘာလို့ လိုလဲ</li>
+    <li>Source tarball (<code>.orig.tar.gz</code>) နဲ့ <code>.dsc</code> file ဆိုတာ ဘာလဲ — checksum/signature နဲ့ စစ်ဖို့ ဘာလို့ အရေးကြီးလဲ</li>
+    <li><code>README</code>/<code>INSTALL</code> ကို အရင် ဖတ်ပြီး <code>Makefile</code> ထဲက <code>prefix</code>, <code>BINDIR</code> တို့ကို နားလည်ပုံ</li>
+    <li><code>make figlet</code> → <code>gcc: No such file or directory</code> error ကို ဖတ်ပြီး <code>sudo apt install gcc</code> နဲ့ ဖြေရှင်းပုံ</li>
+    <li><code>sudo make install</code> က file တွေကို <code>/usr/local/bin</code>, <code>/usr/local/share/figlet</code> ဆီ ဘယ်လို ပို့လဲ — package manager က မသိတဲ့ အန္တရာယ်</li>
+    <li><code>./configure &amp;&amp; make</code> ပုံစံ — <code>checking for …</code> စာကြောင်းတွေ ဘာစစ်နေလဲ၊ <code>-dev</code> package တွေ (<code>libpcap-dev</code>, <code>libncurses5-dev</code>) ဘာလို့ လိုလဲ</li>
+    <li>Build fail ရင် error အမျိုးအစား ခွဲဖတ်ပုံ — compiler မရှိတာ၊ library မရှိတာ (<code>configure: error</code>)၊ linker error (<code>multiple definition</code>)</li>
+    <li><code>debian/control</code> ထဲက <code>Build-Depends</code>, <code>debian/rules</code> နဲ့ <code>apt source</code> အတွက် <code>deb-src</code> လိုပုံ</li>
+  </ul>
+</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-box"/></svg>1. Binary Package နဲ့ Source Build — ဘာကွာလဲ <a class="ts" href="https://www.youtube.com/watch?v=FIY7cUk0tMk&amp;t=45s" target="_blank" rel="noopener">[video 0:00:45–0:04:00 ဝန်းကျင် ↗]</a></h2>
+<p>Day 13 က whiteboard ကို ပြန်ဖွင့်ပြီး စတယ် — client က <code>apt install/remove/update/upgrade</code> နဲ့ repo server က <code>.deb</code> တွေ ယူတဲ့ ပုံ၊ high-level (<code>apt</code>, <code>yum/dnf</code>) vs low-level (<code>dpkg</code>, <code>rpm</code>)၊ ပြီးတော့ အောက်ဘက်မှာ ဒီနေ့ရဲ့ အကြောင်းအရာ အသစ်:</p>
+<div class="codeblock"><div class="head"><span>whiteboard အနှစ်ချုပ်</span></div><pre><code>Deb - Binary Package          build/compile
+- binaries                    source -&gt; binary
+- libraries                   C compiler
+- config                      library
+- doc                         Dependencies
+- resources
+- dependency info             configure
+                              make          -&gt; Makefile
+                              make install</code></pre></div>
+<p><strong>Binary package</strong> ဆိုတာ တစ်ယောက်ယောက်က ကြိုတင် compile လုပ်ပြီးသား binary, library, config, doc တွေကို ထုပ်ထားတာ — ကိုယ့်စက်က ဖြန့်ချရုံပဲ။ <strong>Source build</strong> ကတော့ လူဖတ်လို့ရတဲ့ source code (ဥပမာ <code>.c</code> file တွေ) ကို ကိုယ့်စက်ပေါ်မှာပဲ <strong>compiler</strong> (C အတွက်ဆို <code>gcc</code>) နဲ့ စက်က run လို့ရတဲ့ binary အဖြစ် ပြောင်းရတာ။ Whiteboard ညာအောက်က ပုံအတိုင်း program သုံးခုက <code>Lib1</code> ဆိုတဲ့ library တစ်ခုတည်းကို မျှသုံးနေရင် အဲဒီ library က <strong>dependency</strong> ဖြစ်တယ် — build လုပ်ချိန်မှာလည်း လိုတယ်၊ run ချိန်မှာလည်း လိုတယ်။</p>
+<p>ဘာလို့ source ကနေ build လုပ်ချင်ရတာလဲ? Repo ထဲမှာ မရှိတဲ့ software၊ version အသစ်ဆုံး လိုချင်တာ၊ feature တစ်ခုခု ဖွင့်/ပိတ်ပြီး ကိုယ့်အကြိုက် ပြင်ချင်တာ၊ ဒါမှမဟုတ် package တစ်ခု ဘယ်လို တည်ဆောက်ထားလဲ လေ့လာချင်တာမျိုးမှာ လိုတယ်။ အပြန်အလှန်အနေနဲ့ အလုပ်ပိုရှုပ်တယ် — compiler တပ်ရတယ်၊ dependency တွေ ကိုယ်တိုင် ရှာတပ်ရတယ်၊ update/security fix ကို ကိုယ်တိုင် လိုက်ရတယ်၊ ဖြုတ်ချင်ရင်လည်း package manager က မသိဘူး။ ဒါကြောင့် ပုံမှန်ကတော့ <code>apt</code> ကို အရင် သုံးပြီး source build ကို လိုမှ လုပ်တာပဲ — ဒီနေ့ video ရဲ့ သင်ခန်းစာကလည်း အဲဒါပဲ။ Whiteboard ထောင့်မှာ <code>Arch Linux / Gentoo</code> လို့ ရေးထားတယ် — Gentoo လို distro တွေက source ကနေ build လုပ်တဲ့ ပုံစံကို အဓိက သုံးတဲ့ ဥပမာပဲ။</p>
+<div class="note"><strong>မှတ်ထားရန်:</strong> ပုံမှန် source build အစဉ်က သုံးဆင့်ပဲ — <code>./configure</code> (စက်ကို စစ်ပြီး <code>Makefile</code> ထုတ်) → <code>make</code> (compile လုပ်) → <code>sudo make install</code> (နေရာတကျ ကူးထည့်)။ ဒါပေမဲ့ software တိုင်းက ဒီပုံစံ မဟုတ်ဘူး — ဒီနေ့ ပထမဥပမာ <code>figlet</code> မှာ <code>configure</code> မပါဘဲ <code>Makefile</code> ကို တိုက်ရိုက် ပြင်ရတယ်။ ဒါကြောင့် ပထမဆုံး အလုပ်က အမြဲတမ်း <code>README</code>/<code>INSTALL</code> ဖတ်တာပဲ။</div>
+<figure>
+  <img src="diagram-day14-source-build-flow.svg" alt="Source code ကနေ configure, make, make install နဲ့ binary ဖြစ်လာပုံ diagram">
+  <figcaption>ပုံ ၁ — Source tarball ကနေ configure/Makefile → make (gcc) → sudo make install → /usr/local အထိ စီးဆင်းပုံ (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption>
+</figure>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-download"/></svg>2. figlet Source ကို ဆွဲချမယ် — .orig.tar.gz နဲ့ .dsc <a class="ts" href="https://www.youtube.com/watch?v=FIY7cUk0tMk&amp;t=270s" target="_blank" rel="noopener">[video 0:04:30–0:10:30 ဝန်းကျင် ↗]</a></h2>
+<p>ပထမဥပမာက <strong>figlet</strong> — သာမန် စာသားကို ASCII banner အကြီးကြီး ပြောင်းပေးတဲ့ program သေးသေးလေး။ Ubuntu Packages site (<code>packages.ubuntu.com</code>) မှာ ရှာကြည့်တော့ <code>Package: figlet (2.2.5-3) [universe]</code> လို့ တွေ့တယ်။ Binary <code>.deb</code> ကို <code>apt install figlet</code> နဲ့ တပ်လို့ ရပေမဲ့ ဒီနေ့က source ကို လိုချင်တာမို့ repo ရဲ့ <code>pool/</code> အောက်က source file တွေကို တိုက်ရိုက် ဆွဲချတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>curl -O http://archive.ubuntu.com/ubuntu/pool/universe/f/figlet/figlet_2.2.5.orig.tar.gz
+curl -O http://archive.ubuntu.com/ubuntu/pool/universe/f/figlet/figlet_2.2.5-3.dsc
+cat figlet_2.2.5-3.dsc</code></pre></div>
+<table>
+  <tr><th>File</th><th>ဘာလဲ</th></tr>
+  <tr><td><code>figlet_2.2.5.orig.tar.gz</code> (227k)</td><td><strong>Upstream</strong> (မူရင်း developer) ရဲ့ source code ထုပ်။ <code>.orig</code> ဆိုတာ Debian/Ubuntu ပြင်ဆင်ချက် မပါသေးတဲ့ မူရင်း ဆိုတဲ့ အဓိပ္ပာယ်</td></tr>
+  <tr><td><code>figlet_2.2.5-3.dsc</code> (1922 bytes)</td><td>Debian <strong>source package</strong> ရဲ့ ဖော်ပြချက် file — version, maintainer, <code>Build-Depends: debhelper (&gt;= 9)</code>, file တွေရဲ့ <code>Checksums-Sha1/Sha256</code> နဲ့ PGP signature ပါတယ်</td></tr>
+</table>
+<p><code>.dsc</code> ကို <code>cat</code> ကြည့်ရင် <code>Homepage</code>, <code>Vcs-Git</code>, <code>Package-List</code> အပြင် <code>Files:</code> အောက်မှာ tarball ရဲ့ hash နဲ့ အရွယ်၊ နောက်ဆုံးမှာ <code>-----BEGIN PGP SIGNATURE-----</code> ကနေ <code>-----END PGP SIGNATURE-----</code> အထိ လက်မှတ် တွေ့ရတယ်။ Video ထဲမှာ <code>gpg --verify</code> နဲ့ စစ်ဖို့ ကြိုးစားပြတယ် — <code>gpg: not a detached signature</code> ဆိုပြီး ချက်ချင်း မအောင်မြင်ဘူး၊ <code>sha256sum</code> နဲ့လည်း တိုက်စစ်ပြတယ်။ သင်ခန်းစာက ရှင်းတယ်: <strong>source code ဆိုတာ ကိုယ့်စက်ပေါ်မှာ run မယ့် code ပဲ — ဘယ်က လာလဲ၊ လမ်းမှာ ပြင်ခံရလား ဆိုတာ checksum/signature နဲ့ စစ်ပြီးမှ build လုပ်သင့်တယ်။</strong></p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> <code>.dsc</code> ထဲက <code>Checksums-Sha256</code> ကြောင်းမှာ hash၊ အရွယ်၊ file နာမည် ပါတယ်။ ကိုယ်ဆွဲထားတဲ့ file ကို <code>sha256sum figlet_2.2.5.orig.tar.gz</code> နဲ့ တွက်ပြီး အဲဒီ hash နဲ့ တူမတူ တိုက်စစ်ရတယ် — မတူရင် download ပျက်တာ ဒါမှမဟုတ် file အစားထိုးခံထားရတာ ဖြစ်နိုင်လို့ မသုံးပါနဲ့။ PGP signature စစ်တာက maintainer ရဲ့ public key ရှိမှ အပြည့်အဝ ရတာမို့ ဒီနေ့ video မှာ အဆုံးထိ မရောက်ခဲ့ဘူး။</div>
+<p>ပြီးတော့ အလုပ်လုပ်ဖို့ folder သီးသန့် ဆောက်ပြီး ဖြည်ချတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>mkdir build_test
+mv figlet_2.2.5* build_test/
+cd build_test/
+tar -xf figlet_2.2.5.orig.tar.gz
+ls
+# figlet-2.2.5  figlet_2.2.5-3.dsc  figlet_2.2.5.orig.tar.gz
+cd figlet-2.2.5/
+ls
+# CHANGES chkfont.c crc.h figfont.txt figlet.c figlist.6 fonts inflate.c
+# LICENSE Makefile.tc run-tests.sh showfigfonts.6 utf8.c zipio.c
+# chkfont.6 crc.c FAQ figlet.6 figlist figmagic getopt.c inflate.h
+# Makefile README showfigfonts tests utf8.h zipio.h</code></pre></div>
+<p><strong>ဘာတွေ့ရလဲ?</strong> <code>.c</code>/<code>.h</code> source file တွေ၊ <code>fonts/</code> folder၊ <code>README</code>၊ <code>LICENSE</code>၊ ပြီးတော့ <strong><code>Makefile</code></strong> — compile လုပ်ဖို့ ညွှန်ကြားချက်တွေ ရေးထားတဲ့ file။ Binary <code>figlet</code> ကိုယ်တိုင်ကတော့ မရှိသေးဘူး — အဲဒါကို ကိုယ်တိုင် ဆောက်ရမှာ။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-book"/></svg>3. README နဲ့ Makefile ဖတ်မယ် — prefix ဆိုတာ ဘာလဲ <a class="ts" href="https://www.youtube.com/watch?v=FIY7cUk0tMk&amp;t=630s" target="_blank" rel="noopener">[video 0:10:30–0:18:00 ဝန်းကျင် ↗]</a></h2>
+<p><code>README</code> ရဲ့ Installing အပိုင်းက ရွေးချယ်စရာ နှစ်ခု ပေးထားတယ် — (၁) <code>make figlet</code> လို့ compile ပဲ လုပ်ပြီး file တွေကို ကိုယ်တိုင် ကူးထည့်တာ၊ (၂) <code>Makefile</code> ထဲက variable တွေ ပြင်ပြီး <code>make install</code> နဲ့ အပြည့်အစုံ တပ်တာ။ <code>Makefile</code> ကို ဖွင့်ကြည့်ရင် အပေါ်ပိုင်းက <strong>configuration section</strong> ပဲ:</p>
+<div class="codeblock"><div class="head"><span>Makefile (အပေါ်ပိုင်း)</span></div><pre><code>prefix = /usr/local
+
+# Where the executables should be put
+BINDIR = $(prefix)/bin
+
+# Where the man page should be put
+MANDIR = $(prefix)/man
+
+# Where figlet will search first for fonts (the ".flf" files).
+DEFAULTFONTDIR = $(prefix)/share/figlet
+
+DEFAULTFONTFILE = standard
+##
+## END OF CONFIGURATION SECTION
+##
+VERSION = 2.2.5
+OBJS    = figlet.o zipio.o crc.o inflate.o utf8.o
+BINS    = figlet chkfont figlist showfigfonts</code></pre></div>
+<ul>
+  <li><code>prefix = /usr/local</code> — တပ်မယ့် အခြေခံ လမ်းကြောင်း။ <code>/usr/local</code> က ကိုယ်တိုင် တပ်တဲ့ software တွေအတွက် သီးသန့် နေရာမို့ <code>apt</code> က တပ်တဲ့ <code>/usr/bin</code> တို့နဲ့ မရောဘူး</li>
+  <li><code>BINDIR = $(prefix)/bin</code> → <code>/usr/local/bin</code> — executable တွေ သွားမယ့်နေရာ။ <code>$(prefix)</code> ဆိုတာ အပေါ်က variable ကို ပြန်သုံးတာ</li>
+  <li><code>MANDIR</code>, <code>DEFAULTFONTDIR</code> — man page နဲ့ font (<code>.flf</code>) file တွေ သွားမယ့်နေရာ</li>
+  <li><code>OBJS</code> — <code>.c</code> တစ်ခုချင်းကနေ ဖြစ်လာမယ့် object file (<code>.o</code>) တွေ၊ <code>BINS</code> — နောက်ဆုံး ထွက်လာမယ့် program တွေ</li>
+</ul>
+<p>အောက်ဘက်မှာ rule တွေ ရှိတယ် — ဥပမာ <code>figlet: $(OBJS)</code> ဆိုတာ "figlet binary ကို လိုချင်ရင် object file တွေ အရင် ဆောက်၊ ပြီးမှ linker (<code>$(LD)</code>) နဲ့ ဆက်စပ်" လို့ ပြောတာ။ <code>make</code> က ဒီ <code>Makefile</code> ကို ဖတ်ပြီး ဘယ် file က ဘယ်ဟာပေါ် မှီခိုလဲ တွက်ကာ လိုတဲ့ command တွေကိုပဲ အစဉ်လိုက် run ပေးတယ် — ကိုယ်တိုင် <code>gcc</code> command အရှည်ကြီးတွေ ရိုက်စရာ မလိုဘူး။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> <code>prefix</code> ကို ပြောင်းလိုက်ရင် တပ်မယ့် နေရာ တစ်ခုလုံး လိုက်ပြောင်းတယ်။ စမ်းသပ်ချင်ရုံဆို <code>prefix</code> ကို ကိုယ့် home အောက် (ဥပမာ <code>/home/&lt;user&gt;/local</code>) ထားပြီး <code>sudo</code> မလိုဘဲ တပ်လို့ ရတယ် — ဒါပေမဲ့ <code>DEFAULTFONTDIR</code> လို လမ်းကြောင်းတွေက compile လုပ်ချိန်မှာ binary ထဲ ထည့်သွင်းခံရတာမို့ <code>prefix</code> ပြောင်းရင် ပြန် compile လုပ်ရတယ်။ Video ထဲမှာတော့ default <code>/usr/local</code> အတိုင်းပဲ ထားတယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-wrench"/></svg>4. make figlet — gcc မရှိတဲ့ Error ကနေ sudo make install အထိ <a class="ts" href="https://www.youtube.com/watch?v=FIY7cUk0tMk&amp;t=1035s" target="_blank" rel="noopener">[video 0:17:15–0:54:00 ဝန်းကျင် ↗]</a></h2>
+<p>အရင်ဆုံး <code>sudo apt install make</code> လို့ စမ်းတော့ apt lock ကို <code>unattended-upgr…</code> process က ကိုင်ထားလို့ <code>Waiting for cache lock</code> လို့ စောင့်ရတယ် — နောက်ကွယ်မှာ update run နေချိန် apt နှစ်ခု တစ်ပြိုင်တည်း သုံးလို့ မရတဲ့ သင်ခန်းစာပဲ။ ပြီးတော့ compile စတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>make figlet
+# gcc -c -g -O2 -Wall -DTLF_FONTS -DDEFAULTFONTDIR=\"/usr/local/share/figlet\" \
+#     -DDEFAULTFONTFILE=\"standard\" -o figlet.o figlet.c
+# make: gcc: No such file or directory
+# make: *** [Makefile:65: figlet.o] Error 127</code></pre></div>
+<p><strong>Error ကို ဖတ်မယ်:</strong> <code>make</code> က <code>Makefile</code> အတိုင်း <code>gcc</code> ကို ခေါ်ဖို့ ကြိုးစားတယ်၊ ဒါပေမဲ့ server မှာ <strong>C compiler မတပ်ရသေးဘူး</strong> — <code>Error 127</code> က command မတွေ့တဲ့ အမှား။ Source build ရဲ့ ပထမဆုံး လိုအပ်ချက်က compiler ပဲ ဆိုတာ ဒီမှာ မြင်ရတယ်။ ဖြေရှင်းပုံက Day 13 က <code>apt</code> ပဲ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo apt install gcc
+# The following NEW packages will be installed:
+#   cpp cpp-11 fontconfig-config fonts-dejavu-core gcc gcc-11 gcc-11-base
+#   libc6-dev … (37 newly installed)
+# Need to get 48.7 MB of archives.
+# After this operation, 152 MB of additional disk space will be used.</code></pre></div>
+<p><code>gcc</code> တစ်ခုတည်း တောင်းပေမဲ့ dependency ၃၇ ခု ပါလာတယ် — <code>libc6-dev</code> လို header/library file တွေက compile လုပ်ဖို့ မရှိမဖြစ် လိုတာကိုး။ Video ထဲမှာ network နှေးလို့ ဒီ download က အတော်ကြာသွားပြီး ကြားထဲမှာ <code>apt update</code> ပြန်လုပ်၊ VM reboot လုပ်တာတွေပါ ပါတယ် (Apache HTTP Server download page ကိုလည်း ဖွင့်ပြသွားတယ် — source ကနေ build လုပ်တဲ့ နောက်ထပ် နာမည်ကြီး ဥပမာအဖြစ်)။ အနှစ်ချုပ်ကတော့ <strong>build tool တွေ တပ်တာကိုက package manager နဲ့ လုပ်ရတာ</strong> ပဲ။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> Ubuntu မှာ build အတွက် လိုတာတွေ တစ်ခါတည်း တပ်ချင်ရင် <code>sudo apt install build-essential</code> ဆိုတဲ့ meta-package ရှိတယ် — <code>gcc</code>, <code>g++</code>, <code>make</code>, <code>libc6-dev</code> စတာတွေ စုတပ်ပေးတယ်။ Video ထဲမှာတော့ <code>gcc</code> ကိုပဲ တိုက်ရိုက် တပ်ပြသွားတယ်။</div>
+<p>Compiler ရသွားတော့ <code>make figlet</code> ပြန် run တယ် — ဒီတစ်ခါ <code>warning: right-hand operand of comma expression has no effect [-Wunused-value]</code> ဆိုတဲ့ warning တွေ ထွက်လာပေမဲ့ <strong>warning က error မဟုတ်ဘူး</strong>၊ compile ဆက်သွားပြီး <code>figlet.o</code>, <code>crc.o</code> စတဲ့ object file တွေနဲ့ နောက်ဆုံး <code>figlet</code> binary ထွက်လာတယ်။ ပြီးတော့ တပ်ဆင်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>ls -l /usr/local/bin/
+# total 0
+sudo make install
+# mkdir -p /usr/local/bin
+# mkdir -p /usr/local/man/man6
+# mkdir -p /usr/local/share/figlet
+# cp figlet chkfont figlist showfigfonts /usr/local/bin
+# cp figlet.6 chkfont.6 figlist.6 showfigfonts.6 /usr/local/man/man6
+# cp fonts/*.flf /usr/local/share/figlet
+# cp fonts/*.flc /usr/local/share/figlet
+
+figlet Hello
+figlet Hello World</code></pre></div>
+<p><strong>ဘာဖြစ်သွားလဲ?</strong> <code>make install</code> က <code>Makefile</code> ထဲက install rule အတိုင်း folder တွေ ဆောက်ပြီး binary, man page, font file တွေကို <code>/usr/local</code> အောက် ကူးထည့်လိုက်တယ်။ <code>/usr/local/bin</code> က <code>PATH</code> ထဲမှာ ပါပြီးသားမို့ <code>figlet Hello</code> လို့ ဘယ်နေရာကမဆို ခေါ်လို့ ရသွားပြီး ASCII banner ထွက်လာတယ် — source ကနေ ကိုယ်တိုင် ဆောက်ထားတဲ့ program ကို သုံးနေရပြီ။</p>
+<div class="note"><strong>သတိပေးချက် — <code>sudo make install</code> ရဲ့ အန္တရာယ်:</strong> <code>make install</code> က <code>Makefile</code> ထဲက command တွေကို root အဖြစ် run တာမို့ မယုံကြည်ရတဲ့ source ကို sudo နဲ့ မတပ်ပါနဲ့။ နောက်ပြီး ဒီ file တွေကို <code>dpkg</code>/<code>apt</code> က မသိဘူး — <code>apt remove figlet</code> နဲ့ ဖြုတ်လို့ မရဘူး၊ update လည်း မရဘူး၊ ဘယ် file တွေ ဘယ်ရောက် သွားလဲ ကိုယ်တိုင် မှတ်ထားရတယ်။ ဒါကြောင့် <code>prefix</code> ကို <code>/usr/local</code> ထားတာ ကောင်းတယ် — system file တွေနဲ့ မရောဘဲ ရှာဖြုတ်ရ လွယ်တယ်။ <strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> <code>checkinstall</code> ဆိုတဲ့ tool က <code>make install</code> အစား သုံးရင် တပ်လိုက်တဲ့ file တွေကို <code>.deb</code> package အဖြစ် ထုပ်ပြီး dpkg က မှတ်မိအောင် လုပ်ပေးတယ် — ဖြုတ်ရတာ သန့်သွားတယ်။ Video ထဲမှာ မပါပေမဲ့ လက်တွေ့မှာ သိထားသင့်တယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-gear"/></svg>5. ./configure &amp;&amp; make — iftop နဲ့ Dependency Error တွေ <a class="ts" href="https://www.youtube.com/watch?v=FIY7cUk0tMk&amp;t=3285s" target="_blank" rel="noopener">[video 0:54:45–1:25:00 ဝန်းကျင် ↗]</a></h2>
+<p>ဒုတိယဥပမာက network bandwidth ကြည့်တဲ့ <strong>iftop</strong>။ ကြားထဲမှာ <code>itop</code> (interrupt load monitor) source ကိုလည်း ဆွဲပြီး <code>src/</code> အောက်က <code>itop.c</code>, <code>Makefile</code>, <code>config.h</code> တို့ကို ဖွင့်ကြည့်ပြသွားတယ် — source ထုပ်တိုင်းမှာ တည်ဆောက်ပုံ မတူဘူး ဆိုတာ မြင်ရတယ်။ iftop ရဲ့ <code>INSTALL</code> file က ဒီလို ပြောထားတယ်: <em>"iftop is now autoconf/automake-enabled. You should be able to build it on common platforms by typing <code>./configure &amp;&amp; make</code>."</em></p>
+<p><strong><code>./configure</code> ဆိုတာ ဘာလဲ?</strong> Autoconf က ထုတ်ပေးထားတဲ့ shell script တစ်ခု — ကိုယ့်စက်မှာ compiler ရှိလား၊ header file တွေ ရှိလား၊ library တွေ ရှိလား ဆိုတာ တစ်ခုချင်း စစ်ပြီး (<code>checking for gcc… gcc</code>, <code>checking for string.h… yes</code>, <code>checking for pcap.h… yes</code>) ရလဒ်အတိုက် <code>Makefile</code> နဲ့ <code>config.h</code> ကို ထုတ်ပေးတယ်။ figlet တုန်းကလို <code>Makefile</code> ကို လက်နဲ့ ပြင်စရာ မလိုဘဲ စက်အမျိုးမျိုးမှာ အလုပ်လုပ်အောင် လုပ်ပေးတာပဲ။</p>
+<p>ဒါပေမဲ့ configure က dependency မပြည့်ရင် ရပ်သွားတယ်။ Video ထဲမှာ နှစ်ခါ ဖြစ်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal — dependency error များ</span></div><pre><code># ပထမအကြိမ်: pcap library လိုတယ်
+sudo apt install libpcap
+# E: Unable to locate package libpcap
+sudo apt install libpcap0.8
+# libpcap0.8 is already the newest version (1.10.1-4build1).
+sudo apt install libpcap-dev
+
+# ဒုတိယအကြိမ်: curses library လိုတယ်
+# checking for a curses library containing mvchgat... none found
+# configure: error: Curses! Foiled again!
+#   (Can't find a curses library supporting mvchgat.)
+#   Consider installing ncurses.
+sudo apt install libncurses5-dev</code></pre></div>
+<p><strong>အရေးကြီးဆုံး သင်ခန်းစာ — runtime library နဲ့ <code>-dev</code> package ကွာခြားချက်:</strong> <code>libpcap0.8</code> က program <em>run</em> ဖို့ လိုတဲ့ library ကိုယ်တိုင် — တပ်ပြီးသား ဖြစ်နေတယ်။ ဒါပေမဲ့ <em>compile</em> လုပ်ဖို့က header file (<code>pcap.h</code>) နဲ့ linker အတွက် file တွေ လိုတယ်၊ အဲဒါတွေက <code>libpcap-dev</code> ဆိုတဲ့ <strong>development package</strong> ထဲမှာ ပါတယ်။ <code>libncurses6</code> တပ်ပြီးသားပေမဲ့ configure က မတွေ့တာလည်း အဲဒီအကြောင်းပဲ — <code>libncurses5-dev</code> တပ်လိုက်မှ configure က <code>checking for a curses library containing mvchgat… -lncurses</code> လို့ အောင်ပြီး <code>config.status: creating Makefile</code> နဲ့ ပြီးသွားတယ်။</p>
+<div class="note"><strong>မှတ်ထားရန်:</strong> <code>configure: error: … Can't find …</code> လို့ တွေ့ရင် လိုနေတဲ့ library နာမည်ကို ဖတ်ပြီး <code>lib&lt;နာမည်&gt;-dev</code> ပုံစံ package ကို ရှာတပ်ပါ။ Package နာမည် အတိအကျ မသိရင် <code>apt-cache search</code> နဲ့ ရှာလို့ ရတယ် (video ထဲမှာ <code>sudo apt-cache search libpcap</code> လို့ စမ်းပြသွားတယ်)။ ပြီးရင် <code>./configure</code> ကို ပြန် run ရတယ် — တစ်ခါတည်း အကုန် ပြည့်ချင်မှ ပြည့်တာ။</div>
+<p>Configure အောင်သွားလို့ <code>make</code> run တော့ ဒီတစ်ခါ linker အဆင့်မှာ fail ဖြစ်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal — linker error</span></div><pre><code># /usr/bin/ld: ui.o: …/ui_common.h:38: multiple definition of `peaksent';
+#   iftop.o: …/ui_common.h:38: first defined here
+# /usr/bin/ld: tui.o: … multiple definition of `totals'; …
+# collect2: error: ld returned 1 exit status
+# make[2]: *** [Makefile:498: iftop] Error 1
+# make: *** [Makefile:400: all] Error 2</code></pre></div>
+<p>Compile အဆင့် (<code>.c → .o</code>) က အောင်သွားပြီး object file တွေကို ဆက်စပ်တဲ့ <strong>linker</strong> (<code>ld</code>) အဆင့်မှာ <code>multiple definition</code> လို့ ပြောတာ — variable တစ်ခုတည်းကို file အများကြီးမှာ define လုပ်ထားလို့ ဘယ်ဟာ ယူရမလဲ မသိတော့တာ။ Video ထဲမှာ <code>Makefile.in</code>, <code>Makefile.am</code> တို့ကို ဖွင့်ကြည့်၊ web မှာ error ကို ရှာကြည့်ပြီးမှ နောက်ဆုံး <code>sudo apt install iftop</code> ဘက် လှည့်သွားတယ်။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> ဒီ iftop version က <code>1.0pre4</code> ဆိုတဲ့ အဟောင်းကြီး ဖြစ်ပြီး ခေတ်သစ် <code>gcc</code> က default အနေနဲ့ ဒီလို duplicate definition ကို လက်မခံတော့ဘူး (gcc 10 ကစပြီး <code>-fno-common</code> က default ဖြစ်သွားတယ်)။ ဒါကြောင့် source အဟောင်းတွေက compiler အသစ်နဲ့ build မရတာ ဖြစ်တတ်ပြီး Debian/Ubuntu maintainer တွေက patch ထည့်ပြီး ပြင်ပေးထားတာမို့ <code>apt install iftop</code> က အလုပ်လုပ်နေတာပဲ။ လက်တွေ့ သင်ခန်းစာက: <strong>source build fail တိုင်း ကိုယ့်အမှား မဟုတ်ဘူး — code အဟောင်းနဲ့ tool အသစ် မကိုက်တာလည်း ဖြစ်နိုင်တယ်၊ အဲဒီအခါ package ကို သုံးတာက မှန်တဲ့ ဆုံးဖြတ်ချက်ပဲ။</strong></div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-file"/></svg>6. debian/ Folder — Package တစ်ခု ဘယ်လို ထုပ်သလဲ <a class="ts" href="https://www.youtube.com/watch?v=FIY7cUk0tMk&amp;t=5130s" target="_blank" rel="noopener">[video 1:25:30–1:34:30 ဝန်းကျင် ↗]</a></h2>
+<p>iftop build မရတဲ့ အကြောင်းကို လိုက်ရင်း <code>.deb</code> ဘက်က အဖြေကို ကြည့်တယ် — Ubuntu Packages site က iftop (1.0~pre4-7) [universe] စာမျက်နှာကနေ source file တွေ (<code>iftop_1.0~pre4.orig.tar.gz</code> နဲ့ <code>iftop_1.0~pre4-7.debian.tar.xz</code>) ကို ဆွဲပြီး <code>debian/</code> folder ကို ဖွင့်ကြည့်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>cd debian/
+ls
+# changelog control copyright iftop.docs patches rules source watch
+cat control</code></pre></div>
+<div class="codeblock"><div class="head"><span>debian/control (iftop)</span></div><pre><code>Source: iftop
+Section: net
+Priority: optional
+Maintainer: Markus Koschany &lt;apo@debian.org&gt;
+Build-Depends:
+ debhelper-compat (= 13),
+ libncurses5-dev,
+ libpcap0.8-dev
+Standards-Version: 4.5.0
+Homepage: http://www.ex-parrot.com/~pdw/iftop/
+
+Package: iftop
+Architecture: any
+Depends:
+ ${misc:Depends},
+ ${shlibs:Depends}
+Description: displays bandwidth usage information on a network interface</code></pre></div>
+<p>ဒီမှာ အဖြေ ပေါ်လာတယ် — <strong><code>Build-Depends</code></strong> က build လုပ်ဖို့ လိုတဲ့ package စာရင်းပဲ: <code>libncurses5-dev</code> နဲ့ <code>libpcap0.8-dev</code>။ Configure error တွေနဲ့ တစ်ခါချင်း တိုက်ပြီး ရှာနေရတဲ့ dependency တွေကို maintainer က ဒီမှာ စာရင်းပြုထားပြီးသား။ <code>Depends</code> ကတော့ run ဖို့ လိုတဲ့ runtime dependency — <code>${shlibs:Depends}</code> ဆိုတာ build လုပ်ချိန်မှာ အလိုအလျောက် ဖြည့်ပေးမယ့် variable ပဲ။</p>
+<p>figlet ရဲ့ <code>debian/</code> ကိုလည်း ကြည့်ပြတယ် — <code>changelog</code>, <code>control</code>, <code>copyright</code>, <code>figlet.install</code>, <code>patches/</code>, <code>postinst</code>, <code>prerm</code>, <code>rules</code>, <code>source/format</code> (<code>3.0 (quilt)</code>) စတာတွေ။ <code>debian/rules</code> က <code>#!/usr/bin/make -f</code> နဲ့ စတဲ့ Makefile တစ်ခုပဲ — <code>dh $@</code> ဆိုတဲ့ debhelper command က build/install အဆင့်တွေကို စံအတိုင်း လုပ်ပေးပြီး figlet ကို <code>figlet-figlet</code> လို့ နာမည်ပြောင်းတဲ့ override လေးတွေပါ ပါတယ်။ <code>patches/</code> ထဲမှာတော့ upstream code ကို ပြင်ထားတဲ့ patch တွေ (ဥပမာ <code>makefile_set_debian_buildflags.patch</code>) ရှိတယ်။</p>
+<p><strong>အနှစ်ချုပ်:</strong> <code>.orig.tar.gz</code> (upstream source) + <code>.debian.tar.xz</code> (<code>debian/</code> folder — control, rules, patches) + <code>.dsc</code> (ဖော်ပြချက် + checksum + signature) သုံးခု ပေါင်းမှ Debian <strong>source package</strong> တစ်ခုဖြစ်ပြီး အဲဒီကနေမှ binary <code>.deb</code> ထွက်လာတာ။ ကိုယ်တိုင် build လုပ်ချင်ရင် <code>debian/control</code> က <code>Build-Depends</code> ကို အရင် ဖတ်တာက အမြန်ဆုံး လမ်းပဲ။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-download"/></svg>7. apt source, deb-src နဲ့ Launchpad/PPA <a class="ts" href="https://www.youtube.com/watch?v=FIY7cUk0tMk&amp;t=5580s" target="_blank" rel="noopener">[video 1:33:00–1:53:04 ဝန်းကျင် ↗]</a></h2>
+<p>Source package ကို <code>pool/</code> ကနေ လက်နဲ့ ဆွဲစရာ မလိုဘူး — <code>apt</code> ကိုယ်တိုင်က ဆွဲပေးနိုင်တယ်။ ဒါပေမဲ့ ပထမအကြိမ်မှာ error တက်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo apt source iftop
+# Reading package lists... Done
+# E: You must put some 'deb-src' URIs in your sources.list
+sudo vi /etc/apt/sources.list
+sudo apt update
+sudo apt source iftop</code></pre></div>
+<p>Day 13 မှာ မြင်ခဲ့တဲ့ <code>sources.list</code> ထဲက <code>deb</code> ကြောင်းတွေက binary package အတွက်၊ <code>#</code> နဲ့ ပိတ်ထားတဲ့ <code>deb-src</code> ကြောင်းတွေက source package အတွက်ပဲ။ <code>deb-src</code> ကြောင်းတွေကို ဖွင့် (<code>#</code> ဖြုတ်) ပြီး <code>apt update</code> လုပ်လိုက်မှ <code>apt source</code> က အလုပ်လုပ်တယ် — source index ကို သီးသန့် ဆွဲရတာကိုး။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> <code>apt source &lt;package&gt;</code> က <code>.dsc</code>, <code>.orig.tar.gz</code>, <code>.debian.tar.xz</code> သုံးခုကို ဆွဲချပြီး source folder ကို ဖြည်ပေးတယ် (sudo မလိုဘူး — ကိုယ့် folder ထဲ ဆွဲတာမို့)။ Build dependency တွေပါ တစ်ခါတည်း တပ်ချင်ရင် <code>sudo apt build-dep &lt;package&gt;</code> က <code>debian/control</code> ထဲက <code>Build-Depends</code> အတိုင်း တပ်ပေးတယ်။ Video ထဲမှာ <code>sudo apt source iftop</code> လို့ run ပြသွားပေမဲ့ လက်တွေ့မှာတော့ sudo မပါဘဲ run တာ ပိုမှန်တယ် — file ပိုင်ရှင် root ဖြစ်မသွားအောင်လို့ပါ။</div>
+<p>နောက်ပိုင်းမှာ Debian wiki ရဲ့ <strong>BuildingTutorial</strong> စာမျက်နှာကို ဖွင့်ပြတယ် — package source ကို ဆွဲပြီး ပြင်ဆင်၊ ပြန် build လုပ်တဲ့ workflow ကို သင်ပေးတဲ့ စာမျက်နှာပဲ (<code>mkdir -p src/debian/; cd src/debian</code> ကနေ စပြီး <code>apt source</code> ကို Method 1 အဖြစ် ပြထားတယ်)။ ပြီးတော့ <strong>Launchpad</strong> ကို ကြည့်ပြတယ် — Ubuntu package တွေရဲ့ bug, code, build မှတ်တမ်းတွေ ရှိတဲ့ platform၊ ဥပမာအဖြစ် <code>fonts-myanmar</code> package စာမျက်နှာနဲ့ <strong>Ubuntu-MM LoCo Team PPA</strong> ကို ပြသွားတယ်။ <strong>PPA</strong> (Personal Package Archive) ဆိုတာ လူတစ်ယောက်/အဖွဲ့တစ်ဖွဲ့က ကိုယ်ပိုင် package တွေ ထုတ်ဝေတဲ့ repo သေးသေးလေးပဲ — <code>sources.list.d/</code> အောက်မှာ PPA တစ်ခုချင်းအတွက် <code>.list</code> file သီးသန့် ထည့်ပြီး သုံးရတယ် (video အဆုံးမှာ ကိုယ့်စက်က <code>/etc/apt/sources.list.d/</code> ထဲက third-party repo file တွေ — <code>google-chrome.list</code>, <code>brave-browser-release.list</code> စတာတွေ — ကို ပြသွားတယ်)။</p>
+<div class="note"><strong>သတိပေးချက်:</strong> PPA/third-party repo ထည့်တယ်ဆိုတာ အဲဒီလူ ထုတ်တဲ့ package တွေကို root အဖြစ် တပ်ခွင့် ပေးလိုက်တာနဲ့ အတူတူပဲ — ယုံကြည်ရတဲ့ PPA ကိုပဲ ထည့်ပါ၊ မလိုတော့ရင် <code>sources.list.d/</code> က file ကို ပြန်ဖြုတ်ပါ။ Source build ဖြစ်ဖြစ်၊ PPA ဖြစ်ဖြစ်၊ <code>.deb</code> တိုက်ရိုက် တပ်တာဖြစ်ဖြစ် မေးခွန်းက အတူတူပဲ: <strong>ဒီ code ကို ဘယ်သူ ရေးတာလဲ၊ ငါ ယုံလား?</strong></div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-flask"/></svg>Lab — figlet ကို Source ကနေ ကိုယ်တိုင် Build လုပ်မယ်</h2>
+<div class="note"><strong>သတိပေးချက်:</strong> ဒီ lab ကို ကိုယ့် Ubuntu VM ထဲမှာပဲ လုပ်ပါ၊ snapshot အရင် ယူထားပါ။ <code>sudo make install</code> က <code>/usr/local</code> အောက် file တွေ ကူးထည့်မှာဖြစ်ပြီး <code>apt</code> က မသိတဲ့အတွက် ဖြုတ်ချင်ရင် လက်နဲ့ ဖျက်ရမယ် — အဆင့် ၅ မှာ စာရင်း မှတ်ထားပါ။ Source ကို Ubuntu archive ကနေပဲ ဆွဲပါ၊ မသိတဲ့ site က tarball ကို sudo နဲ့ မတပ်ပါနဲ့။</div>
+<p><strong>အဆင့် ၁ — Build tool တွေ တပ်ပြီး source ဆွဲချမယ်။</strong></p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo apt update
+sudo apt install gcc make curl
+mkdir -p ~/build_test &amp;&amp; cd ~/build_test
+curl -O http://archive.ubuntu.com/ubuntu/pool/universe/f/figlet/figlet_2.2.5.orig.tar.gz
+curl -O http://archive.ubuntu.com/ubuntu/pool/universe/f/figlet/figlet_2.2.5-3.dsc
+ls -lh</code></pre></div>
+<p><strong>မျှော်လင့်ရမယ့် ရလဒ်:</strong> <code>figlet_2.2.5.orig.tar.gz</code> (227k ဝန်းကျင်) နဲ့ <code>figlet_2.2.5-3.dsc</code> ရောက်လာမယ်။ <strong>ဘာဖြစ်သွားလဲ?</strong> Binary <code>.deb</code> မဟုတ်ဘဲ upstream source ထုပ်နဲ့ သူ့ရဲ့ ဖော်ပြချက် file ကို ယူလိုက်တာ။</p>
+<p><strong>အဆင့် ၂ — Checksum တိုက်စစ်ပြီး ဖြည်ချမယ်၊ README ဖတ်မယ်။</strong></p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>grep -A2 'Checksums-Sha256' figlet_2.2.5-3.dsc
+sha256sum figlet_2.2.5.orig.tar.gz
+tar -xf figlet_2.2.5.orig.tar.gz
+cd figlet-2.2.5/
+ls
+less README</code></pre></div>
+<p><strong>မျှော်လင့်ရမယ့် ရလဒ်:</strong> <code>sha256sum</code> က ထုတ်တဲ့ hash က <code>.dsc</code> ထဲက <code>figlet_2.2.5.orig.tar.gz</code> ကြောင်းက hash နဲ့ တူရမယ် — မတူရင် ရပ်ပြီး ပြန်ဆွဲပါ။ Folder ထဲမှာ <code>figlet.c</code>, <code>Makefile</code>, <code>README</code>, <code>fonts/</code> တို့ တွေ့ရမယ်။ <strong>ဘာဖြစ်သွားလဲ?</strong> Run မယ့် code က မူရင်းအတိုင်း ဟုတ်မဟုတ် စစ်ပြီးမှ ဖြည်ချလိုက်တာ — build မလုပ်ခင် အမြဲ လုပ်ရမယ့် အဆင့်ပဲ။</p>
+<p><strong>အဆင့် ၃ — Makefile ကို ကြည့်ပြီး compile လုပ်မယ်။</strong></p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>grep -E '^(prefix|BINDIR|MANDIR|DEFAULTFONTDIR)' Makefile
+make figlet
+ls -l figlet figlet.o</code></pre></div>
+<p><strong>မျှော်လင့်ရမယ့် ရလဒ်:</strong> <code>prefix = /usr/local</code> စတာတွေ ပေါ်လာမယ်။ <code>make figlet</code> က <code>gcc -c … -o figlet.o figlet.c</code> လို command တွေ run ပြီး warning အချို့ ထွက်နိုင်ပေမဲ့ နောက်ဆုံးမှာ <code>figlet</code> binary ထွက်လာရမယ်။ <code>gcc: No such file or directory</code> လို့ တွေ့ရင် အဆင့် ၁ က <code>gcc</code> တပ်တာ မအောင်မြင်သေးတာမို့ ပြန်စစ်ပါ။ <strong>ဘာဖြစ်သွားလဲ?</strong> <code>.c</code> file တွေကို object file (<code>.o</code>) ပြောင်း၊ linker နဲ့ ဆက်ပြီး binary ဆောက်လိုက်တာ — ဒီအဆင့်က sudo မလိုဘူး၊ ကိုယ့် folder ထဲမှာပဲ ဖြစ်တာ။</p>
+<p><strong>အဆင့် ၄ — Install လုပ်ပြီး သုံးကြည့်မယ်။</strong></p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>ls /usr/local/bin/
+sudo make install
+which figlet
+figlet Hello World
+ls /usr/local/share/figlet/ | head</code></pre></div>
+<p><strong>မျှော်လင့်ရမယ့် ရလဒ်:</strong> <code>make install</code> output မှာ <code>mkdir -p /usr/local/bin</code>, <code>cp figlet chkfont figlist showfigfonts /usr/local/bin</code> စတဲ့ စာကြောင်းတွေ တွေ့ရပြီး <code>which figlet</code> က <code>/usr/local/bin/figlet</code> လို့ ပြရမယ်။ <code>figlet Hello World</code> က ASCII banner ထုတ်ပေးမယ်။ <strong>ဘာဖြစ်သွားလဲ?</strong> ကိုယ်တိုင် ဆောက်ထားတဲ့ binary ကို <code>PATH</code> ထဲက နေရာကို ပို့လိုက်လို့ ဘယ်နေရာကမဆို ခေါ်လို့ ရသွားတာ။</p>
+<p><strong>အဆင့် ၅ — Package manager က သိလား စစ်ပြီး သန့်ရှင်းရေး လုပ်မယ် (VM ထဲမှာပဲ)။</strong></p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>dpkg -S /usr/local/bin/figlet
+# dpkg-query: no path found matching pattern /usr/local/bin/figlet
+apt list --installed 2&gt;/dev/null | grep figlet
+
+# ဖြုတ်ချင်ရင် လက်နဲ့ ဖျက်ရတယ် (VM ထဲမှာပဲ လုပ်ပါ)
+sudo rm /usr/local/bin/figlet /usr/local/bin/chkfont \
+        /usr/local/bin/figlist /usr/local/bin/showfigfonts
+sudo rm -rf /usr/local/share/figlet
+sudo rm /usr/local/man/man6/figlet.6 /usr/local/man/man6/chkfont.6 \
+        /usr/local/man/man6/figlist.6 /usr/local/man/man6/showfigfonts.6
+which figlet</code></pre></div>
+<p><strong>မျှော်လင့်ရမယ့် ရလဒ်:</strong> <code>dpkg -S</code> က ဒီ file ကို ဘယ် package ကမှ မပိုင်ဘူးလို့ ပြောမယ် — source build ရဲ့ အဓိက အားနည်းချက်ပဲ။ လက်နဲ့ ဖျက်ပြီးရင် <code>which figlet</code> က ဘာမှ မပြတော့ဘူး။ <strong>ဘာဖြစ်သွားလဲ?</strong> <code>make install</code> က ကူးထည့်ခဲ့တဲ့ file စာရင်းကို ကိုယ်တိုင် မှတ်ပြီး ပြန်ဖျက်လိုက်ရတာ — ဒါကြောင့် လက်တွေ့မှာ <code>checkinstall</code> ဒါမှမဟုတ် ကိုယ်ပိုင် <code>prefix</code> သုံးတာက ပိုသန့်တယ်။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-check"/></svg>Check Questions — ကိုယ့်ကိုယ်ကို စစ်ကြည့်မယ်</h2>
+<details><summary>1. Binary package (.deb) နဲ့ source build ဘာကွာလဲ? ဘာလို့ ပုံမှန်မှာ apt ကို အရင် သုံးသင့်တာလဲ?</summary><p><code>.deb</code> က ကြိုတင် compile လုပ်ပြီးသား binary/library/config/doc ထုပ်ဖြစ်ပြီး package manager က dependency, update, ဖြုတ်တာ အားလုံး စီမံပေးတယ်။ Source build က <code>.c</code> file တွေကို ကိုယ့်စက်ပေါ်မှာ compiler နဲ့ binary ပြောင်းရတာ — compiler နဲ့ <code>-dev</code> dependency တွေ ကိုယ်တိုင် ရှာတပ်ရတယ်၊ <code>sudo make install</code> နဲ့ တပ်တဲ့ file တွေကို dpkg က မသိလို့ update/ဖြုတ်တာ ကိုယ်တိုင် လုပ်ရတယ်။ ဒါကြောင့် repo မှာ မရှိတာ၊ version/feature အထူး လိုတာမျိုးမှာပဲ source build လုပ်သင့်တယ်။</p></details>
+<details><summary>2. <code>make figlet</code> က <code>make: gcc: No such file or directory / Error 127</code> လို့ ပြောတယ်။ ဘာဖြစ်တာလဲ၊ ဘယ်လို ပြင်မလဲ?</summary><p><code>make</code> က <code>Makefile</code> အတိုင်း C compiler <code>gcc</code> ကို ခေါ်ဖို့ ကြိုးစားပေမဲ့ စက်မှာ compiler မတပ်ရသေးဘူး — Error 127 က command မတွေ့တဲ့ အမှား။ <code>sudo apt install gcc</code> (ဒါမှမဟုတ် <code>build-essential</code>) နဲ့ တပ်ပြီး <code>make figlet</code> ပြန် run ရတယ်။ Warning တွေ ထွက်လာရင်တော့ error မဟုတ်ဘဲ compile ဆက်သွားနိုင်တယ်။</p></details>
+<details><summary>3. <code>./configure</code> က <code>configure: error: Can't find a curses library supporting mvchgat</code> လို့ ရပ်သွားတယ်။ <code>libncurses6</code> တပ်ပြီးသားဖြစ်နေတာတောင် ဘာလို့ မရတာလဲ?</summary><p><code>libncurses6</code> က program run ဖို့ လိုတဲ့ runtime library ပဲ ပါတယ်။ Compile လုပ်ဖို့က header file နဲ့ linker file တွေ လိုပြီး အဲဒါတွေက <code>libncurses5-dev</code> ဆိုတဲ့ development (<code>-dev</code>) package ထဲမှာ ပါတယ်။ အဲဒါ တပ်ပြီး <code>./configure</code> ပြန် run ရတယ် — iftop မှာ <code>libpcap-dev</code> လည်း အဲဒီလိုပဲ လိုခဲ့တယ်။ <code>debian/control</code> ထဲက <code>Build-Depends</code> ကို ဖတ်ရင် လိုတာတွေ ကြိုသိနိုင်တယ်။</p></details>
+<details><summary>4. <code>Makefile</code> ထဲက <code>prefix = /usr/local</code> ဆိုတာ ဘာလဲ? <code>sudo make install</code> ပြီးရင် figlet file တွေ ဘယ်ရောက်သွားလဲ၊ ဘာလို့ <code>apt remove figlet</code> နဲ့ ဖြုတ်လို့ မရတာလဲ?</summary><p><code>prefix</code> က တပ်မယ့် အခြေခံ လမ်းကြောင်း — <code>BINDIR = $(prefix)/bin</code> ဆိုတော့ binary တွေက <code>/usr/local/bin</code>၊ man page တွေက <code>/usr/local/man/man6</code>၊ font တွေက <code>/usr/local/share/figlet</code> ရောက်သွားတယ်။ ဒီ file တွေကို <code>make install</code> က လက်နဲ့ ကူးထည့်တာမို့ dpkg database ထဲမှာ မှတ်တမ်း မရှိဘူး — ဒါကြောင့် apt က မသိဘဲ ဖြုတ်ချင်ရင် လက်နဲ့ ဖျက်ရတယ် (ဒါမှမဟုတ် <code>checkinstall</code> နဲ့ .deb ထုပ်ပြီး တပ်ထားရတယ်)။</p></details>
+<details><summary>5. <code>apt source iftop</code> က <code>E: You must put some 'deb-src' URIs in your sources.list</code> လို့ ပြောတယ်။ ဘာလုပ်ရမလဲ? Source package သုံးခုက ဘာတွေလဲ?</summary><p><code>sources.list</code> ထဲမှာ <code>deb</code> ကြောင်းတွေက binary အတွက်၊ <code>deb-src</code> ကြောင်းတွေက source အတွက်ပဲ — <code>deb-src</code> ကြောင်းတွေရဲ့ <code>#</code> ကို ဖြုတ်ပြီး <code>sudo apt update</code> လုပ်ပြီးမှ <code>apt source iftop</code> ပြန် run ရတယ်။ Source package က <code>.dsc</code> (ဖော်ပြချက် + checksum + signature), <code>.orig.tar.gz</code> (upstream source), <code>.debian.tar.xz</code> (<code>debian/</code> folder — control, rules, patches) သုံးခု ပေါင်းထားတာ ဖြစ်တယ်။</p></details>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-link"/></svg>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>မူရင်း video</h3>
+<ul class="refs">
+  <li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">Linux Bootcamp playlist — Know Your Linux</a> — မူရင်း series တစ်ခုလုံး<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW</span></li>
+  <li><a href="https://www.youtube.com/watch?v=FIY7cUk0tMk" target="_blank" rel="noopener">Linux Bootcamp [Day 14] — Compiling and Installing Software From Source</a> — ဒီနေ့ chapter ရဲ့ မူရင်း video (1:53:04)<br><span class="ref-url">youtube.com/watch?v=FIY7cUk0tMk</span></li>
+</ul>
+<h3>GNU official documentation</h3>
+<ul class="refs">
+  <li><a href="https://www.gnu.org/software/make/manual/make.html" target="_blank" rel="noopener">GNU Make Manual</a> — Makefile rule, variable (<code>prefix</code>, <code>BINDIR</code>), standard target (<code>all</code>, <code>install</code>, <code>clean</code>) တွေ အသေးစိတ်<br><span class="ref-url">gnu.org/software/make/manual/make.html</span></li>
+  <li><a href="https://www.gnu.org/software/autoconf/" target="_blank" rel="noopener">GNU Autoconf</a> — <code>./configure</code> script ထုတ်ပေးတဲ့ tool ရဲ့ official စာမျက်နှာ<br><span class="ref-url">gnu.org/software/autoconf</span></li>
+  <li><a href="https://gcc.gnu.org/onlinedocs/" target="_blank" rel="noopener">GCC online documentation</a> — C compiler option တွေ (<code>-c</code>, <code>-O2</code>, <code>-Wall</code>, <code>-D</code>) ကြည့်ဖို့<br><span class="ref-url">gcc.gnu.org/onlinedocs</span></li>
+</ul>
+<h3>Debian / Ubuntu official documentation</h3>
+<ul class="refs">
+  <li><a href="https://wiki.debian.org/BuildingTutorial" target="_blank" rel="noopener">Debian Wiki — BuildingTutorial</a> — video ထဲမှာ ဖွင့်ပြခဲ့တဲ့ စာမျက်နှာ၊ <code>apt source</code> ကနေ package ပြန် build လုပ်တဲ့ workflow<br><span class="ref-url">wiki.debian.org/BuildingTutorial</span></li>
+  <li><a href="https://packages.ubuntu.com/jammy/figlet" target="_blank" rel="noopener">Ubuntu Packages — figlet (jammy)</a> — video ထဲက figlet 2.2.5-3 [universe] စာမျက်နှာ၊ source file link တွေ ပါတယ်<br><span class="ref-url">packages.ubuntu.com/jammy/figlet</span></li>
+  <li><a href="https://launchpad.net/ubuntu/+source/fonts-myanmar" target="_blank" rel="noopener">Launchpad — fonts-myanmar package in Ubuntu</a> — video ထဲမှာ ပြခဲ့တဲ့ Launchpad package စာမျက်နှာ ဥပမာ<br><span class="ref-url">launchpad.net/ubuntu/+source/fonts-myanmar</span></li>
+</ul>
+<h3>Man pages (Ubuntu)</h3>
+<ul class="refs">
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man1/make.1.html" target="_blank" rel="noopener">make(1)</a> — <code>make</code> command ရဲ့ option တွေနဲ့ target ပေးပုံ<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man1/make.1.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man8/apt-get.8.html" target="_blank" rel="noopener">apt-get(8)</a> — <code>source</code> နဲ့ <code>build-dep</code> subcommand တွေ၊ <code>deb-src</code> လိုပုံ<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man8/apt-get.8.html</span></li>
+</ul>
+
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card prev" href="day-13.html"><span class="pn-k">← အရင် Chapter</span><span class="pn-t">Day 13 — Package Management (apt)</span></a><span class="pn-card empty"></span></nav>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit &amp; Source</span></h3>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration)</span></div>
+    <div class="credit-row"><span class="k">ဒီ Chapter</span><span class="v"><strong>“Linux Bootcamp [Day 14]”</strong> video ကို အခြေခံထားတဲ့ မြန်မာ study notes · Diagram တွေက ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=FIY7cUk0tMk" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 14 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/FIY7cUk0tMk/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">1:53:04</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 14]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <p class="thanks">မူရင်း creator ကို ကျေးဇူးအထူးတင်ပါတယ် — အပြည့်အစုံကိုတော့ မူရင်း video မှာ သွားနားထောင်ပါ။</p>
+</section>
+<p><a href="./">← Roadmap သို့ ပြန်သွားမယ်</a></p>
+</main>
+</div>
+<footer>Linux Bootcamp မြန်မာ Notes — Know Your Linux channel ရဲ့ Linux Bootcamp series ကို အခြေခံထားတဲ့ study notes။ မူရင်း creator: Naing Ye Min ကို ကျေးဇူးတင်ပါတယ်။</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+</script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" role="img" aria-label="Netfilter packet flow diagram: PREROUTING, routing decision, INPUT, FORWARD, POSTROUTING">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#101a2e"/><stop offset="1" stop-color="#0a101d"/>
+  </linearGradient>
+  <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity="0.05"/>
+  </pattern>
+  <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#38bdf8"/>
+  </marker>
+  <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#34d399"/>
+  </marker>
+  <marker id="arrY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#fbbf24"/>
+  </marker>
+</defs>
+<style>
+  text{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#e5edf7}
+  .h{font-size:31px;font-weight:800}
+  .hsub{font-size:17px;fill:#9fb0c3}
+  .t{font-size:19px;font-weight:800}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;fill:#c7d5e8}
+  .s{font-size:15px;fill:#9fb0c3}
+  .pill{font-size:14px;font-weight:800}
+  .ic{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<rect width="960" height="620" rx="24" fill="url(#bg)"/>
+<rect width="960" height="620" rx="24" fill="url(#dots)"/>
+<rect x="1" y="1" width="958" height="618" rx="23" fill="none" stroke="#243044" stroke-width="2"/>
+
+<text x="480" y="52" text-anchor="middle" class="h">Packet တစ်ခု netfilter chain တွေ ဖြတ်သွားပုံ</text>
+<text x="480" y="84" text-anchor="middle" class="hsub">PREROUTING (DNAT) → routing decision → INPUT / FORWARD → POSTROUTING (SNAT)</text>
+
+<!-- top row -->
+<g>
+  <rect x="40" y="140" width="120" height="124" rx="18" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+  <circle cx="100" cy="176" r="22" fill="#082f49" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+  <g class="ic" stroke="#7dd3fc" transform="translate(88 164) scale(1)">
+    <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>
+  </g>
+  <text x="100" y="222" text-anchor="middle" class="t">Client</text>
+  <text x="100" y="246" text-anchor="middle" class="s">sender</text>
+</g>
+<path d="M164 202h24" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" marker-end="url(#arrB)"/>
+
+<g>
+  <rect x="192" y="140" width="140" height="124" rx="18" fill="#2a1e08" stroke="#fbbf24" stroke-opacity=".65" stroke-width="2"/>
+  <circle cx="262" cy="176" r="22" fill="#33240a" stroke="#fbbf24" stroke-opacity=".65" stroke-width="2"/>
+  <g class="ic" stroke="#fcd34d" transform="translate(250 164)">
+    <path d="M4 5h16l-6 7v5l-4 2v-7z"/>
+  </g>
+  <text x="262" y="222" text-anchor="middle" class="t">PREROUTING</text>
+  <text x="262" y="246" text-anchor="middle" class="mono">nat · DNAT</text>
+</g>
+<path d="M336 202h24" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" marker-end="url(#arrB)"/>
+
+<g>
+  <rect x="364" y="140" width="140" height="124" rx="18" fill="#1b1030" stroke="#a78bfa" stroke-opacity=".65" stroke-width="2"/>
+  <circle cx="434" cy="176" r="22" fill="#241243" stroke="#a78bfa" stroke-opacity=".65" stroke-width="2"/>
+  <g class="ic" stroke="#c4b5fd" transform="translate(422 164)">
+    <circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M6 16.5V12a3 3 0 0 1 3-3h6.5"/>
+  </g>
+  <text x="434" y="222" text-anchor="middle" class="t">Routing</text>
+  <text x="434" y="246" text-anchor="middle" class="s">decision</text>
+</g>
+<path d="M508 202h24" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" marker-end="url(#arrB)"/>
+<rect x="477" y="106" width="86" height="26" rx="13" fill="#0b1220" stroke="#243044"/>
+<text x="520" y="124" text-anchor="middle" class="pill" fill="#9fb0c3">တခြားဆီ</text>
+
+<g>
+  <rect x="536" y="140" width="120" height="124" rx="18" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+  <circle cx="596" cy="176" r="22" fill="#06281c" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+  <g class="ic" stroke="#6ee7b7" transform="translate(584 164)">
+    <path d="M4 12h14M13 6l6 6-6 6"/>
+  </g>
+  <text x="596" y="222" text-anchor="middle" class="t">FORWARD</text>
+  <text x="596" y="246" text-anchor="middle" class="mono">filter</text>
+</g>
+<path d="M660 202h24" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#arrG)"/>
+
+<g>
+  <rect x="688" y="140" width="140" height="124" rx="18" fill="#2a1e08" stroke="#fbbf24" stroke-opacity=".65" stroke-width="2"/>
+  <circle cx="758" cy="176" r="22" fill="#33240a" stroke="#fbbf24" stroke-opacity=".65" stroke-width="2"/>
+  <g class="ic" stroke="#fcd34d" transform="translate(746 164)">
+    <path d="M4 5h16l-6 7v5l-4 2v-7z"/>
+  </g>
+  <text x="758" y="222" text-anchor="middle" class="t">POSTROUTING</text>
+  <text x="758" y="246" text-anchor="middle" class="mono">nat · SNAT</text>
+</g>
+<path d="M832 202h24" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#arrG)"/>
+
+<g>
+  <rect x="860" y="140" width="64" height="124" rx="18" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+  <circle cx="892" cy="176" r="20" fill="#082f49" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+  <g class="ic" stroke="#7dd3fc" transform="translate(881 165) scale(.92)">
+    <rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>
+  </g>
+  <text x="892" y="222" text-anchor="middle" class="t">Web</text>
+  <text x="892" y="246" text-anchor="middle" class="s">server</text>
+</g>
+
+<!-- down to INPUT -->
+<path d="M434 268v52" stroke="#a78bfa" stroke-width="4" stroke-linecap="round" marker-end="url(#arrB)"/>
+<rect x="452" y="282" width="104" height="26" rx="13" fill="#0b1220" stroke="#243044"/>
+<text x="504" y="300" text-anchor="middle" class="pill" fill="#c4b5fd">ကိုယ့်ဆီ လာတာ</text>
+
+<g>
+  <rect x="364" y="324" width="140" height="124" rx="18" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+  <circle cx="434" cy="360" r="22" fill="#06281c" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+  <g class="ic" stroke="#6ee7b7" transform="translate(422 348)">
+    <path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>
+  </g>
+  <text x="434" y="406" text-anchor="middle" class="t">INPUT</text>
+  <text x="434" y="430" text-anchor="middle" class="mono">filter</text>
+</g>
+<path d="M508 386h24" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#arrG)"/>
+
+<g>
+  <rect x="536" y="324" width="168" height="124" rx="18" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+  <circle cx="620" cy="360" r="22" fill="#082f49" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+  <g class="ic" stroke="#7dd3fc" transform="translate(608 348)">
+    <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/>
+  </g>
+  <text x="620" y="406" text-anchor="middle" class="t">Local process</text>
+  <text x="620" y="430" text-anchor="middle" class="mono">python3 :8000</text>
+</g>
+
+<!-- OUTPUT back up -->
+<path d="M704 386h54V268" fill="none" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" marker-end="url(#arrY)"/>
+<rect x="700" y="300" width="116" height="26" rx="13" fill="#0b1220" stroke="#243044"/>
+<text x="758" y="318" text-anchor="middle" class="pill" fill="#fcd34d">OUTPUT</text>
+
+<!-- bottom note -->
+<rect x="40" y="492" width="880" height="92" rx="18" fill="#0b1220" stroke="#243044" stroke-width="2"/>
+<text x="480" y="528" text-anchor="middle" class="t">Rule တွေကို အပေါ်ကနေ အောက် အစဉ်လိုက် စစ်တယ်</text>
+<text x="480" y="558" text-anchor="middle" class="s">ACCEPT / DROP နဲ့ ကိုက်ရင် အဲဒီမှာ ရပ် · ဘယ်ဟာနဲ့မှ မကိုက်ရင် chain policy အတိုင်း</text>
+</svg>

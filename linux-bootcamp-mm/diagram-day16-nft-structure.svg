@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="nftables family table chain rule structure diagram">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#101a2e"/><stop offset="1" stop-color="#0a101d"/>
+  </linearGradient>
+  <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity="0.05"/>
+  </pattern>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#34d399"/>
+  </marker>
+</defs>
+<style>
+  text{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#e5edf7}
+  .h{font-size:31px;font-weight:800}
+  .hsub{font-size:18px;fill:#9fb0c3}
+  .t{font-size:23px;font-weight:800}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px}
+  .s{font-size:17px;fill:#9fb0c3}
+  .ic{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<rect width="960" height="540" rx="24" fill="url(#bg)"/>
+<rect width="960" height="540" rx="24" fill="url(#dots)"/>
+<rect x="1" y="1" width="958" height="538" rx="23" fill="none" stroke="#243044" stroke-width="2"/>
+
+<text x="480" y="52" text-anchor="middle" class="h">nftables တည်ဆောက်ပုံ</text>
+<text x="480" y="84" text-anchor="middle" class="hsub">family → table → chain (hook) → rule</text>
+
+<!-- family -->
+<rect x="42" y="140" width="196" height="160" rx="20" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="88" cy="188" r="26" fill="#082f49" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#7dd3fc" transform="translate(70 170) scale(1.5)">
+  <path d="M12 3v18"/><path d="M12 8c-3 0-6 2-6 5M12 8c3 0 6 2 6 5"/><circle cx="12" cy="4" r="1.6"/><circle cx="6" cy="14" r="1.6"/><circle cx="18" cy="14" r="1.6"/>
+</g>
+<text x="124" y="184" class="t">family</text>
+<text x="124" y="212" class="s">traffic အမျိုး</text>
+<text x="62" y="258" class="mono">ip · ip6 · inet</text>
+<text x="62" y="284" class="mono">arp · bridge</text>
+
+<path d="M246 220h38" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#arr)"/>
+
+<!-- table -->
+<rect x="292" y="140" width="196" height="160" rx="20" fill="#241a3d" stroke="#a78bfa" stroke-opacity=".65" stroke-width="2"/>
+<circle cx="338" cy="188" r="26" fill="#2e1065" stroke="#a78bfa" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#c4b5fd" transform="translate(320 170) scale(1.5)">
+  <ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>
+</g>
+<text x="374" y="184" class="t">table</text>
+<text x="374" y="212" class="s">ကိုယ်တိုင် ဆောက်</text>
+<text x="312" y="258" class="mono">table ip foo</text>
+<text x="312" y="284" class="mono">table inet fw</text>
+
+<path d="M496 220h38" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#arr)"/>
+
+<!-- chain -->
+<rect x="542" y="140" width="196" height="160" rx="20" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="588" cy="188" r="26" fill="#06281c" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#6ee7b7" transform="translate(570 170) scale(1.5)">
+  <path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 1 0-6-6l-1.5 1.5"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 1 0 6 6l1.5-1.5"/>
+</g>
+<text x="624" y="184" class="t">chain</text>
+<text x="624" y="212" class="s">hook မှာ ချိတ်</text>
+<text x="562" y="258" class="mono">type filter</text>
+<text x="562" y="284" class="mono">hook input</text>
+
+<path d="M746 220h38" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#arr)"/>
+
+<!-- rule -->
+<rect x="792" y="140" width="128" height="160" rx="20" fill="#2a1e08" stroke="#fbbf24" stroke-opacity=".65" stroke-width="2"/>
+<circle cx="856" cy="188" r="26" fill="#3a2a08" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#fcd34d" transform="translate(838 170) scale(1.5)">
+  <path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>
+</g>
+<text x="856" y="246" text-anchor="middle" class="t">rule</text>
+<text x="856" y="276" text-anchor="middle" class="mono">tcp dport</text>
+<text x="856" y="298" text-anchor="middle" class="mono">22 accept</text>
+
+<!-- bottom -->
+<rect x="42" y="344" width="430" height="124" rx="18" fill="#0f172a" stroke="#a78bfa" stroke-opacity=".55" stroke-width="2"/>
+<text x="66" y="386" class="t">iptables နဲ့ ကွာတာ</text>
+<text x="66" y="418" class="s">INPUT / OUTPUT chain အသင့်မပါဘူး —</text>
+<text x="66" y="446" class="s">base chain ကို ကိုယ်တိုင် ဆောက်ရတယ်</text>
+
+<rect x="500" y="344" width="420" height="124" rx="18" fill="#0f172a" stroke="#34d399" stroke-opacity=".55" stroke-width="2"/>
+<text x="524" y="386" class="t">inet = IPv4 + IPv6</text>
+<text x="524" y="418" class="s">table တစ်ခုတည်းမှာ နှစ်မျိုးလုံး</text>
+<text x="524" y="446" class="s">rule တစ်ခုတည်းနဲ့ ကိုင်တွယ်နိုင်တယ်</text>
+</svg>
