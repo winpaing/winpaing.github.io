@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 3 — Playbooks &amp; Modules | Ansible မြန်မာ Docs</title>
+<meta name="description" content="Ansible playbook ဖွဲ့စည်းပုံ၊ module အသုံးများတာတွေ၊ ansible-doc ဖတ်နည်း၊ check mode၊ tags နဲ့ lab — မြန်မာလို ရှင်းပြချက်။ RHCE EX294 objectives နဲ့ ကိုက်ညီအောင် စီထားတယ်။">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">Ansible <span>မြန်မာ</span> Docs</a>
+  <div class="spacer"></div>
+  <a href="../">Portfolio</a>
+  <a href="https://docs.ansible.com/" target="_blank" rel="noopener">Official Docs ↗</a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <h4>စတင်ရန်</h4>
+  <a href="./">မိတ်ဆက်</a>
+  <a href="chapter-1.html">Chapter 1 — Ansible အခြေခံ <span class="badge done">Ready</span></a>
+  <a href="chapter-2.html">Chapter 2 — Inventory <span class="badge done">Ready</span></a>
+  <a href="chapter-3.html" class="active">Chapter 3 — Playbooks &amp; Modules <span class="badge done">Ready</span></a>
+  <h4>ဒီအခန်းထဲမှာ</h4>
+  <a href="#what">Playbook ဆိုတာဘာလဲ</a>
+  <a href="#anatomy">Playbook ဖွဲ့စည်းပုံ</a>
+  <a href="#modules">Module ဆိုတာဘာလဲ</a>
+  <a href="#common">အသုံးများတဲ့ Module တွေ</a>
+  <a href="#doc">ansible-doc ဖတ်နည်း</a>
+  <a href="#run">Playbook Run နည်း</a>
+  <a href="#check">Check Mode &amp; Diff</a>
+  <a href="#tags">Tags</a>
+  <a href="#lab">Lab — လက်တွေ့</a>
+  <a href="#errors">အမှားများ ဖြေရှင်းနည်း</a>
+  <a href="#quiz">Check Questions</a>
+  <h4>နောက်လာမည့် အခန်းများ</h4>
+  <a href="#">Chapter 4 — Variables &amp; Facts <span class="badge">Soon</span></a>
+  <a href="#">Chapter 5 — Conditionals, Loops &amp; Handlers <span class="badge">Soon</span></a>
+  <a href="#">Chapter 6 — Jinja2 Templates <span class="badge">Soon</span></a>
+  <a href="#">Chapter 7 — Roles <span class="badge">Soon</span></a>
+  <a href="#">Chapter 8 — Collections &amp; Galaxy <span class="badge">Soon</span></a>
+  <a href="#">Chapter 9 — Vault &amp; Security <span class="badge">Soon</span></a>
+  <a href="#">Chapter 10 — RHCSA Tasks Automation <span class="badge">Soon</span></a>
+  <a href="#">Chapter 11 — Git, VS Code &amp; Navigator <span class="badge">Soon</span></a>
+  <a href="#">Chapter 12 — RHCE Exam Lab Practice <span class="badge">Soon</span></a>
+</nav>
+<main>
+  <div class="eyebrow">Chapter 3 · Playbooks &amp; Modules · RHCE EX294</div>
+  <h1>Playbooks &amp; Modules</h1>
+  <p class="lead">Server တွေကို ဘာလုပ်ရမလဲ ဆိုတာ YAML နဲ့ ရေးထားတဲ့ ညွှန်ကြားချက်စာအုပ် — တစ်ခါရေးပြီး အကြိမ်ကြိမ် ပြန် run လို့ရတယ်။</p>
+  <div class="note"><strong>RHCE EX294:</strong> ဒီအခန်းက exam objectives ထဲက "core components (modules, plays, playbooks)" နဲ့ "create plays and playbooks — commonly used modules" ကို cover လုပ်တယ်။ မူရင်းကို <a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_intro.html" target="_blank" rel="noopener">official playbook guide</a> မှာ ဖတ်နိုင်တယ်။</div>
+
+  <h2 id="what">Playbook ဆိုတာဘာလဲ</h2>
+  <p>Chapter 1 မှာ ad-hoc command နဲ့ တစ်ကြောင်းချင်း ခိုင်းခဲ့တယ်။ အလုပ်က အဆင့် ၁၀ ဆင့်လောက် ရှိလာရင် command တစ်ကြောင်းချင်း လိုက်ရိုက်ရတာ အဆင်မပြေတော့ဘူး — အစဉ်မှားနိုင်တယ်၊ နောက်လူ ပြန်လုပ်ရင် အစက ပြန်စဉ်းစားရတယ်။</p>
+  <p><strong>Playbook</strong> = အဲဒီအဆင့်တွေကို YAML file ထဲ အစဉ်လိုက် ရေးထားတာ။ စားဖိုမှူး recipe လိုပဲ — ရေးထားတဲ့အတိုင်း ဘယ်သူ run run ရလဒ် အတူတူပဲ ထွက်တယ်။ Git ထဲ သိမ်းထားလို့ရတော့ ဘယ်သူ ဘာပြောင်းခဲ့လဲ ပြန်ကြည့်လို့လည်း ရတယ်။</p>
+  <img src="assets/playbook-diagram.svg" alt="Playbook က control node ကနေ worker တွေဆီ SSH နဲ့ module ပို့ပုံ diagram" style="width:100%;border-radius:14px;border:1px solid var(--line);margin:16px 0">
+  <ul>
+    <li>Playbook ကို <strong>control node</strong> (master) ကနေ run တယ်။</li>
+    <li>Task တစ်ခုချင်းကို target host <strong>အားလုံးမှာ</strong> အရင် ပြီးအောင်လုပ်ပြီးမှ နောက် task ကို သွားတယ်။</li>
+    <li>Host တစ်လုံး task မှာ fail ဖြစ်ရင် အဲဒီ host ကို ကျန်တဲ့ playbook ကနေ ဖယ်လိုက်တယ် — ကျန်တဲ့ host တွေကတော့ ဆက်သွားတယ်။</li>
+  </ul>
+
+  <h2 id="anatomy">Playbook ဖွဲ့စည်းပုံ</h2>
+  <p>Playbook တစ်ခုမှာ <strong>play</strong> တစ်ခု ဒါမှမဟုတ် အများကြီး ပါတယ်။ Play တစ်ခုမှာ အနည်းဆုံး နှစ်ခု လိုတယ် — <strong>ဘယ် host တွေလဲ</strong> (<code>hosts</code>) နဲ့ <strong>ဘာလုပ်ရမလဲ</strong> (<code>tasks</code>)။</p>
+  <div class="codeblock"><div class="head"><span>site.yml</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">---</span>                          <span class="tok-c"># YAML document စတင်ကြောင်း</span>
+<span class="tok-k">- name</span>: Web server ပြင်ဆင်ရန်   <span class="tok-c"># play ရဲ့ နာမည် (output မှာ ပြတယ်)</span>
+  <span class="tok-k">hosts</span>: workers              <span class="tok-c"># inventory ထဲက group/pattern</span>
+  <span class="tok-k">become</span>: <span class="tok-s">true</span>                <span class="tok-c"># sudo နဲ့ run (package တင်ဖို့ လိုတယ်)</span>
+  <span class="tok-k">tasks</span>:
+    <span class="tok-k">- name</span>: nginx တင်ရန်        <span class="tok-c"># task နာမည် — ဘာလုပ်နေလဲ ရှင်းအောင် ရေး</span>
+      <span class="tok-k">ansible.builtin.package</span>:  <span class="tok-c"># module (FQCN အပြည့်အစုံ)</span>
+        <span class="tok-v">name</span>: nginx
+        <span class="tok-v">state</span>: present         <span class="tok-c"># လိုချင်တဲ့ အခြေအနေ</span>
+
+    <span class="tok-k">- name</span>: nginx service စတင်ရန်
+      <span class="tok-k">ansible.builtin.service</span>:
+        <span class="tok-v">name</span>: nginx
+        <span class="tok-v">state</span>: started
+        <span class="tok-v">enabled</span>: <span class="tok-s">true</span>          <span class="tok-c"># reboot ပြီးလည်း အလိုအလျောက် တက်အောင်</span></code></pre></div>
+  <table>
+    <tr><th>အစိတ်အပိုင်း</th><th>အဓိပ္ပာယ်</th><th>ဘာကြောင့် အရေးကြီးလဲ</th></tr>
+    <tr><td><code>name</code> (play/task)</td><td>လူဖတ်ဖို့ နာမည်</td><td>Output မှာ ဒီနာမည်နဲ့ ပြတယ်။ နာမည်ရှင်းရင် ဘယ် task fail လဲ ချက်ချင်း သိတယ်။</td></tr>
+    <tr><td><code>hosts</code></td><td>Target pattern/group</td><td>Chapter 2 က pattern တွေ အကုန် သုံးလို့ရတယ်။</td></tr>
+    <tr><td><code>become: true</code></td><td>Privilege escalation (sudo)</td><td>Package တင်တာ၊ <code>/etc</code> အောက် ရေးတာတွေက root လိုတယ်။</td></tr>
+    <tr><td><code>tasks</code></td><td>အစဉ်လိုက် လုပ်မယ့် အလုပ်တွေ</td><td>အပေါ်ကနေ အောက် အစဉ်အတိုင်း run တယ်။</td></tr>
+    <tr><td>Module + arguments</td><td>တကယ် အလုပ်လုပ်တဲ့ ကိရိယာ + သတ်မှတ်ချက်တွေ</td><td><code>state: present</code> လို <strong>လိုချင်တဲ့ အခြေအနေ</strong> ကို ပြောတာ — ဘယ်လိုလုပ်ရမလဲ အဆင့်ဆင့် မပြောဘူး။</td></tr>
+  </table>
+  <div class="note"><strong>FQCN ဆိုတာ:</strong> <code>ansible.builtin.package</code> လို နာမည်အပြည့်အစုံ ရေးတာ။ Collection အမျိုးမျိုးမှာ နာမည်တူ module တွေ ရှိနိုင်လို့ ဘယ် module လဲ အတိအကျ ဖြစ်အောင် official docs က FQCN သုံးဖို့ အကြံပေးတယ်။ Exam မှာလည်း ဒီပုံစံ ရေးတာ စိတ်ချရတယ်။</div>
+
+  <h2 id="modules">Module ဆိုတာဘာလဲ</h2>
+  <p><strong>Module</strong> = အလုပ်တစ်မျိုးတည်းကို ကျွမ်းကျင်အောင် လုပ်ပေးတဲ့ ကိရိယာငယ်။ Package တင်တဲ့ module၊ file ကူးတဲ့ module၊ user ဆောက်တဲ့ module — တစ်ခုချင်း သပ်သပ်ရှိတယ်။</p>
+  <p><strong>ဘာကြောင့် shell command မရေးဘဲ module သုံးရတာလဲ:</strong></p>
+  <table>
+    <tr><th></th><th>Module</th><th><code>command</code>/<code>shell</code></th></tr>
+    <tr><td>Idempotent လား</td><td>ဟုတ်တယ် — ရှိပြီးသားဆို <code>ok</code> ပြပြီး မထိဘူး</td><td>မဟုတ်ဘူး — run တိုင်း <code>changed</code> ပြတယ်</td></tr>
+    <tr><td>Check mode</td><td>အများစု support လုပ်တယ်</td><td>Skip လုပ်သွားတယ် (ခန့်မှန်းမပေးဘူး)</td></tr>
+    <tr><td>OS ကွာခြားချက်</td><td>Module က ကိုယ့်ဘာသာ ကိုင်တွယ်တယ်</td><td>ကိုယ်တိုင် ခွဲရေးရတယ်</td></tr>
+    <tr><td>ဘယ်တော့ သုံးမလဲ</td><td>အမြဲတမ်း အရင် စဉ်းစား</td><td>Module တကယ် မရှိမှသာ</td></tr>
+  </table>
+  <div class="note warn"><strong>စည်းမျဉ်း:</strong> Module ရှိရင် module ပဲ သုံး။ <code>command</code>/<code>shell</code> က နောက်ဆုံးနည်းလမ်း။ Exam မှာလည်း module နဲ့ လုပ်ရမယ့် task ကို shell နဲ့ လုပ်ရင် အမှတ်လျော့နိုင်တယ် — idempotency စစ်တဲ့အခါ <code>changed</code> ထပ်ပြနေလို့။</div>
+
+  <h2 id="common">အသုံးများတဲ့ Module တွေ</h2>
+  <p>EX294 မှာ "commonly used modules" ကို ကျွမ်းရမယ်လို့ ပါတယ်။ ဒါတွေက အခြေခံအကျဆုံးတွေပဲ — တစ်ခုချင်းစီက ဘာလုပ်လဲ၊ ဘာကြောင့် သုံးလဲ သိထားပါ။</p>
+  <table>
+    <tr><th>Module</th><th>ဘာလုပ်လဲ</th><th>မှတ်ချက်</th></tr>
+    <tr><td><code>ansible.builtin.package</code></td><td>Package တင်/ဖြုတ်</td><td>OS အလိုက် apt/dnf ကို သူ့ဘာသာ ရွေးတယ် — cross-OS playbook အတွက် အကောင်းဆုံး။</td></tr>
+    <tr><td><code>ansible.builtin.dnf</code> / <code>apt</code></td><td>RHEL family / Debian family package</td><td>Repo, version pin လို အသေးစိတ် လိုရင် သုံး။</td></tr>
+    <tr><td><code>ansible.builtin.service</code></td><td>Service start/stop/enable</td><td><code>systemd</code> module က daemon_reload လို systemd သီးသန့် အတွက်။</td></tr>
+    <tr><td><code>ansible.builtin.copy</code></td><td>File ကူး / content တိုက်ရိုက်ရေး</td><td><code>src</code> (control node က file) ဒါမှမဟုတ် <code>content</code> (စာသား)။</td></tr>
+    <tr><td><code>ansible.builtin.template</code></td><td>Jinja2 template ကနေ file ထုတ်</td><td>Chapter 6 မှာ အသေးစိတ်။ Variable ပါတဲ့ config အတွက်။</td></tr>
+    <tr><td><code>ansible.builtin.file</code></td><td>File/dir ဆောက်၊ permission၊ owner၊ symlink</td><td><code>state: directory/absent/link</code>။</td></tr>
+    <tr><td><code>ansible.builtin.lineinfile</code></td><td>File ထဲက စာကြောင်းတစ်ကြောင်း ပြင်/ထည့်</td><td>Config တစ်ကြောင်းတည်း ပြင်ဖို့။ Regexp နဲ့ ရှာတယ်။</td></tr>
+    <tr><td><code>ansible.builtin.user</code> / <code>group</code></td><td>User/group ဆောက် ပြင်</td><td>UID, shell, groups, password hash စတာ။</td></tr>
+    <tr><td><code>ansible.builtin.debug</code></td><td>Message/variable ပြပေး</td><td>Troubleshoot လုပ်တဲ့အခါ အသုံးဝင်။ Server ကို မထိဘူး။</td></tr>
+    <tr><td><code>ansible.builtin.ping</code></td><td>Connection + Python စစ်</td><td>ICMP ping မဟုတ်ဘူး — SSH ဝင်ပြီး module run လို့ရလား စစ်တာ။</td></tr>
+    <tr><td><code>ansible.builtin.command</code> / <code>shell</code></td><td>Command တိုက်ရိုက် run</td><td>Module မရှိမှသာ။ <code>shell</code> က pipe/redirect ရတယ်၊ <code>command</code> က မရဘူး (ပိုလုံခြုံတယ်)။</td></tr>
+  </table>
+  <h3>ဥပမာ — module လေးမျိုး တစ်ပြိုင်နက်</h3>
+  <div class="codeblock"><div class="head"><span>tasks ဥပမာ</span><button class="copy-btn">Copy</button></div><pre><code>    <span class="tok-k">- name</span>: App user ဆောက်ရန်
+      <span class="tok-k">ansible.builtin.user</span>:
+        <span class="tok-v">name</span>: webapp
+        <span class="tok-v">shell</span>: /bin/bash
+        <span class="tok-v">groups</span>: wheel
+        <span class="tok-v">append</span>: <span class="tok-s">true</span>        <span class="tok-c"># ရှိပြီးသား group တွေ မဖျက်ဘဲ ထပ်ထည့်</span>
+
+    <span class="tok-k">- name</span>: Web root folder ဆောက်ရန်
+      <span class="tok-k">ansible.builtin.file</span>:
+        <span class="tok-v">path</span>: /var/www/html
+        <span class="tok-v">state</span>: directory
+        <span class="tok-v">owner</span>: webapp
+        <span class="tok-v">mode</span>: <span class="tok-s">'0755'</span>       <span class="tok-c"># mode ကို quote နဲ့ ရေး (0 နဲ့ စလို့)</span>
+
+    <span class="tok-k">- name</span>: Index page ရေးရန်
+      <span class="tok-k">ansible.builtin.copy</span>:
+        <span class="tok-v">content</span>: <span class="tok-s">"Hello from Ansible\n"</span>
+        <span class="tok-v">dest</span>: /var/www/html/index.html
+        <span class="tok-v">mode</span>: <span class="tok-s">'0644'</span>
+
+    <span class="tok-k">- name</span>: SSH config တစ်ကြောင်း ပြင်ရန်
+      <span class="tok-k">ansible.builtin.lineinfile</span>:
+        <span class="tok-v">path</span>: /etc/ssh/sshd_config
+        <span class="tok-v">regexp</span>: <span class="tok-s">'^#?PermitRootLogin'</span>
+        <span class="tok-v">line</span>: <span class="tok-s">'PermitRootLogin no'</span></code></pre></div>
+
+  <h2 id="doc">ansible-doc ဖတ်နည်း — Exam အတွက် အရေးအကြီးဆုံး ကျွမ်းကျင်မှု</h2>
+  <p>Exam မှာ internet မရှိဘူး၊ ဒါပေမဲ့ product နဲ့အတူ ပါတဲ့ documentation ကို သုံးလို့ရတယ်။ Module argument တွေ အကုန် အလွတ်ကျက်စရာ မလိုဘူး — <code>ansible-doc</code> နဲ့ ရှာဖတ်တတ်ရင် ရပြီ။</p>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>ansible-doc -l | grep -i firewall      <span class="tok-c"># နာမည်နဲ့ ရှာ</span>
+ansible-doc ansible.builtin.copy       <span class="tok-c"># အပြည့်အစုံ ဖတ် (option + example)</span>
+ansible-doc -s ansible.builtin.copy    <span class="tok-c"># အတိုချုံး skeleton — playbook ထဲ ကူးထည့်လို့ရ</span></code></pre></div>
+  <ul>
+    <li><code>-l</code> = module စာရင်း အကုန်။ <code>grep</code> နဲ့ စစ်ထုတ်ပြီး ကိုယ်လိုတာ ရှာ။</li>
+    <li><code>-s</code> (snippet) = task ပုံစံ အသင့်ထုတ်ပေးတယ်။ Value တွေ ဖြည့်ရုံပဲ။</li>
+    <li>အပြည့်အစုံ doc မှာ <strong>EXAMPLES</strong> အပိုင်းကို အရင် ကြည့် — ကိုယ်လိုတဲ့ ပုံစံနဲ့ အနီးစပ်ဆုံး ဥပမာကနေ စပြင်တာ အမြန်ဆုံးပဲ။</li>
+  </ul>
+
+  <h2 id="run">Playbook Run နည်း</h2>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>ansible-playbook -i inventory.ini site.yml</code></pre></div>
+  <table>
+    <tr><th>Option</th><th>ဘာလုပ်လဲ</th><th>ဘယ်တော့ သုံးမလဲ</th></tr>
+    <tr><td><code>-i inventory.ini</code></td><td>Inventory file သတ်မှတ်</td><td><code>ansible.cfg</code> ထဲ မထည့်ထားရင် အမြဲ လိုတယ်။</td></tr>
+    <tr><td><code>--syntax-check</code></td><td>YAML/playbook syntax ပဲ စစ်၊ မ run ဘူး</td><td>ရေးပြီးတိုင်း အရင်ဆုံး ဒါ run။</td></tr>
+    <tr><td><code>--list-hosts</code> / <code>--list-tasks</code></td><td>ဘယ် host/task တွေ ပါမလဲ ကြိုပြ</td><td>Target မှားမထိအောင် ကြိုစစ်။</td></tr>
+    <tr><td><code>--limit worker1</code></td><td>Host တစ်လုံးတည်းကိုပဲ run</td><td>အရင် တစ်လုံးမှာ စမ်းပြီးမှ အားလုံးကို လွှတ်။</td></tr>
+    <tr><td><code>-v</code> / <code>-vvv</code></td><td>အသေးစိတ် output</td><td>Fail ဖြစ်ရင် အကြောင်းရင်း ရှာဖို့။ <code>-vvv</code> က SSH အသေးစိတ်ပါ ပြတယ်။</td></tr>
+    <tr><td><code>--check --diff</code></td><td>မပြောင်းဘဲ ဘာပြောင်းမလဲ ကြိုပြ</td><td>နောက်အပိုင်းမှာ အသေးစိတ်။</td></tr>
+    <tr><td><code>--tags</code> / <code>--skip-tags</code></td><td>Task အချို့ပဲ run / ကျော်</td><td>Tags အပိုင်းမှာ အသေးစိတ်။</td></tr>
+  </table>
+  <div class="note"><strong>အကျင့်ကောင်း အစဉ်:</strong> <code>--syntax-check</code> → <code>--list-hosts</code> → <code>--check --diff</code> → <code>--limit</code> တစ်လုံး → အားလုံး။ Exam မှာလည်း ဒီအစဉ်နဲ့ သွားရင် အမှား နည်းတယ်။</div>
+
+  <h2 id="check">Check Mode &amp; Diff — မပြောင်းခင် ကြိုကြည့်</h2>
+  <p><strong>Check mode</strong> (<code>--check</code> / <code>-C</code>) က playbook ကို တကယ် မပြောင်းဘဲ "ဘာတွေ ပြောင်းသွားမလဲ" ဆိုတာ ကြိုပြပေးတယ်။ <strong>Diff</strong> (<code>--diff</code> / <code>-D</code>) က file content ဘယ်လို ပြောင်းမလဲ အတိအကျ ပြတယ်။ နှစ်ခုပေါင်းရင် code review လိုပဲ — production မထိခင် ကြိုမြင်ရတယ်။</p>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>ansible-playbook -i inventory.ini site.yml --check --diff</code></pre></div>
+  <ul>
+    <li>Output မှာ <code>changed</code> ပြတဲ့ task တွေက တကယ် run ရင် ပြောင်းမယ့်ဟာတွေ။</li>
+    <li><strong>သတိ:</strong> Module တိုင်း check mode support မလုပ်ဘူး။ <code>command</code>/<code>shell</code> က skip သွားတယ် — ဒါကြောင့် check mode ရလဒ်က အမြဲ ၁၀၀% မမှန်နိုင်ဘူး။</li>
+    <li>Task အချင်းချင်း မှီခိုနေရင် (အရင် task က ဆောက်ပေးမှ နောက် task အလုပ်လုပ်တာ) check mode မှာ fail ပြနိုင်တယ် — တကယ် run ရင် အဆင်ပြေတယ်။</li>
+  </ul>
+
+  <h2 id="tags">Tags — Task အချို့ပဲ ရွေးပြီး Run</h2>
+  <p>Playbook ကြီးလာရင် task အားလုံး ပြန် run စရာ မလိုတဲ့ အချိန်တွေ ရှိတယ် — config တစ်ခုပဲ ပြင်ချင်တာမျိုး။ <strong>Tag</strong> တပ်ထားရင် အဲဒီ task တွေပဲ ရွေးပြီး run လို့ရတယ်။</p>
+  <div class="codeblock"><div class="head"><span>site.yml (tags ဥပမာ)</span><button class="copy-btn">Copy</button></div><pre><code>    <span class="tok-k">- name</span>: nginx တင်ရန်
+      <span class="tok-k">ansible.builtin.package</span>:
+        <span class="tok-v">name</span>: nginx
+        <span class="tok-v">state</span>: present
+      <span class="tok-k">tags</span>: [packages, web]
+
+    <span class="tok-k">- name</span>: Index page ရေးရန်
+      <span class="tok-k">ansible.builtin.copy</span>:
+        <span class="tok-v">content</span>: <span class="tok-s">"Hello\n"</span>
+        <span class="tok-v">dest</span>: /var/www/html/index.html
+      <span class="tok-k">tags</span>: [web, config]</code></pre></div>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>ansible-playbook -i inventory.ini site.yml --tags config      <span class="tok-c"># config tag ပါတာပဲ</span>
+ansible-playbook -i inventory.ini site.yml --skip-tags packages <span class="tok-c"># packages ကျော်ပြီး ကျန်တာ</span>
+ansible-playbook -i inventory.ini site.yml --list-tags         <span class="tok-c"># tag တွေ ဘာရှိလဲ ကြည့်</span></code></pre></div>
+  <div class="note"><strong>Tag နာမည် ပေးနည်း:</strong> "ဘာကို configure လုပ်တာလဲ" ဆိုတဲ့ နာမည်ပေး (<code>web</code>, <code>config</code>, <code>packages</code>)။ <code>step3</code> လို နာမည်က နောက်တစ်နှစ် ပြန်ကြည့်ရင် အဓိပ္ပာယ် မရှိတော့ဘူး။</div>
+
+  <h2 id="lab">Lab — လက်တွေ့</h2>
+  <p>Lab topology: master Ubuntu 192.168.56.10 (control node)၊ worker1 Rocky 192.168.56.11၊ worker2 RHEL 192.168.56.12။ Chapter 2 inventory (<code>workers</code> group) ကို ဆက်သုံးမယ်။</p>
+  <h3>အဆင့် ၁ — Web server playbook ရေးမယ်</h3>
+  <p>OS နှစ်မျိုးလုံးမှာ အလုပ်လုပ်အောင် <code>package</code> module သုံးပြီး၊ firewall ကိုတော့ OS အလိုက် ခွဲမယ် (Rocky/RHEL = firewalld၊ Ubuntu ပါလာရင် ufw — ဒီ lab မှာ worker တွေက RHEL family ပဲ)။</p>
+  <div class="codeblock"><div class="head"><span>web.yml</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">---</span>
+<span class="tok-k">- name</span>: Web server ပြင်ဆင်ရန်
+  <span class="tok-k">hosts</span>: workers
+  <span class="tok-k">become</span>: <span class="tok-s">true</span>
+  <span class="tok-k">tasks</span>:
+    <span class="tok-k">- name</span>: nginx တင်ရန်
+      <span class="tok-k">ansible.builtin.package</span>:
+        <span class="tok-v">name</span>: nginx
+        <span class="tok-v">state</span>: present
+      <span class="tok-k">tags</span>: [packages, web]
+
+    <span class="tok-k">- name</span>: App user ဆောက်ရန်
+      <span class="tok-k">ansible.builtin.user</span>:
+        <span class="tok-v">name</span>: webapp
+        <span class="tok-v">shell</span>: /bin/bash
+      <span class="tok-k">tags</span>: [users]
+
+    <span class="tok-k">- name</span>: Index page ရေးရန်
+      <span class="tok-k">ansible.builtin.copy</span>:
+        <span class="tok-v">content</span>: <span class="tok-s">"Hello from {{ inventory_hostname }}\n"</span>
+        <span class="tok-v">dest</span>: /usr/share/nginx/html/index.html
+        <span class="tok-v">mode</span>: <span class="tok-s">'0644'</span>
+      <span class="tok-k">tags</span>: [web, config]
+
+    <span class="tok-k">- name</span>: nginx service စတင်ရန်
+      <span class="tok-k">ansible.builtin.service</span>:
+        <span class="tok-v">name</span>: nginx
+        <span class="tok-v">state</span>: started
+        <span class="tok-v">enabled</span>: <span class="tok-s">true</span>
+      <span class="tok-k">tags</span>: [web]</code></pre></div>
+  <p><code>{{ inventory_hostname }}</code> က host နာမည်ကို အလိုအလျောက် ထည့်ပေးတဲ့ variable — worker1 မှာ "Hello from worker1" လို့ ထွက်မယ်။ Variable အသေးစိတ်က Chapter 4 မှာ လာမယ်။</p>
+  <h3>အဆင့် ၂ — မထိခင် ကြိုစစ်မယ်</h3>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>ansible-playbook -i inventory.ini web.yml --syntax-check
+ansible-playbook -i inventory.ini web.yml --list-hosts
+ansible-playbook -i inventory.ini web.yml --check --diff</code></pre></div>
+  <p>Check mode မှာ ဘာတွေ <code>changed</code> ပြလဲ ကြည့်ပါ။ Server တွေကိုတော့ ဘာမှ မပြောင်းသေးဘူး။</p>
+  <h3>အဆင့် ၃ — တစ်လုံးအရင်၊ ပြီးမှ အားလုံး</h3>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>ansible-playbook -i inventory.ini web.yml --limit worker1
+curl http://192.168.56.11
+ansible-playbook -i inventory.ini web.yml
+curl http://192.168.56.12</code></pre></div>
+  <h3>အဆင့် ၄ — Idempotency စစ်မယ်</h3>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>ansible-playbook -i inventory.ini web.yml</code></pre></div>
+  <p>ဒုတိယအကြိမ်မှာ <code>changed=0</code> ဖြစ်ရမယ်။ ဒါက playbook ကောင်းတဲ့ လက္ခဏာပဲ — ဘယ်နှစ်ကြိမ် run run ရလဒ် အတူတူ။ <code>changed</code> ထပ်ပြနေရင် ဘယ် task လဲ ရှာပြီး module နဲ့ ပြင်လို့ရလား စဉ်းစားပါ။</p>
+  <h3>အဆင့် ၅ — Tags စမ်းမယ်</h3>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>ansible-playbook -i inventory.ini web.yml --list-tags
+ansible-playbook -i inventory.ini web.yml --tags config --check --diff</code></pre></div>
+  <h3>ထပ်လေ့ကျင့်ရန်</h3>
+  <ol>
+    <li><code>ansible-doc -s ansible.builtin.cron</code> နဲ့ skeleton ထုတ်ပြီး ညတိုင်း log ရှင်းတဲ့ cron job task တစ်ခု playbook ထဲ ထပ်ထည့်ပါ။</li>
+    <li>Index page content ကို ပြင်ပြီး <code>--tags config --check --diff</code> နဲ့ ဘာပြောင်းမလဲ ကြိုကြည့်ပြီးမှ တကယ် run ပါ။</li>
+    <li><code>command</code> module နဲ့ <code>echo hello</code> task တစ်ခု ထည့်ပြီး နှစ်ကြိမ် run ကြည့်ပါ — <code>changed</code> ဘာကြောင့် ထပ်ပြနေလဲ ရှင်းပြနိုင်ရမယ်။</li>
+    <li>Playbook ကို play နှစ်ခု ခွဲပါ — ပထမ play က <code>workers</code> အားလုံး (user ဆောက်)၊ ဒုတိယ play က <code>web</code> group ပဲ (nginx)။</li>
+  </ol>
+
+  <h2 id="errors">အမှားများ ဖြေရှင်းနည်း</h2>
+  <table>
+    <tr><th>Error / လက္ခဏာ</th><th>အကြောင်းရင်း</th><th>ဖြေရှင်းနည်း</th></tr>
+    <tr><td><code>couldn't resolve module/action</code></td><td>Module နာမည် မှားတယ် ဒါမှမဟုတ် collection မတင်ထားဘူး</td><td><code>ansible-doc -l | grep &lt;နာမည်&gt;</code> နဲ့ စစ်။ FQCN အပြည့်အစုံ ရေးထား။</td></tr>
+    <tr><td><code>Unsupported parameters for module</code></td><td>Argument နာမည် မှားနေတယ်</td><td><code>ansible-doc ansible.builtin.&lt;module&gt;</code> မှာ parameter စာရင်း စစ်။</td></tr>
+    <tr><td><code>Missing sudo password</code> / permission denied</td><td><code>become: true</code> လိုတဲ့ task ကို sudo မပါဘဲ run မိတယ်၊ ဒါမှမဟုတ် sudo password လိုနေတယ်</td><td>Play/task မှာ <code>become: true</code> ထည့်။ Lab user က passwordless sudo ဖြစ်အောင် ပြင်။</td></tr>
+    <tr><td>YAML parse error</td><td>Indentation / colon နောက် space မပါ / tab သုံးမိ</td><td><code>--syntax-check</code> run ပြီး error ပြတဲ့ line ကြည့်။ Chapter 1 YAML အခန်း ပြန်ဖတ်။</td></tr>
+    <tr><td>Check mode မှာ fail၊ တကယ် run ရင် အဆင်ပြေ</td><td>Task အချင်းချင်း မှီခိုနေလို့ check mode က အတု အခြေအနေနဲ့ စစ်တာ</td><td>ပုံမှန်ပဲ။ <code>--limit</code> တစ်လုံးနဲ့ တကယ် စမ်းကြည့်။</td></tr>
+    <tr><td>Run တိုင်း <code>changed</code> ပြနေတယ်</td><td><code>command</code>/<code>shell</code> သုံးထားတယ် ဒါမှမဟုတ် state အမြဲ ပြောင်းနေတယ်</td><td>Module နဲ့ အစားထိုး။ မရရင် <code>changed_when</code> (Chapter 5)။</td></tr>
+  </table>
+
+  <h2 id="quiz">Check Questions</h2>
+  <details><summary>၁။ Play တစ်ခုမှာ အနည်းဆုံး ဘာတွေ လိုလဲ?</summary><p><code>hosts</code> (ဘယ် host တွေလဲ) နဲ့ <code>tasks</code> အနည်းဆုံး တစ်ခု (ဘာလုပ်ရမလဲ) လိုပါတယ်။</p></details>
+  <details><summary>၂။ <code>shell: dnf install -y nginx</code> အစား <code>package</code> module ဘာကြောင့် ပိုကောင်းလဲ?</summary><p>Idempotent ဖြစ်တယ် (ရှိပြီးသားဆို <code>ok</code>)၊ check mode support လုပ်တယ်၊ OS အလိုက် apt/dnf ကို သူ့ဘာသာ ရွေးပေးတယ်။ Shell က run တိုင်း <code>changed</code> ပြပြီး check mode မှာ skip သွားပါတယ်။</p></details>
+  <details><summary>၃။ Module argument မမှတ်မိရင် exam မှာ ဘာလုပ်မလဲ?</summary><p><code>ansible-doc ansible.builtin.&lt;module&gt;</code> နဲ့ ဖတ်ပြီး EXAMPLES ကနေ စပြင်ပါတယ်။ <code>-s</code> နဲ့ skeleton ထုတ်ပြီး ကူးထည့်လို့လည်း ရပါတယ်။ Internet မလိုပါဘူး။</p></details>
+  <details><summary>၄။ <code>--check --diff</code> က ဘာလုပ်ပေးတာလဲ? ကန့်သတ်ချက်က ဘာလဲ?</summary><p>တကယ် မပြောင်းဘဲ ဘာတွေ ပြောင်းမလဲ၊ file content ဘယ်လို ပြောင်းမလဲ ကြိုပြပေးတာပါ။ ကန့်သတ်ချက်က module တိုင်း support မလုပ်ဘူး (<code>command</code>/<code>shell</code> skip တယ်)၊ task မှီခိုမှုရှိရင် ရလဒ် လွဲနိုင်ပါတယ်။</p></details>
+  <details><summary>၅။ Playbook ဒုတိယအကြိမ် run ရင် <code>changed=0</code> ဘာကြောင့် ဖြစ်သင့်လဲ?</summary><p>Idempotency ကြောင့်ပါ — လိုချင်တဲ့ အခြေအနေကို ရောက်ပြီးသားမို့ module တွေက ဘာမှ ထပ်မပြောင်းဘဲ <code>ok</code> ပြပါတယ်။ ဒါမှ playbook ကို စိတ်ချလက်ချ အကြိမ်ကြိမ် run လို့ရမှာပါ။</p></details>
+
+  <div class="card">
+    <h3>နောက်အခန်း</h3>
+    <p>Chapter 4 — Variables &amp; Facts ကို မကြာခင် တင်ပေးပါမယ်။</p>
+    <a class="btn ghost" href="chapter-2.html">← Chapter 2</a>
+    <a class="btn ghost" href="./">Roadmap ပြန်ကြည့်မယ်</a>
+  </div>
+  <p style="color:var(--muted);font-size:14px">မူရင်း: <a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_intro.html" target="_blank" rel="noopener">Ansible playbooks</a> · <a href="https://docs.ansible.com/ansible/latest/module_plugin_guide/modules_intro.html" target="_blank" rel="noopener">Introduction to modules</a> · <a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_checkmode.html" target="_blank" rel="noopener">Check mode and diff</a> · <a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_tags.html" target="_blank" rel="noopener">Tags</a> (CC BY-SA 4.0)</p>
+</main>
+</div>
+<footer>Ansible မြန်မာ Docs — by <a href="../">Win Paing Soe</a> · Based on Ansible official documentation (CC BY-SA 4.0) · Unofficial community translation.</footer>
+<script src="app.js"></script>
+</body>
+</html>
