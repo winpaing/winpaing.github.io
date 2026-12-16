@@ -7,7 +7,10 @@
 // sent to the browser and never stored in this repo.
 // Optional env var NVIDIA_MODEL overrides the default model.
 
-const DEFAULT_MODEL = 'meta/llama-3.3-70b-instruct';
+// meta/llama-3.3-70b-instruct was retired on NVIDIA NIM (EOL 2026-08-26,
+// upstream 410). qwen/qwen4-35b-a3b is a live free-endpoint model with
+// strong Japanese and Burmese.
+const DEFAULT_MODEL = 'qwen/qwen4-35b-a3b';
 const NVIDIA_URL = 'https://integrate.api.nvidia.com/v1/chat/completions';
 const MAX_FIELD = 120;
 
@@ -86,7 +89,10 @@ export async function onRequestPost(context) {
           { role: 'user', content: prompt },
         ],
         temperature: 0.6,
-        max_tokens: 300,
+        max_tokens: 500,
+        // Current free models reason by default; disable thinking so the
+        // reply is bare JSON, not reasoning text.
+        chat_template_kwargs: { enable_thinking: false },
       }),
     });
   } catch (e) {
@@ -107,10 +113,11 @@ export async function onRequestPost(context) {
     return json(502, { error: 'bad_upstream_response' });
   }
 
-  const content =
+  const content = (
     data && data.choices && data.choices[0] && data.choices[0].message
       ? String(data.choices[0].message.content || '')
-      : '';
+      : ''
+  ).replace(/<think>[\s\S]*?<\/think>/g, '').trim();
 
   // The model is asked for bare JSON, but tolerate code fences / extra text.
   let parsed = null;
