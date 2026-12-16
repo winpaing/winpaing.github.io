@@ -6,6 +6,9 @@
 <title>Day 7 — Podman Container Management · DevOps Fundamentals မြန်မာ Notes</title>
 <meta name="description" content="Day 7 — Podman Container Management မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -158,7 +161,7 @@ podman rm -f deb01</pre></div>
 <p>Container အခြေအနေတွေက Created → Up (running) → Exited ဆိုပြီး သွားတယ်။ Exited container ကို ပြန် start လို့ရတယ်၊ ဒါပေမယ့် config (port, volume) ပြောင်းချင်ရင် အသစ် ပြန်ဆောက်ရတယ် — container config က ဆောက်ပြီးရင် ပြင်လို့မရဘူး။ ဒါကြောင့် container ကို ပစ်သုံးပြီး အသစ်ဆောက်တဲ့ အကျင့်က ပုံမှန်ပဲ ဖြစ်တယ်။</p>
 <figure><svg viewBox="0 0 880 290" role="img" aria-label="Container management diagram" style="width:100%;height:auto;background:#0d1526;border:1px solid #26334d;border-radius:14px">
 <defs><marker id="ah7" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="#34d399"/></marker></defs>
-<g font-family="monospace" font-size="15" fill="#e5edf7" text-anchor="middle">
+<g font-family="ui-monospace,Menlo,Consolas,monospace,'Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="15" fill="#e5edf7" text-anchor="middle">
 <text x="440" y="40" font-size="19" font-weight="bold" fill="#34d399">Container lifecycle</text>
 <rect x="40" y="95" width="160" height="80" rx="14" fill="#111827" stroke="#334155"/><text x="120" y="130">Created</text><text x="120" y="155" font-size="12" fill="#22d3ee">podman create</text>
 <rect x="285" y="95" width="160" height="80" rx="14" fill="#063c2c" stroke="#34d399"/><text x="365" y="130">Running</text><text x="365" y="155" font-size="12" fill="#22d3ee">start / exec / logs</text>

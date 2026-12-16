@@ -132,12 +132,6 @@ figure img{background:#0d1526}
   .nav-link.plain{display:none}
   h2 .ts{margin-left:0}
 }
-/* Myanmar glyphs render larger/higher than Latin at the same px size;
-   size-adjust shrinks only Myanmar-script glyphs so mixed lines align. */
-@font-face{font-family:"MyanmarAdj";font-weight:400;font-display:swap;size-adjust:87%;src:url(https://fonts.gstatic.com/s/notosansmyanmar/v27/AlZU_y1ZtY3ymOryg38hOCSdOnFq0FP9_gnYM_ME0QeqLzz8-kqmtY3KLEbEGTOZltU.ttf) format("truetype");unicode-range:U+1000-109F,U+200C-200D,U+25CC}
-@font-face{font-family:"MyanmarAdj";font-weight:700;font-display:swap;size-adjust:87%;src:url(https://fonts.gstatic.com/s/notosansmyanmar/v27/AlZU_y1ZtY3ymOryg38hOCSdOnFq0FP9_gnYM_ME0QeqLzz8-kqmtY3KLEbEGdSeltU.ttf) format("truetype");unicode-range:U+1000-109F,U+200C-200D,U+25CC}
-@font-face{font-family:"MyanmarAdj";font-weight:500 600;font-display:swap;size-adjust:87%;src:url(https://fonts.gstatic.com/s/notosansmyanmar/v27/AlZU_y1ZtY3ymOryg38hOCSdOnFq0FP9_gnYM_ME0QeqLzz8-kqmtY3KLEbEGTOZltU.ttf) format("truetype");unicode-range:U+1000-109F,U+200C-200D,U+25CC}
-body{font-family:"MyanmarAdj","Noto Sans","Noto Sans Myanmar","Pyidaungsu",system-ui,sans-serif}
 .brand span{background:none;-webkit-background-clip:initial;background-clip:initial;color:inherit}
 .brand-mark{background:linear-gradient(135deg,var(--accent),#6ee7b7);color:#06281c}
 .brand-sub{color:var(--muted)}
@@ -212,3 +206,7 @@ p,li,td,th{overflow-wrap:break-word}
   .gif-figure figcaption{position:sticky;left:0}
   .gif-hint,.table-hint{display:block;font-size:12.5px;color:var(--muted);margin:-8px 2px 16px}
 }
+
+/* Burmese shaping in diagrams: always name the Myanmar webfont */
+figure svg text{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif}
+figcaption{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif;letter-spacing:normal}
