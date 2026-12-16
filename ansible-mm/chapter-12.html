@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 12 — RHCE Exam Lab Practice | Ansible မြန်မာ Docs</title>
+<meta name="description" content="RHCE Exam Lab Practice — EX294 exam ပုံစံ (hands-on, internet မရှိ), ansible-doc workflow, အချိန်စီမံတာ၊ task ကို နှစ်ခေါက်ဖတ်တာ၊ idempotent verify နဲ့ reboot persistence စစ်တာ၊ ပြီးတော့ objectives အားလုံးကို cover လုပ်တဲ့ timed practice task ၁၀ ခု (ansible.cfg/inventory, ad-hoc, playbook, template, role, collection FQCN, vault, users/packages/services/storage/cron, git + requirements.yml) ကို မြန်မာလို ရှင်းပြချက် + solution toggle + grading checklist။">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">Ansible <span>မြန်မာ</span> Docs</a>
+  <div class="spacer"></div>
+  <a href="../">Portfolio</a>
+  <a href="https://docs.ansible.com/" target="_blank" rel="noopener">Official Docs ↗</a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <h4>စတင်ရန်</h4>
+  <a href="./">မိတ်ဆက်</a>
+  <a href="chapter-1.html">Chapter 1 — Ansible အခြေခံ <span class="badge done">Ready</span></a>
+  <a href="chapter-2.html">Chapter 2 — Inventory <span class="badge done">Ready</span></a>
+  <a href="chapter-3.html">Chapter 3 — Playbooks &amp; Modules <span class="badge done">Ready</span></a>
+  <a href="chapter-4.html">Chapter 4 — Variables &amp; Facts <span class="badge done">Ready</span></a>
+  <a href="chapter-5.html">Chapter 5 — Conditionals, Loops &amp; Handlers <span class="badge done">Ready</span></a>
+  <a href="chapter-6.html">Chapter 6 — Jinja2 Templates <span class="badge done">Ready</span></a>
+  <a href="chapter-7.html">Chapter 7 — Roles <span class="badge done">Ready</span></a>
+  <a href="chapter-8.html">Chapter 8 — Collections &amp; Galaxy <span class="badge done">Ready</span></a>
+  <a href="chapter-9.html">Chapter 9 — Vault &amp; Security <span class="badge done">Ready</span></a>
+  <a href="chapter-10.html">Chapter 10 — RHCSA Tasks Automation <span class="badge done">Ready</span></a>
+  <a href="chapter-11.html">Chapter 11 — Git, VS Code &amp; Navigator <span class="badge done">Ready</span></a>
+  <a href="chapter-12.html" class="active">Chapter 12 — RHCE Exam Lab Practice <span class="badge done">Ready</span></a>
+  <h4>ဒီအခန်းထဲမှာ</h4>
+  <a href="#format">EX294 Exam ပုံစံ</a>
+  <a href="#strategy">ဖြေဆိုနည်း Strategy</a>
+  <a href="#ansibledoc">ansible-doc Workflow</a>
+  <a href="#setup">Practice Lab ပြင်ဆင်တာ</a>
+  <a href="#tasks">Timed Practice Tasks</a>
+  <a href="#grading">Grading Checklist</a>
+  <a href="#traps">အမှားများတဲ့ ထောင်ချောက်များ</a>
+  <a href="#quiz">Check Questions</a>
+</nav>
+<main>
+  <div class="eyebrow">Chapter 12 · RHCE Exam Lab Practice · RHCE EX294</div>
+  <h1>RHCE Exam Lab Practice</h1>
+  <p class="lead">Chapter 1–11 မှာ သင်စရာ အားလုံး သင်ပြီးပြီ။ ဒီအခန်းက သင်ခန်းစာ အသစ် မဟုတ်ဘူး — <strong>exam ခန်းထဲက အခြေအနေအတိုင်း လေ့ကျင့်တာ</strong>ပါ။ အသိပညာ ရှိတာနဲ့ အချိန်ကန့်သတ်ချက်အောက်မှာ မှန်မှန်ကန်ကန် လုပ်နိုင်တာက မတူဘူး။ Exam မှာ internet မရဘူး၊ docs site ဖွင့်လို့ မရဘူး၊ ဘေးက လူကို မေးလို့ မရဘူး — ရှိတာက terminal တစ်ခု၊ <code>ansible-doc</code> နဲ့ ကိုယ့် လက်ကျင့်သားပဲ။ ဒါကြောင့် ဒီအခန်းမှာ task ၁၀ ခုကို exam ပုံစံနဲ့ ပေးထားတယ် — requirement ပဲ ဖတ်ပြီး ကိုယ်တိုင် အရင် ဖြေ၊ ပြီးမှ solution toggle ကို ဖွင့်ကြည့်။ အဲဒီ အစီအစဉ်ကို မချိုးပါနဲ့ — solution ကို အရင် ကြည့်လိုက်ရင် လေ့ကျင့်ခန်း မဟုတ်တော့ဘူး၊ စာဖတ်တာ ဖြစ်သွားမယ်။</p>
+  <div class="note"><strong>RHCE EX294:</strong> ဒီအခန်းက objectives တစ်ခုချင်းကို သင်တာ မဟုတ်ဘဲ objectives <strong>အားလုံး</strong>ကို တစ်စုတည်း ပေါင်းပြီး exam ပုံစံနဲ့ စမ်းတာ။ Task တစ်ခုချင်းရဲ့ ခေါင်းစဉ်မှာ ဘယ် chapter က ပညာကို သုံးရမလဲ ရေးထားတယ် — မရတဲ့ task တွေ့ရင် အဲဒီ chapter ကို ပြန်သွားဖတ်ပါ။ အဲဒါက ဒီအခန်းရဲ့ တကယ့် အကျိုးပဲ — ကိုယ့် အားနည်းချက် ဘယ်မှာလဲ ဆိုတာ အတိအကျ ပြပေးတယ်။</div>
+
+  <h2 id="format">EX294 Exam ပုံစံ — ဘာကို မျှော်လင့်ရမလဲ</h2>
+  <p>EX294 က multiple choice exam မဟုတ်ဘူး။ <strong>Hands-on / performance-based</strong> exam ပါ — တကယ့် system တွေပေါ်မှာ task တွေ လုပ်ပြရတယ်၊ ပြီးရင် grading system က system ရဲ့ <strong>နောက်ဆုံး အခြေအနေ (final state)</strong> ကို စစ်ပြီး အမှတ်ပေးတယ်။ ဒီ အချက်က အရမ်း အရေးကြီးတယ် — အမှတ်ပေးတာ ကိုယ် ရိုက်ခဲ့တဲ့ command တွေကို မဟုတ်ဘူး၊ ရလဒ်ကို ပေးတာ။ ဆိုလိုတာက playbook က လှလှပပ ရေးထားပေမယ့် service က run မနေရင် အမှတ် မရဘူး၊ ပြောင်းပြန်အနေနဲ့ နည်းလမ်း နည်းနည်း ကြမ်းပေမယ့် ရလဒ် မှန်နေရင် အမှတ် ရတယ်။ ဒါပေမယ့် သတိထားရမှာက task တချို့က "playbook ဖိုင် ဒီနာမည်နဲ့ ရှိရမယ်၊ ဒီ role ကို သုံးရမယ်" လို နည်းလမ်းကိုပါ သတ်မှတ်ထားတတ်တယ် — အဲဒီအခါ requirement အတိုင်း အတိအကျ လုပ်ရမယ်။</p>
+  <ul>
+    <li><strong>Internet မရဘူး။</strong> Google, docs.ansible.com, Galaxy — ဘာမှ ဖွင့်လို့ မရဘူး။ သုံးလို့ရတဲ့ အကူအညီက စက်ထဲမှာ ရှိပြီးသား <code>ansible-doc</code> နဲ့ <code>man</code> page တွေပဲ။ ဒါကြောင့် <code>ansible-doc</code> ကို ကျွမ်းကျွမ်းကျင်ကျင် သုံးတတ်တာက exam skill တစ်ခုပဲ (အောက်မှာ သီးသန့် ရှင်းထားတယ်)။</li>
+    <li><strong>အချိန် ကန့်သတ်ထားတယ်။</strong> ပုံမှန်အားဖြင့် ၄ နာရီ ဝန်းကျင် ပေးတယ် (version အလိုက် ပြောင်းနိုင်လို့ exam မဖြေခင် <a href="https://www.redhat.com/en/services/training/ex294-red-hat-certified-engineer-rhce-exam-red-hat-enterprise-linux-8?section=Objectives" target="_blank" rel="noopener">official objectives page</a> မှာ နောက်ဆုံး အချက်အလက်ကို ပြန်စစ်ပါ)။ Task အရေအတွက်နဲ့ ယှဉ်ရင် အချိန်က တင်းကျပ်တယ် — စဉ်းစားနေတဲ့ အချိန်တိုင်းက အမှတ် ဆုံးရှုံးနေတာပါ။</li>
+    <li><strong>Control node တစ်ခုနဲ့ managed node အများကြီး။</strong> ကိုယ့် lab နဲ့ တူတယ် — control node ပေါ်မှာ Ansible တင်ပြီးသား (သို့ တင်ခိုင်းတာ ပါနိုင်တယ်)၊ managed node တွေဆီ SSH နဲ့ ချိတ်ပြီး task လုပ်ရတယ်။ User, password, IP/hostname တွေကို exam က ပေးထားတယ်။</li>
+    <li><strong>Reboot ပြီးရင်လည်း ကျန်ရမယ်။</strong> Grading က system ကို reboot လုပ်ပြီးမှ စစ်တာ ဖြစ်နိုင်တယ် — ဒါကြောင့် service ဆိုရင် <code>enabled: true</code> ပါရမယ်၊ firewall ဆိုရင် <code>permanent: true</code> ပါရမယ်၊ mount ဆိုရင် <code>/etc/fstab</code> ထဲ ရောက်ရမယ်။ "အခုတော့ အလုပ်လုပ်နေတယ်" ဆိုတာ မလုံလောက်ဘူး။</li>
+    <li><strong>Task တွေက တစ်ခုနဲ့ တစ်ခု ဆက်နေတတ်တယ်။</strong> ပထမ task က inventory ဆောက်ခိုင်းတာ၊ နောက် task တွေက အဲဒီ inventory ကို သုံးခိုင်းတာ မျိုးပါ။ ဒါကြောင့် အခြေခံ task (cfg, inventory) ကို မှားထားရင် နောက်က task အားလုံး ထိခိုက်တယ် — အခြေခံကို အချိန်ပေး သေချာ လုပ်ပါ။</li>
+  </ul>
+  <img src="assets/exam-workflow-diagram.svg" alt="RHCE EX294 exam workflow diagram" style="width:100%;border-radius:14px;border:1px solid var(--line);margin:16px 0">
+  <p>ပုံထဲက အစီအစဉ်က task တိုင်းအတွက် သုံးရမယ့် ပုံသေ လုပ်ထုံးပါ — <strong>ဖတ် (နှစ်ခေါက်) → ansible-doc နဲ့ စစ် → ရေး + run → verify → ထပ် run ပြီး changed=0 စစ်</strong>။ ဒီ အစီအစဉ်ကို လက်ကျင့် ဖြစ်သွားအောင် ဒီအခန်းက task တွေမှာ ထပ်ခါထပ်ခါ သုံးပါ။</p>
+
+  <h2 id="strategy">ဖြေဆိုနည်း Strategy — အမှတ် မဆုံးရှုံးအောင်</h2>
+  <h3>Task ကို နှစ်ခေါက် ဖတ်ပါ</h3>
+  <p>Exam မှာ အမှတ် ဆုံးရှုံးတဲ့ အကြောင်းရင်း နံပါတ် ၁ က Ansible မတတ်တာ မဟုတ်ဘူး — <strong>requirement ကို လွဲဖတ်တာ</strong>ပါ။ ဥပမာ "webservers group မှာပဲ" လို့ ရေးထားတာကို all မှာ လုပ်မိတာ၊ ဖိုင်နာမည် <code>site.yml</code> လို့ ရေးထားတာကို <code>main.yml</code> လို့ ပေးမိတာ၊ port 8080 ကို 80 လို့ ဖတ်မိတာ။ Grading က အတိအကျ စစ်တာမို့ ဒီ အမှားတွေက အမှတ် အပြည့် ဆုံးရှုံးစေတယ်။ နည်းလမ်းက — ပထမ တစ်ခေါက် ဖတ်ပြီး ဘာလုပ်ရမလဲ နားလည်၊ ဒုတိယ တစ်ခေါက် ဖတ်ပြီး <strong>host/group နာမည်၊ ဖိုင်လမ်းကြောင်း၊ user နာမည်၊ port နံပါတ်၊ တန်ဖိုးတွေ</strong>ကို စာရွက်ပေါ် (သို့ စိတ်ထဲ) စာရင်း ချထားပါ။ ရေးပြီးရင် အဲဒီ စာရင်းနဲ့ ပြန်တိုက်စစ်ပါ။</p>
+  <h3>အရင် အားလုံး တစ်ခေါက် ကြည့်၊ လွယ်တာ အရင် လုပ်</h3>
+  <p>Task တွေက အခက်အလွယ် မတူဘူး၊ အမှတ်လည်း မတူဘူး။ အစမှာ task အားလုံးကို မြန်မြန် တစ်ခေါက် ဖတ်ပြီး ဘယ်ဟာ လွယ်လဲ၊ ဘယ်ဟာ ခက်လဲ၊ ဘယ်ဟာတွေက တစ်ခုပေါ် တစ်ခု မှီခိုနေလဲ ဆိုတာ မြင်အောင် ကြည့်ပါ။ ပြီးရင် <strong>လွယ်ပြီး သေချာတာတွေ အရင် လုပ်</strong> — အမှတ် အရင် စုထားတာ စိတ်လည်း တည်ငြိမ်စေတယ်။ ခက်တဲ့ task တစ်ခုမှာ မိနစ် ၃၀ ကျော် ပိတ်မိနေရင် <strong>မှတ်ထားပြီး ကျော်သွားပါ</strong> — အဲဒီ အချိန်နဲ့ လွယ်တဲ့ task နှစ်ခု ပြီးနိုင်တယ်။ နောက်မှ အချိန် ကျန်ရင် ပြန်လာပါ။</p>
+  <h3>အချိန် စီမံတာ</h3>
+  <table>
+    <tr><th>အပိုင်း</th><th>အချိန်</th><th>ဘာလုပ်မလဲ</th></tr>
+    <tr><td>အစ</td><td>၁၀ မိနစ်</td><td>Task အားလုံး တစ်ခေါက် ဖတ်၊ လွယ်/ခက် ခွဲ၊ မှီခိုမှု မှတ်</td></tr>
+    <tr><td>အလယ်</td><td>အများဆုံး</td><td>လွယ်တာ → အလယ်အလတ် → ခက်တာ အစဉ်နဲ့ လုပ်၊ ပိတ်မိရင် ကျော်</td></tr>
+    <tr><td>အဆုံး</td><td>နောက်ဆုံး ၃၀ မိနစ်</td><td>Task အသစ် မစတော့ဘူး — verify အားလုံး ပြန်စစ်၊ changed=0 စစ်၊ reboot persistence စစ်</td></tr>
+  </table>
+  <p>နောက်ဆုံး ၃၀ မိနစ်ကို verify အတွက် သီးသန့် ချန်ထားတာက အရမ်း အရေးကြီးတယ်။ အဲဒီ အချိန်မှာ တွေ့တဲ့ အမှား တစ်ခုချင်းက ပြင်ဖို့ အချိန် ရှိသေးတဲ့ အမှား၊ exam ပြီးမှ တွေ့ရင် အမှတ် ဆုံးရှုံးပြီးသား အမှားပါ။</p>
+  <h3>Verify လုပ်တာ — ကိုယ့်ကိုယ်ကို အမှတ်ပေးသူ နေရာက စစ်ပါ</h3>
+  <p>Playbook run လို့ <code>failed=0</code> ထွက်တာနဲ့ task ပြီးတာ မဟုတ်ဘူး။ Grading က စစ်မယ့် အရာကို ကိုယ်တိုင် အရင် စစ်ပါ — service တကယ် run နေလား (<code>systemctl is-active</code>)၊ port တကယ် ပွင့်နေလား (<code>curl</code> / <code>ss -tlnp</code>)၊ ဖိုင် ရှိပြီး content မှန်လား (<code>cat</code>)၊ user ရှိပြီး group မှန်လား (<code>id</code>)။ Verify ကို <strong>ad-hoc command</strong> နဲ့ လုပ်တာ အမြန်ဆုံးပါ — <code>ansible workers -m command -a "systemctl is-active httpd"</code> လိုမျိုးပါ။</p>
+  <h3>Idempotent ဖြစ်မဖြစ် — ဒုတိယ အကြိမ် run ကြည့်ပါ</h3>
+  <p>Playbook ကို ဒုတိယ အကြိမ် run ရင် <code>changed=0</code> ဖြစ်ရမယ်။ <code>changed</code> ထပ်ထွက်နေရင် တစ်ခုခု မှားနေတယ် — အများအားဖြင့် <code>shell</code>/<code>command</code> module သုံးထားတာ၊ ဒါမှမဟုတ် template/content က run တိုင်း ပြောင်းနေတာ (ဥပမာ timestamp ထည့်ထားတာ) မျိုးပါ။ Grading က playbook ကို ထပ် run ကြည့်တာမျိုး လုပ်နိုင်လို့ idempotent မဖြစ်ရင် အမှတ် လျော့နိုင်တယ်။ ပြီးတော့ <code>changed</code> ထပ်ထွက်တာက ကိုယ့် logic မှားနေတဲ့ လက္ခဏာလည်း ဖြစ်တယ်။</p>
+  <h3>Reboot persistence — ပြန်စရင် ကျန်မလား</h3>
+  <p>Task တိုင်းမှာ "reboot လုပ်လိုက်ရင် ဒါ ကျန်သေးလား" လို့ မေးပါ။ Service → <code>enabled: true</code> ပါလား။ Firewall → <code>permanent: true</code> နဲ့ <code>immediate: true</code> နှစ်ခုလုံး ပါလား။ Mount → <code>state: mounted</code> (fstab ထဲ ရေးပေးတယ်) သုံးထားလား၊ <code>state: present</code> ပဲလား။ SELinux boolean → <code>persistent: true</code> ပါလား။ ဒီ အသေးစိတ်တွေက exam မှာ အမှတ် ခွဲတဲ့ နေရာတွေပါ။</p>
+  <div class="note"><strong>မပျက်အောင် သတိထား:</strong> SSH နဲ့ sudo ကို ပျက်အောင် မလုပ်ပါနဲ့။ Firewall ကို အကုန် ပိတ်ပစ်တာ၊ <code>sshd_config</code> ကို မှားပြင်တာ၊ sudoers ဖိုင်ကို syntax မှားအောင် ရေးတာမျိုးက managed node ကို လုံးဝ ဝင်လို့ မရအောင် ဖြစ်စေနိုင်တယ် — အဲဒီအခါ ကျန်တဲ့ task အားလုံး ဆုံးရှုံးတယ်။ Sudoers ပြင်ရင် <code>validate: 'visudo -cf %s'</code> သုံး၊ sshd ပြင်ရင် <code>validate</code> သုံး၊ firewall ပြင်ရင် SSH port ကို အရင် သေချာ ဖွင့်ထား။</div>
+
+  <h2 id="ansibledoc">ansible-doc Workflow — Internet မရှိဘဲ Module ရှာနည်း</h2>
+  <p>Exam မှာ module option အားလုံးကို အလွတ် မှတ်မိဖို့ မလိုဘူး — <strong>ရှာတတ်ဖို့ပဲ</strong> လိုတယ်။ <code>ansible-doc</code> က တင်ထားတဲ့ collection အားလုံးရဲ့ documentation ကို စက်ထဲမှာပဲ ပြပေးတယ်။ ဒီ command တွေကို လက်ကျင့် ဖြစ်အောင် ကျင့်ထားပါ —</p>
+  <div class="codeblock"><div class="head"><span>terminal (master) — ansible-doc သုံးနည်း</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># Module အားလုံး စာရင်း (keyword နဲ့ ရှာလို့ ရတယ်)</span>
+ansible-doc -l | grep -i firewall
+ansible-doc -l | grep -i user
+
+<span class="tok-c"># Module တစ်ခုရဲ့ အသေးစိတ် — option တွေ၊ default တန်ဖိုးတွေ</span>
+ansible-doc ansible.posix.firewalld
+ansible-doc ansible.builtin.user
+
+<span class="tok-c"># Snippet ပုံစံ — playbook ထဲ ကူးထည့်လို့ရတဲ့ အရိုးရှင်းဆုံး ပုံစံ</span>
+ansible-doc -s ansible.builtin.copy
+ansible-doc -s ansible.builtin.service
+
+<span class="tok-c"># EXAMPLES အပိုင်းကိုပဲ ကြည့်ချင်ရင် (အသုံးအဝင်ဆုံး အပိုင်း)</span>
+ansible-doc ansible.builtin.template | sed -n '/EXAMPLES/,$p'
+
+<span class="tok-c"># Collection ဘာတွေ တင်ထားလဲ စစ်</span>
+ansible-galaxy collection list
+
+<span class="tok-c"># Keyword နဲ့ module ရှာ (နာမည် မသိရင်)</span>
+ansible-doc -l | grep -i cron
+ansible-doc -l | grep -i selinux</code></pre></div>
+  <p>Workflow က ဒီလိုပါ — task ဖတ်တယ်၊ "ဒါက firewall ဖွင့်တဲ့ task" လို့ သိတယ်၊ <code>ansible-doc -l | grep -i firewall</code> နဲ့ module ရှာတယ်၊ <code>ansible-doc ansible.posix.firewalld</code> နဲ့ option တွေ ကြည့်တယ် (အထူးသဖြင့် <code>permanent</code>, <code>immediate</code>, <code>state</code>)၊ EXAMPLES ထဲက ပုံစံကို ကူးပြီး ကိုယ့် တန်ဖိုးတွေ အစားထိုးတယ်။ ဒီ workflow ကို မိနစ် အနည်းငယ်အတွင်း လုပ်တတ်ရင် module မမှတ်မိတာက ပြဿနာ မဟုတ်တော့ဘူး။</p>
+  <ul>
+    <li><code>ansible-doc -s</code> (snippet) က အမြန်ဆုံးပါ — option အားလုံးကို comment နဲ့တကွ YAML ပုံစံ ပြပေးလို့ playbook ထဲ တိုက်ရိုက် ကူးထည့်ပြီး မလိုတာတွေ ဖျက်ရုံပဲ။</li>
+    <li>Module နာမည်ကို FQCN အပြည့်အစုံနဲ့ ရှာပါ — <code>ansible-doc firewalld</code> လို့ ရိုက်ရင် collection ထဲက module ကို မတွေ့နိုင်ဘူး၊ <code>ansible.posix.firewalld</code> လို့ အပြည့် ရိုက်ရတယ်။</li>
+    <li>Pager ထဲ ပိတ်မိနေရင် <code>q</code> နှိပ်ပြီး ထွက်ပါ။ <code>/keyword</code> နဲ့ pager ထဲမှာ ရှာလို့ ရတယ်။</li>
+    <li><code>man</code> page တွေလည်း ရှိတယ် — <code>man ansible.cfg</code>, <code>man ansible-playbook</code>။ cfg setting နာမည် မေ့နေရင် ဒီမှာ ရှာပါ။</li>
+  </ul>
+
+  <h2 id="setup">Practice Lab ပြင်ဆင်တာ — Exam ပုံစံနဲ့ လေ့ကျင့်မယ်</h2>
+  <p>Lab topology က အရင် chapter တွေအတိုင်းပဲ — master Ubuntu 192.168.56.10 (control node)၊ worker1 Rocky 192.168.56.11၊ worker2 RHEL 192.168.56.12။ ဒါပေမယ့် ဒီအခန်းမှာ စည်းကမ်း အသစ် ရှိတယ် —</p>
+  <ol>
+    <li><strong>Folder အသစ်မှာ စပါ။</strong> အရင် chapter က project တွေကို မသုံးပါနဲ့ — exam မှာလို အစကနေ ဆောက်ရမယ်။ <code>~/exam-practice/</code> ဆိုတဲ့ folder အသစ် ဆောက်ပါ။</li>
+    <li><strong>Timer ဖွင့်ထားပါ။</strong> Task တစ်ခုချင်းမှာ အကြံပြု အချိန် ရေးထားတယ် — အဲဒီ အချိန်အတွင်း ပြီးအောင် ကြိုးစားပါ။ စုစုပေါင်း ၃ နာရီ ဝန်းကျင် + verify ၃၀ မိနစ်ပါ။</li>
+    <li><strong>Internet / ဒီ site ကို မကြည့်ပါနဲ့။</strong> သုံးလို့ရတာ <code>ansible-doc</code> နဲ့ <code>man</code> ပဲ။ Solution toggle ကို task ပြီးမှ (သို့ အချိန် ကုန်မှ) ဖွင့်ကြည့်ပါ။</li>
+    <li><strong>Requirement ကို နှစ်ခေါက် ဖတ်ပါ။</strong> Host/group နာမည်၊ ဖိုင်လမ်းကြောင်း၊ တန်ဖိုးတွေကို မှတ်ထားပါ။</li>
+    <li><strong>Task တိုင်း verify လုပ်ပါ။</strong> Playbook ကို ဒုတိယ အကြိမ် run ပြီး <code>changed=0</code> ဖြစ်မဖြစ် စစ်ပါ။</li>
+  </ol>
+  <div class="codeblock"><div class="head"><span>terminal (master) — စတင်ရန်</span><button class="copy-btn">Copy</button></div><pre><code>mkdir -p ~/exam-practice
+cd ~/exam-practice
+<span class="tok-c"># ဒီ folder ထဲကနေပဲ အလုပ်လုပ်ပါ — ansible.cfg က ဒီမှာ ရှိမှ အကျိုးသက်ရောက်မယ် (Chapter 11)</span>
+pwd</code></pre></div>
+  <div class="note"><strong>မှတ်ချက်:</strong> အောက်က task တွေက တစ်ခုနဲ့ တစ်ခု ဆက်နေတယ် — Task 1 က ဆောက်တဲ့ inventory/cfg ကို နောက် task တွေက သုံးတယ်။ အစဉ်လိုက် လုပ်ပါ။ တစ်ခုခု ပျက်သွားရင် စိတ်မပျက်ပါနဲ့ — exam မှာလည်း ပျက်တတ်တယ်၊ ပြင်တတ်တာကလည်း skill ပါ။</div>
+
+  <h2 id="tasks">Timed Practice Tasks — Exam ပုံစံ Task ၁၀ ခု</h2>
+  <p>Task တစ်ခုချင်းမှာ requirement ပဲ ပေးထားတယ်။ အရင် ကိုယ်တိုင် ဖြေပါ၊ အချိန် မှတ်ပါ၊ verify လုပ်ပါ — ပြီးမှ solution ကို ဖွင့်ပြီး ကိုယ့် အဖြေနဲ့ တိုက်ကြည့်ပါ။ Solution က "အဖြေ တစ်ခုတည်း" မဟုတ်ဘူး — ရလဒ် တူရင် နည်းလမ်း ကွဲလို့ ရတယ်။ ဒါပေမယ့် solution ထဲက အသေးစိတ် (permanent, enabled, validate စတာ) တွေ ကိုယ့်ဆီမှာ ပါမပါ တိုက်စစ်ပါ။</p>
+
+  <h3>Task 1 — ansible.cfg နဲ့ Inventory ဆောက်ပါ (၁၀ မိနစ် · Chapter 2, 11)</h3>
+  <p><strong>Scenario:</strong> Project အသစ် စရမယ်။ အောက်ပါ requirement အတိုင်း <code>~/exam-practice/</code> ထဲမှာ ပြင်ဆင်ပါ —</p>
+  <ul>
+    <li><code>inventory/hosts.ini</code> ဖိုင် ဆောက်ပါ။ <code>worker1</code> (192.168.56.11) နဲ့ <code>worker2</code> (192.168.56.12) နှစ်လုံး ပါရမယ်။</li>
+    <li><code>workers</code> group ထဲမှာ နှစ်လုံးလုံး ပါရမယ်။ <code>webservers</code> group ထဲမှာ <code>worker1</code> ပဲ ပါရမယ်။ <code>dbservers</code> group ထဲမှာ <code>worker2</code> ပဲ ပါရမယ်။</li>
+    <li>Host အားလုံးအတွက် <code>ansible_user</code> က <code>vagrant</code> ဖြစ်ရမယ်။</li>
+    <li><code>ansible.cfg</code> ဆောက်ပါ — inventory ကို အပေါ်က ဖိုင်ဆီ ညွှန်ရမယ်၊ <code>remote_user</code> က <code>vagrant</code>၊ <code>host_key_checking</code> ပိတ်ထားရမယ်၊ <code>roles_path</code> က <code>roles</code>၊ <code>collections_path</code> က <code>collections:~/.ansible/collections</code>၊ <code>vault_password_file</code> က <code>~/.vault_pass</code> ဖြစ်ရမယ်။</li>
+    <li>နောက်ဆုံး <code>ansible workers -m ping</code> နဲ့ နှစ်လုံးလုံး <code>SUCCESS</code> ဖြစ်ရမယ် — <code>-i</code> option မထည့်ဘဲ ရရမယ်။</li>
+  </ul>
+  <details><summary>Solution ကြည့်မယ် (အရင် ကိုယ်တိုင် ဖြေပြီးမှ ဖွင့်ပါ)</summary>
+  <div class="codeblock"><div class="head"><span>terminal (master)</span><button class="copy-btn">Copy</button></div><pre><code>cd ~/exam-practice
+mkdir -p inventory roles collections
+cat &gt; inventory/hosts.ini &lt;&lt;'EOF'
+[workers]
+worker1 ansible_host=192.168.56.11
+worker2 ansible_host=192.168.56.12
+
+[webservers]
+worker1
+
+[dbservers]
+worker2
+
+[all:vars]
+ansible_user=vagrant
+EOF
+cat &gt; ansible.cfg &lt;&lt;'EOF'
+[defaults]
+inventory = inventory/hosts.ini
+remote_user = vagrant
+host_key_checking = False
+roles_path = roles
+collections_path = collections:~/.ansible/collections
+vault_password_file = ~/.vault_pass
+forks = 10
+
+[privilege_escalation]
+become = False
+become_method = sudo
+EOF
+<span class="tok-c"># Verify</span>
+ansible --version | head -2
+ansible-inventory --graph
+ansible workers -m ping</code></pre></div>
+  <p><strong>စစ်ရမယ့်အရာ:</strong> <code>ansible --version</code> ရဲ့ ပထမ စာကြောင်းမှာ <code>config file = /home/.../exam-practice/ansible.cfg</code> လို့ ပြရမယ်။ <code>--graph</code> မှာ group သုံးခု မှန်ရမယ်။ Ping နှစ်လုံးလုံး SUCCESS ဖြစ်ရမယ်။ <strong>ထောင်ချောက်:</strong> cfg ကို project root မှာ မထားဘဲ တခြားနေရာက run ရင် cfg ကို မတွေ့ဘူး — အမြဲ <code>~/exam-practice</code> ထဲကနေ run ပါ။</p>
+  </details>
+
+  <h3>Task 2 — Ad-hoc Command တွေ (၁၀ မိနစ် · Chapter 1, 3)</h3>
+  <p><strong>Scenario:</strong> Playbook မရေးဘဲ ad-hoc command နဲ့ပဲ အောက်ပါတွေကို လုပ်ပါ။ Command တွေကို မှတ်တမ်းအနေနဲ့ <code>adhoc-commands.txt</code> ဖိုင်ထဲ ရေးသိမ်းပါ —</p>
+  <ul>
+    <li>Worker နှစ်လုံးလုံးရဲ့ hostname နဲ့ OS version ကို ကြည့်ပါ။</li>
+    <li>Worker နှစ်လုံးလုံးမှာ <code>/etc/motd</code> ဖိုင်ထဲ <code>Managed by Ansible</code> ဆိုတဲ့ စာသား ထည့်ပါ။</li>
+    <li><code>webservers</code> group မှာပဲ <code>httpd</code> package တင်ပါ။</li>
+    <li>Worker နှစ်လုံးလုံးရဲ့ disk အသုံးပြုမှုကို (<code>df -h /</code>) ကြည့်ပါ။</li>
+    <li>Worker နှစ်လုံးလုံးမှာ <code>chronyd</code> service ကို enable + start လုပ်ပါ။</li>
+  </ul>
+  <details><summary>Solution ကြည့်မယ်</summary>
+  <div class="codeblock"><div class="head"><span>terminal (master)</span><button class="copy-btn">Copy</button></div><pre><code>cd ~/exam-practice
+<span class="tok-c"># 1. Hostname + OS</span>
+ansible workers -m command -a "hostname"
+ansible workers -m setup -a "filter=ansible_distribution*"
+
+<span class="tok-c"># 2. /etc/motd — copy module, become လိုတယ်</span>
+ansible workers -b -m copy -a "content='Managed by Ansible\n' dest=/etc/motd"
+
+<span class="tok-c"># 3. httpd ကို webservers မှာပဲ</span>
+ansible webservers -b -m dnf -a "name=httpd state=present"
+
+<span class="tok-c"># 4. Disk</span>
+ansible workers -m command -a "df -h /"
+
+<span class="tok-c"># 5. chronyd enable + start</span>
+ansible workers -b -m service -a "name=chronyd state=started enabled=true"
+
+<span class="tok-c"># မှတ်တမ်း သိမ်း</span>
+history | tail -20 &gt; adhoc-commands.txt</code></pre></div>
+  <p><strong>စစ်ရမယ့်အရာ:</strong> <code>ansible workers -m command -a "cat /etc/motd"</code>၊ <code>ansible webservers -m command -a "rpm -q httpd"</code>၊ <code>ansible workers -m command -a "systemctl is-enabled chronyd"</code> (enabled ပြရမယ်)။ <strong>ထောင်ချောက်:</strong> <code>-b</code> (become) မေ့ရင် permission denied တက်မယ် — system ဖိုင် ပြင်တာ၊ package တင်တာ အားလုံး become လိုတယ်။</p>
+  </details>
+
+  <h3>Task 3 — Playbook: Variables, Facts, Conditionals, Loops, Handlers (၂၅ မိနစ် · Chapter 3, 4, 5)</h3>
+  <p><strong>Scenario:</strong> <code>web.yml</code> ဆိုတဲ့ playbook ဆောက်ပါ။ Requirement တွေ —</p>
+  <ul>
+    <li><code>webservers</code> group မှာ run ရမယ်၊ privilege escalation သုံးရမယ်။</li>
+    <li>Variable တွေ play ထဲမှာ သတ်မှတ်ပါ — <code>web_package: httpd</code>၊ <code>web_service: httpd</code>၊ <code>web_port: 80</code>၊ <code>extra_packages</code> list ထဲမှာ <code>curl</code>, <code>wget</code>, <code>vim-enhanced</code> ပါရမယ်။</li>
+    <li>Package အားလုံး (web_package + extra_packages) ကို loop နဲ့ တင်ပါ။</li>
+    <li><code>/var/www/html/index.html</code> ဖိုင် ဆောက်ပါ — content ထဲမှာ host ရဲ့ hostname နဲ့ OS distribution fact ပါရမယ်။ ဖိုင် ပြောင်းရင် service ကို restart လုပ်ဖို့ handler ကို notify လုပ်ပါ။</li>
+    <li>Service ကို start + enable လုပ်ပါ။</li>
+    <li>OS က RedHat family ဖြစ်မှသာ run မယ့် task တစ်ခု ထည့်ပါ (ဥပမာ <code>/etc/redhat-family.txt</code> ဖိုင် ဆောက်တာ) — <code>when</code> condition သုံးပါ။</li>
+    <li>Handler တစ်ခု ရှိရမယ် — service restart လုပ်တာ။</li>
+    <li>Playbook ကို နှစ်ကြိမ် run ပါ — ဒုတိယ အကြိမ်မှာ <code>changed=0</code> ဖြစ်ရမယ်။</li>
+  </ul>
+  <details><summary>Solution ကြည့်မယ်</summary>
+  <div class="codeblock"><div class="head"><span>web.yml</span><button class="copy-btn">Copy</button></div><pre><code>---
+- name: Configure web servers
+  hosts: webservers
+  become: true
+  vars:
+    web_package: httpd
+    web_service: httpd
+    web_port: 80
+    extra_packages:
+      - curl
+      - wget
+      - vim-enhanced
+
+  tasks:
+    - name: Install web package
+      ansible.builtin.dnf:
+        name: "{{ web_package }}"
+        state: present
+
+    - name: Install extra packages
+      ansible.builtin.dnf:
+        name: "{{ item }}"
+        state: present
+      loop: "{{ extra_packages }}"
+
+    - name: Deploy index page with facts
+      ansible.builtin.copy:
+        content: |
+          Welcome to {{ ansible_hostname }}
+          OS: {{ ansible_distribution }} {{ ansible_distribution_version }}
+          Port: {{ web_port }}
+        dest: /var/www/html/index.html
+        mode: "0644"
+      notify: Restart web service
+
+    - name: Mark RedHat family hosts
+      ansible.builtin.copy:
+        content: "This is a RedHat family system\n"
+        dest: /etc/redhat-family.txt
+        mode: "0644"
+      when: ansible_os_family == "RedHat"
+
+    - name: Ensure web service is started and enabled
+      ansible.builtin.service:
+        name: "{{ web_service }}"
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Restart web service
+      ansible.builtin.service:
+        name: "{{ web_service }}"
+        state: restarted</code></pre></div>
+  <div class="codeblock"><div class="head"><span>terminal (master) — run + verify</span><button class="copy-btn">Copy</button></div><pre><code>ansible-playbook web.yml --syntax-check
+ansible-playbook web.yml
+<span class="tok-c"># ဒုတိယ အကြိမ် — changed=0 ဖြစ်ရမယ်</span>
+ansible-playbook web.yml
+curl -s http://192.168.56.11/
+ansible webservers -m command -a "systemctl is-enabled httpd"</code></pre></div>
+  <p><strong>ထောင်ချောက်:</strong> Handler နာမည်နဲ့ <code>notify</code> နာမည် အတိအကျ တူရမယ် — စာလုံးပေါင်း ကွဲရင် error တက်တယ်။ <code>enabled: true</code> မေ့ရင် reboot နောက် service မတက်ဘူး။ Fact နာမည်တွေကို <code>ansible webservers -m setup | grep distribution</code> နဲ့ စစ်လို့ ရတယ်။</p>
+  </details>
+
+  <h3>Task 4 — Jinja2 Template (၂၀ မိနစ် · Chapter 6)</h3>
+  <p><strong>Scenario:</strong> <code>motd.yml</code> playbook နဲ့ <code>templates/motd.j2</code> template ဆောက်ပါ —</p>
+  <ul>
+    <li>Template က worker နှစ်လုံးလုံးရဲ့ <code>/etc/motd</code> ကို ဆောက်ပေးရမယ်။</li>
+    <li>Template ထဲမှာ hostname, IP address (default IPv4 fact), OS distribution + version, kernel version ပါရမယ်။</li>
+    <li>Host က <code>webservers</code> group ထဲမှာ ရှိရင် "Role: Web Server"၊ <code>dbservers</code> ထဲမှာ ရှိရင် "Role: Database Server" လို့ template ထဲက <code>if</code> နဲ့ ပြရမယ်။</li>
+    <li>Variable တစ်ခုခု (ဥပမာ <code>admin_email</code>) ကို playbook ကနေ template ထဲ ထည့်ပါ။</li>
+    <li>Template task မှာ <code>backup: true</code> ထည့်ပါ။</li>
+    <li>နှစ်ကြိမ် run ရင် ဒုတိယ အကြိမ် <code>changed=0</code> ဖြစ်ရမယ်။ (သတိ — template ထဲ timestamp ထည့်ရင် run တိုင်း changed ဖြစ်မယ်။)</li>
+  </ul>
+  <details><summary>Solution ကြည့်မယ်</summary>
+  <div class="codeblock"><div class="head"><span>templates/motd.j2</span><button class="copy-btn">Copy</button></div><pre><code>========================================
+  Welcome to {{ ansible_hostname }}
+========================================
+  IP Address : {{ ansible_default_ipv4.address }}
+  OS         : {{ ansible_distribution }} {{ ansible_distribution_version }}
+  Kernel     : {{ ansible_kernel }}
+{% if inventory_hostname in groups['webservers'] %}
+  Role       : Web Server
+{% elif inventory_hostname in groups['dbservers'] %}
+  Role       : Database Server
+{% else %}
+  Role       : General Server
+{% endif %}
+  Admin      : {{ admin_email }}
+  Managed by Ansible - do not edit manually
+========================================</code></pre></div>
+  <div class="codeblock"><div class="head"><span>motd.yml</span><button class="copy-btn">Copy</button></div><pre><code>---
+- name: Deploy MOTD from template
+  hosts: workers
+  become: true
+  vars:
+    admin_email: admin@example.com
+
+  tasks:
+    - name: Template the MOTD file
+      ansible.builtin.template:
+        src: templates/motd.j2
+        dest: /etc/motd
+        owner: root
+        group: root
+        mode: "0644"
+        backup: true</code></pre></div>
+  <div class="codeblock"><div class="head"><span>terminal (master) — run + verify</span><button class="copy-btn">Copy</button></div><pre><code>mkdir -p templates
+ansible-playbook motd.yml
+ansible-playbook motd.yml
+ansible workers -m command -a "cat /etc/motd"</code></pre></div>
+  <p><strong>ထောင်ချောက်:</strong> <code>groups['webservers']</code> က magic variable ပါ (Chapter 4)။ Template ထဲမှာ <code>{{ ansible_date_time.date }}</code> လို အချိန်နဲ့ ပြောင်းတဲ့ fact ထည့်ရင် idempotent ပျက်တယ် — exam မှာ ဒါကို တမင် စမ်းတတ်တယ်။</p>
+  </details>
+
+  <h3>Task 5 — Role ဆောက်ပြီး သုံးပါ (၂၅ မိနစ် · Chapter 7)</h3>
+  <p><strong>Scenario:</strong> <code>apache</code> ဆိုတဲ့ role ကို <code>roles/</code> အောက်မှာ ဆောက်ပါ —</p>
+  <ul>
+    <li><code>ansible-galaxy role init</code> နဲ့ role အရိုးစု ဆောက်ပါ။</li>
+    <li>Role ရဲ့ <code>defaults/main.yml</code> မှာ <code>apache_package</code>, <code>apache_service</code>, <code>apache_port</code> (default 80) သတ်မှတ်ပါ။</li>
+    <li>Role ရဲ့ <code>tasks/main.yml</code> မှာ package တင်၊ template နဲ့ index page ချ၊ service start+enable လုပ်တဲ့ task တွေ ပါရမယ်။ Template က role ရဲ့ <code>templates/</code> ထဲမှာ ရှိရမယ်။</li>
+    <li>Role ရဲ့ <code>handlers/main.yml</code> မှာ restart handler ပါရမယ်။</li>
+    <li><code>site.yml</code> playbook ဆောက်ပြီး <code>webservers</code> မှာ ဒီ role ကို သုံးပါ။</li>
+    <li>Playbook run ပြီး <code>curl http://192.168.56.11/</code> နဲ့ စစ်ပါ။ ဒုတိယ run မှာ <code>changed=0</code> ဖြစ်ရမယ်။</li>
+  </ul>
+  <details><summary>Solution ကြည့်မယ်</summary>
+  <div class="codeblock"><div class="head"><span>terminal (master) — role ဆောက်တာ</span><button class="copy-btn">Copy</button></div><pre><code>cd ~/exam-practice
+ansible-galaxy role init roles/apache
+ls roles/apache/</code></pre></div>
+  <div class="codeblock"><div class="head"><span>roles/apache/defaults/main.yml</span><button class="copy-btn">Copy</button></div><pre><code>---
+apache_package: httpd
+apache_service: httpd
+apache_port: 80
+apache_document_root: /var/www/html</code></pre></div>
+  <div class="codeblock"><div class="head"><span>roles/apache/templates/index.html.j2</span><button class="copy-btn">Copy</button></div><pre><code>&lt;h1&gt;{{ ansible_hostname }} - Apache Role&lt;/h1&gt;
+&lt;p&gt;Port: {{ apache_port }}&lt;/p&gt;
+&lt;p&gt;OS: {{ ansible_distribution }} {{ ansible_distribution_version }}&lt;/p&gt;</code></pre></div>
+  <div class="codeblock"><div class="head"><span>roles/apache/tasks/main.yml</span><button class="copy-btn">Copy</button></div><pre><code>---
+- name: Install Apache package
+  ansible.builtin.dnf:
+    name: "{{ apache_package }}"
+    state: present
+
+- name: Deploy index page from template
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: "{{ apache_document_root }}/index.html"
+    mode: "0644"
+  notify: Restart Apache
+
+- name: Ensure Apache is started and enabled
+  ansible.builtin.service:
+    name: "{{ apache_service }}"
+    state: started
+    enabled: true</code></pre></div>
+  <div class="codeblock"><div class="head"><span>roles/apache/handlers/main.yml</span><button class="copy-btn">Copy</button></div><pre><code>---
+- name: Restart Apache
+  ansible.builtin.service:
+    name: "{{ apache_service }}"
+    state: restarted</code></pre></div>
+  <div class="codeblock"><div class="head"><span>site.yml + run</span><button class="copy-btn">Copy</button></div><pre><code>---
+- name: Apply Apache role to web servers
+  hosts: webservers
+  become: true
+  roles:
+    - apache</code></pre></div>
+  <div class="codeblock"><div class="head"><span>terminal (master)</span><button class="copy-btn">Copy</button></div><pre><code>ansible-playbook site.yml
+ansible-playbook site.yml
+curl -s http://192.168.56.11/</code></pre></div>
+  <p><strong>ထောင်ချောက်:</strong> Role ထဲက template ကို <code>src: index.html.j2</code> လို့ နာမည်ပဲ ရေးရတယ် — Ansible က role ရဲ့ <code>templates/</code> ထဲမှာ အလိုအလျောက် ရှာတယ်၊ လမ်းကြောင်း အပြည့် ရေးစရာ မလိုဘူး။ Variable ကို <code>defaults/</code> မှာ ထားမှ playbook က override လုပ်လို့ ရတယ် — <code>vars/</code> မှာ ထားရင် override ခက်တယ် (Chapter 7)။</p>
+  </details>
+
+  <h3>Task 6 — Collection + FQCN: Firewall နဲ့ SELinux (၂၀ မိနစ် · Chapter 8, 10)</h3>
+  <p><strong>Scenario:</strong> <code>security.yml</code> playbook ဆောက်ပါ။ Collection module တွေကို FQCN အပြည့်အစုံနဲ့ သုံးရမယ် —</p>
+  <ul>
+    <li><code>collections/requirements.yml</code> ဆောက်ပြီး <code>ansible.posix</code> နဲ့ <code>community.general</code> ကို version pin နဲ့ ထည့်ပါ။ (Lab မှာ internet ရှိရင် install လုပ်ပါ၊ exam မှာတော့ collection က ကြိုတင်ထားပြီး ဖြစ်တတ်တယ် — <code>ansible-galaxy collection list</code> နဲ့ အရင် စစ်ပါ။)</li>
+    <li><code>webservers</code> မှာ firewalld service ကို start+enable လုပ်ပြီး <code>http</code> နဲ့ <code>https</code> service တွေကို firewall မှာ ဖွင့်ပါ — <strong>permanent ရော immediate ရော</strong> ဖြစ်ရမယ်။ <code>ansible.posix.firewalld</code> module သုံးပါ။</li>
+    <li><code>webservers</code> မှာ SELinux boolean <code>httpd_can_network_connect</code> ကို ဖွင့်ပါ — reboot နောက်လည်း ကျန်ရမယ်။ <code>ansible.posix.seboolean</code> module သုံးပါ။</li>
+    <li>Worker နှစ်လုံးလုံးမှာ timezone ကို <code>Asia/Bangkok</code> သတ်မှတ်ပါ — <code>community.general.timezone</code> module သုံးပါ။</li>
+    <li>နှစ်ကြိမ် run ရင် <code>changed=0</code> ဖြစ်ရမယ်။</li>
+  </ul>
+  <details><summary>Solution ကြည့်မယ်</summary>
+  <div class="codeblock"><div class="head"><span>collections/requirements.yml</span><button class="copy-btn">Copy</button></div><pre><code>---
+collections:
+  - name: ansible.posix
+    version: "&gt;=1.5.0"
+  - name: community.general
+    version: "&gt;=8.0.0"</code></pre></div>
+  <div class="codeblock"><div class="head"><span>security.yml</span><button class="copy-btn">Copy</button></div><pre><code>---
+- name: Firewall and SELinux for web servers
+  hosts: webservers
+  become: true
+  tasks:
+    - name: Ensure firewalld is started and enabled
+      ansible.builtin.service:
+        name: firewalld
+        state: started
+        enabled: true
+
+    - name: Open http and https in firewall (permanent + immediate)
+      ansible.posix.firewalld:
+        service: "{{ item }}"
+        permanent: true
+        immediate: true
+        state: enabled
+      loop:
+        - http
+        - https
+
+    - name: Allow httpd to make network connections (persistent)
+      ansible.posix.seboolean:
+        name: httpd_can_network_connect
+        state: true
+        persistent: true
+
+- name: Set timezone on all workers
+  hosts: workers
+  become: true
+  tasks:
+    - name: Set timezone to Asia/Bangkok
+      community.general.timezone:
+        name: Asia/Bangkok</code></pre></div>
+  <div class="codeblock"><div class="head"><span>terminal (master) — install + run + verify</span><button class="copy-btn">Copy</button></div><pre><code>ansible-galaxy collection list
+<span class="tok-c"># internet ရှိမှသာ (exam မှာ ကြိုတင်ထားပြီး ဖြစ်တတ်တယ်)</span>
+ansible-galaxy collection install -r collections/requirements.yml
+
+ansible-playbook security.yml
+ansible-playbook security.yml
+ansible webservers -b -m command -a "firewall-cmd --list-services"
+ansible webservers -b -m command -a "getsebool httpd_can_network_connect"
+ansible workers -m command -a "timedatectl show -p Timezone"</code></pre></div>
+  <p><strong>ထောင်ချောက် အကြီးဆုံး:</strong> <code>permanent: true</code> ပဲ ထားပြီး <code>immediate: true</code> မပါရင် အခု ချက်ချင်း မပွင့်ဘူး (reload/reboot မှ ပွင့်မယ်)။ <code>immediate</code> ပဲ ထားပြီး <code>permanent</code> မပါရင် reboot နောက် ပျောက်မယ်။ <strong>နှစ်ခုလုံး</strong> လိုတယ်။ SELinux boolean မှာလည်း <code>persistent: true</code> မပါရင် reboot နောက် ပြန်ပိတ်သွားမယ်။ FQCN မသုံးဘဲ <code>firewalld:</code> လို့ ရေးရင် collection module ကို မတွေ့ဘဲ error တက်နိုင်တယ်။</p>
+  </details>
+
+  <h3>Task 7 — Vault နဲ့ Secret စီမံပါ (၁၅ မိနစ် · Chapter 9)</h3>
+  <p><strong>Scenario:</strong> User password ကို secret အဖြစ် Vault နဲ့ သိမ်းရမယ် —</p>
+  <ul>
+    <li>Vault password ဖိုင် <code>~/.vault_pass</code> ဆောက်ပါ (permission <code>600</code>) — Task 1 က cfg က ဒီဖိုင်ကို ညွှန်ထားပြီးသား ဖြစ်ရမယ်။</li>
+    <li><code>inventory/group_vars/workers/vars.yml</code> မှာ <code>db_user: appuser</code> နဲ့ <code>db_password: "{{ vault_db_password }}"</code> သတ်မှတ်ပါ။</li>
+    <li><code>inventory/group_vars/workers/vault.yml</code> ကို encrypt လုပ်ပြီး အထဲမှာ <code>vault_db_password</code> သတ်မှတ်ပါ။</li>
+    <li><code>vault-test.yml</code> playbook ဆောက်ပါ — worker နှစ်လုံးလုံးမှာ <code>/etc/app-config.txt</code> ဖိုင် ဆောက်ပြီး အထဲမှာ db_user နဲ့ db_password ပါရမယ်၊ ဖိုင် permission က <code>0600</code>၊ task မှာ <code>no_log: true</code> ပါရမယ်။</li>
+    <li>Playbook ကို vault password option ထပ်မထည့်ဘဲ run လို့ ရရမယ် (cfg က ဖတ်ပေးရမယ်)။</li>
+  </ul>
+  <details><summary>Solution ကြည့်မယ်</summary>
+  <div class="codeblock"><div class="head"><span>terminal (master)</span><button class="copy-btn">Copy</button></div><pre><code>cd ~/exam-practice
+echo 'MyVaultPassword123' &gt; ~/.vault_pass
+chmod 600 ~/.vault_pass
+
+mkdir -p inventory/group_vars/workers
+cat &gt; inventory/group_vars/workers/vars.yml &lt;&lt;'EOF'
+---
+db_user: appuser
+db_password: "{{ vault_db_password }}"
+EOF
+
+<span class="tok-c"># vault.yml ကို အရင် plain ရေး၊ ပြီးမှ encrypt လုပ်</span>
+cat &gt; inventory/group_vars/workers/vault.yml &lt;&lt;'EOF'
+---
+vault_db_password: SuperSecret123
+EOF
+ansible-vault encrypt inventory/group_vars/workers/vault.yml
+head -1 inventory/group_vars/workers/vault.yml
+<span class="tok-c"># $ANSIBLE_VAULT;1.1;AES256 လို့ ပြရမယ်</span></code></pre></div>
+  <div class="codeblock"><div class="head"><span>vault-test.yml</span><button class="copy-btn">Copy</button></div><pre><code>---
+- name: Deploy app config with vault secret
+  hosts: workers
+  become: true
+  tasks:
+    - name: Create app config file
+      ansible.builtin.copy:
+        content: |
+          db_user={{ db_user }}
+          db_password={{ db_password }}
+        dest: /etc/app-config.txt
+        owner: root
+        group: root
+        mode: "0600"
+      no_log: true</code></pre></div>
+  <div class="codeblock"><div class="head"><span>terminal (master) — run + verify</span><button class="copy-btn">Copy</button></div><pre><code>ansible-playbook vault-test.yml
+ansible workers -b -m command -a "ls -l /etc/app-config.txt"
+<span class="tok-c"># vault ဖိုင် ကြည့်ချင်ရင်</span>
+ansible-vault view inventory/group_vars/workers/vault.yml</code></pre></div>
+  <p><strong>ထောင်ချောက်:</strong> Vault password ဖိုင်က project <strong>အပြင်မှာ</strong> ရှိရမယ် — Git ထဲ လုံးဝ မဝင်ရဘူး။ Encrypt လုပ်ထားတဲ့ <code>vault.yml</code> ကတော့ Git ထဲ ထည့်လို့ ရတယ် (အဲဒါက ရည်ရွယ်ချက်ပဲ)။ <code>group_vars</code> က inventory ဖိုင်ရဲ့ ဘေးမှာ ရှိမှ Ansible က အလိုအလျောက် ဖတ်တယ် — ဒါကြောင့် <code>inventory/group_vars/</code> အောက်မှာ ထားတာပါ။</p>
+  </details>
+
+  <h3>Task 8 — Users, Packages, Services (၂၀ မိနစ် · Chapter 10)</h3>
+  <p><strong>Scenario:</strong> <code>users.yml</code> playbook ဆောက်ပါ၊ worker နှစ်လုံးလုံးမှာ run ရမယ် —</p>
+  <ul>
+    <li><code>devops</code> group ဆောက်ပါ။</li>
+    <li>User သုံးယောက် ဆောက်ပါ — <code>alice</code>, <code>bob</code>, <code>carol</code>။ သုံးယောက်လုံး <code>devops</code> group ထဲမှာ ပါရမယ်၊ shell က <code>/bin/bash</code> ဖြစ်ရမယ်။ Loop သုံးပါ။</li>
+    <li><code>alice</code> ကို <code>wheel</code> group ထဲလည်း ထည့်ပါ (append ဖြစ်ရမယ် — ရှိပြီးသား group တွေ မပျောက်ရဘူး)။</li>
+    <li><code>devops</code> group အတွက် sudoers ဖိုင် <code>/etc/sudoers.d/devops</code> ဆောက်ပါ — password မလိုဘဲ sudo ရရမယ်၊ <code>validate</code> နဲ့ စစ်ရမယ်၊ permission <code>0440</code> ဖြစ်ရမယ်။</li>
+    <li>Package တွေ တင်ပါ — <code>htop</code> မရရင် ကျော်သွားအောင် မဟုတ်ဘဲ၊ repository မှာ ရှိတဲ့ <code>tree</code>, <code>unzip</code>, <code>net-tools</code> ကို loop နဲ့ တင်ပါ။</li>
+    <li><code>sshd</code> service ကို enable + start လုပ်ပါ။</li>
+  </ul>
+  <details><summary>Solution ကြည့်မယ်</summary>
+  <div class="codeblock"><div class="head"><span>users.yml</span><button class="copy-btn">Copy</button></div><pre><code>---
+- name: Users, packages and services
+  hosts: workers
+  become: true
+  vars:
+    devops_users:
+      - alice
+      - bob
+      - carol
+    common_packages:
+      - tree
+      - unzip
+      - net-tools
+
+  tasks:
+    - name: Create devops group
+      ansible.builtin.group:
+        name: devops
+        state: present
+
+    - name: Create devops users
+      ansible.builtin.user:
+        name: "{{ item }}"
+        groups: devops
+        shell: /bin/bash
+        state: present
+      loop: "{{ devops_users }}"
+
+    - name: Add alice to wheel group (append)
+      ansible.builtin.user:
+        name: alice
+        groups: wheel
+        append: true
+
+    - name: Allow devops group passwordless sudo
+      ansible.builtin.copy:
+        content: "%devops ALL=(ALL) NOPASSWD: ALL\n"
+        dest: /etc/sudoers.d/devops
+        owner: root
+        group: root
+        mode: "0440"
+        validate: "visudo -cf %s"
+
+    - name: Install common packages
+      ansible.builtin.dnf:
+        name: "{{ item }}"
+        state: present
+      loop: "{{ common_packages }}"
+
+    - name: Ensure sshd is started and enabled
+      ansible.builtin.service:
+        name: sshd
+        state: started
+        enabled: true</code></pre></div>
+  <div class="codeblock"><div class="head"><span>terminal (master) — run + verify</span><button class="copy-btn">Copy</button></div><pre><code>ansible-playbook users.yml
+ansible-playbook users.yml
+ansible workers -m command -a "id alice"
+ansible workers -m command -a "id bob"
+ansible workers -b -m command -a "cat /etc/sudoers.d/devops"</code></pre></div>
+  <p><strong>ထောင်ချောက်:</strong> <code>append: true</code> မပါရင် alice ရဲ့ group တွေက <code>wheel</code> တစ်ခုတည်းပဲ ဖြစ်သွားပြီး <code>devops</code> က ပြုတ်သွားမယ် — exam မှာ အရမ်း စမ်းတဲ့ အချက်ပါ။ Sudoers မှာ <code>validate</code> မပါဘဲ syntax မှားရင် sudo တစ်ခုလုံး ပျက်သွားနိုင်တယ်။</p>
+  </details>
+
+  <h3>Task 9 — Storage နဲ့ Cron (၂၀ မိနစ် · Chapter 10)</h3>
+  <p><strong>Scenario:</strong> <code>storage-cron.yml</code> playbook ဆောက်ပါ —</p>
+  <ul>
+    <li>Worker နှစ်လုံးလုံးမှာ <code>/data</code> directory ဆောက်ပါ (owner root, permission <code>0755</code>)။</li>
+    <li>VG တစ်ခု ရှိပြီး free space ရှိရင် <code>data_lv</code> ဆိုတဲ့ LV (500M) ဆောက်၊ <code>xfs</code> filesystem ချ၊ <code>/data</code> မှာ mount လုပ်ပြီး reboot နောက်လည်း ကျန်အောင် လုပ်ပါ။ VG မရှိရင် error မတက်ဘဲ message ပြပြီး ကျော်သွားရမယ် — <code>when</code> condition နဲ့ fact ကို စစ်ပါ။</li>
+    <li>Cron job နှစ်ခု ထည့်ပါ — (၁) နေ့တိုင်း မနက် ၂ နာရီမှာ <code>/usr/bin/logger 'daily-check'</code> run တာ၊ (၂) တနင်္လာနေ့တိုင်း မနက် ၃ နာရီခွဲမှာ <code>/usr/bin/logger 'weekly-report'</code> run တာ။ User က <code>root</code> ဖြစ်ရမယ်။</li>
+    <li>နှစ်ကြိမ် run ရင် <code>changed=0</code> ဖြစ်ရမယ်။</li>
+  </ul>
+  <details><summary>Solution ကြည့်မယ်</summary>
+  <div class="codeblock"><div class="head"><span>storage-cron.yml</span><button class="copy-btn">Copy</button></div><pre><code>---
+- name: Storage and cron automation
+  hosts: workers
+  become: true
+  vars:
+    vg_name: "{{ (ansible_lvm.vgs.keys() | list | first) | default('') }}"
+
+  tasks:
+    - name: Create /data directory
+      ansible.builtin.file:
+        path: /data
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Report when no VG is available
+      ansible.builtin.debug:
+        msg: "No volume group found on {{ inventory_hostname }} - skipping LV tasks"
+      when: vg_name | length == 0
+
+    - name: Create logical volume
+      community.general.lvol:
+        vg: "{{ vg_name }}"
+        lv: data_lv
+        size: 500m
+        state: present
+      when: vg_name | length &gt; 0
+
+    - name: Create xfs filesystem
+      community.general.filesystem:
+        fstype: xfs
+        dev: "/dev/{{ vg_name }}/data_lv"
+      when: vg_name | length &gt; 0
+
+    - name: Mount LV on /data (persistent via fstab)
+      ansible.posix.mount:
+        path: /data
+        src: "/dev/{{ vg_name }}/data_lv"
+        fstype: xfs
+        state: mounted
+      when: vg_name | length &gt; 0
+
+    - name: Daily cron job at 02:00
+      ansible.builtin.cron:
+        name: daily-check
+        minute: "0"
+        hour: "2"
+        user: root
+        job: "/usr/bin/logger 'daily-check'"
+
+    - name: Weekly cron job Monday 03:30
+      ansible.builtin.cron:
+        name: weekly-report
+        minute: "30"
+        hour: "3"
+        weekday: "1"
+        user: root
+        job: "/usr/bin/logger 'weekly-report'"</code></pre></div>
+  <div class="codeblock"><div class="head"><span>terminal (master) — run + verify</span><button class="copy-btn">Copy</button></div><pre><code>ansible-playbook storage-cron.yml
+ansible-playbook storage-cron.yml
+ansible workers -b -m command -a "crontab -l -u root"
+ansible workers -m command -a "df -h /data"
+ansible workers -m command -a "grep /data /etc/fstab"</code></pre></div>
+  <p><strong>ထောင်ချောက်:</strong> Mount မှာ <code>state: mounted</code> က mount လည်း လုပ်တယ်၊ <code>/etc/fstab</code> ထဲလည်း ရေးတယ် — reboot နောက် ကျန်တယ်။ <code>state: present</code> က fstab ပဲ ရေးပြီး အခု mount မလုပ်ဘူး။ Cron မှာ အစဉ်က <strong>minute အရင်၊ hour နောက်</strong> — ပြောင်းပြန် ရေးမိတာ အမှားများတယ်။ Cron job တိုင်းမှာ <code>name</code> ပေးမှ idempotent ဖြစ်တယ် — name မပါရင် run တိုင်း job အသစ် ထပ်ထည့်နေမယ်။</p>
+  </details>
+
+  <h3>Task 10 — Git နဲ့ Project ကို သိမ်းပါ (၁၅ မိနစ် · Chapter 11)</h3>
+  <p><strong>Scenario:</strong> လုပ်ထားတဲ့ project တစ်ခုလုံးကို Git နဲ့ သိမ်းပါ —</p>
+  <ul>
+    <li><code>.gitignore</code> ဆောက်ပါ — vault password ဖိုင်၊ retry ဖိုင်တွေ၊ collection install folder တွေ Git ထဲ မဝင်အောင် ကာပါ။</li>
+    <li>Git repo စပါ၊ <code>user.name</code> နဲ့ <code>user.email</code> သတ်မှတ်ပါ။</li>
+    <li>Project ဖိုင်အားလုံး (cfg, inventory, playbook တွေ, role, template, requirements.yml) ကို commit လုပ်ပါ။</li>
+    <li>Commit မလုပ်ခင် <code>git status</code> နဲ့ secret ဖိုင် မပါတာ သေချာ စစ်ပါ။ Encrypt လုပ်ထားတဲ့ <code>vault.yml</code> ကတော့ ပါလို့ ရတယ်။</li>
+    <li><code>README.md</code> ဆောက်ပါ — project အကြောင်း၊ run နည်းတွေ ရေးပြီး ဒုတိယ commit လုပ်ပါ။</li>
+    <li><code>git log --oneline</code> နဲ့ commit နှစ်ခု ရှိတာ စစ်ပါ။</li>
+  </ul>
+  <details><summary>Solution ကြည့်မယ်</summary>
+  <div class="codeblock"><div class="head"><span>terminal (master)</span><button class="copy-btn">Copy</button></div><pre><code>cd ~/exam-practice
+cat &gt; .gitignore &lt;&lt;'EOF'
+# Secrets - never commit
+.vault_pass
+vault_pass.txt
+*.retry
+
+# Installed collections (reinstall from requirements.yml)
+collections/ansible_collections/
+
+# Editor / OS
+.vscode/
+*.swp
+.DS_Store
+EOF
+
+git init
+git config user.name "Your Name"
+git config user.email "you@example.com"
+
+<span class="tok-c"># Commit မလုပ်ခင် သေချာ စစ် — secret မပါရဘူး</span>
+git status
+git add .
+git status
+git commit -m "Ansible exam practice project: inventory, playbooks, role, vault"
+
+cat &gt; README.md &lt;&lt;'EOF'
+# Ansible Exam Practice
+
+RHCE EX294 style practice project.
+
+## Run
+ansible-playbook site.yml
+ansible-playbook web.yml
+ansible-playbook security.yml
+
+## Collections
+ansible-galaxy collection install -r collections/requirements.yml
+EOF
+git add README.md
+git commit -m "Add README with run instructions"
+git log --oneline</code></pre></div>
+  <p><strong>ထောင်ချောက်:</strong> <code>git add .</code> ကို မျက်စိမှိတ် မသုံးပါနဲ့ — <code>git status</code> ကို add မလုပ်ခင်ရော လုပ်ပြီးရော ကြည့်ပါ။ Vault password ဖိုင်က project အပြင် (<code>~/.vault_pass</code>) မှာ ရှိလို့ ဒီ repo ထဲ မဝင်နိုင်ဘူး — အဲဒါက Chapter 9 က ပုံစံရဲ့ အကျိုးပဲ။ Exam မှာ Git task လာရင် clone → ပြင် → commit → push အစီအစဉ်ကို လက်ကျင့် ဖြစ်အောင် ကျင့်ထားပါ။</p>
+  </details>
+
+  <h2 id="grading">Grading Checklist — ကိုယ့်ကိုယ်ကို အမှတ်ပေးပါ</h2>
+  <p>Task အားလုံး ပြီးရင် အောက်က checklist နဲ့ တစ်ခုချင်း စစ်ပါ။ ဒါက exam grading က စစ်မယ့် ပုံစံအတိုင်းပဲ — command တွေ run ကြည့်ပြီး ရလဒ်ကို ကြည့်ပါ၊ "လုပ်ခဲ့တယ်" ဆိုတဲ့ မှတ်ဉာဏ်ကို မယုံပါနဲ့။</p>
+  <table>
+    <tr><th>Task</th><th>Verify command</th><th>မျှော်လင့်ရလဒ်</th></tr>
+    <tr><td>1. cfg + inventory</td><td><code>ansible --version | head -2</code><br><code>ansible-inventory --graph</code><br><code>ansible workers -m ping</code></td><td>cfg က project ထဲက ဖိုင်၊ group သုံးခု မှန်၊ ping SUCCESS နှစ်လုံး</td></tr>
+    <tr><td>2. Ad-hoc</td><td><code>ansible workers -m command -a "cat /etc/motd"</code><br><code>ansible webservers -m command -a "rpm -q httpd"</code></td><td>motd မှာ စာသား ရှိ၊ httpd တင်ပြီး</td></tr>
+    <tr><td>3. Playbook</td><td><code>curl -s http://192.168.56.11/</code><br><code>ansible-playbook web.yml</code> (ဒုတိယ)</td><td>hostname + OS ပါတဲ့ page၊ <code>changed=0</code></td></tr>
+    <tr><td>4. Template</td><td><code>ansible workers -m command -a "cat /etc/motd"</code></td><td>worker1 က Web Server၊ worker2 က Database Server လို့ ပြရ</td></tr>
+    <tr><td>5. Role</td><td><code>curl -s http://192.168.56.11/</code><br><code>ls roles/apache/</code></td><td>Role template page ပေါ်၊ role structure ပြည့်</td></tr>
+    <tr><td>6. Collection/FQCN</td><td><code>ansible webservers -b -m command -a "firewall-cmd --list-services"</code><br><code>ansible webservers -b -m command -a "getsebool httpd_can_network_connect"</code></td><td>http, https ပါ၊ boolean on</td></tr>
+    <tr><td>7. Vault</td><td><code>head -1 inventory/group_vars/workers/vault.yml</code><br><code>ansible workers -b -m command -a "ls -l /etc/app-config.txt"</code></td><td><code>$ANSIBLE_VAULT</code> နဲ့ စရ၊ permission 600</td></tr>
+    <tr><td>8. Users</td><td><code>ansible workers -m command -a "id alice"</code><br><code>ansible workers -m command -a "id bob"</code></td><td>alice က devops + wheel နှစ်ခုလုံး၊ bob က devops</td></tr>
+    <tr><td>9. Storage/cron</td><td><code>ansible workers -b -m command -a "crontab -l -u root"</code><br><code>ansible workers -m command -a "grep /data /etc/fstab"</code></td><td>cron job နှစ်ခု မှန်တဲ့ အချိန်နဲ့၊ fstab မှာ /data (VG ရှိရင်)</td></tr>
+    <tr><td>10. Git</td><td><code>git log --oneline</code><br><code>git status</code></td><td>commit နှစ်ခု၊ working tree သန့်၊ secret မပါ</td></tr>
+  </table>
+  <h3>နောက်ဆုံး စစ်ဆေးမှု သုံးခု (အရေးအကြီးဆုံး)</h3>
+  <ol>
+    <li><strong>Idempotent:</strong> Playbook တိုင်းကို ဒုတိယ အကြိမ် run ပါ — <code>changed=0</code> ဖြစ်ရမယ်။ တစ်ခုခုမှာ changed ထွက်နေရင် အကြောင်းရင်း ရှာပြီး ပြင်ပါ။</li>
+    <li><strong>Reboot persistence:</strong> Worker တွေကို reboot လုပ်ကြည့်ပါ (<code>vagrant reload worker1 worker2</code> သို့ VM ထဲမှာ <code>sudo reboot</code>)။ ပြန်တက်လာရင် — httpd run နေလား၊ firewall မှာ http ပွင့်သေးလား၊ SELinux boolean on သေးလား၊ /data mount ဖြစ်သေးလား၊ chronyd/sshd enable ဖြစ်လား — အားလုံး ပြန်စစ်ပါ။ ဒါက exam grading ရဲ့ ပုံစံအတိုင်းပဲ။</li>
+    <li><strong>Requirement ပြန်တိုက်:</strong> Task တစ်ခုချင်းရဲ့ requirement စာရင်းကို ပြန်ဖတ်ပြီး တစ်ခုချင်း tick လုပ်ပါ။ ဖိုင်နာမည်၊ group နာမည်၊ တန်ဖိုးတွေ အတိအကျ မှန်လား စစ်ပါ။</li>
+  </ol>
+  <div class="codeblock"><div class="head"><span>terminal (master) — reboot နောက် စစ်တာ</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># Worker တွေ reboot လုပ်ပြီးနောက်</span>
+ansible workers -m ping
+ansible webservers -m command -a "systemctl is-active httpd"
+ansible webservers -m command -a "systemctl is-enabled httpd"
+curl -s -o /dev/null -w '%{http_code}\n' http://192.168.56.11/
+ansible webservers -b -m command -a "firewall-cmd --list-services"
+ansible webservers -b -m command -a "getsebool httpd_can_network_connect"
+ansible workers -m command -a "df -h /data"</code></pre></div>
+  <p><strong>အမှတ် တွက်နည်း:</strong> Task တစ်ခုချင်းကို အပြည့် / တစ်ဝက် / သုည ပေးပါ။ အပြည့် ရတာ ၈ ခုနဲ့ အထက်ဆိုရင် exam အတွက် အဆင်သင့် ဖြစ်နေပြီ။ ၅ ခုအောက်ဆိုရင် မရတဲ့ task တွေရဲ့ chapter တွေကို ပြန်ဖတ်ပြီး ဒီ practice ကို နောက်တစ်ပတ်မှာ ထပ်လုပ်ပါ — ဒုတိယ အကြိမ်မှာ အချိန် ပိုမြန်လာရမယ်။</p>
+
+  <h2 id="traps">အမှားများတဲ့ ထောင်ချောက်များ</h2>
+  <table>
+    <tr><th>ထောင်ချောက်</th><th>ဘာဖြစ်မလဲ</th><th>မှန်တဲ့ နည်း</th></tr>
+    <tr><td><code>shell</code>/<code>command</code> module ကို module ရှိရက်နဲ့ သုံးတာ</td><td>Idempotent မဖြစ်ဘူး — run တိုင်း <code>changed</code> ထွက်တယ်၊ grading က playbook ထပ် run ရင် အမှတ် လျော့တယ်</td><td>Module အရင် ရှာပါ (<code>ansible-doc -l | grep keyword</code>)။ Shell က နောက်ဆုံး ရွေးချယ်မှုပဲ၊ သုံးရင် <code>changed_when</code>/<code>creates</code> ထည့်ပါ</td></tr>
+    <tr><td>Firewall မှာ <code>permanent</code> ပဲ (သို့) <code>immediate</code> ပဲ ထည့်တာ</td><td>Permanent ပဲဆို အခု မပွင့်ဘူး၊ immediate ပဲဆို reboot နောက် ပျောက်တယ်</td><td><code>permanent: true</code> + <code>immediate: true</code> နှစ်ခုလုံး ထည့်ပါ</td></tr>
+    <tr><td>Service မှာ <code>enabled: true</code> မေ့တာ</td><td>အခု run နေပေမယ့် reboot နောက် မတက်ဘူး</td><td><code>state: started</code> + <code>enabled: true</code> အတွဲလိုက် မှတ်ထားပါ</td></tr>
+    <tr><td>SELinux context / boolean ကို <code>persistent</code> မပါဘဲ ပြင်တာ၊ (သို့) SELinux ကို ပိတ်ပစ်တာ</td><td>Reboot နောက် ပြန်ပြောင်းသွားတယ်၊ SELinux ပိတ်ရင် security task အမှတ် ဆုံးရှုံးတယ်</td><td><code>seboolean</code> မှာ <code>persistent: true</code>၊ file context အတွက် <code>sefcontext</code> + <code>restorecon</code> (Chapter 10)</td></tr>
+    <tr><td>Handler notify နာမည် လွဲတာ</td><td>Error တက်တယ် (သို့) handler မ run ဘဲ service က config အဟောင်းနဲ့ ကျန်နေတယ်</td><td>Notify နာမည်နဲ့ handler <code>name</code> အတိအကျ တူရမယ်။ Config ပြောင်းတဲ့ task တိုင်းမှာ notify ထည့်ပါ</td></tr>
+    <tr><td>Vault password ဖိုင်ကို project ထဲ ထားတာ / Git ထဲ ထည့်မိတာ</td><td>Secret ပေါက်သွားတယ် — encrypt လုပ်ထားတာ အဓိပ္ပာယ် မရှိတော့ဘူး</td><td>Password ဖိုင်ကို <code>~/.vault_pass</code> (project အပြင်၊ 600) မှာ ထား၊ <code>.gitignore</code> နဲ့ ကာ</td></tr>
+    <tr><td>FQCN မသုံးဘဲ <code>firewalld:</code> လို့ ရေးတာ</td><td>Collection module ကို မတွေ့ဘဲ "couldn't resolve module" error တက်တယ်</td><td><code>ansible.posix.firewalld</code> လို့ အပြည့်အစုံ ရေးပါ — built-in module တွေမှာလည်း <code>ansible.builtin.</code> ထည့်တာ အကျင့်လုပ်ပါ</td></tr>
+    <tr><td>User group ထည့်ရင် <code>append: true</code> မေ့တာ</td><td>ရှိပြီးသား group တွေ အကုန် ပြုတ်သွားတယ်</td><td>Group ထပ်ထည့်တိုင်း <code>append: true</code></td></tr>
+    <tr><td>Template/copy ထဲ timestamp ထည့်တာ</td><td>Run တိုင်း content ပြောင်းလို့ <code>changed</code> အမြဲ ထွက်တယ်၊ handler အမြဲ run တယ်</td><td>အချိန်နဲ့ ပြောင်းတဲ့ fact ကို ဖိုင်ထဲ မထည့်ပါနဲ့</td></tr>
+    <tr><td>Requirement ကို တစ်ခေါက်ပဲ ဖတ်တာ</td><td>Group/ဖိုင်နာမည်/port လွဲပြီး လုပ်မိတယ် — အမှတ် အပြည့် ဆုံးရှုံးတယ်</td><td>နှစ်ခေါက် ဖတ်၊ အတိအကျ တန်ဖိုးတွေ စာရင်းချ၊ ပြီးရင် ပြန်တိုက်</td></tr>
+    <tr><td>ခက်တဲ့ task တစ်ခုမှာ အချိန် အကုန် သုံးပစ်တာ</td><td>လွယ်တဲ့ task တွေ လုပ်ဖို့ အချိန် မကျန်ဘူး</td><td>မိနစ် ၂၀–၃၀ ပိတ်မိရင် မှတ်ထားပြီး ကျော်၊ နောက်မှ ပြန်လာ</td></tr>
+    <tr><td>Verify မလုပ်ဘဲ "ပြီးပြီ" လို့ ထင်တာ</td><td>အမှားကို exam ပြီးမှ သိရတယ်</td><td>Task တိုင်း ad-hoc နဲ့ verify၊ နောက်ဆုံး ၃၀ မိနစ် verify သီးသန့်</td></tr>
+  </table>
+  <div class="note"><strong>Exam tip:</strong> Error တက်ရင် မကြောက်ပါနဲ့ — error message ကို အဆုံးထိ ဖတ်ပါ။ Ansible error က ဘယ် task၊ ဘယ် host၊ ဘာကြောင့် ဆိုတာ ပြောပြတတ်တယ်။ မရှင်းရင် <code>-v</code> (သို့ <code>-vvv</code>) နဲ့ ထပ် run ကြည့်ပါ။ Module option မှားနေတယ်လို့ ထင်ရင် <code>ansible-doc -s &lt;module&gt;</code> နဲ့ ပုံစံ ပြန်ကြည့်ပါ။</div>
+
+  <h2 id="quiz">Check Questions</h2>
+  <details><summary>၁။ Exam မှာ internet မရဘူး။ Module option မေ့နေရင် ဘာလုပ်မလဲ?</summary><p><code>ansible-doc</code> ကို သုံးရမယ် — စက်ထဲမှာ ရှိပြီးသား documentation ပါ။ <code>ansible-doc -l | grep keyword</code> နဲ့ module ရှာ၊ <code>ansible-doc &lt;FQCN&gt;</code> နဲ့ option တွေ ကြည့်၊ <code>ansible-doc -s &lt;FQCN&gt;</code> နဲ့ playbook ထဲ ကူးထည့်လို့ရတဲ့ snippet ယူ၊ EXAMPLES အပိုင်းက ပုံစံကို ကူးပြီး တန်ဖိုး အစားထိုးပါ။ Collection module ဆိုရင် FQCN အပြည့်အစုံနဲ့ ရှာရမယ်။ ဒီ workflow ကို လက်ကျင့် ဖြစ်အောင် ကျင့်ထားရင် module အလွတ် မမှတ်မိတာက ပြဿနာ မဟုတ်ဘူး။</p></details>
+  <details><summary>၂။ Firewall task မှာ <code>permanent: true</code> ပဲ ထည့်ထားတယ်။ ဘာဖြစ်မလဲ? <code>immediate: true</code> ပဲ ထည့်ထားရင်ရော?</summary><p><code>permanent</code> ပဲဆိုရင် rule က config ဖိုင်ထဲ ရောက်သွားပေမယ့် အခု run နေတဲ့ firewall မှာ မပွင့်သေးဘူး — reload (သို့) reboot လုပ်မှ ပွင့်မယ်။ Grading က အခု port ပွင့်မပွင့် စစ်ရင် အမှတ် မရဘူး။ <code>immediate</code> ပဲဆိုရင် အခု ပွင့်ပေမယ့် config ထဲ မရောက်လို့ reboot နောက် ပျောက်သွားမယ်။ ဒါကြောင့် <strong>နှစ်ခုလုံး</strong> ထည့်ရတယ် — အခုလည်း ပွင့်၊ reboot နောက်လည်း ကျန်။ SELinux boolean ရဲ့ <code>persistent: true</code> နဲ့ service ရဲ့ <code>enabled: true</code> ကလည်း ဒီ သဘောတရားပဲ။</p></details>
+  <details><summary>၃။ Playbook ကို ဒုတိယ အကြိမ် run တာ <code>changed=2</code> ထွက်နေတယ်။ ဘာတွေ စစ်မလဲ?</summary><p>အရင် ဘယ် task တွေက changed ထွက်လဲ ကြည့်ပါ။ အဖြစ်များတဲ့ အကြောင်းရင်းတွေက — (၁) <code>shell</code>/<code>command</code> module သုံးထားတာ (အမြဲ changed ထွက်တယ် — module အစားထိုး၊ မရရင် <code>changed_when</code>/<code>creates</code> ထည့်)၊ (၂) template/copy content ထဲမှာ timestamp လို run တိုင်း ပြောင်းတဲ့ တန်ဖိုး ပါတာ၊ (၃) cron job မှာ <code>name</code> မပေးထားတာ (run တိုင်း အသစ် ထည့်တယ်)၊ (၄) file permission/owner က တခြား process က ပြန်ပြင်နေတာ။ <code>--check --diff</code> နဲ့ run ရင် ဘာပြောင်းမလဲ ကြိုမြင်ရတယ်။</p></details>
+  <details><summary>၄။ Task တစ်ခုမှာ မိနစ် ၃၀ ပိတ်မိနေပြီ၊ မပြီးသေးဘူး။ ဘာလုပ်သင့်လဲ?</summary><p>မှတ်ထားပြီး ကျော်သွားသင့်တယ်။ Exam အမှတ်က task အားလုံးရဲ့ ပေါင်းလဒ်ပါ — ခက်တဲ့ task တစ်ခုမှာ အချိန် အကုန် သုံးလိုက်ရင် လွယ်တဲ့ task တွေရဲ့ အမှတ် ဆုံးရှုံးတယ်။ လွယ်တာတွေ အရင် ပြီးအောင် လုပ်၊ အချိန် ကျန်ရင် ပိတ်မိတဲ့ task ကို ပြန်လာပါ။ ဒါကြောင့် အစမှာ task အားလုံး တစ်ခေါက် ဖတ်ပြီး လွယ်/ခက် ခွဲထားတာ အရေးကြီးတယ်။ နောက်ဆုံး ၃၀ မိနစ်ကတော့ task အသစ် မစဘဲ verify အတွက် ချန်ထားရမယ်။</p></details>
+  <details><summary>၅။ "ဒီ task ကို shell script နဲ့ လုပ်လိုက်ရင် ပိုမြန်တယ်" လို့ ထင်တယ်။ Exam မှာ လုပ်သင့်လား?</summary><p>မလုပ်သင့်ဘူး။ အကြောင်းရင်း သုံးခု — (၁) Shell က idempotent မဖြစ်ဘူး၊ run တိုင်း changed ထွက်ပြီး ရှိပြီးသား အခြေအနေကို ထပ်လုပ်မိနိုင်တယ်၊ (၂) requirement က playbook/module သုံးခိုင်းထားရင် shell နဲ့ လုပ်ထားတာက အမှတ် မရဘူး၊ (၃) module က error handling, check mode, diff စတာတွေ အလိုအလျောက် ပေးတယ်။ Module တကယ် မရှိတဲ့ အခါမှသာ <code>command</code>/<code>shell</code> ကို <code>changed_when</code> (သို့) <code>creates</code>/<code>removes</code> နဲ့တကွ သုံးပါ။</p></details>
+
+  <div class="card">
+    <h3>Roadmap ပြီးပါပြီ — နောက်တစ်ဆင့်</h3>
+    <p>Chapter 1 ကနေ 12 အထိ — Ansible အခြေခံကနေ EX294 exam practice အထိ ပြီးပါပြီ။ နောက်တစ်ဆင့်က ဒီ practice task တွေကို အချိန်မှတ်ပြီး ထပ်ခါထပ်ခါ လုပ်တာ၊ ကိုယ့် lab မှာ ကိုယ်ပိုင် project တွေ ဆောက်ပြီး GitHub မှာ တင်တာ၊ ပြီးတော့ exam objectives ကို <a href="https://www.redhat.com/en/services/training/ex294-red-hat-certified-engineer-rhce-exam-red-hat-enterprise-linux-8?section=Objectives" target="_blank" rel="noopener">official page</a> မှာ ပြန်စစ်ပြီး အားနည်းတဲ့ အပိုင်းတွေကို chapter တွေ ပြန်ဖတ်တာပါ။ Ansible ကို တတ်တာက စာဖတ်လို့ မဟုတ်ဘူး — playbook တွေ ရေးရင်း၊ ပျက်ရင်း၊ ပြင်ရင်း တတ်လာတာပါ။ ဆက်ရေးပါ။</p>
+    <a class="btn ghost" href="chapter-11.html">← Chapter 11</a>
+    <a class="btn ghost" href="./">Roadmap ပြန်ကြည့်မယ်</a>
+  </div>
+  <p style="color:var(--muted);font-size:14px">မူရင်း: <a href="https://www.redhat.com/en/services/training/ex294-red-hat-certified-engineer-rhce-exam-red-hat-enterprise-linux-8?section=Objectives" target="_blank" rel="noopener">Red Hat EX294 Official Objectives</a> · <a href="https://docs.ansible.com/ansible/latest/cli/ansible-doc.html" target="_blank" rel="noopener">ansible-doc Documentation</a> · <a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_intro.html" target="_blank" rel="noopener">Ansible Playbooks</a> · <a href="https://docs.ansible.com/ansible/latest/collections/ansible/posix/firewalld_module.html" target="_blank" rel="noopener">ansible.posix.firewalld Module</a> · <a href="https://docs.ansible.com/ansible/latest/collections/ansible/posix/seboolean_module.html" target="_blank" rel="noopener">ansible.posix.seboolean Module</a> · <a href="https://docs.ansible.com/ansible/latest/vault_guide/index.html" target="_blank" rel="noopener">Ansible Vault</a> (CC BY-SA 4.0)</p>
+</main>
+</div>
+<footer>Ansible မြန်မာ Docs — by <a href="../">Win Paing Soe</a> · Based on Ansible official documentation (CC BY-SA 4.0) · Unofficial community translation.</footer>
+<script src="app.js"></script>
+</body>
+</html>
