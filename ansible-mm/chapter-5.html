@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chapter 5 — Conditionals, Loops &amp; Handlers | Ansible မြန်မာ Docs</title>
 <meta name="description" content="Ansible when conditionals, loop, handlers + notify, block/rescue/always, failed_when/changed_when, tags နဲ့ lab — မြန်မာလို ရှင်းပြချက်။ RHCE EX294 objectives နဲ့ ကိုက်ညီအောင် စီထားတယ်။">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" type="image/svg+xml" href="assets/ansible-logo.svg">
 </head>
@@ -66,7 +69,37 @@
   <h2 id="why">ဘာကြောင့် လိုတာလဲ</h2>
   <p>ပြဿနာ သုံးခု စဉ်းစားကြည့်။ ပထမတစ်ခု — Rocky မှာ web server package က <code>httpd</code>၊ Ubuntu မှာ <code>apache2</code>။ Playbook တစ်ခုတည်းနဲ့ နှစ်မျိုးလုံး run ချင်ရင် "OS က RedHat family ဆိုရင်သာ ဒီ task ကို လုပ်" လို့ ပြောနိုင်ရမယ်။ ဒုတိယ — user ၁၀ ယောက် ဆောက်ဖို့ task ၁၀ ခု copy-paste လုပ်ရင် နာမည်တစ်ခု မှားတာနဲ့ bug ဖြစ်ပြီး user တိုးတိုင်း task ထပ်တိုးရမယ်။ တတိယ — config ပြောင်းတိုင်း service restart လုပ်ရမယ်၊ ဒါပေမယ့် config မပြောင်းတဲ့ run မှာပါ restart လုပ်နေရင် မလိုအပ်ဘဲ downtime ဖြစ်တယ်။</p>
   <p>အဖြေ သုံးခုက ဒီအခန်း ခေါင်းစဉ်ပဲ — <code>when</code> (လုပ်မလား)၊ <code>loop</code> (ဘယ်နှစ်ခါလဲ)၊ handler (ပြောင်းမှ နောက်ဆက်တွဲ လုပ်)။</p>
-  <figure class="diagram-figure"><img loading="lazy" decoding="async" src="assets/conditionals-diagram.svg" alt="when, loop, handler flow diagram"></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
+  <figure class="diagram-figure"><svg class="inline-diagram inl-conditionals-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 360" role="img" aria-label="when, loop, handler flow diagram" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<rect width="1000" height="360" rx="18" fill="#0f172a"/>
+<text x="500" y="42" text-anchor="middle" fill="#e5edf7" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="24" font-weight="700">Playbook က ဆုံးဖြတ်တတ်လာပြီ</text>
+<g font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<rect x="40" y="90" width="260" height="180" rx="16" fill="#111827" stroke="#38bdf8" stroke-width="2"/>
+<text x="170" y="135" text-anchor="middle" fill="#7dd3fc" font-size="24" font-weight="700">when</text>
+<text x="170" y="172" text-anchor="middle" fill="#d7e2ef" font-size="18">အခြေအနေ မှန်မှ run</text>
+<text x="170" y="202" text-anchor="middle" fill="#9fb0c3" font-size="16">RedHat → httpd</text>
+<text x="170" y="228" text-anchor="middle" fill="#9fb0c3" font-size="16">Debian → apache2</text>
+<text x="170" y="254" text-anchor="middle" fill="#64748b" font-size="15">မမှန်ရင် skipping</text>
+
+<rect x="370" y="90" width="260" height="180" rx="16" fill="#111827" stroke="#818cf8" stroke-width="2"/>
+<text x="500" y="135" text-anchor="middle" fill="#a5b4fc" font-size="24" font-weight="700">loop</text>
+<text x="500" y="172" text-anchor="middle" fill="#d7e2ef" font-size="18">တစ်ခု ရေးထား၊ အများကြီး run</text>
+<text x="500" y="202" text-anchor="middle" fill="#9fb0c3" font-size="16">item = alice</text>
+<text x="500" y="228" text-anchor="middle" fill="#9fb0c3" font-size="16">item = bob</text>
+<text x="500" y="254" text-anchor="middle" fill="#9fb0c3" font-size="16">item = carol</text>
+
+<rect x="700" y="90" width="260" height="180" rx="16" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="830" y="135" text-anchor="middle" fill="#6ee7b7" font-size="24" font-weight="700">handler</text>
+<text x="830" y="172" text-anchor="middle" fill="#d7e2ef" font-size="18">changed ဖြစ်မှ အဆုံးမှာ တစ်ခါ</text>
+<text x="830" y="202" text-anchor="middle" fill="#9fb0c3" font-size="16">config ပြောင်းတယ်</text>
+<text x="830" y="228" text-anchor="middle" fill="#9fb0c3" font-size="16">notify → restart httpd</text>
+<text x="830" y="254" text-anchor="middle" fill="#64748b" font-size="15">ok ဆိုရင် မ run ဘူး</text>
+
+<path d="M305 180 H360" stroke="#38bdf8" stroke-width="3" marker-end="url(#conditionals-diagram--a)"/>
+<path d="M635 180 H690" stroke="#34d399" stroke-width="3" marker-end="url(#conditionals-diagram--a)"/>
+<defs><marker id="conditionals-diagram--a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#38bdf8"/></marker></defs>
+<text x="500" y="322" text-anchor="middle" fill="#9fb0c3" font-size="17">when = လုပ်မလား · loop = ဘယ်နှစ်ခါလဲ · handler = ပြောင်းမှ နောက်ဆက်တွဲ</text>
+</g>
+</svg></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
 
   <h2 id="when">when — Conditionals</h2>
   <p><code>when</code> က task တစ်ခုကို အခြေအနေ မှန်မှသာ run စေတယ်။ မမှန်ရင် <code>skipping</code> လို့ ပြပြီး ကျော်သွားတယ်။ Fail မဟုတ်ဘူးနော် — ဒါက ပုံမှန် အလုပ်လုပ်နေတာပဲ။</p>

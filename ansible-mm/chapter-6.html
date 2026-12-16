@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chapter 6 — Jinja2 Templates | Ansible မြန်မာ Docs</title>
 <meta name="description" content="Ansible Jinja2 templates — template module, variables နဲ့ facts ထည့်နည်း, filters, template ထဲက conditionals/loops, whitespace control, validate, handler notify နဲ့ lab — မြန်မာလို ရှင်းပြချက်။ RHCE EX294 objectives နဲ့ ကိုက်ညီအောင် စီထားတယ်။">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" type="image/svg+xml" href="assets/ansible-logo.svg">
 </head>
@@ -70,7 +73,40 @@
     <li>အခြေအနေ ထည့်ရခက်တယ် — "RedHat ဆိုရင် ဒီအကြောင်း ပါ၊ Debian ဆိုရင် မပါ" လို logic ကို string ထဲ ထည့်လို့ မရဘူး။</li>
   </ul>
   <p>Template က ဒီသုံးခုလုံးကို ဖြေရှင်းတယ်။ Config ကို သူ့ဖိုင် သပ်သပ် (<code>.j2</code> ဖိုင်) ရေးတယ်၊ တန်ဖိုးထည့်မယ့်နေရာမှာ <code>{{ variable }}</code> လို့ မှတ်ထားတယ်၊ Ansible က host တစ်လုံးချင်းစီအတွက် တန်ဖိုးအမှန်တွေ ထည့်ပြီး (render လုပ်ပြီး) file ထုတ်ပေးတယ်။ ပုံစံခွက် တစ်ခုတည်း၊ ရလဒ်က host အလိုက် ကွဲတယ်။</p>
-  <figure class="diagram-figure"><img loading="lazy" decoding="async" src="assets/templates-diagram.svg" alt="Jinja2 template rendering diagram"></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
+  <figure class="diagram-figure"><svg class="inline-diagram inl-templates-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 380" role="img" aria-label="Jinja2 template rendering diagram" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<rect width="1000" height="380" rx="18" fill="#0f172a"/>
+<text x="500" y="42" text-anchor="middle" fill="#e5edf7" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="24" font-weight="700">Template တစ်ခုကနေ host အလိုက် file ထွက်လာတယ်</text>
+<g font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<rect x="30" y="90" width="270" height="200" rx="16" fill="#111827" stroke="#38bdf8" stroke-width="2"/>
+<text x="165" y="132" text-anchor="middle" fill="#7dd3fc" font-size="22" font-weight="700">templates/motd.j2</text>
+<text x="165" y="170" text-anchor="middle" fill="#d7e2ef" font-size="17">Welcome to {{ hostname }}</text>
+<text x="165" y="202" text-anchor="middle" fill="#d7e2ef" font-size="17">OS: {{ os_name }}</text>
+<text x="165" y="234" text-anchor="middle" fill="#9fb0c3" font-size="16">{% for admin in admins %}</text>
+<text x="165" y="264" text-anchor="middle" fill="#64748b" font-size="15">ပုံစံခွက် တစ်ခုတည်း</text>
+
+<text x="345" y="175" text-anchor="middle" fill="#38bdf8" font-size="30">→</text>
+<text x="345" y="210" text-anchor="middle" fill="#9fb0c3" font-size="14">render</text>
+<text x="345" y="232" text-anchor="middle" fill="#64748b" font-size="13">vars + facts</text>
+
+<rect x="395" y="90" width="250" height="200" rx="16" fill="#111827" stroke="#818cf8" stroke-width="2"/>
+<text x="520" y="132" text-anchor="middle" fill="#a5b4fc" font-size="22" font-weight="700">template module</text>
+<text x="520" y="170" text-anchor="middle" fill="#d7e2ef" font-size="17">src → dest</text>
+<text x="520" y="202" text-anchor="middle" fill="#d7e2ef" font-size="17">owner / mode / validate</text>
+<text x="520" y="234" text-anchor="middle" fill="#9fb0c3" font-size="16">ပြောင်းမှ changed</text>
+<text x="520" y="264" text-anchor="middle" fill="#64748b" font-size="15">notify → handler</text>
+
+<text x="685" y="175" text-anchor="middle" fill="#38bdf8" font-size="30">→</text>
+<text x="685" y="210" text-anchor="middle" fill="#9fb0c3" font-size="14">deploy</text>
+
+<rect x="730" y="90" width="240" height="88" rx="16" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="850" y="126" text-anchor="middle" fill="#6ee7b7" font-size="19" font-weight="700">worker1 (Rocky)</text>
+<text x="850" y="154" text-anchor="middle" fill="#d7e2ef" font-size="16">/etc/motd — Rocky</text>
+<rect x="730" y="202" width="240" height="88" rx="16" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="850" y="238" text-anchor="middle" fill="#6ee7b7" font-size="19" font-weight="700">worker2 (RHEL)</text>
+<text x="850" y="266" text-anchor="middle" fill="#d7e2ef" font-size="16">/etc/motd — RHEL</text>
+</g>
+<text x="500" y="345" text-anchor="middle" fill="#9fb0c3" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="16">ပုံစံခွက် တစ်ခုတည်း၊ တန်ဖိုးတွေ host အလိုက် ကွဲလို့ ရလဒ် file က host အလိုက် ကွဲတယ်</text>
+</svg></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
   <p>Jinja2 ဆိုတာ Python လောကမှာ အသုံးများတဲ့ template engine ပါ။ Ansible ရဲ့ <code>{{ }}</code> syntax အားလုံး — playbook ထဲက variable သုံးတဲ့နေရာတွေ အပါအဝင် — Jinja2 ပဲ။ ဒီအခန်းမှာ အဲဒီ syntax ကို file တစ်ခုလုံးစာ သုံးနည်းကို သင်မယ်။</p>
   <div class="table-wrap"><table>
     <tr><th>Syntax</th><th>အဓိပ္ပာယ်</th><th>ဥပမာ</th></tr>

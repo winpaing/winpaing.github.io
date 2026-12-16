@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chapter 3 — Playbooks &amp; Modules | Ansible မြန်မာ Docs</title>
 <meta name="description" content="Ansible playbook ဖွဲ့စည်းပုံ၊ module အသုံးများတာတွေ၊ ansible-doc ဖတ်နည်း၊ check mode၊ tags နဲ့ lab — မြန်မာလို ရှင်းပြချက်။ RHCE EX294 objectives နဲ့ ကိုက်ညီအောင် စီထားတယ်။">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" type="image/svg+xml" href="assets/ansible-logo.svg">
 </head>
@@ -67,7 +70,33 @@
   <h2 id="what">Playbook ဆိုတာဘာလဲ</h2>
   <p>Chapter 1 မှာ ad-hoc command နဲ့ တစ်ကြောင်းချင်း ခိုင်းခဲ့တယ်။ ဒါပေမဲ့ အလုပ်က အဆင့် ၁၀ ဆင့်လောက် ရှိလာရင် command တစ်ကြောင်းချင်း လိုက်ရိုက်နေရတာ အဆင်မပြေတော့ဘူး။ အစဉ်မှားနိုင်တယ်၊ နောက်လူ ပြန်လုပ်ရင်လည်း အစက ပြန်စဉ်းစားနေရမှာ။</p>
   <p><strong>Playbook</strong> ဆိုတာ အဲဒီအဆင့်တွေကို YAML file ထဲ အစဉ်လိုက် ရေးထားတာပဲ။ စားဖိုမှူး recipe လိုပေါ့ — ရေးထားတဲ့အတိုင်း ဘယ်သူ run run ရလဒ် အတူတူပဲ ထွက်တယ်။ Git ထဲ သိမ်းထားလို့ရတော့ ဘယ်သူ ဘာပြောင်းခဲ့လဲဆိုတာ ပြန်ကြည့်လို့လည်း ရသေးတယ်။</p>
-  <figure class="diagram-figure"><img loading="lazy" decoding="async" src="assets/playbook-diagram.svg" alt="Playbook က control node ကနေ worker တွေဆီ SSH နဲ့ module ပို့ပုံ diagram"></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
+  <figure class="diagram-figure"><svg class="inline-diagram inl-playbook-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" role="img" aria-label="Playbook က control node ကနေ worker တွေဆီ SSH နဲ့ module ပို့ပုံ diagram" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<defs><linearGradient id="playbook-diagram--g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#818cf8"/></linearGradient>
+<marker id="playbook-diagram--arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker></defs>
+<rect width="900" height="360" rx="18" fill="#0f172a"/>
+<g font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" fill="#e5edf7">
+<rect x="30" y="120" width="190" height="120" rx="14" fill="#111827" stroke="url(#playbook-diagram--g)" stroke-width="2"/>
+<text x="125" y="160" text-anchor="middle" font-size="20" font-weight="700">Playbook</text>
+<text x="125" y="190" text-anchor="middle" font-size="15" fill="#9fb0c3">site.yml (YAML)</text>
+<text x="125" y="216" text-anchor="middle" font-size="14" fill="#9fb0c3">plays + tasks</text>
+<rect x="330" y="120" width="220" height="120" rx="14" fill="#111827" stroke="#243044" stroke-width="2"/>
+<text x="440" y="160" text-anchor="middle" font-size="20" font-weight="700">Control Node</text>
+<text x="440" y="190" text-anchor="middle" font-size="15" fill="#9fb0c3">master · Ubuntu</text>
+<text x="440" y="216" text-anchor="middle" font-size="14" fill="#9fb0c3">192.168.56.10</text>
+<rect x="680" y="40" width="190" height="100" rx="14" fill="#111827" stroke="#243044" stroke-width="2"/>
+<text x="775" y="80" text-anchor="middle" font-size="19" font-weight="700">worker1</text>
+<text x="775" y="108" text-anchor="middle" font-size="14" fill="#9fb0c3">Rocky · .11</text>
+<rect x="680" y="220" width="190" height="100" rx="14" fill="#111827" stroke="#243044" stroke-width="2"/>
+<text x="775" y="260" text-anchor="middle" font-size="19" font-weight="700">worker2</text>
+<text x="775" y="288" text-anchor="middle" font-size="14" fill="#9fb0c3">RHEL · .12</text>
+<path d="M220 180 H322" stroke="#38bdf8" stroke-width="3" marker-end="url(#playbook-diagram--arr)"/>
+<text x="271" y="162" text-anchor="middle" font-size="14" fill="#9fb0c3">run</text>
+<path d="M550 150 C 620 120, 620 95, 672 90" fill="none" stroke="#38bdf8" stroke-width="3" marker-end="url(#playbook-diagram--arr)"/>
+<path d="M550 210 C 620 240, 620 265, 672 270" fill="none" stroke="#38bdf8" stroke-width="3" marker-end="url(#playbook-diagram--arr)"/>
+<text x="612" y="105" text-anchor="middle" font-size="14" fill="#9fb0c3">SSH + module</text>
+<text x="612" y="262" text-anchor="middle" font-size="14" fill="#9fb0c3">SSH + module</text>
+<text x="450" y="335" text-anchor="middle" font-size="15" fill="#9fb0c3">Task တစ်ခုချင်း host အားလုံးမှာ အစဉ်လိုက် run တယ် · ok / changed / failed</text>
+</g></svg></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
   <ul>
     <li>Playbook ကို <strong>control node</strong> (master) ကနေပဲ run တာ။</li>
     <li>Task တစ်ခုကို target host <strong>အားလုံးမှာ</strong> အရင် ပြီးအောင် လုပ်ပြီးမှ နောက် task ကို ဆက်သွားတာ။</li>

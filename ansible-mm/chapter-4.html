@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chapter 4 — Variables &amp; Facts | Ansible မြန်မာ Docs</title>
 <meta name="description" content="Ansible variables ထားတဲ့နေရာတွေ၊ precedence၊ register၊ set_fact၊ facts gathering၊ magic variables၊ debug နဲ့ lab — မြန်မာလို ရှင်းပြချက်။ RHCE EX294 objectives နဲ့ ကိုက်ညီအောင် စီထားတယ်။">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" type="image/svg+xml" href="assets/ansible-logo.svg">
 </head>
@@ -151,7 +154,36 @@ host_key_checking = False
 
   <h2 id="precedence">Precedence — ဘယ်သူ အနိုင်ရလဲ</h2>
   <p>Variable တစ်ခုတည်းကို နေရာအများကြီးမှာ သတ်မှတ်ထားမိရင် ဘယ်တန်ဖိုး ရမလဲ? Ansible မှာ စည်းမျဉ်း အတိအကျ ရှိတယ်၊ <strong>precedence</strong> လို့ ခေါ်တယ်။ Official list မှာ အဆင့် ၂၂ ဆင့်တောင် ရှိပေမယ့် exam အတွက်ရော လက်တွေ့အတွက်ပါ အောက်က အစဉ်ကို သိရင် လုံလောက်ပြီ။ မှတ်ထားရမှာက — <strong>အောက်က အဆင့်က အပေါ်ကဟာကို override လုပ်တယ်</strong>၊ ဆိုလိုတာက အောက်ကဟာ အနိုင်ရတယ်။</p>
-  <figure class="diagram-figure"><img loading="lazy" decoding="async" src="assets/variables-diagram.svg" alt="Variable precedence diagram — group_vars ကနေ extra vars အထိ အားကောင်းလာပုံ"></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
+  <figure class="diagram-figure"><svg class="inline-diagram inl-variables-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" role="img" aria-label="Variable precedence diagram — group_vars ကနေ extra vars အထိ အားကောင်းလာပုံ" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<defs><linearGradient id="variables-diagram--g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#818cf8"/></linearGradient>
+<marker id="variables-diagram--arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker></defs>
+<rect width="900" height="380" rx="18" fill="#0f172a"/>
+<g font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" fill="#e5edf7">
+<text x="450" y="42" text-anchor="middle" font-size="20" font-weight="700">Variable Precedence — အားနည်းရာမှ အားကောင်းရာသို့</text>
+<rect x="40" y="80" width="150" height="150" rx="14" fill="#111827" stroke="#243044" stroke-width="2"/>
+<text x="115" y="125" text-anchor="middle" font-size="17" font-weight="700">group_vars</text>
+<text x="115" y="155" text-anchor="middle" font-size="14" fill="#9fb0c3">group အားလုံး</text>
+<text x="115" y="182" text-anchor="middle" font-size="14" fill="#9fb0c3">အခြေခံ တန်ဖိုး</text>
+<rect x="240" y="80" width="150" height="150" rx="14" fill="#111827" stroke="#243044" stroke-width="2"/>
+<text x="315" y="125" text-anchor="middle" font-size="17" font-weight="700">host_vars</text>
+<text x="315" y="155" text-anchor="middle" font-size="14" fill="#9fb0c3">host တစ်လုံးချင်း</text>
+<text x="315" y="182" text-anchor="middle" font-size="14" fill="#9fb0c3">group ကို override</text>
+<rect x="440" y="80" width="150" height="150" rx="14" fill="#111827" stroke="#243044" stroke-width="2"/>
+<text x="515" y="125" text-anchor="middle" font-size="17" font-weight="700">play vars</text>
+<text x="515" y="155" text-anchor="middle" font-size="14" fill="#9fb0c3">vars / vars_files</text>
+<text x="515" y="182" text-anchor="middle" font-size="14" fill="#9fb0c3">play အတွက်</text>
+<rect x="640" y="80" width="150" height="150" rx="14" fill="#111827" stroke="#243044" stroke-width="2"/>
+<text x="715" y="125" text-anchor="middle" font-size="17" font-weight="700">set_fact</text>
+<text x="715" y="155" text-anchor="middle" font-size="14" fill="#9fb0c3">register လည်း</text>
+<text x="715" y="182" text-anchor="middle" font-size="14" fill="#9fb0c3">run နေစဉ် ဖန်တီး</text>
+<path d="M192 155 H232" stroke="#38bdf8" stroke-width="3" marker-end="url(#variables-diagram--arr)"/>
+<path d="M392 155 H432" stroke="#38bdf8" stroke-width="3" marker-end="url(#variables-diagram--arr)"/>
+<path d="M592 155 H632" stroke="#38bdf8" stroke-width="3" marker-end="url(#variables-diagram--arr)"/>
+<rect x="290" y="270" width="320" height="64" rx="14" fill="#111827" stroke="url(#variables-diagram--g)" stroke-width="2"/>
+<text x="450" y="298" text-anchor="middle" font-size="18" font-weight="700">extra vars  -e  (အအားကောင်းဆုံး)</text>
+<text x="450" y="322" text-anchor="middle" font-size="14" fill="#9fb0c3">command line က ပေးတာ — အားလုံးကို အနိုင်ရတယ်</text>
+<path d="M715 232 C 715 275, 640 302, 618 302" fill="none" stroke="#38bdf8" stroke-width="3" marker-end="url(#variables-diagram--arr)"/>
+</g></svg></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
   <div class="table-wrap"><table>
     <tr><th>အဆင့် (အားနည်း → အားကောင်း)</th><th>မှတ်ချက်</th></tr>
     <tr><td>Role defaults (<code>defaults/main.yml</code>)</td><td>အအားနည်းဆုံး — role သုံးသူက လွယ်လွယ် ပြောင်းနိုင်အောင် တမင် ဒီလိုထားတာ (Chapter 7)။</td></tr>
