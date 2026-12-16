@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 5 — Conditionals, Loops &amp; Handlers | Ansible မြန်မာ Docs</title>
+<meta name="description" content="Ansible when conditionals, loop, handlers + notify, block/rescue/always, failed_when/changed_when, tags နဲ့ lab — မြန်မာလို ရှင်းပြချက်။ RHCE EX294 objectives နဲ့ ကိုက်ညီအောင် စီထားတယ်။">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">Ansible <span>မြန်မာ</span> Docs</a>
+  <div class="spacer"></div>
+  <a href="../">Portfolio</a>
+  <a href="https://docs.ansible.com/" target="_blank" rel="noopener">Official Docs ↗</a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <h4>စတင်ရန်</h4>
+  <a href="./">မိတ်ဆက်</a>
+  <a href="chapter-1.html">Chapter 1 — Ansible အခြေခံ <span class="badge done">Ready</span></a>
+  <a href="chapter-2.html">Chapter 2 — Inventory <span class="badge done">Ready</span></a>
+  <a href="chapter-3.html">Chapter 3 — Playbooks &amp; Modules <span class="badge done">Ready</span></a>
+  <a href="chapter-4.html">Chapter 4 — Variables &amp; Facts <span class="badge done">Ready</span></a>
+  <a href="chapter-5.html" class="active">Chapter 5 — Conditionals, Loops &amp; Handlers <span class="badge done">Ready</span></a>
+  <h4>ဒီအခန်းထဲမှာ</h4>
+  <a href="#why">ဘာကြောင့် လိုတာလဲ</a>
+  <a href="#when">when — Conditionals</a>
+  <a href="#loop">loop — ထပ်ခါထပ်ခါ</a>
+  <a href="#handlers">Handlers + notify</a>
+  <a href="#blocks">block / rescue / always</a>
+  <a href="#failed">failed_when / changed_when</a>
+  <a href="#tags">Tags အသေးစိတ်</a>
+  <a href="#lab">Lab — လက်တွေ့</a>
+  <a href="#errors">အမှားများ ဖြေရှင်းနည်း</a>
+  <a href="#quiz">Check Questions</a>
+  <h4>နောက်လာမည့် အခန်းများ</h4>
+  <a href="#">Chapter 6 — Jinja2 Templates <span class="badge">Soon</span></a>
+  <a href="#">Chapter 7 — Roles <span class="badge">Soon</span></a>
+  <a href="#">Chapter 8 — Collections &amp; Galaxy <span class="badge">Soon</span></a>
+  <a href="#">Chapter 9 — Vault &amp; Security <span class="badge">Soon</span></a>
+  <a href="#">Chapter 10 — RHCSA Tasks Automation <span class="badge">Soon</span></a>
+  <a href="#">Chapter 11 — Git, VS Code &amp; Navigator <span class="badge">Soon</span></a>
+  <a href="#">Chapter 12 — RHCE Exam Lab Practice <span class="badge">Soon</span></a>
+</nav>
+<main>
+  <div class="eyebrow">Chapter 5 · Conditionals, Loops &amp; Handlers · RHCE EX294</div>
+  <h1>Conditionals, Loops &amp; Handlers</h1>
+  <p class="lead">Chapter 4 အထိ playbook က task တွေကို အစဉ်လိုက် အကုန် run တယ်။ တကယ့် server တွေမှာတော့ ဆုံးဖြတ်ချက် လိုတယ် — OS အလိုက် package ကွဲတယ်၊ user ဆယ်ယောက်ကို task တစ်ခု ရေးရုံနဲ့ ဆောက်ချင်တယ်၊ config ပြောင်းမှ service restart လုပ်ချင်တယ်။ ဒီအခန်းက playbook ကို အဲဒီလို ဆုံးဖြတ်တတ်အောင် သင်ပေးမယ်။</p>
+  <div class="note"><strong>RHCE EX294:</strong> ဒီအခန်းက exam objectives ထဲက "core components (loops, conditionals)" နဲ့ "create plays and playbooks — conditionals to control play execution, error handling" ကို cover လုပ်တယ်။ Exam မှာ handler က အမြဲလိုလို ပါတယ် — config file ချပြီး service restart လုပ်ခိုင်းတဲ့ task တိုင်းက handler နဲ့ ဖြေရတာ။ Internet မရတဲ့ exam မှာ <code>ansible-doc ansible.builtin.meta</code> (<code>flush_handlers</code> အတွက်) ကို offline ဖတ်တတ်အောင် လေ့ကျင့်ထားပါ။ မူရင်းကို <a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_conditionals.html" target="_blank" rel="noopener">official conditionals guide</a> မှာ ဖတ်နိုင်တယ်။</div>
+
+  <h2 id="why">ဘာကြောင့် လိုတာလဲ</h2>
+  <p>ပြဿနာ သုံးခုကို စဉ်းစားကြည့်ပါ။ <strong>ပထမ</strong> — Rocky မှာ web server package က <code>httpd</code>၊ Ubuntu မှာ <code>apache2</code>။ Playbook တစ်ခုတည်းနဲ့ နှစ်မျိုးလုံး run ချင်ရင် "OS က RedHat family ဆိုရင်သာ ဒီ task ကို လုပ်" လို့ ပြောနိုင်ရမယ်။ <strong>ဒုတိယ</strong> — user ၁၀ ယောက် ဆောက်ဖို့ task ၁၀ ခု copy-paste လုပ်ရင် နာမည်တစ်ခု မှားတာနဲ့ bug ဖြစ်ပြီး၊ နောက်ထပ် user တိုးတိုင်း task ထပ်တိုးရမယ်။ <strong>တတိယ</strong> — config file ပြောင်းတိုင်း service restart လုပ်ရမယ်၊ ဒါပေမယ့် config မပြောင်းတဲ့ run မှာပါ restart လုပ်ရင် မလိုအပ်ဘဲ downtime ဖြစ်တယ်။</p>
+  <p>အဖြေ သုံးခုက ဒီအခန်းရဲ့ ခေါင်းစဉ်ပဲ — <code>when</code> (လုပ်မလား)၊ <code>loop</code> (ဘယ်နှစ်ခါလဲ)၊ <code>handler</code> (ပြောင်းမှ နောက်ဆက်တွဲ လုပ်)။</p>
+  <img src="assets/conditionals-diagram.svg" alt="when, loop, handler flow diagram" style="width:100%;border-radius:14px;border:1px solid var(--line);margin:16px 0">
+
+  <h2 id="when">when — Conditionals</h2>
+  <p><code>when</code> က task တစ်ခုကို အခြေအနေ မှန်မှသာ run စေတယ်။ မမှန်ရင် task ကို <code>skipping</code> လို့ ပြပြီး ကျော်သွားတယ် — fail မဟုတ်ဘူး၊ ဒါက ပုံမှန် အလုပ်လုပ်နေတာ။</p>
+  <div class="note warn"><strong>အမှားအများဆုံး — <code>{{ }}</code> ထည့်မိတာ:</strong> <code>when</code> ထဲက အခြေအနေကို Ansible က Jinja2 expression အဖြစ် အလိုအလျောက် ဖတ်ပြီးသား။ ဒါကြောင့် <code>when: ansible_facts['os_family'] == "RedHat"</code> လို့ <code>{{ }}</code> <strong>မပါဘဲ</strong> ရေးရတယ်။ <code>when: "{{ x }}"</code> လို့ ရေးရင် အခြေအနေက စာသား (string) ဖြစ်သွားပြီး စာသားရှိရင် အမြဲ true လို့ သတ်မှတ်လို့ task က အမြဲ run နေမယ် — တိတ်တိတ်လေး မှားနေတဲ့ bug မျိုးပါ။</div>
+
+  <h3>၁။ Facts နဲ့ ဆုံးဖြတ်ရန်</h3>
+  <p>Chapter 4 က facts တွေက <code>when</code> ရဲ့ အကောင်းဆုံး အတွဲဖက်ပဲ။ Server ကိုယ်တိုင်က သူ့ OS ကို ပြောပြပြီး၊ playbook က အဲဒီအပေါ် မူတည်ပြီး ဆုံးဖြတ်တယ်။</p>
+  <div class="codeblock"><div class="head"><span>OS အလိုက် package</span><button class="copy-btn">Copy</button></div><pre><code>    <span class="tok-k">- name</span>: RedHat family ဆိုရင် httpd တင်ရန်
+      <span class="tok-k">ansible.builtin.dnf</span>:
+        <span class="tok-v">name</span>: httpd
+        <span class="tok-v">state</span>: present
+      <span class="tok-k">when</span>: ansible_facts['os_family'] == <span class="tok-s">"RedHat"</span>
+
+    <span class="tok-k">- name</span>: Debian family ဆိုရင် apache2 တင်ရန်
+      <span class="tok-k">ansible.builtin.apt</span>:
+        <span class="tok-v">name</span>: apache2
+        <span class="tok-v">state</span>: present
+      <span class="tok-k">when</span>: ansible_facts['os_family'] == <span class="tok-s">"Debian"</span></code></pre></div>
+  <p>Lab worker နှစ်လုံးလုံး (Rocky + RHEL) က RedHat family ဖြစ်လို့ ပထမ task က run ပြီး ဒုတိယက <code>skipping</code> ပြမယ်။ ဒါက error မဟုတ်ဘူး — playbook က Ubuntu server တစ်လုံး ထပ်တိုးလာရင်လည်း ပြင်စရာမလိုဘဲ အလုပ်လုပ်မယ် ဆိုတဲ့ သဘောပါ။</p>
+
+  <h3>၂။ Variable နဲ့ ဆုံးဖြတ်ရန်</h3>
+  <div class="codeblock"><div class="head"><span>variable အခြေအနေ</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">vars</span>:
+  <span class="tok-v">enable_firewall</span>: <span class="tok-s">true</span>
+  <span class="tok-v">environment</span>: production
+
+<span class="tok-k">tasks</span>:
+  <span class="tok-k">- name</span>: Firewall ဖွင့်ရန် (enable ထားမှသာ)
+    <span class="tok-k">ansible.posix.firewalld</span>:
+      <span class="tok-v">service</span>: http
+      <span class="tok-v">permanent</span>: <span class="tok-s">true</span>
+      <span class="tok-v">immediate</span>: <span class="tok-s">true</span>
+      <span class="tok-v">state</span>: enabled
+    <span class="tok-k">when</span>: enable_firewall
+
+  <span class="tok-k">- name</span>: Production မှာသာ backup လုပ်ရန်
+    <span class="tok-k">ansible.builtin.debug</span>:
+      <span class="tok-v">msg</span>: <span class="tok-s">"Backup စပါမယ်"</span>
+    <span class="tok-k">when</span>: environment == <span class="tok-s">"production"</span></code></pre></div>
+  <p><code>when: enable_firewall</code> လို့ variable နာမည်ပဲ ရေးရင် တန်ဖိုးက true/false ကို တိုက်ရိုက် စစ်တယ်။ သတိထားရမှာက Chapter 4 မှာ ပြောခဲ့တဲ့ <code>-e enable_firewall=false</code> ပြဿနာ — string <code>"false"</code> က စာသားရှိလို့ true ဖြစ်နေမယ်။ Boolean variable ကို command line က ပေးရင် JSON ပုံစံ <code>-e '{"enable_firewall": false}'</code> သုံးပါ။</p>
+
+  <h3>၃။ register ရလဒ်နဲ့ ဆုံးဖြတ်ရန်</h3>
+  <p>Task တစ်ခုရဲ့ ရလဒ်အပေါ် မူတည်ပြီး နောက် task ကို လုပ်မလား ဆုံးဖြတ်တာ — ဒါက EX294 objective ထဲက "use variables to retrieve the results of running a command" နဲ့ conditionals တွဲသုံးတဲ့ ပုံစံပဲ။</p>
+  <div class="codeblock"><div class="head"><span>register + when</span><button class="copy-btn">Copy</button></div><pre><code>    <span class="tok-k">- name</span>: Config file ရှိမရှိ စစ်ရန်
+      <span class="tok-k">ansible.builtin.stat</span>:
+        <span class="tok-v">path</span>: /etc/httpd/conf/httpd.conf
+      <span class="tok-k">register</span>: httpd_conf
+
+    <span class="tok-k">- name</span>: Config ရှိမှသာ backup ကူးရန်
+      <span class="tok-k">ansible.builtin.copy</span>:
+        <span class="tok-v">src</span>: /etc/httpd/conf/httpd.conf
+        <span class="tok-v">dest</span>: /etc/httpd/conf/httpd.conf.bak
+        <span class="tok-v">remote_src</span>: <span class="tok-s">true</span>
+      <span class="tok-k">when</span>: httpd_conf.stat.exists</code></pre></div>
+  <p>အသုံးများတဲ့ စစ်နည်းတွေ — <code>result.rc == 0</code> (command အောင်မြင်လား)၊ <code>'FAILED' in result.stdout</code> (output ထဲမှာ စာသား ပါလား)၊ <code>result.changed</code> (ပြောင်းလဲမှု ဖြစ်ခဲ့လား)။</p>
+
+  <h3>၄။ and / or / not နဲ့ ပေါင်းရန်</h3>
+  <div class="codeblock"><div class="head"><span>အခြေအနေ ပေါင်းစပ်ပုံ</span><button class="copy-btn">Copy</button></div><pre><code>    <span class="tok-c"># နှစ်ခုလုံး မှန်မှ run (and)</span>
+    <span class="tok-k">when</span>: ansible_facts['os_family'] == <span class="tok-s">"RedHat"</span> and enable_firewall
+
+    <span class="tok-c"># တစ်ခုခု မှန်ရင် run (or) — ကွင်းခတ်ပြီး အုပ်စုခွဲတာ ရှင်းတယ်</span>
+    <span class="tok-k">when</span>: (ansible_facts['distribution'] == <span class="tok-s">"Rocky"</span>) or (ansible_facts['distribution'] == <span class="tok-s">"RedHat"</span>)
+
+    <span class="tok-c"># ပြောင်းပြန် (not)</span>
+    <span class="tok-k">when</span>: not enable_firewall
+
+    <span class="tok-c"># list နဲ့ ရေးရင် and သဘောပဲ — အကုန် မှန်မှ run</span>
+    <span class="tok-k">when</span>:
+      - ansible_facts['os_family'] == <span class="tok-s">"RedHat"</span>
+      - ansible_facts['distribution_major_version'] | int &gt;= 9</code></pre></div>
+  <p>နောက်ဆုံး list ပုံစံက အရေးကြီးတယ် — <code>when</code> အောက်မှာ အခြေအနေ အများကြီး ရေးထားရင် <strong>အကုန်လုံး မှန်မှ</strong> (AND) run တယ်။ OR လိုချင်ရင် တစ်ကြောင်းတည်းမှာ <code>or</code> နဲ့ ရေးရမယ်။ ဒါကို ပြောင်းပြန် ထင်မိတာ အဖြစ်များတဲ့ အမှားပါ။</p>
+
+  <h3>၅။ is defined — variable ရှိမရှိ စစ်ရန်</h3>
+  <p>Variable မသတ်မှတ်ထားရင် သုံးမိတာနဲ့ "undefined variable" error တက်တယ် (Chapter 4)။ <code>is defined</code> နဲ့ အရင် စစ်ထားရင် မရှိရင် ကျော်သွားပြီး error မတက်ဘူး။</p>
+  <div class="codeblock"><div class="head"><span>is defined / is not defined</span><button class="copy-btn">Copy</button></div><pre><code>    <span class="tok-k">- name</span>: Custom port သတ်မှတ်ထားမှသာ ပြရန်
+      <span class="tok-k">ansible.builtin.debug</span>:
+        <span class="tok-v">msg</span>: <span class="tok-s">"Custom port: {{ custom_port }}"</span>
+      <span class="tok-k">when</span>: custom_port is defined
+
+    <span class="tok-k">- name</span>: Port မသတ်မှတ်ထားရင် default သုံးကြောင်း ပြရန်
+      <span class="tok-k">ansible.builtin.debug</span>:
+        <span class="tok-v">msg</span>: <span class="tok-s">"Default port 80 သုံးပါမယ်"</span>
+      <span class="tok-k">when</span>: custom_port is not defined</code></pre></div>
+  <p>ဒီနည်းက host_vars မှာ တချို့ host ပဲ သတ်မှတ်ထားတဲ့ variable တွေအတွက် အသုံးဝင်တယ် — သတ်မှတ်ထားတဲ့ host မှာပဲ task က run ပြီး ကျန်တဲ့ host တွေမှာ ကျော်သွားမယ်။</p>
+
+  <h2 id="loop">loop — ထပ်ခါထပ်ခါ လုပ်ရန်</h2>
+  <p><code>loop</code> က task တစ်ခုတည်းကို list ထဲက ပစ္စည်းတစ်ခုချင်းစီအတွက် ထပ်ခါထပ်ခါ run ပေးတယ်။ လက်ရှိ ပစ္စည်းကို <code>item</code> ဆိုတဲ့ variable နဲ့ ရတယ်။ User ၁၀ ယောက်အတွက် task ၁၀ ခု ရေးစရာမလိုတော့ဘူး — list ထဲ နာမည် တိုးလိုက်ရုံပဲ။</p>
+
+  <h3>၁။ List နဲ့ loop</h3>
+  <div class="codeblock"><div class="head"><span>package များ တင်ရန်</span><button class="copy-btn">Copy</button></div><pre><code>    <span class="tok-k">- name</span>: Package များ တင်ရန်
+      <span class="tok-k">ansible.builtin.dnf</span>:
+        <span class="tok-v">name</span>: <span class="tok-s">"{{ item }}"</span>
+        <span class="tok-v">state</span>: present
+      <span class="tok-k">loop</span>:
+        - vim-enhanced
+        - git
+        - curl
+        - tar</code></pre></div>
+  <p>Output မှာ <code>item=vim-enhanced</code>၊ <code>item=git</code> စသဖြင့် တစ်ခါချင်း ပြမယ်။ Package module တွေမှာတော့ <code>name</code> ကို list တိုက်ရိုက် ပေးလို့လည်း ရတယ် (<code>name: [git, curl]</code>) — အဲဒါက ပိုမြန်တယ်။ ဒါပေမယ့် user ဆောက်တာ၊ file ကူးတာလို ပစ္စည်းတစ်ခုချင်းစီ အခြေအနေ ကွဲနိုင်တဲ့ အလုပ်တွေမှာ loop က မရှိမဖြစ်ပါ။</p>
+
+  <h3>၂။ Dict list နဲ့ loop — user များ ဆောက်ရန်</h3>
+  <p>ပစ္စည်းတစ်ခုမှာ အချက်အလက် တစ်ခုထက်ပိုရင် dict တွေ list လုပ်ထားတယ်။ <code>item.name</code>၊ <code>item.shell</code> စသဖြင့် ထုတ်သုံးတယ်။</p>
+  <div class="codeblock"><div class="head"><span>user များ ဆောက်ရန်</span><button class="copy-btn">Copy</button></div><pre><code>    <span class="tok-k">- name</span>: User များ ဆောက်ရန်
+      <span class="tok-k">ansible.builtin.user</span>:
+        <span class="tok-v">name</span>: <span class="tok-s">"{{ item.name }}"</span>
+        <span class="tok-v">comment</span>: <span class="tok-s">"{{ item.comment }}"</span>
+        <span class="tok-v">shell</span>: <span class="tok-s">"{{ item.shell }}"</span>
+        <span class="tok-v">state</span>: present
+      <span class="tok-k">loop</span>:
+        - { <span class="tok-v">name</span>: alice, <span class="tok-v">comment</span>: <span class="tok-s">"Alice Admin"</span>, <span class="tok-v">shell</span>: /bin/bash }
+        - { <span class="tok-v">name</span>: bob, <span class="tok-v">comment</span>: <span class="tok-s">"Bob Dev"</span>, <span class="tok-v">shell</span>: /bin/bash }
+        - { <span class="tok-v">name</span>: carol, <span class="tok-v">comment</span>: <span class="tok-s">"Carol Ops"</span>, <span class="tok-v">shell</span>: /bin/zsh }</code></pre></div>
+  <div class="note warn"><strong><code>item</code> နာမည် ပြဿနာ:</strong> Loop နှစ်ခု တစ်ခုထဲ တစ်ခု (nested) ထည့်ရင် အတွင်း loop ရဲ့ <code>item</code> က အပြင် loop ရဲ့ <code>item</code> ကို ဖုံးသွားတယ်။ အဲဒီအခါ <code>loop_control: loop_var:</code> နဲ့ နာမည် ပြောင်းပေးရတယ်။ နောက်တစ်ခု — ကိုယ်ပိုင် variable ကို <code>item</code> လို့ နာမည်မပေးပါနဲ့၊ loop က ဖုံးသွားလိမ့်မယ်။</div>
+
+  <h3>၃။ loop_control — label နဲ့ index</h3>
+  <p>Dict loop ရဲ့ output က ရှည်ပြီး ဖတ်ရခက်တယ် — dict တစ်ခုလုံး ပြနေလို့။ <code>label</code> နဲ့ ပြချင်တာပဲ ရွေးပြနိုင်တယ်။ <code>index_var</code> က ဘယ်နှစ်ခုမြောက်လဲ (0 က စတယ်) သိချင်ရင် သုံးတယ်။</p>
+  <div class="codeblock"><div class="head"><span>loop_control ဥပမာ</span><button class="copy-btn">Copy</button></div><pre><code>    <span class="tok-k">- name</span>: User များ ဆောက်ရန်
+      <span class="tok-k">ansible.builtin.user</span>:
+        <span class="tok-v">name</span>: <span class="tok-s">"{{ item.name }}"</span>
+        <span class="tok-v">state</span>: present
+      <span class="tok-k">loop</span>: <span class="tok-s">"{{ lab_users }}"</span>
+      <span class="tok-k">loop_control</span>:
+        <span class="tok-v">label</span>: <span class="tok-s">"{{ item.name }}"</span>   <span class="tok-c"># output မှာ နာမည်ပဲ ပြမယ်</span>
+        <span class="tok-v">index_var</span>: user_index      <span class="tok-c"># 0, 1, 2, ...</span></code></pre></div>
+  <p>Variable ထဲက list ကို loop လုပ်ရင် <code>loop: "{{ lab_users }}"</code> လို့ quote ထည့်ရတယ် — တန်ဖိုးက <code>{{</code> နဲ့ စလို့ (Chapter 4 quote စည်းမျဉ်း)။</p>
+
+  <h3>၄။ loop + when တွဲသုံးရန်</h3>
+  <p>Loop ထဲမှာ <code>when</code> က ပစ္စည်းတစ်ခုချင်းစီအတွက် စစ်တယ် — အခြေအနေ မမှန်တဲ့ ပစ္စည်းကိုပဲ ကျော်ပြီး ကျန်တာ ဆက် run တယ်။</p>
+  <div class="codeblock"><div class="head"><span>loop + when</span><button class="copy-btn">Copy</button></div><pre><code>    <span class="tok-k">- name</span>: Active user များသာ ဆောက်ရန်
+      <span class="tok-k">ansible.builtin.user</span>:
+        <span class="tok-v">name</span>: <span class="tok-s">"{{ item.name }}"</span>
+        <span class="tok-v">state</span>: present
+      <span class="tok-k">loop</span>:
+        - { <span class="tok-v">name</span>: alice, <span class="tok-v">active</span>: <span class="tok-s">true</span> }
+        - { <span class="tok-v">name</span>: bob, <span class="tok-v">active</span>: <span class="tok-s">false</span> }
+        - { <span class="tok-v">name</span>: carol, <span class="tok-v">active</span>: <span class="tok-s">true</span> }
+      <span class="tok-k">when</span>: item.active</code></pre></div>
+  <p>bob ကို ကျော်သွားပြီး alice နဲ့ carol ပဲ ဆောက်မယ်။ <code>register</code> ကို loop task မှာ သုံးရင် ရလဒ်က <code>results</code> list ထဲမှာ ပစ္စည်းတစ်ခုချင်းစီရဲ့ ရလဒ် အကုန် ပါလာတယ်။</p>
+
+  <h2 id="handlers">Handlers + notify</h2>
+  <p><strong>Handler</strong> ဆိုတာ ပုံမှန် task တွေလိုပဲ ဒါပေမယ့် အစဉ်လိုက် မ run ဘူး — တခြား task က <code>notify</code> လုပ်မှသာ၊ ပြီးတော့ အဲဒီ task က <code>changed</code> ဖြစ်မှသာ run တယ်။ အသုံးအများဆုံးက config file ပြောင်းရင် service restart လုပ်တာပါ။</p>
+  <p>ဘာကြောင့် handler လိုတာလဲ — restart task ကို ပုံမှန် task အဖြစ် ရေးထားရင် run တိုင်း restart ဖြစ်ပြီး မလိုအပ်တဲ့ downtime ရတယ်။ Handler နဲ့ဆိုရင် config တကယ် ပြောင်းတဲ့ run မှာပဲ restart ဖြစ်တယ်။ နောက်ပြီး config file သုံးခု ပြောင်းလို့ notify သုံးခါ လုပ်မိရင်တောင် handler က <strong>တစ်ခါပဲ</strong> run တယ် — play အဆုံးမှာ စုပြီး တစ်ခါတည်း လုပ်ပေးတယ်။</p>
+  <div class="codeblock"><div class="head"><span>handler ဥပမာ</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">tasks</span>:
+  <span class="tok-k">- name</span>: Web page တင်ရန်
+    <span class="tok-k">ansible.builtin.copy</span>:
+      <span class="tok-v">content</span>: <span class="tok-s">"Hello from {{ inventory_hostname }}\n"</span>
+      <span class="tok-v">dest</span>: /var/www/html/index.html
+    <span class="tok-k">notify</span>: Restart httpd      <span class="tok-c"># changed ဖြစ်မှ အသိပေးမယ်</span>
+
+<span class="tok-k">handlers</span>:
+  <span class="tok-k">- name</span>: Restart httpd
+    <span class="tok-k">ansible.builtin.service</span>:
+      <span class="tok-v">name</span>: httpd
+      <span class="tok-v">state</span>: restarted</code></pre></div>
+  <ul>
+    <li><code>notify</code> ထဲက နာမည်က handler ရဲ့ <code>name</code> နဲ့ <strong>အတိအကျ</strong> တူရမယ် — စာလုံးတစ်လုံး လွဲရင် "handler not found" error တက်တယ်။</li>
+    <li>Task က <code>ok</code> (မပြောင်းဘူး) ဆိုရင် notify မဖြစ်ဘူး၊ handler မ run ဘူး။ ဒါက bug မဟုတ်ဘူး — handler ရဲ့ ရည်ရွယ်ချက်ကိုက အဲဒါပါ။</li>
+    <li>Handler တွေက play ရဲ့ task အကုန် ပြီးမှ run တယ်။ Handler အများကြီး notify ဖြစ်ရင် <strong>notify လုပ်တဲ့ အစဉ်အတိုင်း မဟုတ်ဘဲ handlers section မှာ ရေးထားတဲ့ အစဉ်အတိုင်း</strong> run တယ်။</li>
+    <li>Handler က handler ကို notify လုပ်လို့လည်း ရတယ်။</li>
+  </ul>
+
+  <h3>flush_handlers — အလယ်မှာ အရင် run စေရန်</h3>
+  <p>တခါတလေ handler ကို play အဆုံးထိ မစောင့်ချင်ဘူး — ဥပမာ config ပြောင်းပြီး restart လုပ်ပြီးမှ နောက် task တွေက service အသစ်ကို သုံးရမယ့် အခါမျိုး။ <code>meta: flush_handlers</code> က စောင့်နေတဲ့ handler တွေကို အဲဒီနေရာမှာ ချက်ချင်း run စေတယ်။</p>
+  <div class="codeblock"><div class="head"><span>flush_handlers</span><button class="copy-btn">Copy</button></div><pre><code>    <span class="tok-k">- name</span>: Config တင်ရန်
+      <span class="tok-k">ansible.builtin.copy</span>:
+        <span class="tok-v">src</span>: httpd.conf
+        <span class="tok-v">dest</span>: /etc/httpd/conf/httpd.conf
+      <span class="tok-k">notify</span>: Restart httpd
+
+    <span class="tok-k">- name</span>: Handler တွေကို အခု run စေရန်
+      <span class="tok-k">ansible.builtin.meta</span>: flush_handlers
+
+    <span class="tok-k">- name</span>: Service အသစ် အလုပ်လုပ်လား စစ်ရန်
+      <span class="tok-k">ansible.builtin.uri</span>:
+        <span class="tok-v">url</span>: http://localhost/</code></pre></div>
+
+  <h3>listen — handler အုပ်စုကို နာမည်တစ်ခုနဲ့ ခေါ်ရန်</h3>
+  <p>Handler အများကြီးကို တစ်ပြိုင်နက် notify လုပ်ချင်ရင် handler တစ်ခုချင်းစီမှာ <code>listen</code> နာမည် တူတူ ပေးထားပြီး အဲဒီနာမည်ကို notify လုပ်ရုံပဲ။</p>
+  <div class="codeblock"><div class="head"><span>listen ဥပမာ</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">tasks</span>:
+  <span class="tok-k">- name</span>: Config တင်ရန်
+    <span class="tok-k">ansible.builtin.copy</span>:
+      <span class="tok-v">src</span>: app.conf
+      <span class="tok-v">dest</span>: /etc/app/app.conf
+    <span class="tok-k">notify</span>: restart web stack
+
+<span class="tok-k">handlers</span>:
+  <span class="tok-k">- name</span>: Restart httpd
+    <span class="tok-k">ansible.builtin.service</span>:
+      <span class="tok-v">name</span>: httpd
+      <span class="tok-v">state</span>: restarted
+    <span class="tok-k">listen</span>: restart web stack
+
+  <span class="tok-k">- name</span>: Restart app
+    <span class="tok-k">ansible.builtin.service</span>:
+      <span class="tok-v">name</span>: myapp
+      <span class="tok-v">state</span>: restarted
+    <span class="tok-k">listen</span>: restart web stack</code></pre></div>
+  <div class="note"><strong>Exam tip:</strong> Play အလယ်မှာ task တစ်ခု fail ဖြစ်သွားရင် notify လုပ်ထားပြီးသား handler တွေ မ run တော့ဘူး (host က play ကနေ ထွက်သွားလို့)။ အဲဒီအခါမှာပါ handler run စေချင်ရင် <code>--force-handlers</code> flag ဒါမှမဟုတ် play မှာ <code>force_handlers: true</code> သုံးတယ်။ Exam မှာ config ပြောင်းပြီး နောက် task fail ဖြစ်လို့ service restart မဖြစ်တာမျိုး ကြုံရင် ဒါကို သတိရပါ။</div>
+
+  <h2 id="blocks">block / rescue / always — Error Handling</h2>
+  <p>ပုံမှန်အားဖြင့် task တစ်ခု fail ဖြစ်ရင် အဲဒီ host အတွက် play က ရပ်သွားတယ်။ <code>block</code> က task တွေကို အုပ်စုဖွဲ့ပေးပြီး၊ <code>rescue</code> က block ထဲမှာ fail ဖြစ်ရင် အစားထိုး လုပ်မယ့်အရာ၊ <code>always</code> က အောင်မြင်သည်ဖြစ်စေ fail ဖြစ်စေ အမြဲ လုပ်မယ့်အရာပါ။ Programming က try/catch/finally နဲ့ သဘောတရား တူတယ်။</p>
+  <div class="codeblock"><div class="head"><span>block / rescue / always</span><button class="copy-btn">Copy</button></div><pre><code>    <span class="tok-k">- name</span>: Web server ပြင်ဆင်ရန်
+      <span class="tok-k">block</span>:
+        <span class="tok-k">- name</span>: Package တင်ရန်
+          <span class="tok-k">ansible.builtin.dnf</span>:
+            <span class="tok-v">name</span>: httpd
+            <span class="tok-v">state</span>: present
+        <span class="tok-k">- name</span>: Config ကူးရန်
+          <span class="tok-k">ansible.builtin.copy</span>:
+            <span class="tok-v">src</span>: httpd.conf
+            <span class="tok-v">dest</span>: /etc/httpd/conf/httpd.conf
+      <span class="tok-k">rescue</span>:
+        <span class="tok-k">- name</span>: Fail ဖြစ်ရင် အကြောင်းကြားရန်
+          <span class="tok-k">ansible.builtin.debug</span>:
+            <span class="tok-v">msg</span>: <span class="tok-s">"{{ inventory_hostname }} မှာ ပြဿနာ ဖြစ်ပါတယ် — log စစ်ပါ"</span>
+      <span class="tok-k">always</span>:
+        <span class="tok-k">- name</span>: အမြဲ လုပ်ရန်
+          <span class="tok-k">ansible.builtin.debug</span>:
+            <span class="tok-v">msg</span>: <span class="tok-s">"ဒီ block ပြီးပါပြီ"</span></code></pre></div>
+  <ul>
+    <li>Block ထဲက task fail ဖြစ်ရင် ကျန်တဲ့ block task တွေ ကျော်ပြီး <code>rescue</code> ကို သွားတယ်။ Rescue အောင်မြင်ရင် play က ဆက်သွားတယ် — fail အဖြစ် မသတ်မှတ်တော့ဘူး။</li>
+    <li><code>always</code> က ဘာဖြစ်ဖြစ် run တယ် — temp file ရှင်းတာ၊ lock ဖြုတ်တာမျိုးအတွက် သုံးတယ်။</li>
+    <li><code>when</code>၊ <code>tags</code>၊ <code>become</code> တွေကို block တစ်ခုလုံးပေါ် တစ်ခါတည်း ပေးလို့ရတယ် — အထဲက task အကုန် အမွေဆက်ခံတယ်။ OS အလိုက် task အုပ်စုခွဲရာမှာ အသုံးဝင်တယ်။</li>
+  </ul>
+  <div class="codeblock"><div class="head"><span>block ပေါ်မှာ when</span><button class="copy-btn">Copy</button></div><pre><code>    <span class="tok-k">- name</span>: RedHat family အတွက်သာ
+      <span class="tok-k">when</span>: ansible_facts['os_family'] == <span class="tok-s">"RedHat"</span>
+      <span class="tok-k">block</span>:
+        <span class="tok-k">- name</span>: httpd တင်ရန်
+          <span class="tok-k">ansible.builtin.dnf</span>:
+            <span class="tok-v">name</span>: httpd
+            <span class="tok-v">state</span>: present
+        <span class="tok-k">- name</span>: httpd ဖွင့်ရန်
+          <span class="tok-k">ansible.builtin.service</span>:
+            <span class="tok-v">name</span>: httpd
+            <span class="tok-v">state</span>: started
+            <span class="tok-v">enabled</span>: <span class="tok-s">true</span></code></pre></div>
+  <div class="note warn"><strong>သတိ:</strong> <code>rescue</code> က error ကို ဖုံးကွယ်ပစ်နိုင်တယ် — rescue ထဲမှာ debug message ပဲ ထုတ်ပြီး play ဆက်သွားရင် တကယ့် ပြဿနာကို မသိလိုက်ဘဲ ဖြစ်နိုင်တယ်။ Rescue သုံးရင် ဘာဖြစ်ခဲ့လဲ ရှင်းရှင်းလင်းလင်း မှတ်တမ်းတင်ပါ။ နောက်တစ်ခု — <code>ignore_errors: true</code> ကို အလွယ်တကူ မသုံးပါနဲ့၊ error အကုန် ဖုံးသွားတယ်။ တကယ် လိုအပ်ရင် <code>failed_when</code> နဲ့ တိတိကျကျ သတ်မှတ်တာ ပိုကောင်းတယ် (နောက်အပိုင်း)။</div>
+
+  <h2 id="failed">failed_when / changed_when</h2>
+  <p>Module တွေက ဘာက fail၊ ဘာက changed ဆိုတာ ကိုယ်တိုင် ဆုံးဖြတ်ပေးတယ်။ ဒါပေမယ့် <code>command</code>/<code>shell</code> module တွေက run တိုင်း <code>changed</code> ပြပြီး၊ exit code 0 မဟုတ်ရင် fail ဖြစ်တယ် — တခါတလေ အဲဒီ ဆုံးဖြတ်ချက်က ကိုယ်လိုချင်တာနဲ့ မကိုက်ဘူး။ <code>failed_when</code> နဲ့ <code>changed_when</code> က အဲဒီ ဆုံးဖြတ်ချက်ကို ကိုယ်တိုင် ပြန်သတ်မှတ်ပေးတာပါ။</p>
+  <div class="codeblock"><div class="head"><span>failed_when / changed_when</span><button class="copy-btn">Copy</button></div><pre><code>    <span class="tok-k">- name</span>: Service အခြေအနေ စစ်ရန် (ကြည့်ရုံပဲ — changed မဟုတ်ဘူး)
+      <span class="tok-k">ansible.builtin.command</span>: systemctl is-active httpd
+      <span class="tok-k">register</span>: httpd_status
+      <span class="tok-k">changed_when</span>: <span class="tok-s">false</span>          <span class="tok-c"># စစ်ရုံပဲမို့ ဘယ်တော့မှ changed မပြ</span>
+      <span class="tok-k">failed_when</span>: <span class="tok-s">false</span>           <span class="tok-c"># service ရပ်နေလည်း fail မဖြစ်စေ</span>
+
+    <span class="tok-k">- name</span>: Output ထဲမှာ ERROR ပါမှ fail ဖြစ်စေရန်
+      <span class="tok-k">ansible.builtin.command</span>: /usr/local/bin/check-app.sh
+      <span class="tok-k">register</span>: check_result
+      <span class="tok-k">failed_when</span>: <span class="tok-s">"'ERROR' in check_result.stdout"</span>
+      <span class="tok-k">changed_when</span>: <span class="tok-s">"'UPDATED' in check_result.stdout"</span></code></pre></div>
+  <ul>
+    <li><code>changed_when: false</code> — အချက်အလက် ဖတ်ရုံပဲ လုပ်တဲ့ command တွေအတွက် မရှိမဖြစ်။ မဟုတ်ရင် run တိုင်း changed ပြပြီး handler တွေ အလကား notify ဖြစ်မယ်၊ idempotency လည်း ပျက်တယ်။</li>
+    <li><code>failed_when</code> — command က exit code 1 ပြန်ပေမယ့် ကိုယ့်အတွက်တော့ ပုံမှန် ဖြစ်နိုင်တယ် (ဥပမာ <code>grep</code> က မတွေ့ရင် 1 ပြန်တယ်)။ Output အပေါ် မူတည်ပြီး fail သတ်မှတ်တာ ပိုတိကျတယ်။</li>
+    <li>နှစ်ခုလုံးက <code>when</code> လိုပဲ Jinja2 expression ရေးရတယ် — <code>{{ }}</code> မထည့်ရဘူး။</li>
+  </ul>
+
+  <h2 id="tags">Tags အသေးစိတ်</h2>
+  <p>Chapter 3 မှာ tags အခြေခံ ကြည့်ခဲ့ပြီ — task တွေကို နာမည်တပ်ပြီး ရွေး� run တာ။ ဒီမှာ အထူး tag နှစ်ခုနဲ့ ရွေးချယ်ပုံ အသေးစိတ်ကို ကြည့်မယ်။</p>
+  <div class="codeblock"><div class="head"><span>tags ဥပမာ</span><button class="copy-btn">Copy</button></div><pre><code>    <span class="tok-k">- name</span>: Package တင်ရန်
+      <span class="tok-k">ansible.builtin.dnf</span>:
+        <span class="tok-v">name</span>: httpd
+        <span class="tok-v">state</span>: present
+      <span class="tok-k">tags</span>: [install, web]
+
+    <span class="tok-k">- name</span>: အမြဲ run ရမယ့် စစ်ဆေးမှု
+      <span class="tok-k">ansible.builtin.debug</span>:
+        <span class="tok-v">msg</span>: <span class="tok-s">"{{ inventory_hostname }} စတင်ပါပြီ"</span>
+      <span class="tok-k">tags</span>: [always]
+
+    <span class="tok-k">- name</span>: အန္တရာယ်ရှိတဲ့ cleanup (တိုက်ရိုက် ခေါ်မှသာ)
+      <span class="tok-k">ansible.builtin.debug</span>:
+        <span class="tok-v">msg</span>: <span class="tok-s">"Cleanup လုပ်ပါမယ်"</span>
+      <span class="tok-k">tags</span>: [never, cleanup]</code></pre></div>
+  <div class="codeblock"><div class="head"><span>bash — tags ရွေး run ပုံ</span><button class="copy-btn">Copy</button></div><pre><code>ansible-playbook site.yml --tags web            <span class="tok-c"># web tag ပါတာပဲ (+ always)</span>
+ansible-playbook site.yml --tags install,web    <span class="tok-c"># tag နှစ်မျိုးလုံး</span>
+ansible-playbook site.yml --skip-tags install   <span class="tok-c"># install ကလွဲလို့ အကုန်</span>
+ansible-playbook site.yml --tags cleanup        <span class="tok-c"># never task ကို ဒီလိုမှ run လို့ရ</span>
+ansible-playbook site.yml --list-tags           <span class="tok-c"># ရှိတဲ့ tag အကုန် ကြည့်ရန်</span>
+ansible-playbook site.yml --list-tasks          <span class="tok-c"># run မယ့် task အကုန် ကြည့်ရန်</span></code></pre></div>
+  <ul>
+    <li><code>always</code> — <code>--tags</code> နဲ့ ရွေး run ရင်တောင် အမြဲ ပါလာတယ်။ ကြိုတင် စစ်ဆေးမှုတွေအတွက် သုံးတယ်။ <code>--skip-tags always</code> နဲ့မှ ကျော်လို့ရတယ်။</li>
+    <li><code>never</code> — ပုံမှန် run မှာ ဘယ်တော့မှ မ run ဘူး။ သူ့ရဲ့ တခြား tag ကို တိုက်ရိုက် ခေါ်မှသာ run တယ်။ အန္တရာယ်ရှိတဲ့ အလုပ် (data ဖျက်တာ) တွေကို မတော်တဆ မ run မိအောင် ကာကွယ်တာပါ။</li>
+    <li>Handler တွေလည်း tag တပ်လို့ရတယ်။ ဒါပေမယ့် သတိထား — <code>--tags</code> နဲ့ ရွေး run တဲ့အခါ notify လုပ်တဲ့ task က run ပြီး handler က tag မကိုက်လို့ ကျော်သွားရင် config ပြောင်းပြီး service restart မဖြစ်ဘဲ ကျန်ခဲ့မယ်။</li>
+  </ul>
+
+  <h2 id="lab">Lab — လက်တွေ့</h2>
+  <p>Lab topology: master Ubuntu 192.168.56.10 (control node)၊ worker1 Rocky 192.168.56.11၊ worker2 RHEL 192.168.56.12။ Chapter 2 inventory (<code>workers</code> group) ကို ဆက်သုံးမယ်။ ဒီ lab မှာ loop နဲ့ user သုံးယောက် ဆောက်မယ်၊ OS အလိုက် <code>when</code> နဲ့ web server တင်မယ်၊ config/page ပြောင်းရင် handler နဲ့ restart လုပ်မယ်၊ ပြီးရင် block/rescue error handling ကို သပ်သပ် playbook နဲ့ စမ်းမယ်။</p>
+
+  <h3>အဆင့် ၁ — Playbook ရေးမယ်</h3>
+  <div class="codeblock"><div class="head"><span>logic-lab.yml</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">---</span>
+<span class="tok-k">- name</span>: Conditionals, Loops &amp; Handlers lab
+  <span class="tok-k">hosts</span>: workers
+  <span class="tok-k">become</span>: <span class="tok-s">true</span>
+  <span class="tok-k">vars</span>:
+    <span class="tok-v">lab_users</span>:
+      - { <span class="tok-v">name</span>: alice, <span class="tok-v">comment</span>: <span class="tok-s">"Alice Admin"</span>, <span class="tok-v">shell</span>: /bin/bash }
+      - { <span class="tok-v">name</span>: bob, <span class="tok-v">comment</span>: <span class="tok-s">"Bob Dev"</span>, <span class="tok-v">shell</span>: /bin/bash }
+      - { <span class="tok-v">name</span>: carol, <span class="tok-v">comment</span>: <span class="tok-s">"Carol Ops"</span>, <span class="tok-v">shell</span>: /bin/bash }
+    <span class="tok-v">web_service</span>: <span class="tok-s">"{{ 'httpd' if ansible_facts['os_family'] == 'RedHat' else 'apache2' }}"</span>
+
+  <span class="tok-k">tasks</span>:
+    <span class="tok-k">- name</span>: devops group ဆောက်ရန်
+      <span class="tok-k">ansible.builtin.group</span>:
+        <span class="tok-v">name</span>: devops
+        <span class="tok-v">state</span>: present
+      <span class="tok-k">tags</span>: [users]
+
+    <span class="tok-k">- name</span>: User များ loop နဲ့ ဆောက်ရန်
+      <span class="tok-k">ansible.builtin.user</span>:
+        <span class="tok-v">name</span>: <span class="tok-s">"{{ item.name }}"</span>
+        <span class="tok-v">comment</span>: <span class="tok-s">"{{ item.comment }}"</span>
+        <span class="tok-v">shell</span>: <span class="tok-s">"{{ item.shell }}"</span>
+        <span class="tok-v">groups</span>: devops
+        <span class="tok-v">append</span>: <span class="tok-s">true</span>
+        <span class="tok-v">state</span>: present
+      <span class="tok-k">loop</span>: <span class="tok-s">"{{ lab_users }}"</span>
+      <span class="tok-k">loop_control</span>:
+        <span class="tok-v">label</span>: <span class="tok-s">"{{ item.name }}"</span>
+      <span class="tok-k">tags</span>: [users]
+
+    <span class="tok-k">- name</span>: RedHat family ဆိုရင် httpd တင်ရန်
+      <span class="tok-k">ansible.builtin.dnf</span>:
+        <span class="tok-v">name</span>: httpd
+        <span class="tok-v">state</span>: present
+      <span class="tok-k">when</span>: ansible_facts['os_family'] == <span class="tok-s">"RedHat"</span>
+      <span class="tok-k">tags</span>: [web]
+
+    <span class="tok-k">- name</span>: Debian family ဆိုရင် apache2 တင်ရန်
+      <span class="tok-k">ansible.builtin.apt</span>:
+        <span class="tok-v">name</span>: apache2
+        <span class="tok-v">state</span>: present
+      <span class="tok-k">when</span>: ansible_facts['os_family'] == <span class="tok-s">"Debian"</span>
+      <span class="tok-k">tags</span>: [web]
+
+    <span class="tok-k">- name</span>: Web page တင်ရန် (ပြောင်းရင် handler ခေါ်မယ်)
+      <span class="tok-k">ansible.builtin.copy</span>:
+        <span class="tok-v">content</span>: <span class="tok-s">"Hello from {{ inventory_hostname }} ({{ ansible_facts['distribution'] }})\n"</span>
+        <span class="tok-v">dest</span>: /var/www/html/index.html
+        <span class="tok-v">mode</span>: <span class="tok-s">"0644"</span>
+      <span class="tok-k">notify</span>: Restart web service
+      <span class="tok-k">tags</span>: [web]
+
+    <span class="tok-k">- name</span>: Web service ဖွင့်ထားရန်
+      <span class="tok-k">ansible.builtin.service</span>:
+        <span class="tok-v">name</span>: <span class="tok-s">"{{ web_service }}"</span>
+        <span class="tok-v">state</span>: started
+        <span class="tok-v">enabled</span>: <span class="tok-s">true</span>
+      <span class="tok-k">tags</span>: [web]
+
+  <span class="tok-k">handlers</span>:
+    <span class="tok-k">- name</span>: Restart web service
+      <span class="tok-k">ansible.builtin.service</span>:
+        <span class="tok-v">name</span>: <span class="tok-s">"{{ web_service }}"</span>
+        <span class="tok-v">state</span>: restarted</code></pre></div>
+  <p><code>web_service</code> variable ကို သတိထားကြည့်ပါ — facts အပေါ် မူတည်ပြီး <code>httpd</code> ဒါမှမဟုတ် <code>apache2</code> ဖြစ်သွားတယ်။ ဒါကြောင့် service task နဲ့ handler က OS နှစ်မျိုးလုံးမှာ အလုပ်လုပ်တယ်။</p>
+
+  <h3>အဆင့် ၂ — Run မယ်၊ output ကို ဖတ်မယ်</h3>
+  <div class="codeblock"><div class="head"><span>bash (master ပေါ်မှာ)</span><button class="copy-btn">Copy</button></div><pre><code>cd ~/ansible-lab
+ansible-playbook -i inventory.ini logic-lab.yml --syntax-check
+ansible-playbook -i inventory.ini logic-lab.yml</code></pre></div>
+  <p>Output မှာ ဒါတွေ မြင်ရမယ် — user task မှာ <code>item=alice</code>၊ <code>item=bob</code>၊ <code>item=carol</code> (label ကြောင့် dict တစ်ခုလုံး မပြဘူး)၊ Debian task က <code>skipping</code> (worker တွေက RedHat family မို့လို့)၊ play အဆုံးမှာ <code>RUNNING HANDLER [Restart web service]</code>။</p>
+  <div class="codeblock"><div class="head"><span>bash — စစ်ဆေးရန်</span><button class="copy-btn">Copy</button></div><pre><code>ansible -i inventory.ini workers -m ansible.builtin.command -a <span class="tok-s">"id alice"</span> -b
+ansible -i inventory.ini workers -m ansible.builtin.command -a <span class="tok-s">"curl -s http://localhost/"</span></code></pre></div>
+
+  <h3>အဆင့် ၃ — ဒုတိယအကြိမ် run ကြည့်မယ် (handler မလာတာ စစ်မယ်)</h3>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>ansible-playbook -i inventory.ini logic-lab.yml</code></pre></div>
+  <p>ဒီတစ်ခါ task အကုန် <code>ok</code> ဖြစ်ပြီး handler <strong>မ run တော့ဘူး</strong> — page မပြောင်းလို့ notify မဖြစ်တာပါ။ ဒါက idempotency ရဲ့ အနှစ်သာရပဲ။ ပြီးရင် <code>content</code> စာသားကို နည်းနည်း ပြောင်းပြီး ပြန် run ကြည့်ပါ — အဲဒီ task ပဲ <code>changed</code> ဖြစ်ပြီး handler ပြန်လာတာ မြင်ရမယ်။</p>
+  <div class="codeblock"><div class="head"><span>bash — tags စမ်းရန်</span><button class="copy-btn">Copy</button></div><pre><code>ansible-playbook -i inventory.ini logic-lab.yml --tags users   <span class="tok-c"># user တွေပဲ</span>
+ansible-playbook -i inventory.ini logic-lab.yml --skip-tags web <span class="tok-c"># web ကလွဲလို့</span>
+ansible-playbook -i inventory.ini logic-lab.yml --list-tags</code></pre></div>
+
+  <h3>အဆင့် ၄ — block/rescue စမ်းမယ်</h3>
+  <div class="codeblock"><div class="head"><span>error-lab.yml</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">---</span>
+<span class="tok-k">- name</span>: Error handling lab
+  <span class="tok-k">hosts</span>: workers
+  <span class="tok-k">gather_facts</span>: <span class="tok-s">false</span>
+
+  <span class="tok-k">tasks</span>:
+    <span class="tok-k">- name</span>: Fail ဖြစ်မယ့် အလုပ်ကို block နဲ့ ကာရန်
+      <span class="tok-k">block</span>:
+        <span class="tok-k">- name</span>: မရှိတဲ့ file ကို ကူးရန် (fail ဖြစ်မယ်)
+          <span class="tok-k">ansible.builtin.copy</span>:
+            <span class="tok-v">src</span>: /tmp/does-not-exist.txt
+            <span class="tok-v">dest</span>: /tmp/copy.txt
+            <span class="tok-v">remote_src</span>: <span class="tok-s">true</span>
+        <span class="tok-k">- name</span>: ဒီ task ကို ရောက်မှာ မဟုတ်ဘူး
+          <span class="tok-k">ansible.builtin.debug</span>:
+            <span class="tok-v">msg</span>: <span class="tok-s">"ဒါကို မြင်ရင် တစ်ခုခု မှားနေပြီ"</span>
+      <span class="tok-k">rescue</span>:
+        <span class="tok-k">- name</span>: Rescue — အစားထိုး လုပ်ရန်
+          <span class="tok-k">ansible.builtin.debug</span>:
+            <span class="tok-v">msg</span>: <span class="tok-s">"{{ inventory_hostname }}: file မရှိပါ — ကျော်သွားပါမယ်"</span>
+      <span class="tok-k">always</span>:
+        <span class="tok-k">- name</span>: Always — အမြဲ လုပ်ရန်
+          <span class="tok-k">ansible.builtin.debug</span>:
+            <span class="tok-v">msg</span>: <span class="tok-s">"Block ပြီးပါပြီ (အောင်မြင်သည်ဖြစ်စေ၊ fail ဖြစ်စေ)"</span>
+
+    <span class="tok-k">- name</span>: Play ဆက်သွားကြောင်း ပြရန်
+      <span class="tok-k">ansible.builtin.debug</span>:
+        <span class="tok-v">msg</span>: <span class="tok-s">"Rescue ကြောင့် play မရပ်ဘဲ ဆက်သွားပါတယ်"</span></code></pre></div>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>ansible-playbook -i inventory.ini error-lab.yml</code></pre></div>
+  <p>Copy task က fail ဖြစ်ပေမယ့် rescue က ဖမ်းပြီး play ဆက်သွားတာ၊ <code>always</code> က run တာ၊ နောက်ဆုံး task ကို ရောက်တာ မြင်ရမယ်။ PLAY RECAP မှာ <code>failed=0</code> ဖြစ်နေမယ် — rescue က fail ကို "ကိုင်တွယ်ပြီး" အဖြစ် သတ်မှတ်လိုက်လို့ပါ။</p>
+
+  <h3>ထပ်လေ့ကျင့်ရန်</h3>
+  <ol>
+    <li><code>lab_users</code> ထဲ user တစ်ယောက် ထပ်တိုးပြီး run ကြည့်ပါ။ အသစ်တစ်ယောက်ပဲ <code>changed</code> ဖြစ်ပြီး ကျန်တာ <code>ok</code> ဖြစ်ရမယ်။</li>
+    <li>User တစ်ယောက်ကို <code>active: false</code> field ထည့်ပြီး <code>when: item.active | default(true)</code> နဲ့ ကျော်အောင် လုပ်ကြည့်ပါ။</li>
+    <li><code>when</code> တစ်ခုကို <code>when: "{{ ansible_facts['os_family'] == 'RedHat' }}"</code> လို့ <code>{{ }}</code> ထည့်ပြီး run ကြည့်ပါ — ဘာထူးခြားလဲ မှတ်ထားပါ။ ပြီးရင် ပြန်ပြင်ပါ။</li>
+    <li>Handler နာမည်ကို စာလုံးတစ်လုံး လွဲအောင် ပြောင်းပြီး run ကြည့်ပါ — error message ကို ဖတ်ပြီး ပြန်ပြင်ပါ။ ဒီ error ပုံစံကို မှတ်မိထားရင် exam မှာ အချိန် သက်သာတယ်။</li>
+  </ol>
+
+  <h2 id="errors">အမှားများ ဖြေရှင်းနည်း</h2>
+  <table>
+    <tr><th>Error / လက္ခဏာ</th><th>အကြောင်းရင်း</th><th>ဖြေရှင်းနည်း</th></tr>
+    <tr><td><code>when</code> ထားပေမယ့် task က အမြဲ run နေတယ်</td><td><code>when: "{{ x }}"</code> လို့ <code>{{ }}</code> ထည့်မိတာ — အခြေအနေက string ဖြစ်ပြီး အမြဲ true</td><td><code>{{ }}</code> ဖြုတ်ပါ: <code>when: x == "value"</code>။ <code>failed_when</code>/<code>changed_when</code> လည်း အတူတူပဲ။</td></tr>
+    <tr><td>Handler မ run ဘူး</td><td>Notify လုပ်တဲ့ task က <code>ok</code> ဖြစ်နေတယ် (မပြောင်းဘူး)၊ ဒါမှမဟုတ် <code>--tags</code> ရွေး run လို့ handler ကျော်သွားတယ်</td><td>ဒါက ပုံမှန်ပါ — changed ဖြစ်မှ handler လာတယ်။ စမ်းချင်ရင် file content ပြောင်းပြီး ပြန် run ပါ။ Tags သုံးရင် handler ကိုပါ tag ကိုက်အောင် လုပ်ပါ။</td></tr>
+    <tr><td><code>The requested handler '...' was not found</code></td><td><code>notify</code> နာမည်နဲ့ handler <code>name</code> မတူဘူး (စာလုံးပေါင်း၊ space)</td><td>နှစ်ခုကို အတိအကျ တူအောင် စစ်ပါ။ <code>listen</code> သုံးထားရင် listen နာမည်နဲ့ တိုက်စစ်ပါ။</td></tr>
+    <tr><td>Loop output မှာ dict တစ်ခုလုံး ပြပြီး ဖတ်ရခက်တယ်</td><td><code>label</code> မသတ်မှတ်ထားဘူး</td><td><code>loop_control: label: "{{ item.name }}"</code> ထည့်ပါ။</td></tr>
+    <tr><td><code>'item' is undefined</code> / item တန်ဖိုး မှားနေတယ်</td><td>Loop မပါတဲ့ task မှာ <code>item</code> သုံးမိတယ်၊ ဒါမှမဟုတ် nested loop မှာ item တွေ ဖုံးသွားတယ်</td><td>Loop ပါမှ item ရှိတယ်။ Nested ဆိုရင် <code>loop_control: loop_var: inner_item</code> နဲ့ နာမည်ခွဲပါ။</td></tr>
+    <tr><td><code>when</code> list ရေးထားတာ တစ်ခုမှန်ရုံနဲ့ run မယ်ထင်တာ မ run ဘူး</td><td><code>when</code> list က AND သဘော — အကုန် မှန်မှ run တယ်</td><td>OR လိုချင်ရင် တစ်ကြောင်းတည်းမှာ <code>or</code> နဲ့ ရေးပါ။</td></tr>
+    <tr><td>Command task က run တိုင်း <code>changed</code> ပြတယ်</td><td><code>command</code>/<code>shell</code> က အမြဲ changed ပြတယ်</td><td>ဖတ်ရုံပဲဆိုရင် <code>changed_when: false</code>။ Output အပေါ် မူတည်ရင် <code>changed_when: "'...' in result.stdout"</code>။</td></tr>
+    <tr><td>Config ပြောင်းပြီး notify လုပ်ထားပေမယ့် နောက် task fail ဖြစ်လို့ restart မဖြစ်ဘူး</td><td>Host က fail ဖြစ်ပြီး play က ထွက်သွားလို့ handler ကျော်သွားတယ်</td><td><code>force_handlers: true</code> (play မှာ) ဒါမှမဟုတ် <code>--force-handlers</code> flag သုံးပါ။</td></tr>
+  </table>
+
+  <h2 id="quiz">Check Questions</h2>
+  <details><summary>၁။ <code>when: "{{ enable_firewall }}"</code> လို့ ရေးထားတယ်။ ဘာပြဿနာ ရှိလဲ?</summary><p><code>when</code> က Jinja2 expression ကို အလိုအလျောက် ဖတ်ပြီးသားမို့ <code>{{ }}</code> ထည့်ရင် အခြေအနေက string ဖြစ်သွားတယ်။ စာသားရှိရင် အမြဲ true လို့ သတ်မှတ်လို့ <code>enable_firewall</code> က false ဖြစ်နေရင်တောင် task က run နေမယ်။ မှန်တာက <code>when: enable_firewall</code> ပါ။</p></details>
+  <details><summary>၂။ Config file task က <code>ok</code> ပြပြီး handler မ run ဘူး။ Bug လား?</summary><p>Bug မဟုတ်ပါဘူး။ Handler က notify လုပ်တဲ့ task က <code>changed</code> ဖြစ်မှသာ run တယ်။ File မပြောင်းရင် restart လုပ်စရာ မလိုဘူး — ဒါက handler ရဲ့ ရည်ရွယ်ချက်ကိုက idempotency ကို ထိန်းဖို့ပါ။</p></details>
+  <details><summary>၃။ Handler သုံးခုကို notify လုပ်တယ်။ ဘယ်အစဉ်နဲ့ run မလဲ? တစ်ခုကို နှစ်ခါ notify လုပ်ရင်ရော?</summary><p>Notify လုပ်တဲ့ အစဉ်အတိုင်း မဟုတ်ဘဲ <code>handlers</code> section မှာ ရေးထားတဲ့ အစဉ်အတိုင်း run ပါတယ်။ တစ်ခုတည်းကို နှစ်ခါ notify လုပ်ရင်လည်း တစ်ခါပဲ run ပါတယ် — play အဆုံးမှာ စုပြီး တစ်ခါတည်း လုပ်ပေးတာပါ။ အလယ်မှာ လိုရင် <code>meta: flush_handlers</code> သုံးပါ။</p></details>
+  <details><summary>၄။ <code>when</code> အောက်မှာ အခြေအနေ နှစ်ခု list နဲ့ ရေးထားတယ်။ တစ်ခုပဲ မှန်ရင် task run မလား?</summary><p>မ run ပါဘူး။ <code>when</code> list က AND သဘောပါ — အကုန်လုံး မှန်မှ run တယ်။ တစ်ခုခု မှန်ရင် run စေချင်ရင် တစ်ကြောင်းတည်းမှာ <code>or</code> နဲ့ ရေးရပါမယ်။</p></details>
+  <details><summary>၅။ <code>block</code> ထဲက task fail ဖြစ်ပြီး <code>rescue</code> အောင်မြင်သွားတယ်။ Play က ဘာဆက်ဖြစ်မလဲ? <code>always</code> ကရော?</summary><p>Rescue က fail ကို ကိုင်တွယ်လိုက်လို့ play က မရပ်ဘဲ ဆက်သွားပါတယ် — PLAY RECAP မှာ failed အဖြစ် မပြတော့ပါဘူး။ <code>always</code> ကတော့ အောင်မြင်သည်ဖြစ်စေ fail ဖြစ်စေ အမြဲ run ပါတယ်။ ဒါကြောင့် rescue ထဲမှာ ဘာဖြစ်ခဲ့လဲ ရှင်းရှင်းလင်းလင်း မှတ်တမ်းတင်ဖို့ အရေးကြီးတယ် — မဟုတ်ရင် တကယ့် ပြဿနာ ဖုံးသွားနိုင်တယ်။</p></details>
+
+  <div class="card">
+    <h3>နောက်အခန်း</h3>
+    <p>Chapter 6 — Jinja2 Templates ကို မကြာခင် တင်ပေးပါမယ်။</p>
+    <a class="btn ghost" href="chapter-4.html">← Chapter 4</a>
+    <a class="btn ghost" href="./">Roadmap ပြန်ကြည့်မယ်</a>
+  </div>
+  <p style="color:var(--muted);font-size:14px">မူရင်း: <a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_conditionals.html" target="_blank" rel="noopener">Conditionals</a> · <a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_loops.html" target="_blank" rel="noopener">Loops</a> · <a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_handlers.html" target="_blank" rel="noopener">Handlers</a> · <a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_blocks.html" target="_blank" rel="noopener">Blocks</a> · <a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_error_handling.html" target="_blank" rel="noopener">Error handling</a> · <a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_tags.html" target="_blank" rel="noopener">Tags</a> (CC BY-SA 4.0)</p>
+</main>
+</div>
+<footer>Ansible မြန်မာ Docs — by <a href="../">Win Paing Soe</a> · Based on Ansible official documentation (CC BY-SA 4.0) · Unofficial community translation.</footer>
+<script src="app.js"></script>
+</body>
+</html>

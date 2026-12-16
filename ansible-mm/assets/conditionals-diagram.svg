@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="360" viewBox="0 0 1000 360" role="img" aria-label="when loop handler flow diagram">
+<rect width="1000" height="360" rx="18" fill="#0f172a"/>
+<text x="500" y="42" text-anchor="middle" fill="#e5edf7" font-family="sans-serif" font-size="24" font-weight="700">Playbook က ဆုံးဖြတ်တတ်လာပြီ</text>
+<g font-family="sans-serif">
+<rect x="40" y="90" width="260" height="180" rx="16" fill="#111827" stroke="#38bdf8" stroke-width="2"/>
+<text x="170" y="135" text-anchor="middle" fill="#7dd3fc" font-size="24" font-weight="700">when</text>
+<text x="170" y="172" text-anchor="middle" fill="#d7e2ef" font-size="18">အခြေအနေ မှန်မှ run</text>
+<text x="170" y="202" text-anchor="middle" fill="#9fb0c3" font-size="16">RedHat → httpd</text>
+<text x="170" y="228" text-anchor="middle" fill="#9fb0c3" font-size="16">Debian → apache2</text>
+<text x="170" y="254" text-anchor="middle" fill="#64748b" font-size="15">မမှန်ရင် skipping</text>
+
+<rect x="370" y="90" width="260" height="180" rx="16" fill="#111827" stroke="#818cf8" stroke-width="2"/>
+<text x="500" y="135" text-anchor="middle" fill="#a5b4fc" font-size="24" font-weight="700">loop</text>
+<text x="500" y="172" text-anchor="middle" fill="#d7e2ef" font-size="18">တစ်ခု ရေးထား၊ အများကြီး run</text>
+<text x="500" y="202" text-anchor="middle" fill="#9fb0c3" font-size="16">item = alice</text>
+<text x="500" y="228" text-anchor="middle" fill="#9fb0c3" font-size="16">item = bob</text>
+<text x="500" y="254" text-anchor="middle" fill="#9fb0c3" font-size="16">item = carol</text>
+
+<rect x="700" y="90" width="260" height="180" rx="16" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="830" y="135" text-anchor="middle" fill="#6ee7b7" font-size="24" font-weight="700">handler</text>
+<text x="830" y="172" text-anchor="middle" fill="#d7e2ef" font-size="18">changed ဖြစ်မှ အဆုံးမှာ တစ်ခါ</text>
+<text x="830" y="202" text-anchor="middle" fill="#9fb0c3" font-size="16">config ပြောင်းတယ်</text>
+<text x="830" y="228" text-anchor="middle" fill="#9fb0c3" font-size="16">notify → restart httpd</text>
+<text x="830" y="254" text-anchor="middle" fill="#64748b" font-size="15">ok ဆိုရင် မ run ဘူး</text>
+
+<path d="M305 180 H360" stroke="#38bdf8" stroke-width="3" marker-end="url(#a)"/>
+<path d="M635 180 H690" stroke="#34d399" stroke-width="3" marker-end="url(#a)"/>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#38bdf8"/></marker></defs>
+<text x="500" y="322" text-anchor="middle" fill="#9fb0c3" font-size="17">when = လုပ်မလား · loop = ဘယ်နှစ်ခါလဲ · handler = ပြောင်းမှ နောက်ဆက်တွဲ</text>
+</g>
+</svg>
