@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Day 22 — Hardening Overview — Password Reset, GRUB သော့ခတ်ခြင်းနဲ့ Recovery | Linux Bootcamp မြန်မာ Notes</title>
 <meta name="description" content="Linux Bootcamp Day 22 မြန်မာ notes — Hardening overview (USG/OpenSCAP report fail များ), SSH/account/PAM စစ်ဆေးချက်, GRUB edit နဲ့ rw init=/bin/bash root shell ကနေ password reset ကြိုးစားပုံနဲ့ PAM Module is unknown ပြဿနာ, grub-mkpasswd-pbkdf2 + /etc/grub.d/40_custom + update-grub နဲ့ GRUB password သော့ခတ်ပုံ, rescue ISO ကနေ GRUB password recovery လုပ်ပုံ။">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -110,7 +113,73 @@ sudo sshd -T | grep -i logingracetime
 <div class="note"><strong>သတိထားရမယ့် အချက်:</strong> ဒီအပိုင်းမှာ pass ဖြစ်နေတဲ့ PAM pwquality rule တွေက နောက်ပိုင်း password reset ကြိုးစားတဲ့အခါ ပြဿနာ ဖြစ်လာတယ် (အပိုင်း 4 မှာ ကြည့်မယ်)။ Hardening setting တစ်ခုက audit pass ဖြစ်နေပေမယ့် လက်တွေ့ အလုပ်လုပ်မလုပ် စမ်းသပ်ထားဖို့ လိုတယ်ဆိုတာ ဒီနေ့ သင်ခန်းစာတစ်ခုပါ။</div>
 
 <p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
-<figure><img loading="lazy" decoding="async" src="diagram-day22-grub-hardening.svg" alt="GRUB hardening diagram — console access ကနေ root shell ရနိုင်တဲ့ လမ်း၊ ကာကွယ်တဲ့ အလွှာတွေနဲ့ recovery လမ်း"><figcaption>ပုံ ၁ — GRUB ကို သော့ခတ်ခြင်း: physical access ကနေ root shell ရနိုင်တဲ့ လမ်းနဲ့ ကာကွယ်တဲ့ အလွှာများ (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption></figure>
+<figure><svg class="inline-diagram inl-diagram-day22-grub-hardening" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" role="img" aria-label="GRUB hardening diagram — console access ကနေ root shell ရနိုင်တဲ့ လမ်း၊ ကာကွယ်တဲ့ အလွှာတွေနဲ့ recovery လမ်း" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<defs>
+  <linearGradient id="diagram-day22-grub-hardening--bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101a2e"/><stop offset="1" stop-color="#0a101d"/></linearGradient>
+  <pattern id="diagram-day22-grub-hardening--dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity="0.05"/></pattern>
+  <marker id="diagram-day22-grub-hardening--arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker>
+  <marker id="diagram-day22-grub-hardening--arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fb7185"/></marker>
+  <marker id="diagram-day22-grub-hardening--arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#34d399"/></marker>
+</defs>
+<style>.inl-diagram-day22-grub-hardening text{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#e5edf7}.inl-diagram-day22-grub-hardening .h{font-size:30px;font-weight:800}.inl-diagram-day22-grub-hardening .hsub{font-size:16px;fill:#9fb0c3}.inl-diagram-day22-grub-hardening .t{font-size:21px;font-weight:800}.inl-diagram-day22-grub-hardening .s{font-size:15px;fill:#9fb0c3}.inl-diagram-day22-grub-hardening .mono{font-family:ui-monospace,Menlo,Consolas,"Noto Sans Myanmar","Pyidaungsu",monospace;font-size:14px}.inl-diagram-day22-grub-hardening .pill{font-size:14px;font-weight:800}.inl-diagram-day22-grub-hardening .ic{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<rect width="960" height="640" rx="24" fill="url(#diagram-day22-grub-hardening--bg)"/><rect width="960" height="640" rx="24" fill="url(#diagram-day22-grub-hardening--dots)"/>
+<rect x="1" y="1" width="958" height="638" rx="23" fill="none" stroke="#243044" stroke-width="2"/>
+<text x="480" y="48" text-anchor="middle" class="h">GRUB ကို သော့ခတ်ခြင်း — ဘာကို ကာကွယ်တာလဲ</text>
+<text x="480" y="78" text-anchor="middle" class="hsub">physical access ရှိသူက boot entry ပြင်ပြီး root shell ရနိုင်တဲ့ လမ်းကို ပိတ်တာ</text>
+
+<!-- risk row -->
+<rect x="36" y="102" width="200" height="150" rx="20" fill="#2a1020" stroke="#fb7185" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="136" cy="146" r="27" fill="#3b1220" stroke="#fb7185" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#fda4af" transform="translate(119 129) scale(1.45)"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></g>
+<text x="136" y="202" text-anchor="middle" class="t">Console access</text>
+<text x="136" y="228" text-anchor="middle" class="s">စက်ရှေ့မှာ ထိုင်နိုင်သူ</text>
+
+<path d="M244 177h52" stroke="#fb7185" stroke-width="3" marker-end="url(#diagram-day22-grub-hardening--arrR)"/>
+<rect x="304" y="102" width="230" height="150" rx="20" fill="#2a1e08" stroke="#fbbf24" stroke-opacity=".65" stroke-width="2"/>
+<circle cx="419" cy="146" r="27" fill="#3a2a08" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#fcd34d" transform="translate(402 129) scale(1.45)"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></g>
+<text x="419" y="202" text-anchor="middle" class="t">GRUB entry edit</text>
+<text x="419" y="228" text-anchor="middle" class="mono">e · c · linux line ပြင်</text>
+
+<path d="M542 177h52" stroke="#fb7185" stroke-width="3" marker-end="url(#diagram-day22-grub-hardening--arrR)"/>
+<rect x="602" y="102" width="322" height="150" rx="20" fill="#2a1020" stroke="#fb7185" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="763" cy="146" r="27" fill="#3b1220" stroke="#fb7185" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#fda4af" transform="translate(746 129) scale(1.45)"><path d="m4 17 6-6-6-6M12 19h8"/></g>
+<text x="763" y="202" text-anchor="middle" class="t">Root shell</text>
+<text x="763" y="228" text-anchor="middle" class="mono">rw init=/bin/bash → passwd</text>
+
+<!-- defense row -->
+<rect x="36" y="286" width="888" height="150" rx="20" fill="#0d1626" stroke="#243044" stroke-width="2"/>
+<text x="60" y="322" class="t">ကာကွယ်တဲ့ အလွှာတွေ</text>
+
+<rect x="60" y="340" width="264" height="72" rx="16" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#6ee7b7" transform="translate(82 360) scale(1.4)"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></g>
+<text x="126" y="372" class="t">GRUB superuser</text>
+<text x="126" y="396" class="mono">password_pbkdf2 (hash)</text>
+
+<rect x="348" y="340" width="264" height="72" rx="16" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#7dd3fc" transform="translate(370 360) scale(1.4)"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 4l3 3M14 7l3 3"/></g>
+<text x="414" y="372" class="t">Single-user auth</text>
+<text x="414" y="396" class="s">root password သတ်မှတ်ထား</text>
+
+<rect x="636" y="340" width="264" height="72" rx="16" fill="#2a1030" stroke="#e879f9" stroke-opacity=".55" stroke-width="2"/>
+<g class="ic" stroke="#f0abfc" transform="translate(658 360) scale(1.4)"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></g>
+<text x="702" y="372" class="t">Disk encryption</text>
+<text x="702" y="396" class="s">LUKS + firmware password</text>
+
+<!-- recovery row -->
+<rect x="36" y="468" width="888" height="132" rx="20" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".45" stroke-width="2"/>
+<text x="60" y="504" class="t">GRUB password မေ့သွားရင် — recovery လမ်း</text>
+<rect x="60" y="522" width="190" height="52" rx="26" fill="#06281c" stroke="#34d399" stroke-opacity=".6"/>
+<text x="155" y="555" text-anchor="middle" class="pill" fill="#6ee7b7">Rescue ISO boot</text>
+<path d="M258 548h34" stroke="#34d399" stroke-width="3" marker-end="url(#diagram-day22-grub-hardening--arrG)"/>
+<rect x="300" y="522" width="230" height="52" rx="26" fill="#06281c" stroke="#34d399" stroke-opacity=".6"/>
+<text x="415" y="555" text-anchor="middle" class="pill" fill="#6ee7b7">boot partition mount</text>
+<path d="M538 548h34" stroke="#34d399" stroke-width="3" marker-end="url(#diagram-day22-grub-hardening--arrG)"/>
+<rect x="580" y="522" width="320" height="52" rx="26" fill="#06281c" stroke="#34d399" stroke-opacity=".6"/>
+<text x="740" y="555" text-anchor="middle" class="pill" fill="#6ee7b7">config ပြင် → update-grub → test boot</text>
+</svg><figcaption>ပုံ ၁ — GRUB ကို သော့ခတ်ခြင်း: physical access ကနေ root shell ရနိုင်တဲ့ လမ်းနဲ့ ကာကွယ်တဲ့ အလွှာများ (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption></figure>
 
 <h2><svg class="hicon" aria-hidden="true"><use href="#i-unlock"/></svg>3. Password Reset — GRUB Edit လုပ်ပြီး Root Shell ယူပုံ <a class="ts" href="https://www.youtube.com/watch?v=P381ZVGjdig&amp;t=3510s" target="_blank" rel="noopener">[video 0:58:30–1:12:00 ဝန်းကျင် ↗]</a></h2>
 <p>အခု report ထဲက fail နှစ်ခု (single-user authentication နဲ့ GRUB password) ဘာကြောင့် အရေးကြီးလဲ ဆိုတာ လက်တွေ့ ပြတယ်။ အရင် web မှာ <strong>Ubuntu single user mode</strong> နဲ့ <strong>root password reset</strong> နည်းလမ်းတွေကို ရှာဖတ်ပြတယ် — နည်းနှစ်ခု ရှိတယ်:</p>
@@ -311,5 +380,6 @@ if(ss){ss.addEventListener('input',function(){var q=ss.value.trim().toLowerCase(
 document.querySelectorAll('#sidebar a').forEach(function(a){a.style.display=(!q||a.textContent.toLowerCase().indexOf(q)>-1)?'':'none'});
 document.querySelectorAll('#sidebar details.side-group').forEach(function(d){if(q)d.open=true});});}
 </script>
+<script src="gif-pause.js"></script>
 </body>
 </html>

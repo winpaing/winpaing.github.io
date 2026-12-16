@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Day 20 — LVM Physical Extent (PE), LVM1 vs LVM2 နဲ့ Snapshot | Linux Bootcamp မြန်မာ Notes</title>
 <meta name="description" content="Linux Bootcamp Day 20 မြန်မာ notes — LVM Physical Extents (PE 4 MiB), vgdisplay Total/Alloc/Free PE, lvcreate -l extents/%VG/%FREE, size rounding up, LVM1 vs LVM2 (65534 × extent size), vgcreate -s, LVM snapshot copy-on-write, mount -o nouuid,ro (XFS duplicate UUID), Data%, lvconvert --merge revert, lvchange activate, dm-cache/dm-writecache။">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -137,7 +140,93 @@ PE - Physical Extent - 4 MiB</code></pre></div>
 <div class="codeblock"><div class="head"><span>whiteboard — PE တွက်ပုံ</span></div><pre><code>100 MiB / 4 MiB = 25 PE        (25 blocks)
 LV 16 MiB = 4 PE × 4 MiB       (blocks 1,2,3,4 make a 16 MiB LV)</code></pre></div>
 <p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
-<figure><img loading="lazy" decoding="async" src="diagram-day20-pe-snapshot.svg" alt="VG ကို 4 MiB Physical Extent အတုံးများအဖြစ် ခွဲထားပုံနှင့် snapshot copy-on-write၊ merge revert diagram"><figcaption>ပုံ ၁ — Physical Extent (PE) အတုံးများ၊ snapshot copy-on-write နဲ့ merge revert (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption></figure>
+<figure><svg class="inline-diagram inl-diagram-day20-pe-snapshot" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" role="img" aria-label="VG ကို 4 MiB Physical Extent အတုံးများအဖြစ် ခွဲထားပုံနှင့် snapshot copy-on-write၊ merge revert diagram" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<defs>
+  <linearGradient id="diagram-day20-pe-snapshot--bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101a2e"/><stop offset="1" stop-color="#0a101d"/></linearGradient>
+  <pattern id="diagram-day20-pe-snapshot--dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity="0.05"/></pattern>
+  <marker id="diagram-day20-pe-snapshot--arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker>
+  <marker id="diagram-day20-pe-snapshot--arrg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#34d399"/></marker>
+</defs>
+<style>.inl-diagram-day20-pe-snapshot text{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#e5edf7}.inl-diagram-day20-pe-snapshot .h{font-size:31px;font-weight:800}.inl-diagram-day20-pe-snapshot .hsub{font-size:17px;fill:#9fb0c3}.inl-diagram-day20-pe-snapshot .t{font-size:22px;font-weight:800}.inl-diagram-day20-pe-snapshot .s{font-size:16px;fill:#9fb0c3}.inl-diagram-day20-pe-snapshot .mono{font-family:ui-monospace,Menlo,Consolas,"Noto Sans Myanmar","Pyidaungsu",monospace;font-size:15px}.inl-diagram-day20-pe-snapshot .pill{font-size:15px;font-weight:800}.inl-diagram-day20-pe-snapshot .ic{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<rect width="960" height="640" rx="24" fill="url(#diagram-day20-pe-snapshot--bg)"/><rect width="960" height="640" rx="24" fill="url(#diagram-day20-pe-snapshot--dots)"/>
+<rect x="1" y="1" width="958" height="638" rx="23" fill="none" stroke="#243044" stroke-width="2"/>
+<text x="480" y="50" text-anchor="middle" class="h">Physical Extent (PE) နဲ့ Snapshot</text>
+<text x="480" y="80" text-anchor="middle" class="hsub">VG ကို 4 MiB အတုံးလေးတွေ ခွဲထား · LV size = PE အတုံးအရေအတွက် × 4 MiB</text>
+
+<!-- top: PE blocks -->
+<rect x="36" y="104" width="888" height="196" rx="20" fill="#0d1626" stroke="#243044" stroke-width="2"/>
+<text x="64" y="140" class="t">Volume Group — 100 MiB = PE 25 တုံး</text>
+<text x="896" y="140" text-anchor="end" class="mono" fill="#7dd3fc">100 / 4 = 25 PE</text>
+<!-- 25 blocks: x start 64, w 32, gap 2.4 approx total 888-56=832; 25*33=825 -->
+<g font-size="13" font-weight="800" text-anchor="middle">
+  <!-- LV blocks 1-4 green -->
+  <g fill="#06281c" stroke="#34d399" stroke-width="2">
+    <rect x="64" y="162" width="31" height="52" rx="7"/><rect x="98" y="162" width="31" height="52" rx="7"/>
+    <rect x="132" y="162" width="31" height="52" rx="7"/><rect x="166" y="162" width="31" height="52" rx="7"/>
+  </g>
+  <g fill="#6ee7b7"><text x="79" y="194">4</text><text x="113" y="194">4</text><text x="147" y="194">4</text><text x="181" y="194">4</text></g>
+  <!-- free blocks 5-25 -->
+  <g fill="#0c2438" stroke="#38bdf8" stroke-opacity=".45" stroke-width="1.6">
+    <rect x="200" y="162" width="31" height="52" rx="7"/><rect x="234" y="162" width="31" height="52" rx="7"/>
+    <rect x="268" y="162" width="31" height="52" rx="7"/><rect x="302" y="162" width="31" height="52" rx="7"/>
+    <rect x="336" y="162" width="31" height="52" rx="7"/><rect x="370" y="162" width="31" height="52" rx="7"/>
+    <rect x="404" y="162" width="31" height="52" rx="7"/><rect x="438" y="162" width="31" height="52" rx="7"/>
+    <rect x="472" y="162" width="31" height="52" rx="7"/><rect x="506" y="162" width="31" height="52" rx="7"/>
+    <rect x="540" y="162" width="31" height="52" rx="7"/><rect x="574" y="162" width="31" height="52" rx="7"/>
+    <rect x="608" y="162" width="31" height="52" rx="7"/><rect x="642" y="162" width="31" height="52" rx="7"/>
+    <rect x="676" y="162" width="31" height="52" rx="7"/><rect x="710" y="162" width="31" height="52" rx="7"/>
+    <rect x="744" y="162" width="31" height="52" rx="7"/>
+  </g>
+  <g fill="#2a1e08" stroke="#fbbf24" stroke-opacity=".65" stroke-width="1.6">
+    <rect x="778" y="162" width="31" height="52" rx="7"/><rect x="812" y="162" width="31" height="52" rx="7"/>
+    <rect x="846" y="162" width="31" height="52" rx="7"/><rect x="880" y="162" width="31" height="52" rx="7"/>
+  </g>
+  <g fill="#fcd34d"><text x="793" y="194">4</text><text x="827" y="194">4</text><text x="861" y="194">4</text><text x="895" y="194">4</text></g>
+</g>
+<path d="M64 232h133" stroke="#34d399" stroke-width="3" stroke-linecap="round"/>
+<text x="64" y="262" class="s">LV 16 MiB = PE 4 တုံး (အတုံး 1–4)</text>
+<text x="896" y="262" text-anchor="end" class="s">22–25</text>
+<rect x="380" y="238" width="360" height="36" rx="18" fill="#082f49"/>
+<text x="560" y="262" text-anchor="middle" class="pill" fill="#7dd3fc">110M တောင်းရင် 112 MiB (rounding up)</text>
+
+<!-- bottom: snapshot COW -->
+<rect x="36" y="324" width="270" height="176" rx="20" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="171" cy="372" r="27" fill="#082f49" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#7dd3fc" transform="translate(155 356) scale(1.35)"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></g>
+<text x="171" y="432" text-anchor="middle" class="t">Origin LV</text>
+<text x="171" y="458" text-anchor="middle" class="mono">data-lv1 · 5G · /data</text>
+<text x="171" y="482" text-anchor="middle" class="s">ပြောင်းလဲမှု ဆက်ဖြစ်နေ</text>
+
+<path d="M314 392h62" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day20-pe-snapshot--arr)"/>
+<rect x="318" y="348" width="118" height="32" rx="16" fill="#082f49"/>
+<text x="377" y="369" text-anchor="middle" class="pill" fill="#7dd3fc">copy-on-write</text>
+<text x="377" y="430" text-anchor="middle" class="s">အဟောင်း block</text>
+<text x="377" y="452" text-anchor="middle" class="s">ကူးသိမ်း</text>
+
+<rect x="444" y="324" width="270" height="176" rx="20" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="579" cy="372" r="27" fill="#06281c" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#6ee7b7" transform="translate(563 356) scale(1.35)"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></g>
+<text x="579" y="432" text-anchor="middle" class="t">Snapshot</text>
+<text x="579" y="458" text-anchor="middle" class="mono">datasnap1 · 100M</text>
+<text x="579" y="482" text-anchor="middle" class="s">Data% ကို စောင့်ကြည့်</text>
+
+<path d="M722 412h62" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day20-pe-snapshot--arrg)"/>
+<rect x="714" y="356" width="76" height="32" rx="16" fill="#06281c"/>
+<text x="752" y="377" text-anchor="middle" class="pill" fill="#6ee7b7">merge</text>
+<text x="752" y="452" text-anchor="middle" class="s">revert</text>
+
+<rect x="792" y="324" width="132" height="176" rx="20" fill="#2a1e08" stroke="#fbbf24" stroke-opacity=".65" stroke-width="2"/>
+<circle cx="858" cy="372" r="27" fill="#3a2a08" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#fcd34d" transform="translate(842 356) scale(1.35)"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></g>
+<text x="858" y="432" text-anchor="middle" class="t">Origin</text>
+<text x="858" y="458" text-anchor="middle" class="s">အရင်အခြေအနေ</text>
+<text x="858" y="482" text-anchor="middle" class="s">snapshot ပျောက်</text>
+
+<rect x="36" y="524" width="888" height="84" rx="16" fill="#2a0f14" stroke="#f87171" stroke-opacity=".6" stroke-width="2"/>
+<text x="480" y="558" text-anchor="middle" class="pill" fill="#fca5a5">သတိ — Snapshot က backup မဟုတ်ဘူး</text>
+<text x="480" y="588" text-anchor="middle" class="s">Data% 100% ပြည့်ရင် snapshot ပျက်တယ် · merge ရင် နောက်ပိုင်းပြောင်းလဲမှု ပျောက်တယ်</text>
+</svg><figcaption>ပုံ ၁ — Physical Extent (PE) အတုံးများ၊ snapshot copy-on-write နဲ့ merge revert (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption></figure>
 <p>ဒီ အတုံးစနစ်ကြောင့် အကျိုးဆက် နှစ်ခု ရှိတယ်:</p>
 <ul>
   <li><strong>LV size က PE အတုံးပြည့် အမြဲ ဖြစ်နေမယ်။</strong> 4 MiB PE နဲ့ဆို LV size တွေက 4, 8, 12, 16 MiB … ဆိုတဲ့ အဆင့်တွေနဲ့ပဲ ရမယ်။ ကြားထဲက size တောင်းရင် အပေါ်ဘက် အတုံးပြည့်အထိ rounding up လုပ်ခံရတယ် (အပိုင်း 4 မှာ လက်တွေ့ ပြတယ်)။</li>
@@ -403,5 +492,6 @@ if(ss){ss.addEventListener('input',function(){var q=ss.value.trim().toLowerCase(
 document.querySelectorAll('#sidebar a').forEach(function(a){a.style.display=(!q||a.textContent.toLowerCase().indexOf(q)>-1)?'':'none'});
 document.querySelectorAll('#sidebar details.side-group').forEach(function(d){if(q)d.open=true});});}
 </script>
+<script src="gif-pause.js"></script>
 </body>
 </html>
