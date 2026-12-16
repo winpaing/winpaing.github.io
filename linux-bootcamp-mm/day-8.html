@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 8 — Special Permissions (SUID/SGID/Sticky) နဲ့ Default Permissions (umask) | Linux Bootcamp မြန်မာ Notes</title>
+<meta name="description" content="Linux Bootcamp Day 8 မြန်မာ notes — umask နဲ့ default permission (666/777 base, NOT/AND တွက်ပုံ, 0002→664/775, 0027→640/750), directory r/x ကွာခြားချက်, SUID/SGID/Sticky special permissions နဲ့ umask ကို permanent ထားပုံ (pam_umask, /etc/login.defs, .bashrc/.profile)။">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>
+    <span class="brand-text"><span class="brand-name">Linux Bootcamp</span><span class="brand-sub"><b>မြန်မာ</b> Notes · Ubuntu Server</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <h4>စတင်ရန်</h4>
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-1.html">Day 1 — Linux အခြေခံနဲ့ History <span class="badge done">Ready</span></a>
+  <a href="day-2.html">Day 2 — Install နဲ့ FHS <span class="badge done">Ready</span></a>
+  <a href="day-3.html">Day 3 — SSH နဲ့ Key Authentication <span class="badge done">Ready</span></a>
+  <a href="day-4.html">Day 4 — SSH Agent, Tunnel နဲ့ Shell <span class="badge done">Ready</span></a>
+  <a href="day-5.html">Day 5 — Redirection နဲ့ Filters <span class="badge done">Ready</span></a>
+  <a href="day-6.html">Day 6 — VIM မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-7.html">Day 7 — VIM နဲ့ File Permissions <span class="badge done">Ready</span></a>
+  <a href="day-8.html" class="active">Day 8 — Special Permissions နဲ့ umask <span class="badge done">Ready</span></a>
+  <h4>နောက်နေ့များ</h4>
+  <a href="./#roadmap">Day 9–24 <span class="badge">Soon</span></a>
+</nav>
+<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol><symbol id="i-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol><symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol><symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></symbol><symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol><symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol><symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="9" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/><rect x="9" y="2" width="6" height="6" rx="1"/></symbol><symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/></symbol><symbol id="i-package" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol><symbol id="i-harddrive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/></symbol><symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol><symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></symbol><symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol><symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol><symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol><symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M9 2v2M9 20v2M2 15h2M2 9h2M20 15h2M20 9h2"/></symbol><symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol><symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol><symbol id="i-container" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7"/><path d="M2 7h20"/><path d="M7 7v12M12 7v12M17 7v12"/></symbol><symbol id="i-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol><symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol><symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></symbol><symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol></defs></svg>
+<p class="eyebrow">Day 8 · Ubuntu Server Administration</p>
+<h1>Special Permissions (SUID/SGID/Sticky) နဲ့ Default Permissions (umask)</h1>
+<p class="lead">File/directory အသစ် ဆောက်တိုင်း permission ကို ဘယ်သူ ဆုံးဖြတ်ပေးလဲ (umask), ပြီးတော့ rwx အပြင် ရှိသေးတဲ့ special permission သုံးခု — SUID, SGID, Sticky bit — က ဘာလုပ်ပေးပြီး ဘယ်လောက် အန္တရာယ်ရှိလဲ ဆိုတာ လက်တွေ့ demo တွေနဲ့ လေ့လာမယ်။</p>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit — မူရင်း creator ကို ကျေးဇူးတင်ပါတယ်</span></h3>
+  <p>ဒီ page က အောက်ပါ မူရင်း video series ကို အခြေခံပြီး ကိုယ်ပိုင်စကားလုံးနဲ့ ပြန်ရေးထားတဲ့ <strong>မြန်မာ study notes</strong> ဖြစ်ပါတယ်။ Transcript ကို အတိအကျ ကူးထားတာ မဟုတ်ပါ၊ diagram တွေကလည်း ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ။</p>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration) ထဲက <strong>“Linux Bootcamp [Day 8]”</strong> video</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=P9lZGIjpjjk" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 8 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/P9lZGIjpjjk/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:05:45</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 8]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <a class="playlist-row" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">
+    <span class="pl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h11M3 10h11M3 15h7"/><path d="m16 13 5 3-5 3z"/></svg></span>
+    <span><span class="pl-t">Linux Bootcamp — Playlist အပြည့်အစုံ</span><br><span class="pl-s">Ubuntu Server Administration · Day 1–24 · Know Your Linux</span></span>
+    <span class="pl-go">ကြည့်မယ် ↗</span>
+  </a>
+  <p class="thanks">ဒီလို အခမဲ့ သင်ကြားပေးတဲ့ မူရင်း creator ကို အထူးကျေးဇူးတင်ပါတယ်။ အပြည့်အစုံ နားထောင်ချင်ရင် မူရင်း video ကို သွားကြည့်ပါ။</p>
+</section>
+
+<div class="card">
+  <strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong>
+  <ul>
+    <li>File အသစ် 664, directory အသစ် 775 ဖြစ်နေရတဲ့ အကြောင်းရင်း — base permission (666/777) နဲ့ <code>umask</code></li>
+    <li>umask ကို NOT ပြီးမှ AND နဲ့ တွက်ပုံ — 0002 → 664/775, 0027 → 640/750</li>
+    <li>Directory မှာ <code>r</code> (နာမည်စာရင်း) နဲ့ <code>x</code> (ဝင်ခွင့်/access) ကွာခြားပုံ</li>
+    <li><strong>SUID</strong> (<code>chmod u+s</code>) — owner user အဖြစ် run တာ၊ <code>passwd</code> နဲ့ အန္တရာယ်</li>
+    <li><strong>SGID</strong> (<code>chmod g+s</code>) — directory group ကို file အသစ်တွေ အမွေရတာ</li>
+    <li><strong>Sticky bit</strong> (<code>chmod o+t</code>) — <code>/tmp</code> မှာ ကိုယ့် file ကိုယ်ပဲ ဖျက်လို့ရတာ</li>
+    <li>umask ကို permanent ထားပုံ — <code>pam_umask</code>, <code>/etc/login.defs</code>, <code>~/.bashrc</code> / <code>~/.profile</code></li>
+  </ul>
+</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-lock"/></svg>1. Default permission နဲ့ umask — file အသစ်တွေ 664 ဖြစ်နေတာ ဘာကြောင့်လဲ <a class="ts" href="https://www.youtube.com/watch?v=P9lZGIjpjjk&amp;t=0s" target="_blank" rel="noopener">[video 0:00–18:00 ဝန်းကျင် ↗]</a></h2>
+<p>Day 7 မှာ permission ကို <code>chmod</code> နဲ့ ပြောင်းပုံ သင်ခဲ့တယ်။ ဒီနေ့ မေးခွန်းက — <strong>မပြောင်းခင် အစကတည်းက</strong> file အသစ်တစ်ခု ဘာလို့ ဒီ permission နဲ့ ပေါ်လာတာလဲ။ Video အစမှာ <code>~/test</code> ထဲ ကြည့်ပြထားတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>ls -l
+# drwxrwxr-x 2 sysadm sysadm 4096 dir1
+# drwxrwxr-x 2 sysadm sysadm 4096 dir2
+# -rw-rw-r-- 1 sysadm sysadm    0 file1
+# -rw-rw-r-- 1 sysadm sysadm    0 file2
+umask
+# 0002</code></pre></div>
+<p>Directory က <strong>775</strong> (<code>rwxrwxr-x</code>), file က <strong>664</strong> (<code>rw-rw-r--</code>)။ ဒီနံပါတ်တွေက တိုက်ဆိုင်တာ မဟုတ်ဘူး — <strong>base permission</strong> ဆိုတဲ့ အခြေခံကနေ <strong>umask</strong> ဆိုတဲ့ "ပိတ်ပစ်ရမယ့် bit စာရင်း" ကို ဖယ်ထုတ်ပြီး ရလာတာ:</p>
+<table>
+  <tr><th></th><th>Base permission</th><th>ဘာကြောင့် ဒီ base လဲ</th></tr>
+  <tr><td><strong>File</strong></td><td><code>666</code> (<code>rw-rw-rw-</code>)</td><td>File အသစ်ကို execute (x) နဲ့ စမပေးဘူး — စာသား file ကို run လို့ရအောင် ဖွင့်ပေးတာ အန္တရာယ်ရှိပြီး မလိုအပ်လို့</td></tr>
+  <tr><td><strong>Directory</strong></td><td><code>777</code> (<code>rwxrwxrwx</code>)</td><td>Directory အတွက် x က "ဝင်ခွင့်" မို့ base မှာ ပါတယ် (အခန်း ၃ မှာ အသေးစိတ်)</td></tr>
+</table>
+<figure>
+  <img src="diagram-day8-umask.svg" alt="umask တွက်ပုံ diagram — base 666/777 ကနေ umask 0002 ဖယ်ပြီး 664/775 ရပုံ">
+  <figcaption>ပုံ ၁ — Base permission ကနေ umask bit တွေ ဖယ်ထုတ်ပြီး default permission ရပုံ (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption>
+</figure>
+<h3>တွက်ပုံ — NOT ပြီးမှ AND</h3>
+<p>umask က "ဒီ bit တွေကို <strong>မပေးနဲ့</strong>" လို့ ပြောတဲ့ mask (အဖုံး) ပဲ။ Video whiteboard မှာ binary နဲ့ တွက်ပြထားတယ် — umask ကို <strong>NOT</strong> (0→1, 1→0 ပြောင်းပြန်လှန်) လုပ်ပြီး base နဲ့ <strong>AND</strong> လုပ်ရတယ်။ umask <code>0002</code> ဆိုတာ other ရဲ့ write bit (2) ကို ပိတ်တာ:</p>
+<div class="codeblock"><div class="head"><span>whiteboard တွက်ပုံ</span></div><pre><code>umask      0 0 2   = 000 000 010
+NOT               = 111 111 101
+File - 666        = 110 110 110   AND
+                  ---------------
+                    110 110 100   = 6 6 4
+
+umask      0 0 2   = 000 000 010
+NOT               = 111 111 101
+Dir  - 777        = 111 111 111   AND
+                  ---------------
+                    111 111 101   = 7 7 5</code></pre></div>
+<p><strong>ဘာဖြစ်သွားလဲ?</strong> AND က နှစ်ဖက်လုံး 1 ဖြစ်မှ 1 ရတာ။ NOT လုပ်ထားတဲ့ umask မှာ 0 ဖြစ်နေတဲ့နေရာ (ပိတ်ခိုင်းတဲ့ bit) က base မှာ 1 ဖြစ်နေလည်း ရလဒ်မှာ 0 ဖြစ်သွားတယ် — အဲဒီ permission ကို ဖယ်ထုတ်လိုက်တာပဲ။ ကျန်တဲ့ bit တွေကတော့ base အတိုင်း ကျန်တယ်။</p>
+<p>ဒုတိယ ဥပမာ — umask <code>0027</code> (group ရဲ့ w နဲ့ other ရဲ့ အကုန် ပိတ်):</p>
+<div class="codeblock"><div class="head"><span>whiteboard တွက်ပုံ</span></div><pre><code>umask      0 2 7   = 000 010 111
+NOT               = 111 101 000
+File - 666        = 110 110 110   AND  -&gt;  110 100 000 = 640
+Dir  - 777        = 111 111 111   AND  -&gt;  111 101 000 = 750</code></pre></div>
+<div class="note"><strong>သတိပြုရန်:</strong> Video whiteboard ရဲ့ နောက်ဆုံး အကွက် (Dir, umask 0027) မှာ ရလဒ်ကို 640 လို့ မှားရေးထားတာ တွေ့ရတယ် — file အကွက်ကနေ ကူးရေးမိပုံရတယ်။ မှန်တာက <strong>750</strong> ဖြစ်ပြီး နောက်အခန်းရဲ့ terminal demo မှာလည်း directory အသစ်က <code>drwxr-x---</code> (750) ဖြစ်တာ အတည်ပြုနိုင်တယ်။ တွက်နည်းကိုပဲ မှတ်ပြီး နံပါတ်ကို ကိုယ်တိုင် ပြန်တွက်ကြည့်ပါ။</div>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> နေ့စဉ်သုံးမှာတော့ binary တွက်စရာ မလိုဘူး — "base ကနေ umask ဂဏန်းကို နှုတ်တယ်" လို့ အကြမ်းမှတ်လို့ ရတယ် (666−002=664, 777−027=750)။ ဒါပေမဲ့ တကယ့် mechanism က နှုတ်တာ မဟုတ်ဘဲ bit ဖယ်တာမို့ umask မှာ base မှာ မရှိတဲ့ bit ပါနေရင် (ဥပမာ file အတွက် x bit) နှုတ်နည်းက လွဲသွားတယ်။ Exam/အင်တာဗျူးမှာတော့ NOT+AND နည်းကို သိထားတာ ပိုကောင်းတယ်။</div>
+<table>
+  <tr><th>umask</th><th>File အသစ်</th><th>Directory အသစ်</th><th>အဓိပ္ပာယ်</th></tr>
+  <tr><td><code>0002</code></td><td>664 <code>-rw-rw-r--</code></td><td>775 <code>drwxrwxr-x</code></td><td>Group က ရေးလို့ရ၊ other က ဖတ်ရုံပဲ (Ubuntu user default)</td></tr>
+  <tr><td><code>0022</code></td><td>644 <code>-rw-r--r--</code></td><td>755 <code>drwxr-xr-x</code></td><td>Owner ပဲ ရေးလို့ရ (root / system default များတယ်)</td></tr>
+  <tr><td><code>0027</code></td><td>640 <code>-rw-r-----</code></td><td>750 <code>drwxr-x---</code></td><td>Other က ဘာမှ မရ — privacy ပိုကောင်းတယ်</td></tr>
+</table>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-terminal"/></svg>2. umask ကို လက်တွေ့ ပြောင်းစမ်းမယ် <a class="ts" href="https://www.youtube.com/watch?v=P9lZGIjpjjk&amp;t=1080s" target="_blank" rel="noopener">[video 18:00–21:00 ဝန်းကျင် ↗]</a></h2>
+<p><code>umask</code> command ချည်းပဲ ရိုက်ရင် လက်ရှိ တန်ဖိုး ပြတယ်၊ ဂဏန်းထည့်ရင် <strong>ဒီ shell session အတွက်</strong> ပြောင်းပေးတယ်။ Video မှာ 0027 ပြောင်းပြီး file/dir အသစ် ဆောက်ပြထားတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>umask 0027
+umask
+# 0027
+mkdir dir3 dir4
+touch file3 file4
+ls -l
+# drwxrwxr-x 2 sysadm sysadm 4096 dir1    &lt;- အဟောင်း မပြောင်းဘူး
+# drwxr-x--- 2 sysadm sysadm 4096 dir3    &lt;- 750 အသစ်
+# -rw-rw-r-- 1 sysadm sysadm    0 file1   &lt;- အဟောင်း မပြောင်းဘူး
+# -rw-r----- 1 sysadm sysadm    0 file3   &lt;- 640 အသစ်</code></pre></div>
+<p><strong>အရေးကြီးတဲ့ အချက် နှစ်ခု:</strong> (၁) umask က <strong>အသစ်ဆောက်တာတွေကိုပဲ</strong> သက်ရောက်တယ် — ရှိပြီးသား file/dir ရဲ့ permission ကို ပြန်မပြောင်းဘူး။ (၂) ဒီလိုပြောင်းတာက လက်ရှိ shell နဲ့ သူကနေ ဖွင့်တဲ့ process တွေအတွက်ပဲ — terminal အသစ်ဖွင့်ရင် မူရင်း တန်ဖိုး ပြန်ဖြစ်တယ်။ Permanent ထားပုံကို နောက်ဆုံးအခန်းမှာ ကြည့်မယ်။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-folder"/></svg>3. Directory permission — r နဲ့ x ဘာကွာလဲ <a class="ts" href="https://www.youtube.com/watch?v=P9lZGIjpjjk&amp;t=1260s" target="_blank" rel="noopener">[video 21:00–30:45 ဝန်းကျင် ↗]</a></h2>
+<p>Special permission တွေ မသွားခင် directory အတွက် rwx အဓိပ္ပာယ်ကို video မှာ လက်တွေ့ ခွဲပြထားတယ် — ဒါက နောက်အခန်းတွေရဲ့ အခြေခံပဲ။ <code>dir1</code> ထဲမှာ file1–file5 ထည့်ပြီး permission တစ်မျိုးချင်း ဖယ်စမ်းထားတာ:</p>
+<h3>x မရှိရင် — နာမည်မြင်ရပေမဲ့ ထိလို့မရ</h3>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo chmod a-x dir1
+ls -l dir1
+# ls: cannot access 'dir1/file4': Permission denied
+# ls: cannot access 'dir1/file5': Permission denied
+# ... (file တိုင်းအတွက် error)
+# -????????? ? ? ? ?            ? file1
+# -????????? ? ? ? ?            ? file2</code></pre></div>
+<p><code>r</code> ရှိနေသေးလို့ <strong>နာမည်စာရင်း</strong> ကိုတော့ မြင်ရတယ်။ ဒါပေမဲ့ <code>x</code> မရှိတော့ အထဲက file တွေဆီ <strong>သွားထိလို့ (access) မရဘူး</strong> — permission, owner, size အကုန် <code>?</code> ဖြစ်နေတယ်။ Directory အတွက် x က "execute" မဟုတ်ဘဲ <strong>"ဖြတ်သွားခွင့် / ဝင်ခွင့် (search/traverse)"</strong> ပဲ။</p>
+<h3>r မရှိရင် — ဝင်လို့ရပေမဲ့ စာရင်းမမြင်ရ</h3>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo chmod a-r dir1
+ls -ld dir1
+# d-wx-wx--x 2 sysadm sysadm 4096 dir1
+ls -l dir1/
+# ls: cannot open directory 'dir1/': Permission denied
+cd dir1/          # x ရှိလို့ ဝင်လို့ရတယ်
+ls
+# ls: cannot open directory '.': Permission denied
+mkdir new         # w+x ရှိလို့ အသစ်ဆောက်လို့ရတယ်</code></pre></div>
+<p><code>x</code> ရှိလို့ directory ထဲ <strong>ဝင်လို့ရတယ်</strong>၊ file နာမည်ကို အတိအကျ သိရင် တိုက်ရိုက် ဖွင့်လို့လည်း ရတယ်။ ဒါပေမဲ့ <code>r</code> မရှိလို့ <strong>အထဲမှာ ဘာတွေရှိလဲ စာရင်းကြည့်လို့ မရဘူး</strong>။ ပြီးတော့ <code>w</code> + <code>x</code> ရှိလို့ file အသစ် ဆောက်လို့/ဖျက်လို့ ရနေသေးတယ် — delete ဆိုတာ file ကိုယ်တိုင်ရဲ့ permission မဟုတ်ဘဲ <strong>directory ရဲ့ w permission</strong> နဲ့ ဆိုင်တယ်ဆိုတာ ဒီကနေ မြင်ရတယ် (Sticky bit အခန်းမှာ ပြန်လာမယ်)။</p>
+<table>
+  <tr><th>Directory permission</th><th>ဘာလုပ်လို့ရလဲ</th></tr>
+  <tr><td><code>r</code> (read)</td><td>အထဲက နာမည်စာရင်းကို ကြည့်လို့ရတယ် (<code>ls</code>)</td></tr>
+  <tr><td><code>w</code> (write)</td><td>အထဲမှာ file ဆောက်/ဖျက်/နာမည်ပြောင်း လို့ရတယ် (x နဲ့ တွဲမှ အလုပ်လုပ်တယ်)</td></tr>
+  <tr><td><code>x</code> (execute/search)</td><td>Directory ကို ဖြတ်သွားပြီး အထဲက file ကို access လုပ်လို့ရတယ်၊ <code>cd</code> ဝင်လို့ရတယ်</td></tr>
+</table>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-user"/></svg>4. Special permissions မိတ်ဆက်နဲ့ SUID — owner အဖြစ် run တာ <a class="ts" href="https://www.youtube.com/watch?v=P9lZGIjpjjk&amp;t=1890s" target="_blank" rel="noopener">[video 31:30–1:11:15 ဝန်းကျင် ↗]</a></h2>
+<p>rwx ကိုးလုံးအပြင် special permission သုံးခု ရှိသေးတယ်။ Video whiteboard မှာ ဒီလို အကျဉ်းချုပ် ရေးထားတယ်:</p>
+<table>
+  <tr><th>နာမည်</th><th>Whiteboard အဓိပ္ပာယ်</th><th>တပ်ပုံ</th></tr>
+  <tr><td><strong>SUID</strong> (setuid)</td><td>execute file as the owner user</td><td><code>chmod u+s file</code></td></tr>
+  <tr><td><strong>SGID</strong> (setgid)</td><td>execute file as the owner group / inherit the owner group of the directory</td><td><code>chmod g+s file</code></td></tr>
+  <tr><td><strong>Sticky</strong></td><td>only owner user can delete</td><td><code>chmod o+t dir</code></td></tr>
+</table>
+<figure>
+  <img src="diagram-day8-special-permissions.svg" alt="SUID SGID Sticky bit သုံးခု diagram">
+  <figcaption>ပုံ ၂ — Special permission သုံးခု — ls -l မှာ x နေရာမှာ s/t အဖြစ် ပေါ်တယ် (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption>
+</figure>
+<h3>SUID — passwd က ဘာလို့ အလုပ်လုပ်တာလဲ</h3>
+<p>ကိုယ့် password ကိုယ် ပြောင်းတဲ့ <code>passwd</code> command ကို ကြည့်ပါ — password hash တွေ သိမ်းတဲ့ <code>/etc/shadow</code> ကို ပုံမှန် user က ဖတ်လို့တောင် မရဘူး။ ဒါဆို <code>passwd</code> က ဘယ်လို ရေးပေးတာလဲ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>which passwd
+# /usr/bin/passwd
+ls -l /usr/bin/passwd
+# -rwsr-xr-x 1 root root 59976 /usr/bin/passwd
+ls -l /etc/shadow
+# -rw-r----- 1 root shadow 1056 /etc/shadow
+tail /etc/shadow
+# tail: cannot open '/etc/shadow' for reading: Permission denied</code></pre></div>
+<p>Owner ရဲ့ x နေရာမှာ <code>x</code> အစား <code><strong>s</strong></code> ဖြစ်နေတာ — အဲဒါ SUID ပဲ။ SUID တပ်ထားတဲ့ program ကို run ရင် process က run တဲ့သူ (sysadm) အဖြစ် မဟုတ်ဘဲ <strong>file owner (root) အဖြစ်</strong> run တယ်။ ဒါကြောင့် <code>passwd</code> က root အခွင့်နဲ့ <code>/etc/shadow</code> ကို ရေးပေးနိုင်တာ။</p>
+<h3>လက်တွေ့ demo — tail ကို SUID တပ်ကြည့်တာ</h3>
+<p>Video မှာ ဒါကို သက်သေပြဖို့ <code>tail</code> ကို copy ကူးပြီး SUID တပ်ပြထားတယ်။ အရင် root ပိုင် file တစ်ခု ပြင်ဆင်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>which tail
+# /usr/bin/tail
+cp /usr/bin/tail mytail
+cp /usr/bin/tail /tmp/mytail
+cp /var/log/dmesg /tmp/dmesg
+ls -l /tmp/mytail /tmp/dmesg
+# -rw-r----- 1 sysadm sysadm 49440 /tmp/dmesg
+# -rwxr-xr-x 1 sysadm sysadm 68120 /tmp/mytail
+sudo chown root:root /tmp/dmesg
+ls -l /tmp/mytail /tmp/dmesg
+# -rw-r----- 1 root   root   49440 /tmp/dmesg
+# -rwxr-xr-x 1 sysadm sysadm 68120 /tmp/mytail
+/tmp/mytail /tmp/dmesg
+# /tmp/mytail: cannot open '/tmp/dmesg' for reading: Permission denied</code></pre></div>
+<p>အခု mytail ကို root ပိုင်အောင် လုပ်ပြီး SUID တပ်လိုက်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo chown root:root /tmp/mytail
+sudo chmod u+s /tmp/mytail
+ls -l /tmp/mytail /tmp/dmesg
+# -rw-r----- 1 root root 49440 /tmp/dmesg
+# -rwsr-xr-x 1 root root 68120 /tmp/mytail
+/tmp/mytail /tmp/dmesg
+# [    4.710257] kernel: snd_intel8x0 ...
+# (root ပိုင် file ကို ဖတ်လို့ရသွားပြီ!)</code></pre></div>
+<p><strong>ဘာဖြစ်သွားလဲ?</strong> Whiteboard diagram နဲ့ ရှင်းပြထားတယ် — sysadm က <code>/usr/bin/tail</code> ကို run ရင် RAM ထဲက process က sysadm အဖြစ် run လို့ root ပိုင် <code>/tmp/dmesg</code> ကို access လုပ်ရင် <strong>denied</strong> ဖြစ်တယ်။ sysadm ကပဲ SUID တပ်ထားတဲ့ <code>/tmp/mytail</code> (root:root) ကို run ရင်တော့ process က <strong>root အဖြစ်</strong> run လို့ file ကို ဖတ်လို့ရသွားတယ်။ Program က တစ်ခုတည်းပဲ၊ ကွာတာက <strong>ဘယ်သူ့အဖြစ် run လဲ</strong> ဆိုတာပဲ။</p>
+<h3>အန္တရာယ် — /etc/shadow ကိုပါ ဖတ်လို့ရသွားတယ်</h3>
+<p>နောက်ဆုံး သက်သေအနေနဲ့ အဲဒီ mytail နဲ့ <code>/etc/shadow</code> ကို ဖတ်ပြထားတယ် — password hash တွေ အကုန် ပေါ်လာတယ် (ဒီ notes မှာ hash တွေကို ပြန်မကူးထားဘူး)။</p>
+<div class="note"><strong>သတိ — အရေးအကြီးဆုံး အချက်:</strong> Root ပိုင် SUID program ဆိုတာ "ဘယ်သူမဆို root အဖြစ် run လို့ရတဲ့ program" ပဲ။ <code>passwd</code> လို သေချာ စစ်ဆေးထားတဲ့ system program တွေမှာပဲ ရှိသင့်တယ်။ ကိုယ်တိုင် စမ်းတပ်ထားတဲ့ SUID file တွေကို <strong>စမ်းပြီးတာနဲ့ ချက်ချင်း ပြန်ဖျက်ပါ</strong> (<code>sudo rm /tmp/mytail</code>) — VM မှာတောင် ဒီအကျင့်ကို မွေးပါ။ Server တစ်ခုမှာ မသိတဲ့ SUID file တွေ့ရင် security စစ်ဆေးမှု လုပ်ရမယ့် လက္ခဏာပဲ။</div>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> ဂဏန်းနဲ့ ရေးရင် special bit တွေက ရှေ့ဆုံး ဂဏန်း ဖြစ်တယ် — SUID=4, SGID=2, Sticky=1။ ဥပမာ <code>chmod 4755 file</code> က SUID + 755, <code>chmod 2755 dir</code> က SGID + 755, <code>chmod 1777 /tmp</code> က Sticky + 777။ x မရှိတဲ့နေရာမှာ s/t တပ်မိရင် အကြီးစား <code>S</code>/<code>T</code> ပေါ်တယ် — "bit တပ်ထားပေမဲ့ execute မရှိလို့ အလုပ်မလုပ်ဘူး" ဆိုတဲ့ သတိပေးချက်ပဲ။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-users"/></svg>5. SGID — directory group ကို အမွေဆက်ခံတာ <a class="ts" href="https://www.youtube.com/watch?v=P9lZGIjpjjk&amp;t=4275s" target="_blank" rel="noopener">[video 1:11:15–1:20:15 ဝန်းကျင် ↗]</a></h2>
+<p>SGID ကို executable file မှာ တပ်ရင် owner group အဖြစ် run တယ် (SUID ရဲ့ group version)။ ဒါပေမဲ့ လက်တွေ့ အသုံးအများဆုံးက <strong>directory မှာ တပ်တာ</strong> — အထဲမှာ အသစ်ဆောက်သမျှ file/directory က ဆောက်တဲ့သူရဲ့ group အစား <strong>directory ရဲ့ group ကို အမွေရတယ်</strong>။ Team တွေ shared folder သုံးတဲ့အခါ group မကွဲသွားအောင် လုပ်တဲ့ နည်းပဲ။ Video demo:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>mkdir testdir
+ls -ld testdir
+# drwxrwxr-x 2 sysadm sysadm 4096 testdir
+chown :backup testdir
+# chown: changing group of 'testdir': Operation not permitted
+sudo chown :backup testdir
+ls -ld testdir
+# drwxrwxr-x 2 sysadm backup 4096 testdir
+touch testdir/test1.txt
+ls -l testdir
+# -rw-rw-r-- 1 sysadm sysadm 0 test1.txt   &lt;- group က sysadm ပဲ ဖြစ်နေတယ်</code></pre></div>
+<p>Directory group က <code>backup</code> ဖြစ်နေပေမဲ့ အထဲမှာ ဆောက်တဲ့ file က ဆောက်သူ sysadm ရဲ့ group ပဲ ရတယ် — ဒါက ပုံမှန် အပြုအမူ။ အခု SGID တပ်လိုက်ရင်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>chmod g+s testdir        # group ကိုယ့်ဟာ မဟုတ်လို့ မရဘူး
+sudo chmod g+s testdir
+ls -ld testdir
+# drwxrwsr-x 2 sysadm backup 4096 testdir   &lt;- group x နေရာမှာ s
+touch testdir/test2.txt
+mkdir testdir/dir1
+ls -l testdir
+# drwxrwsr-x 2 sysadm backup 4096 dir1      &lt;- group backup + SGID ပါ အမွေရ
+# -rw-rw-r-- 1 sysadm sysadm    0 test1.txt &lt;- အဟောင်း မပြောင်း
+# -rw-rw-r-- 1 sysadm backup    0 test2.txt &lt;- အသစ်က backup group</code></pre></div>
+<p><strong>ဘာဖြစ်သွားလဲ?</strong> SGID တပ်ပြီးမှ ဆောက်တဲ့ test2.txt နဲ့ dir1 က <code>backup</code> group ရသွားတယ်။ Sub-directory (dir1) ကတော့ group အပြင် <strong>SGID bit ကိုပါ အမွေရတယ်</strong> (<code>drwxrwsr-x</code>) — ဒါကြောင့် အထဲက အထဲ ဆက်ဆောက်သမျှလည်း group တူနေမှာ။ အဟောင်း test1.txt ကတော့ မပြောင်းဘူး — umask လိုပဲ အသစ်တွေကိုပဲ သက်ရောက်တယ်။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> Shared folder အတွက် ပုံမှန် recipe က — group တစ်ခု သတ်မှတ်၊ <code>chmod 2775</code> (SGID + group write) တပ်၊ ပြီးရင် umask 0002 နဲ့ တွဲသုံးတာ။ ဒါဆို ဘယ်သူ ဆောက်ဆောက် file က group တူပြီး group ဝင်တွေ ရေးလို့ရနေမယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-shield"/></svg>6. Sticky bit — ကိုယ့် file ကိုယ်ပဲ ဖျက်လို့ရတာ <a class="ts" href="https://www.youtube.com/watch?v=P9lZGIjpjjk&amp;t=4815s" target="_blank" rel="noopener">[video 1:20:15–1:34:30 ဝန်းကျင် ↗]</a></h2>
+<p>အခန်း ၃ မှာ မြင်ခဲ့သလို file ဖျက်ခွင့်က <strong>directory ရဲ့ w</strong> နဲ့ ဆိုင်တယ်။ ဒါဆို လူတိုင်း ရေးလို့ရတဲ့ <code>/tmp</code> မှာ သူများ file ကို ဖျက်ပစ်လို့ ရနေမှာပေါ့? မရဘူး — Sticky bit က ကာထားလို့:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>ls -ld /tmp/
+# drwxrwxrwt 13 root root 4096 /tmp/
+sudo -u backup touch backup.txt     # /tmp ထဲမှာ backup user က ဆောက်တယ်
+ls -l backup.txt test.txt
+# -rw-rw-r-- 1 backup backup 0 backup.txt
+# -rw-rw-r-- 1 sysadm sysadm 0 test.txt
+rm backup.txt
+# rm: remove write-protected regular empty file 'backup.txt'? y
+# rm: cannot remove 'backup.txt': Operation not permitted</code></pre></div>
+<p>Other ရဲ့ x နေရာက <code><strong>t</strong></code> က Sticky bit ပဲ။ Sticky တပ်ထားတဲ့ directory ထဲမှာ file ကို <strong>file owner, directory owner, ဒါမှမဟုတ် root</strong> ပဲ ဖျက်/နာမည်ပြောင်း လို့ရတယ် — directory w ရှိနေရင်တောင် သူများ file ကို ဖျက်လို့ မရဘူး။</p>
+<h3>Sticky မရှိရင် ဘာဖြစ်မလဲ — /data demo</h3>
+<p>Video မှာ sticky မရှိတဲ့ shared directory နဲ့ နှိုင်းပြထားတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo mkdir /data
+sudo chmod 777 /data
+ls -ld /data
+# drwxrwxrwx 2 root root 4096 /data
+touch /data/sysadm.txt
+sudo -u backup touch /data/backup.txt
+ls -l /data
+# -rw-rw-r-- 1 backup backup 0 backup.txt
+# -rw-rw-r-- 1 sysadm sysadm 0 sysadm.txt
+rm /data/backup.txt          # sysadm က backup ရဲ့ file ကို ဖျက်တယ်
+# rm: remove write-protected regular empty file '/data/backup.txt'? y
+ls -l /data                  # backup.txt ပျောက်သွားပြီ!
+sudo -u backup rm /data/sysadm.txt   # ပြောင်းပြန်လည်း ရတယ်</code></pre></div>
+<p>777 ချည်းပဲ ဆိုရင် တစ်ယောက်ဖိုင်ကို တစ်ယောက် ဖျက်ပစ်လို့ ရနေတယ်။ အခု sticky တပ်လိုက်ရင်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo -u backup touch /data/backup.txt
+touch /data/sysadm.txt
+sudo chmod o+t /data
+ls -ld /data
+# drwxrwxrwt 2 root root 4096 /data
+sudo -u backup rm /data/sysadm.txt
+# rm: cannot remove '/data/sysadm.txt': Operation not permitted
+rm /data/backup.txt
+# rm: cannot remove '/data/backup.txt': Operation not permitted
+rm /data/sysadm.txt                    # ကိုယ့်ဖိုင် ကိုယ်ဖျက်တာတော့ ရတယ်
+sudo -u backup rm /data/backup.txt     # owner က ဖျက်တာလည်း ရတယ်</code></pre></div>
+<p><strong>ဘာဖြစ်သွားလဲ?</strong> Permission က 777 အတူတူပဲ၊ ကွာတာက <code>t</code> တစ်လုံးတည်း။ အဲဒီ တစ်လုံးက "လူတိုင်း ဆောက်လို့ရတယ်၊ ဒါပေမဲ့ ကိုယ့်ဟာကိုယ်ပဲ ဖျက်လို့ရတယ်" ဆိုတဲ့ စည်းကမ်းကို ထည့်ပေးလိုက်တာ — <code>/tmp</code> လို shared နေရာတိုင်းမှာ မရှိမဖြစ် လိုတယ်။</p>
+<div class="note"><strong>သတိ:</strong> <code>chmod 777</code> ကို အလွယ်တကူ မသုံးပါနဲ့ — video မှာ sticky သဘောကို ပြဖို့ သုံးပြတာပဲ။ တကယ့် shared folder ဆိုရင် group သတ်မှတ်ပြီး 2775 (SGID) ဒါမှမဟုတ် sticky လိုရင် 1777 လို ရည်ရွယ်ချက်ရှိရှိ ရွေးပါ။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-gear"/></svg>7. umask ကို permanent ထားပုံ — ဘယ်ကနေ လာတာလဲ <a class="ts" href="https://www.youtube.com/watch?v=P9lZGIjpjjk&amp;t=5670s" target="_blank" rel="noopener">[video 1:34:30–2:05:45 ဝန်းကျင် ↗]</a></h2>
+<p>နောက်ဆုံးအပိုင်းမှာ "umask 0002 က ဘယ်ကနေ လာတာလဲ၊ permanent ဘယ်လို ပြောင်းမလဲ" ဆိုတာ လိုက်ရှာပြထားတယ်။ အရင် <code>/etc</code> ထဲမှာ umask ပါတဲ့ file တွေ ရှာတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo grep -lR umask /etc
+# /etc/skel/.profile
+# /etc/login.defs
+# /etc/pam.d/common-session
+# /etc/pam.d/common-session-noninteractive
+# ... (အခြား file များစွာ)</code></pre></div>
+<h3>pam_umask နဲ့ /etc/login.defs</h3>
+<p>Login session စတဲ့အခါ <strong><code>pam_umask</code></strong> ဆိုတဲ့ PAM module က umask ကို သတ်မှတ်ပေးတယ် (<code>/etc/pam.d/common-session</code> ထဲမှာ <code>session optional pam_umask.so</code> လို့ ပါတယ်)။ သူက တန်ဖိုးကို ဒီအစဉ်အတိုင်း ရှာတယ် — user ရဲ့ GECOS field က <code>umask=</code> entry, module argument, <code>/etc/login.defs</code> က <code>UMASK</code> entry, <code>/etc/default/login</code> က <code>UMASK=</code> entry။</p>
+<p><code>/etc/login.defs</code> ထဲက သက်ဆိုင်ရာ အပိုင်း:</p>
+<div class="codeblock"><div class="head"><span>/etc/login.defs</span></div><pre><code># UMASK is the default umask value for pam_umask and is used by
+# useradd and newusers to set the mode of the new home directories.
+# 022 is the "historical" value in Debian for UMASK.
+# 027, or even 077, could be considered better for privacy
+# ...
+# If USERGROUPS_ENAB is set to "yes", that will modify this UMASK
+# default value for private user groups, i. e. the uid is the same as
+# gid, and username is the same as the primary group name: for these,
+# the user permissions will be used as group permissions, e. g. 022
+# will become 002.
+UMASK           022
+HOME_MODE       0750</code></pre></div>
+<p><strong>ဒါကြောင့် 0002 ဖြစ်နေတာ!</strong> File ထဲမှာ <code>UMASK 022</code> လို့ ရေးထားပေမဲ့ <code>USERGROUPS_ENAB</code> ကြောင့် ကိုယ့် နာမည်နဲ့ ကိုယ့် group တူတဲ့ user (sysadm:sysadm လို) အတွက် group bit ကို owner bit အတိုင်း ပြောင်းပေးလိုက်လို့ <strong>022 → 002</strong> ဖြစ်သွားတာ။ Root အတွက်ကတော့ ဒီပြောင်းလဲမှု မသက်ရောက်လို့ 0022 ပဲ ကျန်တယ် — video မှာ root shell မှာ <code>umask</code> က 0022 ပြတာ တွေ့ရတယ်။</p>
+<h3>ကိုယ့်အတွက်ပဲ permanent — .bashrc နဲ့ .profile</h3>
+<p>System တစ်ခုလုံး မပြောင်းဘဲ ကိုယ့် user အတွက်ပဲ သတ်မှတ်ချင်ရင် shell startup file ထဲ <code>umask</code> ကြောင်း ထည့်ထားလို့ ရတယ်။ Video မှာ ဘယ် file က ဘယ်အချိန် run လဲ ဆိုတာ echo ထည့်ပြီး စမ်းပြထားတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code># ~/.bashrc အဆုံးမှာ ထည့်ထားတယ်:
+umask 0027
+echo "This is from .bashrc"
+
+# ~/.profile မှာ ထည့်ထားတယ်:
+echo "This is from .profile!"</code></pre></div>
+<p><code>~/.profile</code> ထဲမှာကိုက ဒီလို comment ပါပြီးသား — <em>"the default umask is set in /etc/profile; for setting the umask for ssh logins, install and configure the libpam-umask package"</em> နဲ့ <code>#umask 022</code> ဆိုတဲ့ comment ပိတ်ထားတဲ့ ကြောင်း။ စမ်းသပ်ရလဒ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code># SSH နဲ့ login ဝင်တဲ့အခါ (login shell):
+ssh sysadm@192.168.58.100
+# This is from .bashrc
+# This is from .profile!
+
+# ရှိပြီးသား session ထဲက bash အသစ်ဖွင့်ရင် (non-login shell):
+umask
+# 0022
+bash
+# This is from .bashrc
+umask
+# 0027
+exit
+umask          # parent shell က မူရင်းအတိုင်း ပြန်ဖြစ်တယ်</code></pre></div>
+<p><strong>ဘာဖြစ်သွားလဲ?</strong> Login shell (SSH/console login) က <code>~/.profile</code> ကို ဖတ်တယ်၊ <code>.profile</code> က <code>~/.bashrc</code> ကို include လုပ်ထားလို့ နှစ်ခုလုံး run တယ်။ Non-login shell (terminal အသစ်, <code>bash</code> ရိုက်ဖွင့်တာ) ကတော့ <code>~/.bashrc</code> ပဲ ဖတ်တယ်။ ဒါကြောင့် umask ကို <strong><code>~/.bashrc</code> ထဲ ထည့်ထားရင်</strong> login ရော non-login ပါ နှစ်မျိုးလုံး သက်ရောက်တယ်။ Child shell မှာ ပြောင်းတာက parent ကို ပြန်မသက်ရောက်ဘူး — umask က process တစ်ခုချင်းစီရဲ့ setting မို့လို့။</p>
+<table>
+  <tr><th>နေရာ</th><th>ဘယ်သူ့အတွက်လဲ</th><th>မှတ်ချက်</th></tr>
+  <tr><td><code>umask 0027</code> (command)</td><td>လက်ရှိ shell + child process</td><td>Session ပိတ်ရင် ပျောက်တယ်</td></tr>
+  <tr><td><code>~/.bashrc</code> ထဲ <code>umask</code> ကြောင်း</td><td>ကိုယ့် user ရဲ့ bash shell တိုင်း</td><td>Login + non-login နှစ်မျိုးလုံး</td></tr>
+  <tr><td><code>/etc/login.defs</code> <code>UMASK</code></td><td>System တစ်ခုလုံး (pam_umask က ဖတ်တယ်)</td><td>USERGROUPS_ENAB က 022→002 ပြောင်းပေးနိုင်တယ်</td></tr>
+  <tr><td><code>/etc/pam.d/common-session</code></td><td>Login session တိုင်း</td><td><code>pam_umask.so</code> module ခေါ်တဲ့နေရာ</td></tr>
+</table>
+<div class="note"><strong>သတိ:</strong> <code>/etc/login.defs</code> နဲ့ PAM file တွေကို ပြင်မယ်ဆိုရင် VM မှာ အရင် စမ်းပြီး backup ယူထားပါ — login နဲ့ ဆိုင်တဲ့ file တွေ မှားပြင်မိရင် ဝင်လို့မရတာ ဖြစ်နိုင်တယ်။ ကိုယ့်အတွက်ပဲ ဆိုရင် <code>~/.bashrc</code> နည်းက အန္တရာယ်အကင်းဆုံးပဲ။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-flask"/></svg>Lab — umask နဲ့ special permission တွေ လက်တွေ့ စမ်းမယ်</h2>
+<p>Ubuntu VM ထဲမှာ လုပ်ပါ။ SUID အဆင့်က အန္တရာယ်ရှိလို့ <strong>စမ်းပြီးတာနဲ့ ပြန်ဖျက်ဖို့</strong> အဆင့်ကို ကျော်မသွားပါနဲ့။</p>
+<ol>
+  <li><strong>umask တွက်ပြီး စစ်မယ်:</strong>
+    <div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>mkdir -p ~/lab8 &amp;&amp; cd ~/lab8
+umask
+touch a.txt; mkdir adir; ls -l</code></pre></div>
+    <p><strong>မျှော်လင့်ရလဒ်:</strong> umask 0002 ဆိုရင် a.txt က 664, adir က 775။ ပြီးရင် <code>umask 0027; touch b.txt; mkdir bdir; ls -l</code> လုပ်ကြည့်ပါ — b.txt 640, bdir 750 ဖြစ်ပြီး a.txt/adir က မပြောင်းဘဲ ကျန်တယ်။ <strong>ဘာဖြစ်သွားလဲ?</strong> umask က အသစ်ဆောက်တာကိုပဲ သက်ရောက်တာ။ စမ်းပြီးရင် <code>umask 0002</code> ပြန်ထားပါ။</p>
+  </li>
+  <li><strong>Directory r/x ခွဲစမ်းမယ်:</strong>
+    <div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>mkdir -p room &amp;&amp; touch room/one.txt room/two.txt
+chmod a-x room; ls -l room
+chmod a+x room; chmod a-r room; ls room; cat room/one.txt
+chmod 775 room</code></pre></div>
+    <p><strong>မျှော်လင့်ရလဒ်:</strong> x မရှိတုန်းက နာမည်မြင်ရပေမဲ့ detail က <code>?</code> တွေ ဖြစ်တယ်။ r မရှိတုန်းက <code>ls room</code> က Permission denied ဖြစ်ပေမဲ့ နာမည်အတိအကျ သိတဲ့ <code>cat room/one.txt</code> ကတော့ ရတယ်။</p>
+  </li>
+  <li><strong>SUID ကြည့်မယ် (တပ်တာက VM မှာပဲ၊ ပြီးရင် ဖျက်):</strong>
+    <div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>ls -l /usr/bin/passwd
+cp /usr/bin/tail ~/lab8/mytail
+sudo chown root:root ~/lab8/mytail
+sudo chmod u+s ~/lab8/mytail
+ls -l ~/lab8/mytail
+~/lab8/mytail /etc/shadow | head -3
+sudo rm ~/lab8/mytail
+ls -l ~/lab8/mytail   # No such file — ဖျက်ပြီးကြောင်း အတည်ပြုပါ</code></pre></div>
+    <p><strong>မျှော်လင့်ရလဒ်:</strong> <code>-rwsr-xr-x root root</code> ဖြစ်ပြီး shadow ကို ဖတ်လို့ရသွားတယ်။ <strong>ဘာဖြစ်သွားလဲ?</strong> Process က root အဖြစ် run လို့ပဲ။ ဒါကြောင့် SUID file ကို ချန်မထားရဘူး — နောက်ဆုံး rm အဆင့်က Lab ရဲ့ အစိတ်အပိုင်းပဲ။</p>
+  </li>
+  <li><strong>SGID shared folder:</strong>
+    <div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>id -gn
+mkdir shared
+sudo chgrp "$(id -gn)" shared
+chmod 2775 shared
+ls -ld shared
+touch shared/new.txt; mkdir shared/sub; ls -l shared</code></pre></div>
+    <p><strong>မျှော်လင့်ရလဒ်:</strong> shared က <code>drwxrwsr-x</code>, အထဲက new.txt နဲ့ sub က shared ရဲ့ group ကို ရတယ်၊ sub မှာ SGID bit ပါ ပါတယ်။ Group တခြားတစ်ခုနဲ့ စမ်းချင်ရင် <code>sudo chgrp</code> မှာ အဲဒီ group နာမည် ထည့်ပါ (ကိုယ် member မဟုတ်ရင် sudo လိုတယ်)။</p>
+  </li>
+  <li><strong>Sticky bit:</strong>
+    <div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>ls -ld /tmp
+mkdir stickytest &amp;&amp; chmod 1777 stickytest &amp;&amp; ls -ld stickytest
+touch stickytest/mine.txt
+sudo -u nobody rm stickytest/mine.txt
+rm stickytest/mine.txt</code></pre></div>
+    <p><strong>မျှော်လင့်ရလဒ်:</strong> <code>/tmp</code> က <code>drwxrwxrwt</code>။ nobody user က ကိုယ့် file ကို ဖျက်ဖို့ ကြိုးစားရင် Operation not permitted ဖြစ်ပြီး ကိုယ်တိုင် ဖျက်တာတော့ ရတယ်။</p>
+  </li>
+  <li><strong>umask permanent (ကိုယ့်အတွက်ပဲ):</strong>
+    <div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>grep -n UMASK /etc/login.defs | head
+grep pam_umask /etc/pam.d/common-session
+echo 'umask 0027' &gt;&gt; ~/.bashrc
+bash -c 'umask'</code></pre></div>
+    <p><strong>မျှော်လင့်ရလဒ်:</strong> login.defs မှာ UMASK 022 တွေ့ပြီး pam_umask ကြောင်း တွေ့တယ်။ Bash အသစ်မှာ umask က 0027 ဖြစ်သွားတယ်။ မလိုချင်တော့ရင် <code>~/.bashrc</code> က အဲဒီကြောင်းကို ပြန်ဖျက်ပါ။</p>
+  </li>
+</ol>
+<div class="note"><strong>သတိ:</strong> Lab ကို VM ထဲက ကိုယ့် home directory မှာပဲ လုပ်ပါ။ System file တွေကို <code>chmod</code>/<code>chown</code> မလုပ်ပါနဲ့၊ SUID စမ်းထားတဲ့ file ကို လုံးဝ ချန်မထားပါနဲ့။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-check"/></svg>Check Questions</h2>
+<details><summary>1. umask 0027 ဆိုရင် file အသစ်နဲ့ directory အသစ် ဘာ permission ရမလဲ? ဘာကြောင့်လဲ?</summary><p>File က 640 (<code>-rw-r-----</code>), directory က 750 (<code>drwxr-x---</code>)။ Base က file 666, directory 777 ဖြစ်ပြီး umask bit တွေကို NOT ပြီးမှ AND နဲ့ ဖယ်ထုတ်လိုက်လို့ — group ရဲ့ write နဲ့ other ရဲ့ အကုန် ပိတ်သွားတယ်။</p></details>
+<details><summary>2. Directory တစ်ခုမှာ r ရှိပြီး x မရှိရင် ဘာမြင်ရပြီး ဘာလုပ်လို့မရလဲ? x ရှိပြီး r မရှိရင်ရော?</summary><p>r ရှိပြီး x မရှိရင် နာမည်စာရင်း မြင်ရပေမဲ့ file တွေကို access လုပ်လို့ မရဘူး (<code>ls -l</code> မှာ <code>?</code> တွေ ပေါ်တယ်)။ x ရှိပြီး r မရှိရင် ဝင်လို့/နာမည်သိရင် တိုက်ရိုက်ဖွင့်လို့ ရပေမဲ့ စာရင်းကြည့်လို့ မရဘူး။</p></details>
+<details><summary>3. <code>passwd</code> command က <code>/etc/shadow</code> ကို ဘာလို့ ရေးပေးနိုင်တာလဲ?</summary><p><code>/usr/bin/passwd</code> က root ပိုင်ပြီး SUID (<code>-rwsr-xr-x</code>) တပ်ထားလို့။ Run တဲ့အခါ process က run တဲ့သူ အစား owner ဖြစ်တဲ့ root အဖြစ် run ပြီး shadow ကို ရေးနိုင်တယ်။</p></details>
+<details><summary>4. Team shared folder မှာ ဘယ်သူဆောက်ဆောက် file group တူနေစေချင်ရင် ဘာလုပ်ရမလဲ?</summary><p>Directory ရဲ့ group ကို team group သတ်မှတ်ပြီး SGID တပ်ရမယ် — <code>sudo chgrp team shared</code> ပြီးရင် <code>chmod g+s shared</code> (ဒါမှမဟုတ် <code>chmod 2775 shared</code>)။ အထဲမှာ အသစ်ဆောက်သမျှက directory group ကို အမွေရပြီး sub-directory တွေက SGID bit ကိုပါ အမွေရတယ်။</p></details>
+<details><summary>5. <code>/tmp</code> က 777 ဖြစ်နေပေမဲ့ သူများ file ကို ဘာလို့ ဖျက်လို့ မရတာလဲ? Ubuntu မှာ umask က 022 လို့ ရေးထားပေမဲ့ 0002 ဖြစ်နေတာ ဘာကြောင့်လဲ?</summary><p><code>/tmp</code> မှာ Sticky bit (<code>drwxrwxrwt</code>) တပ်ထားလို့ file owner/directory owner/root ပဲ ဖျက်လို့ရတယ်။ umask ကတော့ <code>/etc/login.defs</code> မှာ UMASK 022 ဖြစ်ပေမဲ့ <code>USERGROUPS_ENAB</code> ကြောင့် pam_umask က ကိုယ့် group နဲ့ နာမည်တူတဲ့ user အတွက် group bit ကို owner bit အတိုင်း ပြောင်းပေးလို့ 022 → 002 ဖြစ်သွားတာ။</p></details>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-link"/></svg>References — ကိုးကားလင့်ခ်များ</h2>
+<p>ဒီ chapter နဲ့ ဆက်စပ်တဲ့ မူရင်းနဲ့ official လင့်ခ်တွေ စုထားပါတယ်။</p>
+
+<h3>မူရင်း video</h3>
+<ul class="refs">
+  <li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">Linux Bootcamp playlist</a> — Know Your Linux channel ရဲ့ မူရင်း series အပြည့်အစုံ<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW</span></li>
+  <li><a href="https://www.youtube.com/watch?v=P9lZGIjpjjk" target="_blank" rel="noopener">Linux Bootcamp [Day 8] video</a> — ဒီ chapter ရဲ့ မူရင်း video (Naing Ye Min)<br><span class="ref-url">youtube.com/watch?v=P9lZGIjpjjk</span></li>
+</ul>
+
+<h3>Special permissions (chmod)</h3>
+<ul class="refs">
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man1/chmod.1.html" target="_blank" rel="noopener">chmod man page</a> — u+s/g+s/o+t, ဂဏန်း mode (4/2/1), sticky bit အဓိပ္ပာယ်<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man1/chmod.1.html</span></li>
+  <li><a href="https://www.gnu.org/software/coreutils/manual/html_node/chmod-invocation.html" target="_blank" rel="noopener">GNU Coreutils — chmod invocation</a> — setuid/setgid/sticky အသေးစိတ် official manual<br><span class="ref-url">gnu.org/software/coreutils/manual/html_node/chmod-invocation.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man1/chown.1.html" target="_blank" rel="noopener">chown man page</a> — owner/group ပြောင်းပုံ (<code>chown :group</code> အပါအဝင်)<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man1/chown.1.html</span></li>
+</ul>
+
+<h3>umask နဲ့ default permission</h3>
+<ul class="refs">
+  <li><a href="https://man7.org/linux/man-pages/man2/umask.2.html" target="_blank" rel="noopener">umask(2) man page</a> — file mode creation mask ရဲ့ kernel အဆင့် အဓိပ္ပာယ်<br><span class="ref-url">man7.org/linux/man-pages/man2/umask.2.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man8/pam_umask.8.html" target="_blank" rel="noopener">pam_umask man page</a> — login မှာ umask သတ်မှတ်ပုံ၊ တန်ဖိုး ရှာတဲ့ အစဉ်၊ usergroups (022→002)<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man8/pam_umask.8.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man5/login.defs.5.html" target="_blank" rel="noopener">login.defs man page</a> — UMASK, USERGROUPS_ENAB, HOME_MODE setting များ<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man5/login.defs.5.html</span></li>
+  <li><a href="https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html" target="_blank" rel="noopener">Bash manual — umask builtin</a> — shell ထဲက umask command အသုံးပြုပုံ<br><span class="ref-url">gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html</span></li>
+</ul>
+
+<h3>Password file များ</h3>
+<ul class="refs">
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man5/shadow.5.html" target="_blank" rel="noopener">shadow man page</a> — /etc/shadow ပုံစံနဲ့ permission ကန့်သတ်ထားရတဲ့ အကြောင်း<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man5/shadow.5.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man1/passwd.1.html" target="_blank" rel="noopener">passwd man page</a> — password ပြောင်းတဲ့ command (SUID နဲ့ run တာ)<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man1/passwd.1.html</span></li>
+</ul>
+
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card prev" href="day-7.html"><span class="pn-k">← အရင် Chapter</span><span class="pn-t">Day 7 — VIM နဲ့ File Permissions</span></a><span class="pn-card empty"></span></nav>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit &amp; Source</span></h3>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration)</span></div>
+    <div class="credit-row"><span class="k">ဒီ Chapter</span><span class="v"><strong>“Linux Bootcamp [Day 8]”</strong> video ကို အခြေခံထားတဲ့ မြန်မာ study notes · Diagram တွေက ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=P9lZGIjpjjk" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 8 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/P9lZGIjpjjk/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:05:45</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 8]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <p class="thanks">မူရင်း creator ကို ကျေးဇူးအထူးတင်ပါတယ် — အပြည့်အစုံကိုတော့ မူရင်း video မှာ သွားနားထောင်ပါ။</p>
+</section>
+<p><a href="./">← Roadmap သို့ ပြန်သွားမယ်</a></p>
+</main>
+</div>
+<footer>Linux Bootcamp မြန်မာ Notes — Know Your Linux channel ရဲ့ Linux Bootcamp series ကို အခြေခံထားတဲ့ study notes။ မူရင်း creator: Naing Ye Min ကို ကျေးဇူးတင်ပါတယ်။</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+</script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" role="img" aria-label="/etc/passwd /etc/shadow /etc/group relationship diagram">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#101a2e"/><stop offset="1" stop-color="#0a101d"/>
+  </linearGradient>
+  <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity="0.05"/>
+  </pattern>
+  <marker id="arrY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#fbbf24"/>
+  </marker>
+  <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#34d399"/>
+  </marker>
+</defs>
+<style>
+  text{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#e5edf7}
+  .h{font-size:33px;font-weight:800}
+  .hsub{font-size:19px;fill:#9fb0c3}
+  .t{font-size:26px;font-weight:800}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:19px}
+  .s{font-size:18px;fill:#9fb0c3}
+  .pill{font-size:17px;font-weight:800}
+  .ic{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<rect width="960" height="620" rx="24" fill="url(#bg)"/>
+<rect width="960" height="620" rx="24" fill="url(#dots)"/>
+<rect x="1" y="1" width="958" height="618" rx="23" fill="none" stroke="#243044" stroke-width="2"/>
+
+<text x="480" y="54" text-anchor="middle" class="h">Account file သုံးခု ဘယ်လို ဆက်နေလဲ</text>
+<text x="480" y="86" text-anchor="middle" class="hsub">passwd က အညွှန်း · shadow က password hash · group က အဖွဲ့ဝင်စာရင်း</text>
+
+<!-- passwd -->
+<rect x="56" y="150" width="520" height="150" rx="20" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="112" cy="200" r="30" fill="#082f49" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#7dd3fc" transform="translate(92 180) scale(1.7)">
+  <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>
+</g>
+<text x="158" y="196" class="t">/etc/passwd</text>
+<rect x="368" y="168" width="168" height="34" rx="17" fill="#082f49" stroke="#38bdf8" stroke-opacity=".5"/>
+<text x="452" y="191" text-anchor="middle" class="pill" fill="#7dd3fc">644 · လူတိုင်း ဖတ်ရ</text>
+<text x="84" y="248" class="mono">user01:<tspan fill="#fbbf24" font-weight="800">x</tspan>:1001:<tspan fill="#6ee7b7" font-weight="800">1001</tspan>::/home/user01:/bin/bash</text>
+<text x="84" y="280" class="s">အမည် : password-နေရာ : UID : GID : မှတ်ချက် : home : shell</text>
+
+<!-- shadow -->
+<rect x="636" y="150" width="268" height="150" rx="20" fill="#2a1e08" stroke="#fbbf24" stroke-opacity=".65" stroke-width="2"/>
+<circle cx="688" cy="200" r="28" fill="#3a2a08" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#fcd34d" transform="translate(669 181) scale(1.6)">
+  <rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+</g>
+<text x="730" y="196" class="t">/etc/shadow</text>
+<text x="664" y="248" class="mono">user01:$6$hash…</text>
+<text x="664" y="280" class="s">640 · root:shadow သာ</text>
+
+<path d="M586 200h42" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" marker-end="url(#arrY)"/>
+<rect x="560" y="156" width="96" height="30" rx="15" fill="#2e2108" stroke="#fbbf24" stroke-opacity=".5"/>
+<text x="608" y="177" text-anchor="middle" class="pill" fill="#fcd34d">x ဆိုရင်</text>
+
+<!-- group -->
+<rect x="56" y="380" width="848" height="150" rx="20" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="112" cy="430" r="30" fill="#06281c" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#6ee7b7" transform="translate(92 410) scale(1.7)">
+  <circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/>
+  <path d="M16 5.2a3.5 3.5 0 0 1 0 5.6M18.5 14.8c2 .7 3 2.4 3 5.2"/>
+</g>
+<text x="158" y="426" class="t">/etc/group</text>
+<text x="84" y="474" class="mono">user01:x:<tspan fill="#6ee7b7" font-weight="800">1001</tspan>:        finance:x:1005:user01,user02</text>
+<text x="84" y="506" class="s">primary group က passwd ရဲ့ GID က လာတယ် · supplementary member တွေက ဒီမှာ စာရင်းဝင်တယ်</text>
+
+<path d="M316 310v62" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#arrG)"/>
+<rect x="330" y="326" width="150" height="30" rx="15" fill="#0f2e22" stroke="#34d399" stroke-opacity=".5"/>
+<text x="405" y="347" text-anchor="middle" class="pill" fill="#6ee7b7">GID နဲ့ ချိတ်</text>
+
+<text x="480" y="584" text-anchor="middle" class="s">useradd / usermod / userdel တွေက ဒီ file တွေကို root အခွင့်နဲ့ ပြင်ပေးတဲ့ tool တွေပဲ</text>
+</svg>

@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 9 — Users and Groups Management — User နဲ့ Group စီမံခန့်ခွဲမှု | Linux Bootcamp မြန်မာ Notes</title>
+<meta name="description" content="Linux Bootcamp Day 9 မြန်မာ notes — useradd/usermod/userdel, groupadd/groupmod, /etc/passwd, /etc/shadow, /etc/group, /etc/skel, primary နဲ့ supplementary group, login.defs နဲ့ system account များ။">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>
+    <span class="brand-text"><span class="brand-name">Linux Bootcamp</span><span class="brand-sub"><b>မြန်မာ</b> Notes · Ubuntu Server</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <h4>စတင်ရန်</h4>
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-1.html">Day 1 — Linux အခြေခံနဲ့ History <span class="badge done">Ready</span></a>
+  <a href="day-2.html">Day 2 — Install နဲ့ FHS <span class="badge done">Ready</span></a>
+  <a href="day-3.html">Day 3 — SSH နဲ့ Key Authentication <span class="badge done">Ready</span></a>
+  <a href="day-4.html">Day 4 — SSH Agent, Tunnel နဲ့ Shell <span class="badge done">Ready</span></a>
+  <a href="day-5.html">Day 5 — Redirection နဲ့ Filters <span class="badge done">Ready</span></a>
+  <a href="day-6.html">Day 6 — VIM မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-7.html">Day 7 — VIM နဲ့ File Permissions <span class="badge done">Ready</span></a>
+  <a href="day-8.html">Day 8 — Special Permissions နဲ့ umask <span class="badge done">Ready</span></a>
+  <a href="day-9.html" class="active">Day 9 — Users နဲ့ Groups <span class="badge done">Ready</span></a>
+  <h4>နောက်နေ့များ</h4>
+  <a href="./#roadmap">Day 10–24 <span class="badge">Soon</span></a>
+</nav>
+<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol><symbol id="i-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol><symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol><symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></symbol><symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol><symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol><symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="9" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/><rect x="9" y="2" width="6" height="6" rx="1"/></symbol><symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/></symbol><symbol id="i-package" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol><symbol id="i-harddrive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/></symbol><symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol><symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></symbol><symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol><symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol><symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol><symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M9 2v2M9 20v2M2 15h2M2 9h2M20 15h2M20 9h2"/></symbol><symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol><symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol><symbol id="i-container" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7"/><path d="M2 7h20"/><path d="M7 7v12M12 7v12M17 7v12"/></symbol><symbol id="i-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol><symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol><symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></symbol><symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol></defs></svg>
+<p class="eyebrow">Day 9 · Ubuntu Server Administration</p>
+<h1>Users and Groups Management — User နဲ့ Group စီမံခန့်ခွဲမှု</h1>
+<p class="lead">User တစ်ယောက် ဖန်တီးတယ်ဆိုတာ command တစ်ခုတည်း မဟုတ်ဘူး — /etc/passwd, /etc/shadow, /etc/group ဆိုတဲ့ file သုံးခုနဲ့ home directory ကို တစ်ပြိုင်နက် မှန်အောင် ပြင်ရတဲ့ အလုပ်ပဲ။ ဒီနေ့ useradd ရဲ့ ထောင်ချောက်တွေ၊ group စီမံပုံနဲ့ user ဖျက်တဲ့အခါ ကျန်ခဲ့တဲ့ အန္တရာယ်တွေကို လက်တွေ့ စမ်းကြည့်မယ်။</p>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit — မူရင်း creator ကို ကျေးဇူးတင်ပါတယ်</span></h3>
+  <p>ဒီ page က အောက်ပါ မူရင်း video series ကို အခြေခံပြီး ကိုယ်ပိုင်စကားလုံးနဲ့ ပြန်ရေးထားတဲ့ <strong>မြန်မာ study notes</strong> ဖြစ်ပါတယ်။ Transcript ကို အတိအကျ ကူးထားတာ မဟုတ်ပါ၊ diagram တွေကလည်း ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ။</p>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration) ထဲက <strong>“Linux Bootcamp [Day 9]”</strong> video</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=205BqI5arXU" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 9 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/205BqI5arXU/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:06:30</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 9]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <a class="playlist-row" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">
+    <span class="pl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h11M3 10h11M3 15h7"/><path d="m16 13 5 3-5 3z"/></svg></span>
+    <span><span class="pl-t">Linux Bootcamp — Playlist အပြည့်အစုံ</span><br><span class="pl-s">Ubuntu Server Administration · Day 1–24 · Know Your Linux</span></span>
+    <span class="pl-go">ကြည့်မယ် ↗</span>
+  </a>
+  <p class="thanks">ဒီလို အခမဲ့ သင်ကြားပေးတဲ့ မူရင်း creator ကို အထူးကျေးဇူးတင်ပါတယ်။ အပြည့်အစုံ နားထောင်ချင်ရင် မူရင်း video ကို သွားကြည့်ပါ။</p>
+</section>
+
+<div class="card">
+  <strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong>
+  <ul>
+    <li><code>useradd</code> ကို ဘာလို့ <code>sudo</code> နဲ့ run ရလဲ — process က root အဖြစ် <code>/etc/passwd</code> ကို ရေးပုံ</li>
+    <li><code>/etc/passwd</code> (field ၇ ခု), <code>/etc/shadow</code>, <code>/etc/group</code> (field ၄ ခု) တို့ ဘယ်လို ဆက်နေလဲ</li>
+    <li>Option မပါတဲ့ <code>useradd</code> ရဲ့ ထောင်ချောက် — home မရှိ၊ shell က <code>/bin/sh</code> (dash) ဖြစ်နေပုံ</li>
+    <li><code>-m -s /bin/bash</code> နဲ့ မှန်အောင် ဖန်တီးပုံ၊ <code>/etc/skel</code> နဲ့ custom skel (<code>-k</code>)</li>
+    <li>Primary group (<code>-g</code>) နဲ့ supplementary group (<code>-G</code>, <code>-a</code> မပါရင် အစားထိုးသွားပုံ)</li>
+    <li><code>userdel</code> / <code>userdel -r</code> ကွာခြားချက်နဲ့ UID ပြန်သုံးမိတဲ့ အန္တရာယ်၊ <code>find / -nouser -nogroup</code></li>
+    <li><code>/etc/login.defs</code> default တွေ၊ private group နဲ့ umask ဆက်နွယ်ပုံ၊ system account (<code>-r</code>) နဲ့ <code>nologin</code></li>
+  </ul>
+</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-user"/></svg>1. useradd ကို sudo ဘာလို့ လိုလဲ <a class="ts" href="https://www.youtube.com/watch?v=205BqI5arXU&amp;t=360s" target="_blank" rel="noopener">[video 0:06:00–0:21:00 ဝန်းကျင် ↗]</a></h2>
+<p>ဒီနေ့ရဲ့ အဓိက command က <code>useradd</code> ပဲ။ အရင်ဆုံး <code>useradd --help</code> နဲ့ option တွေကို ကြည့်ပြီး၊ option မပါဘဲ ဒီအတိုင်း run ကြည့်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>useradd --help
+useradd user01
+# useradd: Permission denied.
+# useradd: cannot lock /etc/passwd; try again later.</code></pre></div>
+<p><strong>ဘာဖြစ်သွားလဲ?</strong> User အသစ် ဖန်တီးတယ်ဆိုတာ <code>/etc/passwd</code> လို system file တွေထဲ စာကြောင်းအသစ် ထည့်ရေးရတဲ့ အလုပ်။ အဲဒီ file ကို ပုံမှန် user က ရေးခွင့် မရှိဘူး — ဒါကြောင့် <code>cannot lock /etc/passwd</code> ဆိုပြီး ငြင်းလိုက်တာ။ <code>sudo</code> ထည့်လိုက်မှ ရတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo useradd user01
+which useradd          # /usr/sbin/useradd
+ls -l /usr/sbin/useradd
+# -rwxr-xr-x 1 root root ... /usr/sbin/useradd</code></pre></div>
+<p>Video ထဲက whiteboard ပုံက ဒါကို ရှင်းပြတယ် — <code>sysadm</code> က <code>sudo</code> နဲ့ <code>/usr/sbin/useradd</code> ကို exec လုပ်လိုက်တဲ့အခါ RAM ထဲမှာ run နေတဲ့ process က <strong>root</strong> အဖြစ် run တယ်။ အဲဒီ root process ကမှ <code>root:root</code> ပိုင်၊ permission <code>644</code> ရှိတဲ့ <code>/etc/passwd</code> ကို ရေးနိုင်တာ။ ဆိုလိုတာက <code>useradd</code> ဆိုတာ မှော်အစွမ်း ရှိတဲ့ command မဟုတ်ဘူး — <strong>account file တွေကို root အခွင့်နဲ့ စနစ်တကျ ပြင်ပေးတဲ့ tool</strong> တစ်ခုပဲ။ <code>/usr/sbin/</code> အောက်မှာ ရှိနေတာကိုက ဒါက system administration tool ဖြစ်ကြောင်း ပြတယ် (<code>sbin</code> = system binaries)။</p>
+<div class="note"><strong>မှတ်ထားရန်:</strong> ဒီနေ့ command အားလုံးနီးပါး (<code>useradd</code>, <code>usermod</code>, <code>userdel</code>, <code>groupadd</code>, <code>groupmod</code>, သူများအတွက် <code>passwd</code>) က <code>sudo</code> လိုတယ်။ <code>sudo</code> မေ့ပြီး Permission denied တွေ့ရင် အရင်ဆုံး ဒါကို သတိရပါ။</div>
+<p><code>--help</code> မှာ မြင်ရတဲ့ အရေးကြီး option တချို့ကို ကြိုမှတ်ထားပါ — နောက်အပိုင်းတွေမှာ တစ်ခုချင်း လက်တွေ့ သုံးပြသွားမယ်:</p>
+<table>
+  <tr><th>Option</th><th>အဓိပ္ပာယ်</th></tr>
+  <tr><td><code>-m</code> / <code>--create-home</code></td><td>Home directory ကို တကယ် ဖန်တီးပေးတယ်</td></tr>
+  <tr><td><code>-s</code> / <code>--shell</code></td><td>Login shell သတ်မှတ်တယ် (ဥပမာ <code>/bin/bash</code>)</td></tr>
+  <tr><td><code>-d</code> / <code>--home-dir</code></td><td>Home directory လမ်းကြောင်း သတ်မှတ်တယ်</td></tr>
+  <tr><td><code>-g</code> / <code>--gid</code></td><td>Primary group</td></tr>
+  <tr><td><code>-G</code> / <code>--groups</code></td><td>Supplementary group စာရင်း</td></tr>
+  <tr><td><code>-k</code> / <code>--skel</code></td><td>အခြား skeleton directory သုံးတယ်</td></tr>
+  <tr><td><code>-r</code> / <code>--system</code></td><td>System account ဖန်တီးတယ်</td></tr>
+  <tr><td><code>-u</code> / <code>--uid</code></td><td>UID ကိုယ်တိုင် သတ်မှတ်တယ်</td></tr>
+  <tr><td><code>-c</code> / <code>--comment</code></td><td>GECOS field (နာမည်အပြည့်အစုံ စသည်)</td></tr>
+</table>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-file"/></svg>2. Account file သုံးခု — passwd, shadow, group <a class="ts" href="https://www.youtube.com/watch?v=205BqI5arXU&amp;t=1260s" target="_blank" rel="noopener">[video 0:21:00–0:42:00 ဝန်းကျင် ↗]</a></h2>
+<p>User ဖန်တီးပြီးရင် ဘာတွေ ပြောင်းသွားလဲ သိဖို့ file သုံးခုကို ဖတ်တတ်ရမယ်။</p>
+<h3>/etc/passwd — user စာရင်း (field ၇ ခု)</h3>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>ls -l /etc/passwd
+# -rw-r--r-- 1 root root ... /etc/passwd     &lt;- 644, လူတိုင်း ဖတ်လို့ရ
+cat /etc/passwd
+grep user01 /etc/passwd
+# user01:x:1001:1001::/home/user01:/bin/sh</code></pre></div>
+<p>စာကြောင်း တစ်ကြောင်းက user တစ်ယောက်၊ colon (<code>:</code>) နဲ့ ခွဲထားတဲ့ field ၇ ခု ပါတယ်။ <code>man 5 passwd</code> က ဒါကို အတိအကျ ရှင်းပြတယ်:</p>
+<table>
+  <tr><th>#</th><th>Field</th><th>user01 ဥပမာ</th><th>ရှင်းလင်းချက်</th></tr>
+  <tr><td>1</td><td>login name</td><td><code>user01</code></td><td>Username</td></tr>
+  <tr><td>2</td><td>encrypted password</td><td><code>x</code></td><td><code>x</code> ဆိုရင် password အစစ်က <code>/etc/shadow</code> ထဲမှာ</td></tr>
+  <tr><td>3</td><td>numerical user ID (UID)</td><td><code>1001</code></td><td>Kernel က user ကို ဒီနံပါတ်နဲ့ပဲ သိတယ်</td></tr>
+  <tr><td>4</td><td>numerical group ID (GID)</td><td><code>1001</code></td><td>Primary group ရဲ့ GID</td></tr>
+  <tr><td>5</td><td>user name / comment (GECOS)</td><td>(အလွတ်)</td><td>နာမည်အပြည့်အစုံ စသည်၊ <code>finger</code> လို tool တွေ သုံးတယ်</td></tr>
+  <tr><td>6</td><td>user home directory</td><td><code>/home/user01</code></td><td>Login ဝင်ရင် စရောက်တဲ့ နေရာ၊ <code>$HOME</code> ဖြစ်လာတယ်</td></tr>
+  <tr><td>7</td><td>command interpreter (shell)</td><td><code>/bin/sh</code></td><td>Login shell; အလွတ်ဆိုရင် <code>/bin/sh</code> လို့ ယူဆတယ်</td></tr>
+</table>
+<p><code>cat /etc/passwd</code> မှာ မြင်ရတဲ့ <code>root:x:0:0:root:/root:/bin/bash</code>, <code>daemon</code>, <code>www-data</code>, <code>systemd-network</code> စတာတွေက လူသား user တွေ မဟုတ်ဘူး — service တွေ run ဖို့ ဖန်တီးထားတဲ့ <strong>system account</strong> တွေ။ သူတို့ရဲ့ shell က <code>/usr/sbin/nologin</code> (သို့) <code>/bin/false</code> ဖြစ်နေတာကို သတိထားမိလား — အဲဒါက login ဝင်လို့ မရအောင် ပိတ်ထားတာ (အပိုင်း ၇ မှာ ပြန်လာမယ်)။</p>
+<div class="note"><strong>man page အခန်း ခွဲခြားပုံ:</strong> <code>man passwd</code> ဆိုရင် password ပြောင်းတဲ့ <em>command</em> ရဲ့ စာမျက်နှာ (section 1) ရောက်တယ်။ File format ကို သိချင်ရင် <code>man 5 passwd</code> လို့ section 5 (file formats) ကို တိတိကျကျ ခေါ်ရတယ်။ Video ထဲမှာ <code>man man</code> ဖွင့်ပြီး section စာရင်းကိုပါ ပြသွားတယ် — 1 = command, 5 = file format, 8 = system administration command ဆိုတာတွေ မှတ်ထားပါ။</div>
+<h3>/etc/shadow — password hash တွေ</h3>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>ls -l /etc/shadow
+# -rw-r----- 1 root shadow ... /etc/shadow   &lt;- 640, root နဲ့ shadow group သာ</code></pre></div>
+<p>အရင်ခေတ်က encrypted password ကို <code>/etc/passwd</code> ထဲမှာပဲ ထည့်ထားတယ်။ ဒါပေမဲ့ အဲဒီ file က လူတိုင်း ဖတ်လို့ရတော့ hash တွေကို ယူပြီး offline crack လုပ်လို့ ရသွားတယ်။ ဒါကြောင့် hash တွေကို permission ကျဉ်းတဲ့ <code>/etc/shadow</code> ထဲ ရွှေ့ပြီး၊ <code>passwd</code> ထဲမှာ <code>x</code> ဆိုတဲ့ အမှတ်အသားပဲ ထားခဲ့တာ။ <code>man 5 passwd</code> အရ field 2 က <code>!</code> နဲ့ စရင် password lock ဖြစ်နေတယ်၊ <code>*</code> ဆိုရင် password နဲ့ login ဝင်လို့ မရဘူး။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> <code>/etc/shadow</code> တစ်ကြောင်းမှာလည်း field တွေ ရှိတယ် — username, password hash, နောက်ဆုံး ပြောင်းခဲ့တဲ့ ရက်၊ password သက်တမ်း (min/max days) စတဲ့ aging အချက်အလက်တွေ။ ဒီနေ့ video မှာ အဲဒီ field တွေကို တစ်ခုချင်း မဖွင့်ပြခဲ့ဘူး၊ ဒါပေမဲ့ <code>/etc/login.defs</code> ထဲက <code>PASS_MAX_DAYS</code> စတာတွေက ဒီ aging ကို ထိန်းတာပဲ (အပိုင်း ၇)။</div>
+<h3>/etc/group — group စာရင်း (field ၄ ခု)</h3>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>man group
+cat /etc/group
+# sudo:x:27:sysadm
+# cdrom:x:24:sysadm
+# users:x:100:</code></pre></div>
+<p>Group တစ်ကြောင်းမှာ field ၄ ခု — <strong>group name : password (<code>x</code>) : GID : member စာရင်း</strong> (comma နဲ့ ခွဲထား)။ ဥပမာ <code>sudo:x:27:sysadm</code> ဆိုတာ <code>sysadm</code> က <code>sudo</code> group ရဲ့ member ဖြစ်လို့ <code>sudo</code> သုံးလို့ရတာ။ ဒီမှာ အရေးကြီးတဲ့ ခွဲခြားချက်တစ်ခု ရှိတယ်:</p>
+<ul>
+  <li><strong>Primary group</strong> — <code>/etc/passwd</code> ရဲ့ GID field က လာတယ်။ <code>/etc/group</code> ရဲ့ member စာရင်းထဲမှာ အဲဒီ user နာမည် ပါချင်မှ ပါမယ်။</li>
+  <li><strong>Supplementary group</strong> — <code>/etc/group</code> ရဲ့ member စာရင်းထဲမှာ နာမည် ပါဝင်နေတဲ့ group တွေ။</li>
+</ul>
+<figure>
+  <img src="diagram-day9-account-files.svg" alt="/etc/passwd, /etc/shadow, /etc/group သုံးခု ဆက်နွယ်ပုံ diagram">
+  <figcaption>ပုံ ၁ — Account file သုံးခု ဆက်နွယ်ပုံ: passwd ရဲ့ x က shadow ကို၊ GID က group ကို ညွှန်တယ် (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption>
+</figure>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-alert"/></svg>3. Option မပါတဲ့ useradd ရဲ့ ထောင်ချောက် <a class="ts" href="https://www.youtube.com/watch?v=205BqI5arXU&amp;t=2520s" target="_blank" rel="noopener">[video 0:42:00–1:03:00 ဝန်းကျင် ↗]</a></h2>
+<p>အပိုင်း ၁ မှာ <code>sudo useradd user01</code> လို့ option မပါဘဲ ဖန်တီးခဲ့တယ်။ Account တော့ ဖြစ်သွားတယ် — ဒါပေမဲ့ စစ်ကြည့်ရင် ပြဿနာ နှစ်ခု တွေ့တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>grep user01 /etc/passwd
+# user01:x:1001:1001::/home/user01:/bin/sh
+ls /home/
+# sysadm          &lt;- /home/user01 ဆိုတာ တကယ် မရှိဘူး!</code></pre></div>
+<p><strong>ထောင်ချောက် ၁ — home directory မဖန်တီးပေးဘူး။</strong> <code>/etc/passwd</code> ထဲမှာ home လမ်းကြောင်းကို <code>/home/user01</code> လို့ <em>ရေးထားပေမဲ့</em> folder ကို တကယ် မဆောက်ပေးဘူး။ <code>-m</code> option ပါမှ ဆောက်ပေးတာ။</p>
+<p><strong>ထောင်ချောက် ၂ — shell က <code>/bin/bash</code> မဟုတ်ဘဲ <code>/bin/sh</code>။</strong> Ubuntu မှာ <code>/bin/sh</code> က <code>dash</code> (Debian Almquist shell) ကို symlink ချိတ်ထားတာ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>grep sysadm /etc/passwd
+# sysadm:x:1000:1000:System Admin:/home/sysadm:/bin/bash
+ls -l /bin/sh
+# lrwxrwxrwx 1 root root 4 ... /bin/sh -&gt; dash</code></pre></div>
+<p>Dash က မြန်ပြီး POSIX စံနဲ့ ကိုက်ပေမဲ့ interactive သုံးဖို့ အဆင်မပြေဘူး — command history, tab completion လို bash feature တွေ မရှိဘူး။ Video ထဲမှာ Bash နဲ့ Dash ရဲ့ သမိုင်းကို Wikipedia မှာ ဖွင့်ကြည့်ပြသွားတယ်: Ubuntu က script တွေ မြန်မြန် run ဖို့ <code>/bin/sh</code> ကို dash နဲ့ အစားထိုးခဲ့ပေမဲ့ လူသား user ရဲ့ login shell ကတော့ bash ပဲ ဖြစ်သင့်တယ်။</p>
+<h3>Password သတ်မှတ်ပြီး login ဝင်ကြည့်မယ်</h3>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>passwd user01
+# passwd: You may not view or modify password information for user01.
+sudo passwd user01
+# [sudo] password for sysadm:
+# New password:
+# Retype new password:
+# passwd: password updated successfully</code></pre></div>
+<p>ပုံမှန် user က ကိုယ့် password ကိုပဲ ပြောင်းလို့ရတယ်၊ သူများဟာကို ပြောင်းချင်ရင် <code>sudo</code> လိုတယ် — <code>man passwd</code> ထဲမှာလည်း အဲဒီအတိုင်း ရေးထားတယ်။ Password ရပြီးလို့ SSH နဲ့ login ဝင်ကြည့်တဲ့အခါ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code># ssh user01@&lt;server&gt; နဲ့ ဝင်ကြည့်ရင်...
+# Could not chdir to home directory /home/user01: No such file or directory</code></pre></div>
+<p>Login တော့ ရတယ်၊ ဒါပေမဲ့ home folder မရှိလို့ <code>chdir</code> မလုပ်နိုင်ဘူး။ ဒါကို လက်နဲ့ ပြင်ပြတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>ls -ld /home/
+sudo mkdir /home/user01
+ls -l /home/
+# drwxr-x--- 4 sysadm sysadm ... sysadm
+# drwxr-xr-x 2 root   root   ... user01    &lt;- ပိုင်ရှင်က root ဖြစ်နေတယ်
+sudo chown user01:user01 /home/user01
+sudo chmod 750 /home/user01
+sudo usermod -s /bin/bash user01    # shell ကိုလည်း bash ပြောင်းမယ်</code></pre></div>
+<p><strong>ဘာသင်ခန်းစာ ရလဲ?</strong> <code>mkdir</code> ကို <code>sudo</code> နဲ့ လုပ်ရင် folder ပိုင်ရှင်က root ဖြစ်သွားလို့ <code>chown</code> နဲ့ ပြန်လွှဲရတယ်၊ permission ကိုလည်း <code>750</code> (<code>drwxr-x---</code>) ချိန်ရတယ်။ ဒါတွေ အားလုံးက <code>useradd -m</code> က အလိုအလျောက် လုပ်ပေးမယ့် အလုပ်တွေ — လက်နဲ့ လုပ်ပြတာက နောက်ကွယ်မှာ ဘာတွေ ဖြစ်နေလဲ နားလည်ဖို့ပဲ။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-folder"/></svg>4. မှန်အောင် ဖန်တီးမယ် — -m, -s နဲ့ /etc/skel <a class="ts" href="https://www.youtube.com/watch?v=205BqI5arXU&amp;t=3780s" target="_blank" rel="noopener">[video 1:03:00–1:12:00 ဝန်းကျင် ↗]</a></h2>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo useradd -m -s /bin/bash user02
+sudo passwd user02
+grep user0 /etc/passwd
+# user01:x:1001:1001::/home/user01:/bin/bash
+# user02:x:1002:1002::/home/user02:/bin/bash</code></pre></div>
+<p>ဒီတစ်ခါ home folder လည်း ပါလာပြီး၊ အထဲမှာ file တွေလည်း ရှိနေတယ်။ အဲဒီ file တွေ ဘယ်ကလာလဲ ဆိုရင် <code>/etc/skel</code> (skeleton = အရိုးစု/ပုံစံခွက်) က လာတာ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>ls -l /etc/skel/      # ဘာမှ မပေါ်ဘူး (hidden file တွေမို့)
+ls -al /etc/skel/
+# .bash_logout
+# .bashrc
+# .profile</code></pre></div>
+<p><code>useradd -m</code> က home ဆောက်တဲ့အခါ <code>/etc/skel</code> ထဲက file တွေကို home ထဲ ကူးထည့်ပေးတယ်။ ဒါကြောင့် user အသစ်တိုင်း <code>.bashrc</code> စတဲ့ စတင် config တွေ ရနေတာ။</p>
+<h3>Custom skel — ကိုယ်ပိုင် ပုံစံခွက်</h3>
+<p>အဖွဲ့အစည်းတစ်ခုမှာ user အသစ်တိုင်း တူညီတဲ့ config တွေ ရစေချင်ရင် ကိုယ်ပိုင် skel ဆောက်လို့ရတယ်။ Video ထဲမှာ <code>/etc/skel</code> ကို ကူးပြီး <code>/etc/myskel</code> ဆောက်၊ အထဲက <code>.bashrc</code> ကို ပြင်ပြီး (umask သတ်မှတ်ချက် ထည့်တာမျိုး) သုံးပြတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo cp -r /etc/skel /etc/myskel
+ls -al /etc/myskel/
+# .bash_logout  .bashrc  .profile
+sudo vi /etc/myskel/.bashrc     # လိုအပ်တဲ့ config တွေ ပြင်ထည့်မယ်
+
+sudo useradd -k /etc/myskel -m user03
+sudo passwd user03
+grep user0 /etc/passwd
+# user03:x:1003:1003::/home/user03:/bin/sh   &lt;- -s မပါလို့ shell က sh ပဲ ပြန်ဖြစ်တယ်!</code></pre></div>
+<div class="note"><strong>သတိထား:</strong> <code>-k</code> က skel ကိုပဲ ပြောင်းတာ၊ shell ကို မပြောင်းဘူး။ <code>user03</code> မှာ <code>-s /bin/bash</code> မေ့လိုက်လို့ shell က <code>/bin/sh</code> ပြန်ဖြစ်သွားတာ မြင်ရတယ် — နောက်ပိုင်းမှာ <code>usermod -s</code> နဲ့ ပြန်ပြင်ရတယ်။ Option တစ်ခုချင်းစီက သူ့အလုပ်သူပဲ လုပ်တယ် ဆိုတဲ့ သင်ခန်းစာပဲ။</div>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> Ubuntu/Debian မှာ <code>adduser</code> ဆိုတဲ့ ပိုလွယ်တဲ့ tool လည်း ရှိတယ် — home ဆောက်၊ shell သတ်မှတ်၊ password မေး၊ GECOS မေးတာတွေကို interactive လုပ်ပေးတယ်။ <code>useradd</code> က low-level tool ဖြစ်လို့ script တွေထဲမှာ သုံးဖို့ သင့်တော်ပြီး၊ ဒီနေ့ video က <code>useradd</code> ကိုပဲ အာရုံစိုက်ပြသွားတယ်။ နှစ်ခုလုံး နောက်ကွယ်မှာ ပြင်တာက အထက်က file သုံးခုပဲ။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-users"/></svg>5. Group စီမံမယ် — primary vs supplementary <a class="ts" href="https://www.youtube.com/watch?v=205BqI5arXU&amp;t=4320s" target="_blank" rel="noopener">[video 1:12:00–1:30:00 ဝန်းကျင် ↗]</a></h2>
+<p>အရင်ဆုံး <code>usermod --help</code> ကို ကြည့်တယ် — ရှိပြီးသား user ကို ပြင်တဲ့ tool ပဲ။ အရေးကြီး option တွေ: <code>-g</code> (primary group ပြောင်း), <code>-G</code> (supplementary စာရင်း အသစ်), <code>-a</code> (append — မဖျက်ဘဲ ထပ်ထည့်), <code>-s</code> (shell ပြောင်း), <code>-L</code>/<code>-U</code> (lock/unlock), <code>-l</code> (နာမည်ပြောင်း), <code>-d</code> + <code>-m</code> (home ရွှေ့)။</p>
+<h3>Group အသစ် ဖန်တီးမယ်</h3>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo groupadd --help
+sudo groupadd finance
+grep finance /etc/group
+# finance:x:1004:</code></pre></div>
+<p>Tab completion နဲ့ <code>group</code> လို့ ရိုက်ကြည့်ရင် <code>groupadd groupdel groupmems groupmod groups</code> ဆိုတဲ့ tool မိသားစုကို မြင်ရတယ်။ <code>finance</code> group က GID 1004 ရသွားတယ် — user တွေလိုပဲ group တွေလည်း 1000 က စတဲ့ နံပါတ် ရတယ်။</p>
+<h3>Primary group ပြောင်းကြည့်မယ် (-g)</h3>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo usermod -g finance user01
+id user01
+# uid=1001(user01) gid=1004(finance) groups=1004(finance)
+grep user01 /etc/passwd
+# user01:x:1001:1004::/home/user01:/bin/bash   &lt;- GID field ပြောင်းသွားတယ်
+sudo usermod -g user01 user01    # မူလ primary group ကို ပြန်ထားမယ်
+id user01
+# uid=1001(user01) gid=1001(user01) groups=1001(user01)</code></pre></div>
+<p><code>id</code> command က user ရဲ့ UID, primary GID နဲ့ group အားလုံးကို တစ်ခါတည်း ပြပေးလို့ စစ်ဆေးဖို့ အကောင်းဆုံးပဲ။ Primary group ပြောင်းတာက <code>/etc/passwd</code> ရဲ့ GID field ကို ပြင်လိုက်တာပဲ ဆိုတာ မြင်ရတယ်။</p>
+<h3>Supplementary group ထည့်မယ် (-G)</h3>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo usermod -G finance user01
+id user01
+# uid=1001(user01) gid=1001(user01) groups=1001(user01),1004(finance)
+grep finance /etc/group
+# finance:x:1004:user01
+
+sudo usermod -G finance user02
+grep finance /etc/group
+# finance:x:1004:user01,user02</code></pre></div>
+<p>ဒီတစ်ခါ primary group က မပြောင်းဘူး၊ <code>/etc/group</code> ရဲ့ member စာရင်းထဲ နာမည် ဝင်သွားတယ်။ Video ထဲမှာ <code>user03</code> ကို <code>sudo vi /etc/group</code> နဲ့ file ကို တိုက်ရိုက် ပြင်ပြီးလည်း ထည့်ပြတယ် — ရတော့ ရတယ်၊ ဒါပေမဲ့ လက်နဲ့ ပြင်ရင် typo တစ်ခုက account system ကို ပျက်စီးစေနိုင်လို့ tool သုံးတာက ပိုစိတ်ချရတယ်။</p>
+<div class="note"><strong>အန္တရာယ်အကြီးဆုံး ထောင်ချောက် — <code>-G</code> က အစားထိုးတယ်၊ ထပ်မထည့်ဘူး:</strong> <code>sudo usermod -G users user01</code> လို့ run လိုက်ရင် <code>finance</code> membership ပျောက်သွားပြီး <code>users</code> ပဲ ကျန်တယ်။ ရှိပြီးသား group တွေ မပျောက်စေချင်ရင် <code>-a</code> (append) ပါရမယ် — <code>sudo usermod -aG users user01</code>။ ဒါကို video နောက်ပိုင်းမှာ လက်တွေ့ ပြသွားတယ် <a class="ts" href="https://www.youtube.com/watch?v=205BqI5arXU&amp;t=6750s" target="_blank" rel="noopener">[video 1:52:30 ဝန်းကျင် ↗]</a>။ <code>-a</code> မေ့တာက admin တွေ အမှားအများဆုံး တစ်ခုပဲ — ဥပမာ user ကို <code>sudo</code> group ကနေ မတော်တဆ ထုတ်မိသွားနိုင်တယ်။</div>
+<h3>Group ရဲ့ GID ပြောင်းမယ် — groupmod</h3>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo groupmod --help
+# -g, --gid GID        change the group ID to GID
+# -n, --new-name       change the name to NEW_GROUP
+sudo groupmod -g 5000 finance
+id user01
+# ... groups=1001(user01),100(users),5000(finance)</code></pre></div>
+<p>Video ထဲမှာ GID ကို <code>vi /etc/group</code> နဲ့ လက်နဲ့ ပြောင်းပြပြီးမှ <code>groupmod -g</code> ဆိုတဲ့ မှန်ကန်တဲ့ နည်းကို ပြတယ်။ GID ပြောင်းလိုက်ရင် အဲဒီ group ပိုင် file တွေရဲ့ ownership က နံပါတ်ဟောင်းနဲ့ ကျန်ခဲ့နိုင်တယ် ဆိုတာတော့ သတိထားရမယ် — file system က သိမ်းထားတာက နာမည်မဟုတ်၊ နံပါတ်ပဲ။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-lock"/></svg>6. User ဖျက်မယ် — userdel နဲ့ UID ပြန်သုံးတဲ့ အန္တရာယ် <a class="ts" href="https://www.youtube.com/watch?v=205BqI5arXU&amp;t=5220s" target="_blank" rel="noopener">[video 1:27:00–1:52:00 ဝန်းကျင် ↗]</a></h2>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo userdel --help
+# -r, --remove    remove home directory and mail spool
+# -f, --force     force removal of files</code></pre></div>
+<p>Video ထဲက စမ်းသပ်ချက်က အရမ်း သင်ခန်းစာ ရတယ်။ အဆင့်ဆင့် လိုက်ကြည့်ပါ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code># 1) user05 ကို ဖျက်တယ် (-r မပါ)
+sudo userdel user05
+ls -l /home/
+# drwxr-x--- 2 1005 1006 ... user05    &lt;- home ကျန်ခဲ့တယ်၊ ပိုင်ရှင်က နံပါတ်ပဲ ပေါ်တယ်
+
+# 2) user05 ကို ပြန်ဖန်တီးကြည့်ရင်
+sudo useradd -m -s /bin/bash user05
+# useradd: warning: the home directory /home/user05 already exists.
+# useradd: Not copying any file from skel directory into it.
+
+# 3) ဒီတစ်ခါ -r နဲ့ ဖျက်တယ်
+sudo userdel -r user05
+# userdel: user05 mail spool (/var/mail/user05) not found
+ls -l /home/    # user05 folder မရှိတော့ဘူး</code></pre></div>
+<p><strong>ဘာဖြစ်သွားလဲ?</strong> <code>-r</code> မပါရင် account စာကြောင်းတွေပဲ ပျောက်ပြီး home folder က ကျန်ခဲ့တယ်။ ပိုင်ရှင် user မရှိတော့လို့ <code>ls -l</code> မှာ နာမည်အစား UID/GID နံပါတ် (1005/1006) ပဲ ပေါ်တယ်။</p>
+<h3>UID ပြန်သုံးမိရင် ဘာဖြစ်မလဲ</h3>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo useradd -m -s /bin/bash user05
+sudo userdel user05                 # home ချန်ပြီး ဖျက်တယ်
+ls -l /home/
+# drwxr-x--- 2 1005 1006 ... user05
+sudo useradd -m -s /bin/bash newuser01
+ls -l /home/
+# drwxr-x--- 2 newuser01 newuser01 ... newuser01
+# drwxr-x--- 2 newuser01 newuser01 ... user05   &lt;- အဟောင်း folder ကိုပါ ပိုင်သွားပြီ!</code></pre></div>
+<p>အသစ်ဖန်တီးတဲ့ <code>newuser01</code> က လွတ်သွားတဲ့ UID 1005 ကို ပြန်ရလိုက်တယ်။ File system က သိမ်းထားတာက နံပါတ်ပဲ ဖြစ်လို့ <strong>user05 ရဲ့ အဟောင်း file အားလုံးကို newuser01 က အလိုအလျောက် ပိုင်သွားတယ်</strong> — အထဲမှာ လျှို့ဝှက်စာရွက်တွေ ပါရင် အသစ်ဝင်လာတဲ့ လူက ဖတ်လို့ရသွားမယ်။ ဒါကြောင့် user ဖျက်တဲ့အခါ home ကို ဘာလုပ်မလဲ ဆိုတာ သေချာ ဆုံးဖြတ်ရတယ်: ဖျက်မလား (<code>-r</code>)၊ archive လုပ်ပြီး root ပိုင် ပြောင်းထားမလား ဆိုတာ။</p>
+<h3>ပိုင်ရှင်မဲ့ file တွေ ရှာမယ်</h3>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo userdel -r newuser01
+# userdel: user newuser01 is currently used by process 4692
+# &lt;- login ဝင်ထားဆဲ user ကို ဖျက်လို့ မရဘူး၊ အရင် logout လုပ်ရမယ်
+
+sudo find / -nouser -nogroup 2&gt; /dev/null
+# /home/user05
+# /home/user05/.bashrc
+# /home/user05/.profile
+# /home/user05/.bash_logout
+# /home/user05/newuser01.txt
+sudo rm -rf /home/user05</code></pre></div>
+<p><code>find / -nouser -nogroup</code> က ပိုင်ရှင် user/group မရှိတော့တဲ့ file တွေကို ရှာပေးတယ် — user ဖျက်ပြီးတိုင်း ဒါနဲ့ စစ်ဆေးသင့်တယ်။ <code>2&gt; /dev/null</code> က permission denied error တွေကို ဖျောက်ထားတာ (Day 5 redirection)။ <code>rm -rf</code> မလုပ်ခင် လမ်းကြောင်း မှန်မမှန် အရင် စစ်ပါ — ဒါက ပြန်ယူလို့ မရတဲ့ command ပဲ။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-gear"/></svg>7. Default တွေ ဘယ်ကလာလဲ — login.defs, umask, system account <a class="ts" href="https://www.youtube.com/watch?v=205BqI5arXU&amp;t=5400s" target="_blank" rel="noopener">[video 1:30:00–2:06:00 ဝန်းကျင် ↗]</a></h2>
+<p>UID က 1000 က ဘာလို့ စလဲ၊ home permission က ဘာလို့ <code>750</code> လဲ — ဒီ default တွေက <code>/etc/login.defs</code> က လာတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>less /etc/login.defs
+# UMASK           022
+# HOME_MODE       0750
+# PASS_MAX_DAYS   99999
+# PASS_MIN_DAYS   0
+# PASS_WARN_AGE   7
+# UID_MIN         1000
+# UID_MAX         60000
+# SYS_UID_MIN     100
+# SYS_UID_MAX     999
+# GID_MIN         1000
+# USERGROUPS_ENAB yes</code></pre></div>
+<table>
+  <tr><th>Setting</th><th>အဓိပ္ပာယ်</th></tr>
+  <tr><td><code>UID_MIN 1000</code></td><td>လူသား user တွေရဲ့ UID က 1000 က စတယ် (sysadm=1000, user01=1001...)</td></tr>
+  <tr><td><code>SYS_UID_MIN/MAX 100–999</code></td><td>System account တွေရဲ့ UID အပိုင်း</td></tr>
+  <tr><td><code>HOME_MODE 0750</code></td><td>Home folder အသစ်ရဲ့ permission (<code>drwxr-x---</code>)</td></tr>
+  <tr><td><code>UMASK 022</code></td><td>File အသစ်တွေရဲ့ default permission ကို ဖြတ်ချတဲ့ mask</td></tr>
+  <tr><td><code>PASS_MAX_DAYS 99999</code></td><td>Password သက်တမ်း အများဆုံး ရက် (လက်တွေ့မှာ မကုန်သလောက်ပဲ)</td></tr>
+  <tr><td><code>USERGROUPS_ENAB yes</code></td><td>User ဖန်တီးရင် နာမည်တူ private group ကိုပါ အလိုအလျောက် ဆောက်ပေးတယ်</td></tr>
+</table>
+<h3>Private group နဲ့ umask ဆက်နွယ်ပုံ</h3>
+<p>စိတ်ဝင်စားစရာ စမ်းသပ်ချက်တစ်ခု ရှိတယ်။ User ကို primary group <code>users</code> (လူအများ ပါတဲ့ group) ပြောင်းပြီး login ဝင်ကြည့်ရင် umask က <code>0022</code> ဖြစ်နေပြီး၊ ကိုယ်ပိုင် private group နဲ့ ဆိုရင် <code>0002</code> ဖြစ်နေတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo usermod -g users user05
+# ssh နဲ့ user05 အဖြစ် login ဝင်ပြီး...
+umask
+# 0022
+id
+# uid=1005(user05) gid=100(users) groups=100(users)</code></pre></div>
+<p>အကြောင်းရင်းက <code>pam_umask</code> module ပဲ — video ထဲမှာ <code>grep umask /etc/pam.d/</code> နဲ့ <code>man pam_umask</code> ဖွင့်ပြတယ်။ စည်းမျဉ်းက: <strong>user နာမည်နဲ့ primary group နာမည် တူပြီး အဲဒီ group မှာ ကိုယ်တစ်ယောက်တည်း ရှိရင်</strong> (private group) umask ရဲ့ group bit တွေကို owner bit တွေနဲ့ တူအောင် ထားပေးတယ် (<code>022</code> → <code>002</code>)။ ဘာလို့လဲဆိုတော့ ကိုယ့် private group က ကိုယ်ပဲ ဖြစ်လို့ group ကို write ပေးတာက လုံခြုံရေး မထိခိုက်ဘဲ၊ အဖွဲ့လိုက် အလုပ်လုပ်ဖို့ အဆင်ပြေစေတယ်။ <code>USERGROUPS_ENAB yes</code> နဲ့ ဒီ umask စည်းမျဉ်းက တွဲပြီး အလုပ်လုပ်တာပဲ။</p>
+<h3>System account နဲ့ nologin</h3>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo useradd -r svcacc1
+id svcacc1
+# uid=998(svcacc1) gid=998(svcacc1) groups=998(svcacc1)
+grep svcacc1 /etc/passwd
+# svcacc1:x:998:998::/home/svcacc1:/bin/sh</code></pre></div>
+<p><code>-r</code> က system account ဖန်တီးတယ် — UID က 100–999 အပိုင်းထဲက ရတယ် (998)။ Service တစ်ခု (ဥပမာ web server) ကို root အဖြစ် မ run စေချင်ဘဲ ကိုယ်ပိုင် user နဲ့ run စေချင်တဲ့အခါ ဒီလို account သုံးတယ် — whiteboard မှာ nginx ဥပမာနဲ့ ပြသွားတယ်။</p>
+<p>နောက်ဆုံးအနေနဲ့ login ပိတ်တဲ့ shell နှစ်ခုကို စမ်းပြတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>/bin/false
+echo $?
+# 1                      &lt;- ဘာမှ မလုပ်ဘဲ failure နဲ့ ထွက်သွားတယ်
+/usr/sbin/nologin
+# This account is currently not available.
+
+sudo usermod -s /usr/sbin/nologin user04
+sudo usermod -s /usr/sbin/nologin user03</code></pre></div>
+<p>နှစ်ခုလုံးက login ဝင်လို့ မရအောင် ပိတ်တယ်၊ ကွာခြားချက်က <code>nologin</code> က "This account is currently not available" ဆိုတဲ့ message ပြပြီး၊ <code>false</code> က ဘာမှ မပြောဘဲ ထွက်သွားတာပဲ။ Service account တွေမှာ <code>nologin</code> သုံးတာ များတယ် — ဝင်ဖို့ ကြိုးစားတဲ့သူကို အကြောင်းရင်း သိစေလို့ပဲ။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> Shell ကို <code>nologin</code> ပြောင်းတာက login ကိုပဲ ပိတ်တာ၊ account ကိုယ်တိုင်က ရှိနေသေးပြီး file ပိုင်ဆိုင်မှုတွေလည်း ကျန်နေတယ်။ Password ကိုပါ lock လုပ်ချင်ရင် <code>usermod -L</code> (သို့) <code>passwd -l</code> သုံးရတယ် — ဒီနေ့ <code>usermod --help</code> မှာ <code>-L</code>/<code>-U</code> ကို မြင်ခဲ့ရပေမဲ့ လက်တွေ့ မစမ်းပြခဲ့ဘူး။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-flask"/></svg>Lab — ကိုယ်တိုင် စမ်းကြည့်မယ်</h2>
+<div class="note"><strong>သတိပေးချက်:</strong> ဒီ lab ကို ကိုယ့် Ubuntu VM ထဲမှာပဲ လုပ်ပါ၊ snapshot အရင် ယူထားပါ။ <code>userdel -r</code> နဲ့ <code>rm -rf</code> က ပြန်ယူလို့ မရဘူး — ဖျက်မယ့် နာမည်နဲ့ လမ်းကြောင်းကို နှစ်ခါ စစ်ပါ။ ကိုယ့် login user ကိုယ်တိုင်ကို ဘယ်တော့မှ မဖျက်ပါနဲ့။</div>
+<p><strong>အဆင့် ၁ — ထောင်ချောက်ကို ကိုယ်တိုင် မြင်မယ်။</strong> Option မပါဘဲ user တစ်ယောက် ဖန်တီးပြီး စစ်ပါ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo useradd labuser1
+grep labuser1 /etc/passwd
+ls /home/</code></pre></div>
+<p><strong>မျှော်လင့်ရမယ့် ရလဒ်:</strong> Shell က <code>/bin/sh</code> ဖြစ်နေပြီး <code>/home/labuser1</code> folder မရှိဘူး။ <strong>ဘာဖြစ်သွားလဲ?</strong> <code>-m</code> မပါလို့ home မဆောက်ဘူး၊ <code>-s</code> မပါလို့ default shell <code>/bin/sh</code> ရတယ်။</p>
+<p><strong>အဆင့် ၂ — မှန်အောင် ဖန်တီးပြီး password ပေးမယ်။</strong></p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo useradd -m -s /bin/bash labuser2
+sudo passwd labuser2
+grep labuser /etc/passwd
+ls -la /home/labuser2/
+id labuser2</code></pre></div>
+<p><strong>မျှော်လင့်ရမယ့် ရလဒ်:</strong> Home ထဲမှာ <code>.bashrc</code>, <code>.profile</code>, <code>.bash_logout</code> တွေ ရှိပြီး၊ <code>id</code> မှာ UID/GID က 1000 ကျော်၊ primary group က <code>labuser2</code> ကိုယ်တိုင်ပဲ။ <strong>ဘာဖြစ်သွားလဲ?</strong> <code>-m</code> က home ဆောက်ပြီး <code>/etc/skel</code> က file တွေ ကူးထည့်ပေးတယ်၊ <code>USERGROUPS_ENAB</code> ကြောင့် private group ပါ ပါလာတယ်။</p>
+<p><strong>အဆင့် ၃ — Group ဖန်တီးပြီး member ထည့်မယ်၊ <code>-a</code> ထောင်ချောက်ကို စမ်းမယ်။</strong></p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo groupadd labteam
+sudo usermod -aG labteam labuser2
+id labuser2
+sudo usermod -G users labuser2
+id labuser2
+sudo usermod -aG labteam labuser2
+id labuser2
+grep labteam /etc/group</code></pre></div>
+<p><strong>မျှော်လင့်ရမယ့် ရလဒ်:</strong> <code>-G users</code> (<code>-a</code> မပါ) run ပြီးရင် <code>labteam</code> ပျောက်သွားပြီး၊ <code>-aG labteam</code> နဲ့ ပြန်ထည့်ရင် <code>users</code> ရော <code>labteam</code> ရော နှစ်ခုလုံး ရှိတယ်။ <strong>ဘာဖြစ်သွားလဲ?</strong> <code>-G</code> က supplementary စာရင်းကို အစားထိုးတယ်၊ <code>-a</code> ပါမှ ထပ်ထည့်တယ်။</p>
+<p><strong>အဆင့် ၄ — UID ပြန်သုံးတဲ့ အန္တရာယ်ကို မြင်မယ်။</strong></p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo -u labuser2 touch /home/labuser2/secret.txt
+sudo userdel labuser2
+ls -l /home/
+sudo useradd -m -s /bin/bash labuser3
+ls -l /home/</code></pre></div>
+<p><strong>မျှော်လင့်ရမယ့် ရလဒ်:</strong> <code>userdel</code> ပြီးရင် <code>/home/labuser2</code> က နံပါတ် ပိုင်ရှင်နဲ့ ကျန်ခဲ့ပြီး၊ <code>labuser3</code> ဖန်တီးပြီးရင် အဲဒီ folder ပိုင်ရှင်က <code>labuser3</code> ဖြစ်သွားနိုင်တယ် (UID ပြန်ရရင်)။ <strong>ဘာဖြစ်သွားလဲ?</strong> File system က နာမည်မဟုတ် UID နံပါတ်ကိုပဲ သိမ်းထားလို့ပဲ။</p>
+<p><strong>အဆင့် ၅ — ရှင်းလင်းမယ်။</strong> ပိုင်ရှင်မဲ့ file ရှာပြီး၊ lab user တွေကို <code>-r</code> နဲ့ ဖျက်ပါ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo find /home -nouser -nogroup 2&gt; /dev/null
+sudo userdel -r labuser1
+sudo userdel -r labuser3
+ls -l /home/
+grep labuser /etc/passwd    # ဘာမှ မပေါ်တော့ရင် ရှင်းပြီ</code></pre></div>
+<p><strong>ဘာဖြစ်သွားလဲ?</strong> <code>-r</code> က home နဲ့ mail spool ကိုပါ ဖျက်ပေးတယ်။ <code>labuser2</code> ရဲ့ အဟောင်း home ကျန်နေသေးရင် အထဲက file တွေ စစ်ပြီးမှ <code>sudo rm -rf /home/labuser2</code> နဲ့ ရှင်းပါ — လမ်းကြောင်း အတိအကျ မှန်မှ run ပါ။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-check"/></svg>Check Questions — ကိုယ့်ကိုယ်ကို စစ်ကြည့်မယ်</h2>
+<details><summary>1. <code>sudo useradd alice</code> လို့ option မပါဘဲ ဖန်တီးလိုက်ရင် ဘာတွေ လိုအပ်နေမလဲ?</summary><p>Home directory ကို တကယ် မဆောက်ပေးဘူး (<code>-m</code> လိုတယ်)၊ shell က <code>/bin/bash</code> မဟုတ်ဘဲ <code>/bin/sh</code> (Ubuntu မှာ dash) ဖြစ်နေမယ် (<code>-s /bin/bash</code> လိုတယ်)၊ password လည်း မရှိသေးဘူး (<code>sudo passwd alice</code> လိုတယ်)။</p></details>
+<details><summary>2. <code>/etc/passwd</code> ထဲက <code>alice:x:1001:1001::/home/alice:/bin/bash</code> မှာ <code>x</code> က ဘာကို ဆိုလိုလဲ? ဘာလို့ password ကို အဲဒီမှာ မထားတာလဲ?</summary><p><code>x</code> ဆိုတာ encrypted password အစစ်က <code>/etc/shadow</code> ထဲမှာ ရှိတယ်လို့ ညွှန်တာ။ <code>/etc/passwd</code> က 644 နဲ့ လူတိုင်း ဖတ်လို့ရလို့ hash တွေကို permission 640 ရှိတဲ့ <code>shadow</code> ထဲ ရွှေ့ထားတာ — မဟုတ်ရင် hash ယူပြီး offline crack လုပ်လို့ ရမယ်။</p></details>
+<details><summary>3. User ကို group အသစ်ထဲ ထည့်ချင်လို့ <code>sudo usermod -G finance alice</code> run လိုက်ရင် ဘာအန္တရာယ် ရှိလဲ?</summary><p><code>-a</code> မပါရင် <code>-G</code> က supplementary group စာရင်းကို အစားထိုးလိုက်လို့ alice ရဲ့ အရင် group တွေ (ဥပမာ <code>sudo</code>) ပျောက်သွားနိုင်တယ်။ ထပ်ထည့်ချင်ရင် <code>sudo usermod -aG finance alice</code> လို့ <code>-a</code> ပါရမယ်။</p></details>
+<details><summary>4. <code>userdel bob</code> နဲ့ <code>userdel -r bob</code> ဘာကွာလဲ? <code>-r</code> မပါရင် ဘာအန္တရာယ် ရှိလဲ?</summary><p><code>-r</code> မပါရင် account ပဲ ပျောက်ပြီး home folder ကျန်ခဲ့တယ်။ နောက်မှ ဖန်တီးတဲ့ user က bob ရဲ့ UID ကို ပြန်ရရင် အဲဒီ file အားလုံးကို အလိုအလျောက် ပိုင်သွားတယ်။ <code>-r</code> က home နဲ့ mail spool ကိုပါ ဖျက်ပေးတယ်။ ဖျက်ပြီးရင် <code>find / -nouser -nogroup</code> နဲ့ ပိုင်ရှင်မဲ့ file စစ်သင့်တယ်။</p></details>
+<details><summary>5. Service account တစ်ခု ဖန်တီးချင်ရင် ဘယ် option သုံးမလဲ? Login မဝင်နိုင်အောင် ဘယ်လို ပိတ်မလဲ?</summary><p><code>sudo useradd -r svcacc1</code> — <code>-r</code> က UID ကို system အပိုင်း (100–999) က ယူပေးတယ်။ Login ပိတ်ဖို့ shell ကို <code>sudo usermod -s /usr/sbin/nologin svcacc1</code> လို့ ပြောင်းရတယ် — ဝင်ဖို့ ကြိုးစားရင် "This account is currently not available" လို့ ပြတယ်။</p></details>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-link"/></svg>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>မူရင်း video</h3>
+<ul class="refs">
+  <li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">Linux Bootcamp playlist — Know Your Linux</a> — မူရင်း series တစ်ခုလုံး<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW</span></li>
+  <li><a href="https://www.youtube.com/watch?v=205BqI5arXU" target="_blank" rel="noopener">Linux Bootcamp [Day 9] — Users and Groups Management</a> — ဒီနေ့ chapter ရဲ့ မူရင်း video (2:06:30)<br><span class="ref-url">youtube.com/watch?v=205BqI5arXU</span></li>
+</ul>
+<h3>Ubuntu official documentation</h3>
+<ul class="refs">
+  <li><a href="https://documentation.ubuntu.com/server/how-to/security/user-management/" target="_blank" rel="noopener">Ubuntu Server — User management</a> — local user/group စီမံပုံ၊ UID အပိုင်းတွေ၊ home permission<br><span class="ref-url">documentation.ubuntu.com/server/how-to/security/user-management</span></li>
+</ul>
+<h3>Man pages (Ubuntu)</h3>
+<ul class="refs">
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man8/useradd.8.html" target="_blank" rel="noopener">useradd(8)</a> — user ဖန်တီးတဲ့ option အားလုံး<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man8/useradd.8.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man8/usermod.8.html" target="_blank" rel="noopener">usermod(8)</a> — user ပြင်ဆင်ပုံ၊ <code>-a</code> append အပါအဝင်<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man8/usermod.8.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man8/userdel.8.html" target="_blank" rel="noopener">userdel(8)</a> — user ဖျက်ပုံ၊ <code>-r</code> remove<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man8/userdel.8.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man8/groupadd.8.html" target="_blank" rel="noopener">groupadd(8)</a> — group ဖန်တီးပုံ<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man8/groupadd.8.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man8/groupmod.8.html" target="_blank" rel="noopener">groupmod(8)</a> — group GID/နာမည် ပြောင်းပုံ<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man8/groupmod.8.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man5/passwd.5.html" target="_blank" rel="noopener">passwd(5)</a> — <code>/etc/passwd</code> field ၇ ခု format<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man5/passwd.5.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man5/shadow.5.html" target="_blank" rel="noopener">shadow(5)</a> — <code>/etc/shadow</code> format နဲ့ password aging<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man5/shadow.5.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man5/group.5.html" target="_blank" rel="noopener">group(5)</a> — <code>/etc/group</code> field ၄ ခု format<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man5/group.5.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man5/login.defs.5.html" target="_blank" rel="noopener">login.defs(5)</a> — UID_MIN, HOME_MODE, USERGROUPS_ENAB စတဲ့ default တွေ<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man5/login.defs.5.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man8/pam_umask.8.html" target="_blank" rel="noopener">pam_umask(8)</a> — private group နဲ့ umask ဆက်နွယ်ပုံ<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man8/pam_umask.8.html</span></li>
+</ul>
+
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card prev" href="day-8.html"><span class="pn-k">← အရင် Chapter</span><span class="pn-t">Day 8 — Special Permissions နဲ့ umask</span></a><span class="pn-card empty"></span></nav>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit &amp; Source</span></h3>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration)</span></div>
+    <div class="credit-row"><span class="k">ဒီ Chapter</span><span class="v"><strong>“Linux Bootcamp [Day 9]”</strong> video ကို အခြေခံထားတဲ့ မြန်မာ study notes · Diagram တွေက ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=205BqI5arXU" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 9 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/205BqI5arXU/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:06:30</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 9]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <p class="thanks">မူရင်း creator ကို ကျေးဇူးအထူးတင်ပါတယ် — အပြည့်အစုံကိုတော့ မူရင်း video မှာ သွားနားထောင်ပါ။</p>
+</section>
+<p><a href="./">← Roadmap သို့ ပြန်သွားမယ်</a></p>
+</main>
+</div>
+<footer>Linux Bootcamp မြန်မာ Notes — Know Your Linux channel ရဲ့ Linux Bootcamp series ကို အခြေခံထားတဲ့ study notes။ မူရင်း creator: Naing Ye Min ကို ကျေးဇူးတင်ပါတယ်။</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+</script>
+</body>
+</html>

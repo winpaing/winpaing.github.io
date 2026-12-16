@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" role="img" aria-label="umask calculation diagram">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101a2e"/><stop offset="1" stop-color="#0a101d"/></linearGradient>
+  <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity="0.05"/></pattern>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#34d399"/></marker>
+</defs>
+<style>
+  text{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#e5edf7}
+  .h{font-size:34px;font-weight:800}.hsub{font-size:20px;fill:#9fb0c3}
+  .t{font-size:26px;font-weight:800}.s{font-size:19px;fill:#9fb0c3}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:25px;font-weight:700}
+  .pill{font-size:18px;font-weight:800}.ic{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<rect width="960" height="560" rx="24" fill="url(#bg)"/><rect width="960" height="560" rx="24" fill="url(#dots)"/>
+<rect x="1" y="1" width="958" height="558" rx="23" fill="none" stroke="#243044" stroke-width="2"/>
+<text x="480" y="54" text-anchor="middle" class="h">umask — Default Permission တွက်ပုံ</text>
+<text x="480" y="88" text-anchor="middle" class="hsub">Base ကနေ umask bit တွေ ဖယ်ထုတ်လိုက်တာ (NOT ပြီးမှ AND)</text>
+
+<!-- base -->
+<rect x="48" y="150" width="250" height="150" rx="20" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".55" stroke-width="2"/>
+<circle cx="100" cy="198" r="28" fill="#082f49" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#7dd3fc" transform="translate(82 180) scale(1.5)"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></g>
+<text x="142" y="190" class="t">File base</text><text x="142" y="220" class="mono" fill="#7dd3fc">666</text>
+<text x="72" y="262" class="s">rw-rw-rw- (x မပါ)</text>
+<rect x="48" y="330" width="250" height="150" rx="20" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".55" stroke-width="2"/>
+<circle cx="100" cy="378" r="28" fill="#082f49" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#7dd3fc" transform="translate(82 360) scale(1.5)"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></g>
+<text x="142" y="370" class="t">Dir base</text><text x="142" y="400" class="mono" fill="#7dd3fc">777</text>
+<text x="72" y="442" class="s">rwxrwxrwx (x လိုတယ်)</text>
+
+<path d="M310 225h70" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#arr)"/>
+<path d="M310 405h70" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#arr)"/>
+
+<!-- mask -->
+<rect x="392" y="205" width="200" height="220" rx="20" fill="#2a1a08" stroke="#f59e0b" stroke-opacity=".75" stroke-width="2.5"/>
+<circle cx="492" cy="262" r="32" fill="#2f2106" stroke="#f59e0b" stroke-opacity=".7" stroke-width="2"/>
+<g class="ic" stroke="#fbbf24" transform="translate(472 242) scale(1.65)"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></g>
+<text x="492" y="328" text-anchor="middle" class="t">umask</text>
+<text x="492" y="364" text-anchor="middle" class="mono" fill="#fbbf24">0002</text>
+<text x="492" y="396" text-anchor="middle" class="s">other ရဲ့ w ကို ပိတ်</text>
+
+<path d="M604 225h70" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#arr)"/>
+<path d="M604 405h70" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#arr)"/>
+
+<!-- result -->
+<rect x="686" y="150" width="226" height="150" rx="20" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".65" stroke-width="2"/>
+<text x="799" y="198" text-anchor="middle" class="mono" fill="#6ee7b7">664</text>
+<text x="799" y="234" text-anchor="middle" class="t">-rw-rw-r--</text>
+<text x="799" y="268" text-anchor="middle" class="s">file အသစ် ရတာ</text>
+<rect x="686" y="330" width="226" height="150" rx="20" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".65" stroke-width="2"/>
+<text x="799" y="378" text-anchor="middle" class="mono" fill="#6ee7b7">775</text>
+<text x="799" y="414" text-anchor="middle" class="t">drwxrwxr-x</text>
+<text x="799" y="448" text-anchor="middle" class="s">directory အသစ် ရတာ</text>
+
+<rect x="300" y="492" width="360" height="38" rx="19" fill="#0f2e22" stroke="#34d399" stroke-opacity=".5"/>
+<text x="480" y="518" text-anchor="middle" class="pill" fill="#6ee7b7">umask 0027 → file 640 · dir 750</text>
+</svg>

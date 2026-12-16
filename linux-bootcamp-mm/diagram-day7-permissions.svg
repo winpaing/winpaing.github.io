@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" role="img" aria-label="rwx permission bits user group others diagram">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#101a2e"/><stop offset="1" stop-color="#0a101d"/>
+  </linearGradient>
+  <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity="0.05"/>
+  </pattern>
+</defs>
+<style>
+  text{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#e5edf7}
+  .h{font-size:34px;font-weight:800}
+  .hsub{font-size:20px;fill:#9fb0c3}
+  .t{font-size:26px;font-weight:800}
+  .s{font-size:18px;fill:#9fb0c3}
+  .mono{font-family:"DejaVu Sans Mono",monospace;font-size:30px;font-weight:700}
+  .bit{font-family:"DejaVu Sans Mono",monospace;font-size:34px;font-weight:800}
+  .val{font-size:19px;font-weight:800}
+  .ic{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<rect width="960" height="620" rx="24" fill="url(#bg)"/>
+<rect width="960" height="620" rx="24" fill="url(#dots)"/>
+<rect x="1" y="1" width="958" height="618" rx="23" fill="none" stroke="#243044" stroke-width="2"/>
+
+<text x="480" y="54" text-anchor="middle" class="h">File Permission — rwx သုံးစု</text>
+<text x="480" y="88" text-anchor="middle" class="hsub">user (u) · group (g) · others (o) — တစ်စုစီမှာ read / write / execute</text>
+
+<!-- ls -l line -->
+<rect x="150" y="112" width="660" height="64" rx="16" fill="#0f1c30" stroke="#243044" stroke-width="2"/>
+<text x="480" y="155" text-anchor="middle" class="mono"><tspan fill="#9fb0c3">- </tspan><tspan fill="#6ee7b7">rwx</tspan><tspan fill="#e5edf7"> </tspan><tspan fill="#7dd3fc">rw-</tspan><tspan fill="#e5edf7"> </tspan><tspan fill="#fcd34d">r--</tspan><tspan fill="#9fb0c3">  sysadm adm  test.txt</tspan></text>
+<text x="196" y="200" text-anchor="middle" class="s">file type</text>
+<text x="480" y="200" text-anchor="middle" class="s">ls -l output ရဲ့ ပထမ ၁၀ လုံး</text>
+
+<!-- three groups -->
+<g text-anchor="middle">
+  <rect x="56" y="222" width="272" height="238" rx="20" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+  <circle cx="192" cy="268" r="27" fill="#06281c" stroke="#34d399" stroke-opacity=".7" stroke-width="2"/>
+  <g class="ic" stroke="#6ee7b7" transform="translate(176 252) scale(1.35)">
+    <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>
+  </g>
+  <text x="192" y="330" class="t" fill="#6ee7b7">user (u)</text>
+  <text x="192" y="358" class="s">ပိုင်ရှင် တစ်ယောက်</text>
+  <text x="192" y="404" class="bit" fill="#6ee7b7">r w x</text>
+  <text x="192" y="434" class="val" fill="#9fb0c3">4 + 2 + 1 = 7</text>
+
+  <rect x="344" y="222" width="272" height="238" rx="20" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+  <circle cx="480" cy="268" r="27" fill="#082f49" stroke="#38bdf8" stroke-opacity=".7" stroke-width="2"/>
+  <g class="ic" stroke="#7dd3fc" transform="translate(464 252) scale(1.35)">
+    <circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 5.5a3.5 3.5 0 0 1 0 6.6M18.5 14.8c2 .7 3 2.4 3 5.2"/>
+  </g>
+  <text x="480" y="330" class="t" fill="#7dd3fc">group (g)</text>
+  <text x="480" y="358" class="s">group အဖွဲ့ဝင်တွေ</text>
+  <text x="480" y="404" class="bit" fill="#7dd3fc">r w -</text>
+  <text x="480" y="434" class="val" fill="#9fb0c3">4 + 2 + 0 = 6</text>
+
+  <rect x="632" y="222" width="272" height="238" rx="20" fill="#2a2110" stroke="#f59e0b" stroke-opacity=".6" stroke-width="2"/>
+  <circle cx="768" cy="268" r="27" fill="#33270d" stroke="#f59e0b" stroke-opacity=".7" stroke-width="2"/>
+  <g class="ic" stroke="#fcd34d" transform="translate(752 252) scale(1.35)">
+    <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4 5.7 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.7-4-9s1.3-6.4 4-9Z"/>
+  </g>
+  <text x="768" y="330" class="t" fill="#fcd34d">others (o)</text>
+  <text x="768" y="358" class="s">ကျန်တဲ့ အားလုံး</text>
+  <text x="768" y="404" class="bit" fill="#fcd34d">r - -</text>
+  <text x="768" y="434" class="val" fill="#9fb0c3">4 + 0 + 0 = 4</text>
+</g>
+
+<!-- bottom -->
+<rect x="56" y="486" width="416" height="84" rx="16" fill="#0f1c30" stroke="#243044" stroke-width="2"/>
+<text x="264" y="522" text-anchor="middle" class="mono" font-size="25" fill="#6ee7b7">chmod 0764 test.txt</text>
+<text x="264" y="550" text-anchor="middle" class="s">numeric — 7 · 6 · 4</text>
+
+<rect x="488" y="486" width="416" height="84" rx="16" fill="#0f1c30" stroke="#243044" stroke-width="2"/>
+<text x="696" y="522" text-anchor="middle" class="mono" font-size="25" fill="#7dd3fc">chmod g-w test.txt</text>
+<text x="696" y="550" text-anchor="middle" class="s">symbolic — ဘယ်သူ့ကို + / − / =</text>
+</svg>
