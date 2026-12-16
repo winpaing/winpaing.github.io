@@ -23,6 +23,7 @@
   <h4>ဒီအခန်းထဲမှာ</h4>
   <a href="#what">Ansible ဆိုတာဘာလဲ</a>
   <a href="#arch">Architecture</a>
+  <a href="#topology">Lab Topology + OS နှိုင်းယှဉ်</a>
   <a href="#install">Install လုပ်နည်း</a>
   <a href="#inventory">Inventory</a>
   <a href="#adhoc">Ad-hoc Commands</a>
@@ -57,13 +58,33 @@
 
   <h2 id="arch">Architecture — ဘယ်လို အလုပ်လုပ်လဲ</h2>
   <div class="diagram">
-    <div class="node"><strong>Control Node</strong><small>Ansible install လုပ်ထားတဲ့ machine<br>(မင်း laptop / master VM)<br>Playbook တွေ ဒီမှာ ရှိတယ်</small></div>
+    <div class="node"><strong>master</strong><small>Ubuntu 24.04 · 192.168.56.10<br>Control Node — Ansible ဒီမှာ run တယ်<br>Playbook တွေ ဒီမှာ ရှိတယ်</small></div>
     <div class="arrow">— SSH →<small>command ပို့တယ်</small></div>
-    <div class="node"><strong>Managed Nodes</strong><small>Manage လုပ်ခံရတဲ့ server တွေ<br>(worker VM တွေ)<br>Python + SSH ရှိရင် ရပြီ</small></div>
+    <div class="node"><strong>worker1 + worker2</strong><small>Rocky Linux 9 · 192.168.56.11<br>Red Hat RHEL 9 · 192.168.56.12<br>Managed Nodes — Python + SSH ရှိရင် ရပြီ</small></div>
   </div>
+  <h2 id="topology">ကျွန်တော်တို့ Lab Topology</h2>
+  <p>ဒီ site ရဲ့ lab တွေမှာ VM သုံးလုံး သုံးပါမယ်။ Master က Ubuntu၊ worker နှစ်လုံးက RHEL family (Rocky + Red Hat) ပါ။ OS မတူတဲ့ စက်တွေကို playbook တစ်ခုတည်းနဲ့ ထိန်းရတာက Ansible ရဲ့ အနှစ်သာရမို့၊ အစကတည်းက ဒီလိုခွဲထားတာပါ။ Japan IT အလုပ်တွေမှာ RHEL family က အရေးကြီးလို့လည်း ပါပါတယ်။</p>
+  <table>
+    <tr><th>VM</th><th>OS</th><th>IP</th><th>အခန်းကဏ္ဍ</th></tr>
+    <tr><td><code>master</code></td><td>Ubuntu 24.04</td><td>192.168.56.10</td><td>Control node — Ansible run တဲ့နေရာ</td></tr>
+    <tr><td><code>worker1</code></td><td>Rocky Linux 9</td><td>192.168.56.11</td><td>Managed node (RHEL family, အခမဲ့)</td></tr>
+    <tr><td><code>worker2</code></td><td>Red Hat Enterprise Linux 9</td><td>192.168.56.12</td><td>Managed node (RHEL အစစ်)</td></tr>
+  </table>
+  <div class="note"><strong>Rocky နဲ့ RHEL ဘာကွာလဲ?</strong> Rocky Linux က RHEL ရဲ့ source code ကနေ ပြန် build ထားတဲ့ အခမဲ့ version ပါ — command တွေ၊ package တွေ အတူတူနီးပါးပဲ။ RHEL အစစ်ကတော့ Red Hat ရဲ့ commercial OS ဖြစ်ပြီး၊ package update ရဖို့ <strong>Red Hat Developer subscription</strong> (အခမဲ့ register လုပ်လို့ရတယ်) နဲ့ <code>subscription-manager register</code> လုပ်ထားရပါတယ်။ Register မလုပ်ထားရင် <code>dnf install</code> က repo မတွေ့ဘဲ fail ဖြစ်မယ်။ Lab မှာ နှစ်မျိုးလုံး ထားတာက ဒီကွာခြားချက်ကို လက်တွေ့ မြင်ရအောင်ပါ။</div>
+  <h3>Ubuntu vs Rocky / RHEL — ဘာတွေ ကွာလဲ</h3>
+  <table>
+    <tr><th>အရာ</th><th>Ubuntu (Debian family)</th><th>Rocky / RHEL (RedHat family)</th></tr>
+    <tr><td>Package manager</td><td><code>apt</code></td><td><code>dnf</code></td></tr>
+    <tr><td>Ansible fact</td><td><code>ansible_os_family = "Debian"</code></td><td><code>ansible_os_family = "RedHat"</code></td></tr>
+    <tr><td>Firewall</td><td><code>ufw</code></td><td><code>firewalld</code></td></tr>
+    <tr><td>SELinux</td><td>ပုံမှန် မပါဘူး (AppArmor သုံးတယ်)</td><td>SELinux <strong>enforcing</strong> ပုံမှန် ဖွင့်ထားတယ်</td></tr>
+    <tr><td>Sudo group</td><td><code>sudo</code> group</td><td><code>wheel</code> group</td></tr>
+    <tr><td>Web server package</td><td><code>nginx</code> / <code>apache2</code></td><td><code>nginx</code> (AppStream) / <code>httpd</code></td></tr>
+  </table>
+  <div class="note warn"><strong>SELinux သတိ:</strong> အလုပ်ခွင်အချို့မှာ SELinux ကို ပိတ်သုံးကြပေမဲ့၊ ဒီ lab မှာတော့ <strong>enforcing အတိုင်းပဲ ထားပါမယ်</strong>။ RHCSA / Japan အလုပ်တွေမှာ SELinux ကို မှန်မှန်ကန်ကန် ကိုင်တွယ်တတ်ဖို့ လိုလို့ပါ။</div>
   <ul>
     <li><strong>Control node</strong> — Ansible run တဲ့ machine။ Playbook နဲ့ inventory file တွေ ဒီမှာ သိမ်းတယ်။</li>
-    <li><strong>Managed node</strong> — configure လုပ်ခံရတဲ့ server။ Agent မလိုဘူး၊ ဒါပေမဲ့ Python ရှိရမယ် (Ubuntu မှာ ပုံမှန် ပါပြီးသား)။</li>
+    <li><strong>Managed node</strong> — configure လုပ်ခံရတဲ့ server။ Agent မလိုဘူး၊ ဒါပေမဲ့ Python ရှိရမယ် (Rocky/RHEL မှာလည်း ပုံမှန် ပါပြီးသား)။</li>
     <li><strong>Inventory</strong> — manage လုပ်မယ့် server စာရင်း ရေးထားတဲ့ file။</li>
     <li><strong>Playbook</strong> — ဘာတွေ လုပ်ရမလဲ ဆိုတာ YAML နဲ့ ရေးထားတဲ့ file။</li>
     <li><strong>Module</strong> — တကယ့် အလုပ်လုပ်ပေးတဲ့ အပိုင်း (ဥပမာ <code>apt</code> module က package install လုပ်တယ်၊ <code>service</code> module က service start/stop လုပ်တယ်)။</li>
@@ -86,14 +107,19 @@ pip3 install --user ansible</code></pre></div>
   <div class="note warn"><strong>သတိ:</strong> Managed node တွေမှာ Ansible install လုပ်စရာ <strong>မလိုပါဘူး</strong>။ Control node မှာပဲ လိုတာပါ။ ဒါက agentless ရဲ့ အားသာချက်ပဲ။</div>
 
   <h2 id="inventory">Inventory — server စာရင်း</h2>
-  <p>Inventory ဆိုတာ manage လုပ်မယ့် server တွေရဲ့ စာရင်းပါ။ INI format နဲ့ ရေးတာ အလွယ်ဆုံးပါ။ ကျွန်တော်တို့ lab မှာ VM နှစ်လုံး ရှိမယ် — <code>master</code> (192.168.56.10) က control node၊ <code>worker</code> (192.168.56.11) က managed node ပါ။</p>
+  <p>Inventory ဆိုတာ manage လုပ်မယ့် server တွေရဲ့ စာရင်းပါ။ INI format နဲ့ ရေးတာ အလွယ်ဆုံးပါ။ ကျွန်တော်တို့ lab မှာ VM သုံးလုံး ရှိမယ် — <code>master</code> Ubuntu (192.168.56.10) က control node၊ <code>worker1</code> Rocky (192.168.56.11) နဲ့ <code>worker2</code> RHEL (192.168.56.12) က managed node တွေပါ။ Inventory မှာ master ကို ထည့်စရာ မလိုဘူး — manage လုပ်မယ့် worker တွေပဲ ရေးရတယ်။</p>
   <p><code>inventory.ini</code> ဆိုတဲ့ file ဆောက်ပါ:</p>
   <div class="codeblock"><div class="head"><span>inventory.ini</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># [group name] အောက်မှာ host တွေ ရေးတယ်</span>
-<span class="tok-k">[workers]</span>
-worker ansible_host=192.168.56.11 ansible_user=vagrant</code></pre></div>
+<span class="tok-k">[rhel_family]</span>
+worker1 ansible_host=192.168.56.11 ansible_user=vagrant
+worker2 ansible_host=192.168.56.12 ansible_user=vagrant
+
+<span class="tok-c"># workers = rhel_family အုပ်စုတစ်ခုလုံး (နောင် Ubuntu worker ထပ်ထည့်ရင် ဒီမှာ ပေါင်းလို့ရတယ်)</span>
+<span class="tok-k">[workers:children]</span>
+rhel_family</code></pre></div>
   <ul>
-    <li><code>[workers]</code> — group နာမည်။ နောက်ပိုင်း playbook မှာ ဒီ group ကို ရည်ညွှန်းမယ်။</li>
-    <li><code>worker</code> — host ရဲ့ နာမည် (ကိုယ်ကြိုက်တာ ပေးလို့ရတယ်)။</li>
+    <li><code>[rhel_family]</code> — Rocky + RHEL အုပ်စု။ <code>[workers:children]</code> က အုပ်စုတွေကို ပေါင်းထားတဲ့ parent group ပါ — playbook မှာ <code>workers</code> လို့ ရေးရင် နှစ်လုံးလုံး ပါသွားမယ်။</li>
+    <li><code>worker1</code> / <code>worker2</code> — host နာမည်တွေ (ကိုယ်ကြိုက်တာ ပေးလို့ရတယ်)။</li>
     <li><code>ansible_host</code> — တကယ့် IP address။</li>
     <li><code>ansible_user</code> — SSH login ဝင်မယ့် user။ Vagrant VM မှာ ပုံမှန်က <code>vagrant</code> ပါ။</li>
   </ul>
@@ -105,19 +131,23 @@ worker ansible_host=192.168.56.11 ansible_user=vagrant</code></pre></div>
   <h3>ချိတ်ဆက်မှု စမ်းမယ် — ping module</h3>
   <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>ansible -i inventory.ini workers -m ping</code></pre></div>
   <p>အောင်မြင်ရင် ဒီလို ထွက်ပါမယ်:</p>
-  <div class="codeblock"><div class="head"><span>output</span><button class="copy-btn">Copy</button></div><pre><code>worker | SUCCESS =&gt; {
+  <div class="codeblock"><div class="head"><span>output</span><button class="copy-btn">Copy</button></div><pre><code>worker1 | SUCCESS =&gt; {
+    "changed": false,
+    "ping": "pong"
+}
+worker2 | SUCCESS =&gt; {
     "changed": false,
     "ping": "pong"
 }</code></pre></div>
   <div class="note">ဒီ <code>ping</code> က network ping မဟုတ်ပါဘူး။ SSH ဝင်လို့ရလား၊ Python အလုပ်လုပ်လား ဆိုတာ စစ်တဲ့ Ansible module ပါ။ <code>pong</code> ပြန်ရရင် အကုန် အဆင်ပြေပြီ။</div>
   <h3>Command run ကြည့်မယ်</h3>
-  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># worker ရဲ့ hostname နဲ့ uptime ကို ကြည့်မယ်</span>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># worker တွေရဲ့ hostname နဲ့ uptime ကို ကြည့်မယ်</span>
 ansible -i inventory.ini workers -m command -a "hostname"
 ansible -i inventory.ini workers -m command -a "uptime"</code></pre></div>
   <p>ပုံစံက <code>ansible -i &lt;inventory&gt; &lt;group/host&gt; -m &lt;module&gt; -a "&lt;arguments&gt;"</code> ပါ။</p>
 
   <h2 id="playbook">ပထမဆုံး Playbook — nginx install လုပ်မယ်</h2>
-  <p>Ad-hoc က စမ်းဖို့ ကောင်းပေမဲ့၊ အလုပ်အစစ်တွေအတွက်တော့ <strong>playbook</strong> ရေးပါတယ်။ Playbook က YAML format နဲ့ ရေးပြီး၊ ဘာလုပ်ရမလဲ ဆိုတာ အစဉ်လိုက် ဖော်ပြထားတာပါ။</p>
+  <p>Ad-hoc က စမ်းဖို့ ကောင်းပေမဲ့၊ အလုပ်အစစ်တွေအတွက်တော့ <strong>playbook</strong> ရေးပါတယ်။ Playbook က YAML format နဲ့ ရေးပြီး၊ ဘာလုပ်ရမလဲ ဆိုတာ အစဉ်လိုက် ဖော်ပြထားတာပါ။ အောက်က playbook က Rocky နဲ့ RHEL နှစ်လုံးလုံးမှာ အလုပ်လုပ်ပြီး၊ OS family အလိုက် firewall task ကို ခွဲထားပါတယ်။</p>
   <p><code>site.yml</code> ဆိုတဲ့ file ဆောက်ပါ:</p>
   <div class="codeblock"><div class="head"><span>site.yml</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">---</span>
 <span class="tok-k">- name:</span> <span class="tok-s">Install and start nginx</span>
@@ -125,16 +155,30 @@ ansible -i inventory.ini workers -m command -a "uptime"</code></pre></div>
   <span class="tok-k">become:</span> <span class="tok-v">true</span>
   <span class="tok-k">tasks:</span>
     <span class="tok-k">- name:</span> <span class="tok-s">Install nginx package</span>
-      <span class="tok-k">ansible.builtin.apt:</span>
+      <span class="tok-k">ansible.builtin.package:</span>
         <span class="tok-k">name:</span> nginx
         <span class="tok-k">state:</span> present
-        <span class="tok-k">update_cache:</span> <span class="tok-v">true</span>
 
     <span class="tok-k">- name:</span> <span class="tok-s">Start and enable nginx service</span>
       <span class="tok-k">ansible.builtin.service:</span>
         <span class="tok-k">name:</span> nginx
         <span class="tok-k">state:</span> started
-        <span class="tok-k">enabled:</span> <span class="tok-v">true</span></code></pre></div>
+        <span class="tok-k">enabled:</span> <span class="tok-v">true</span>
+
+    <span class="tok-k">- name:</span> <span class="tok-s">Open HTTP port (RedHat family - firewalld)</span>
+      <span class="tok-k">ansible.posix.firewalld:</span>
+        <span class="tok-k">service:</span> http
+        <span class="tok-k">permanent:</span> <span class="tok-v">true</span>
+        <span class="tok-k">immediate:</span> <span class="tok-v">true</span>
+        <span class="tok-k">state:</span> enabled
+      <span class="tok-k">when:</span> ansible_os_family == <span class="tok-s">"RedHat"</span>
+
+    <span class="tok-k">- name:</span> <span class="tok-s">Open HTTP port (Debian family - ufw)</span>
+      <span class="tok-k">community.general.ufw:</span>
+        <span class="tok-k">rule:</span> allow
+        <span class="tok-k">port:</span> <span class="tok-s">"80"</span>
+        <span class="tok-k">proto:</span> tcp
+      <span class="tok-k">when:</span> ansible_os_family == <span class="tok-s">"Debian"</span></code></pre></div>
   <h3>တစ်ကြောင်းချင်း ရှင်းပြချက်</h3>
   <table>
     <tr><th>အပိုင်း</th><th>အဓိပ္ပာယ်</th></tr>
@@ -143,7 +187,8 @@ ansible -i inventory.ini workers -m command -a "uptime"</code></pre></div>
     <tr><td><code>hosts: workers</code></td><td>Inventory ထဲက <code>workers</code> group ကို လုပ်မယ်။</td></tr>
     <tr><td><code>become: true</code></td><td><code>sudo</code> နဲ့ run မယ်။ Package install လုပ်ဖို့ root permission လိုလို့ပါ။</td></tr>
     <tr><td><code>tasks:</code></td><td>လုပ်ရမယ့် အလုပ်စာရင်း။ အစဉ်လိုက် run တယ်။</td></tr>
-    <tr><td><code>ansible.builtin.apt</code></td><td>Package install လုပ်တဲ့ module။ <code>state: present</code> က "install ဖြစ်နေရမယ်" ဆိုတဲ့ အခြေအနေ။</td></tr>
+    <tr><td><code>ansible.builtin.package</code></td><td>Package install လုပ်တဲ့ generic module — Ubuntu မှာ apt၊ Rocky/RHEL မှာ dnf ကို နောက်ကွယ်က အလိုအလျောက် သုံးပေးတယ်။ <code>state: present</code> က "install ဖြစ်နေရမယ်" ဆိုတဲ့ အခြေအနေ။ RHEL 9 မှာ nginx က AppStream repo ထဲ ရှိတယ် (httpd လည်း သုံးလို့ရတယ်)။</td></tr>
+    <tr><td><code>when: ansible_os_family == ...</code></td><td>OS family အလိုက် task ကို run / skip လုပ်တာ။ ကျွန်တော်တို့ worker နှစ်လုံးလုံးက RedHat family မို့ firewalld task run ပြီး ufw task က <code>skipping</code> ဖြစ်သွားမယ်။ Ubuntu worker ထပ်ထည့်ရင် အလိုအလျောက် ပြောင်းပြန် ဖြစ်သွားမယ် — playbook ပြင်စရာ မလိုဘူး။</td></tr>
     <tr><td><code>ansible.builtin.service</code></td><td>Service ကို start လုပ်ပြီး boot တက်တိုင်း အလိုအလျောက် တက်အောင် <code>enabled: true</code> လုပ်တယ်။</td></tr>
   </table>
   <div class="note warn"><strong>YAML သတိထားရမှာ:</strong> Indentation (space) က အရေးကြီးတယ်။ Tab မသုံးရဘူး၊ space ပဲ သုံးရမယ်။ Space တစ်ခု လွဲရင် error တက်မယ်။</div>
@@ -153,44 +198,59 @@ ansible -i inventory.ini workers -m command -a "uptime"</code></pre></div>
   <div class="codeblock"><div class="head"><span>output</span><button class="copy-btn">Copy</button></div><pre><code>PLAY [Install and start nginx] ********************************
 
 TASK [Gathering Facts] ****************************************
-ok: [worker]
+ok: [worker1]
+ok: [worker2]
 
 TASK [Install nginx package] **********************************
-changed: [worker]
+changed: [worker1]
+changed: [worker2]
 
 TASK [Start and enable nginx service] *************************
-changed: [worker]
+changed: [worker1]
+changed: [worker2]
+
+TASK [Open HTTP port (RedHat family - firewalld)] ************
+changed: [worker1]
+changed: [worker2]
+
+TASK [Open HTTP port (Debian family - ufw)] ******************
+skipping: [worker1]
+skipping: [worker2]
 
 PLAY RECAP ****************************************************
-worker : ok=3  changed=2  unreachable=0  failed=0</code></pre></div>
+worker1 : ok=4  changed=3  unreachable=0  failed=0  skipped=1
+worker2 : ok=4  changed=3  unreachable=0  failed=0  skipped=1</code></pre></div>
   <ul>
     <li><code>Gathering Facts</code> — Ansible က server ရဲ့ အချက်အလက်တွေ (OS, IP, memory) အရင် စုတယ်။</li>
     <li><code>changed</code> — တကယ် ပြောင်းလဲမှု ဖြစ်သွားတယ် (install လုပ်လိုက်တယ်၊ service စလိုက်တယ်)။</li>
     <li><code>PLAY RECAP</code> — အကျဉ်းချုပ်။ <code>failed=0</code> ဆိုရင် အောင်မြင်တယ်။</li>
   </ul>
-  <p>Browser ကနေ <code>http://192.168.56.11</code> ဖွင့်ကြည့်ရင် nginx welcome page ပေါ်လာရပါမယ်။</p>
+  <p>Browser ကနေ <code>http://192.168.56.11</code> နဲ့ <code>http://192.168.56.12</code> ဖွင့်ကြည့်ရင် nginx welcome page တွေ ပေါ်လာရပါမယ်။</p>
 
   <h2 id="idempotent">Idempotency စမ်းကြည့်မယ်</h2>
   <p>အဲဒီ playbook ကိုပဲ <strong>နောက်တစ်ခါ ထပ် run</strong> ကြည့်ပါ:</p>
   <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>ansible-playbook -i inventory.ini site.yml</code></pre></div>
   <div class="codeblock"><div class="head"><span>output</span><button class="copy-btn">Copy</button></div><pre><code>TASK [Install nginx package] **********************************
-ok: [worker]
+ok: [worker1]
+ok: [worker2]
 
 TASK [Start and enable nginx service] *************************
-ok: [worker]
+ok: [worker1]
+ok: [worker2]
 
 PLAY RECAP ****************************************************
-worker : ok=3  changed=0  unreachable=0  failed=0</code></pre></div>
+worker1 : ok=4  changed=0  unreachable=0  failed=0  skipped=1
+worker2 : ok=4  changed=0  unreachable=0  failed=0  skipped=1</code></pre></div>
   <p>ဒီတစ်ခါ <code>changed=0</code> ဖြစ်သွားပြီ။ nginx က install ဖြစ်ပြီး run နေပြီးသားမို့ Ansible က ဘာမှ ထပ်မလုပ်တော့ဘူး။ ဒါပဲ <strong>idempotency</strong> ဆိုတာ — playbook ကို ဘယ်နှစ်ခါ run run၊ server က လိုချင်တဲ့ အခြေအနေမှာပဲ ရှိနေပြီး မလိုအပ်တဲ့ ပြောင်းလဲမှု မဖြစ်ဘူး။</p>
 
   <h2 id="lab">Lab — Vagrant နဲ့ လက်တွေ့</h2>
-  <p>ကိုယ့် computer ပေါ်မှာ VM နှစ်လုံးနဲ့ lab ဆောက်ပြီး အပေါ်က အဆင့်တွေ အကုန် လက်တွေ့ လုပ်ကြည့်ပါမယ်။</p>
+  <p>ကိုယ့် computer ပေါ်မှာ VM သုံးလုံး (Ubuntu master + Rocky worker1 + RHEL worker2) နဲ့ lab ဆောက်ပြီး အပေါ်က အဆင့်တွေ အကုန် လက်တွေ့ လုပ်ကြည့်ပါမယ်။ RAM စုစုပေါင်း 12GB လောက် သုံးမှာမို့ computer RAM 16GB အထက် ရှိရင် အဆင်ပြေပါတယ် (မလောက်ရင် VM တစ်ခုကို 2048 ထားလို့ရတယ်)။</p>
   <h3>အဆင့် ၁ — Vagrantfile ဆောက်မယ်</h3>
   <p>Folder အသစ်တစ်ခု ဆောက်ပြီး <code>Vagrantfile</code> ရေးပါ:</p>
   <div class="codeblock"><div class="head"><span>Vagrantfile</span><button class="copy-btn">Copy</button></div><pre><code>Vagrant.configure(<span class="tok-s">"2"</span>) <span class="tok-k">do</span> |config|
-  config.vm.box = <span class="tok-s">"bento/ubuntu-24.04"</span>
-
+  <span class="tok-c"># master - Ubuntu 24.04 (control node)</span>
   config.vm.define <span class="tok-s">"master"</span> <span class="tok-k">do</span> |master|
+    master.vm.box = <span class="tok-s">"bento/ubuntu-24.04"</span>
     master.vm.hostname = <span class="tok-s">"master"</span>
     master.vm.network <span class="tok-s">"private_network"</span>, ip: <span class="tok-s">"192.168.56.10"</span>
     master.vm.provider <span class="tok-s">"virtualbox"</span> <span class="tok-k">do</span> |vb|
@@ -199,19 +259,33 @@ worker : ok=3  changed=0  unreachable=0  failed=0</code></pre></div>
     <span class="tok-k">end</span>
   <span class="tok-k">end</span>
 
-  config.vm.define <span class="tok-s">"worker"</span> <span class="tok-k">do</span> |worker|
-    worker.vm.hostname = <span class="tok-s">"worker"</span>
-    worker.vm.network <span class="tok-s">"private_network"</span>, ip: <span class="tok-s">"192.168.56.11"</span>
-    worker.vm.provider <span class="tok-s">"virtualbox"</span> <span class="tok-k">do</span> |vb|
+  <span class="tok-c"># worker1 - Rocky Linux 9 (RHEL family, အခမဲ့)</span>
+  config.vm.define <span class="tok-s">"worker1"</span> <span class="tok-k">do</span> |worker1|
+    worker1.vm.box = <span class="tok-s">"bento/rockylinux-9"</span>
+    worker1.vm.hostname = <span class="tok-s">"worker1"</span>
+    worker1.vm.network <span class="tok-s">"private_network"</span>, ip: <span class="tok-s">"192.168.56.11"</span>
+    worker1.vm.provider <span class="tok-s">"virtualbox"</span> <span class="tok-k">do</span> |vb|
+      vb.memory = 4096
+      vb.cpus = 2
+    <span class="tok-k">end</span>
+  <span class="tok-k">end</span>
+
+  <span class="tok-c"># worker2 - Red Hat RHEL 9 (Developer subscription လိုတယ်)</span>
+  config.vm.define <span class="tok-s">"worker2"</span> <span class="tok-k">do</span> |worker2|
+    worker2.vm.box = <span class="tok-s">"generic/rhel9"</span>
+    worker2.vm.hostname = <span class="tok-s">"worker2"</span>
+    worker2.vm.network <span class="tok-s">"private_network"</span>, ip: <span class="tok-s">"192.168.56.12"</span>
+    worker2.vm.provider <span class="tok-s">"virtualbox"</span> <span class="tok-k">do</span> |vb|
       vb.memory = 4096
       vb.cpus = 2
     <span class="tok-k">end</span>
   <span class="tok-k">end</span>
 <span class="tok-k">end</span></code></pre></div>
+  <div class="note warn"><strong>RHEL box သတိ:</strong> <code>generic/rhel9</code> box က ရပေမဲ့ version ဟောင်းနိုင်ပြီး၊ အရေးကြီးတာက RHEL မှာ package install လုပ်ဖို့ <strong>Red Hat Developer subscription</strong> (developers.redhat.com မှာ အခမဲ့ register) နဲ့ <code>subscription-manager register</code> လုပ်ထားရပါတယ်။ Register မလုပ်ချင်သေးရင် worker2 ကို Rocky နောက်တစ်လုံးနဲ့ အစားထိုးပြီး စလို့ရတယ် — playbook က အတူတူပဲ အလုပ်လုပ်ပါတယ်။</div>
   <h3>အဆင့် ၂ — VM တွေ စမယ်</h3>
   <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>vagrant up
 vagrant status</code></pre></div>
-  <p>VM နှစ်လုံးလုံး <code>running</code> ဖြစ်နေရပါမယ်။</p>
+  <p>VM သုံးလုံးလုံး <code>running</code> ဖြစ်နေရပါမယ်။</p>
   <h3>အဆင့် ၃ — Master မှာ Ansible install လုပ်မယ်</h3>
   <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>vagrant ssh master
 sudo apt update &amp;&amp; sudo apt install -y ansible
@@ -220,20 +294,24 @@ ansible --version</code></pre></div>
   <p>Master ကနေ worker ကို password မလိုဘဲ SSH ဝင်နိုင်အောင် key ပို့ရပါမယ်:</p>
   <div class="codeblock"><div class="head"><span>bash (master ပေါ်မှာ)</span><button class="copy-btn">Copy</button></div><pre><code>ssh-keygen -t ed25519 -N ""
 ssh-copy-id vagrant@192.168.56.11
-ssh vagrant@192.168.56.11 hostname</code></pre></div>
-  <p><code>ssh-copy-id</code> က password တောင်းရင် Vagrant VM ရဲ့ ပုံမှန် password က <code>vagrant</code> ပါ။ နောက်ဆုံးမှာ <code>worker</code> လို့ ထွက်လာရင် SSH အဆင်ပြေပြီ။</p>
+ssh-copy-id vagrant@192.168.56.12
+ssh vagrant@192.168.56.11 hostname
+ssh vagrant@192.168.56.12 hostname</code></pre></div>
+  <p><code>ssh-copy-id</code> က password တောင်းရင် Vagrant VM ရဲ့ ပုံမှန် password က <code>vagrant</code> ပါ။ <code>worker1</code> နဲ့ <code>worker2</code> လို့ ထွက်လာရင် SSH အဆင်ပြေပြီ။ RHEL worker2 မှာ subscription register မလုပ်ရသေးရင် ဒီအဆင့်မှာ <code>vagrant ssh worker2</code> ဝင်ပြီး <code>sudo subscription-manager register</code> အရင် လုပ်ထားပါ။</p>
   <h3>အဆင့် ၅ — Inventory + ping + playbook</h3>
   <p>Master ပေါ်မှာ အပေါ်က <code>inventory.ini</code> နဲ့ <code>site.yml</code> ကို ဆောက်ပြီး:</p>
   <div class="codeblock"><div class="head"><span>bash (master ပေါ်မှာ)</span><button class="copy-btn">Copy</button></div><pre><code>ansible -i inventory.ini workers -m ping
 ansible-playbook -i inventory.ini site.yml
 ansible-playbook -i inventory.ini site.yml   <span class="tok-c"># ဒုတိယအကြိမ် — changed=0 ဖြစ်ရမယ်</span>
-curl http://192.168.56.11</code></pre></div>
+curl http://192.168.56.11
+curl http://192.168.56.12</code></pre></div>
   <p><code>curl</code> output မှာ "Welcome to nginx" ပါရင် lab အောင်မြင်ပြီ။</p>
   <h3>ထပ်လေ့ကျင့်ရန်</h3>
   <ol>
-    <li>Ad-hoc command နဲ့ worker ရဲ့ disk usage ကြည့်ပါ — <code>df -h</code> ကို Ansible ကနေ run ကြည့်ပါ။</li>
+    <li>Ad-hoc command နဲ့ worker တွေရဲ့ disk usage ကြည့်ပါ — <code>df -h</code> ကို Ansible ကနေ run ကြည့်ပါ။ <code>ansible -i inventory.ini workers -m setup -a "filter=ansible_os_family"</code> နဲ့ OS family fact ကိုလည်း စစ်ကြည့်ပါ။</li>
     <li>Playbook မှာ <code>htop</code> package ပါ install လုပ်တဲ့ task တစ်ခု ထပ်ထည့်ပြီး run ကြည့်ပါ။ ဒုတိယအကြိမ်မှာ <code>changed</code> ဘယ်လောက် ဖြစ်မလဲ ခန့်မှန်းကြည့်ပါ။</li>
-    <li>Worker ပေါ်မှာ nginx ကို လက်နဲ့ stop လုပ်ပြီး playbook ပြန် run ကြည့်ပါ — Ansible က ပြန် start ပေးလား ကြည့်ပါ။</li>
+    <li>Worker1 ပေါ်မှာ nginx ကို လက်နဲ့ stop လုပ်ပြီး playbook ပြန် run ကြည့်ပါ — Ansible က ပြန် start ပေးလား၊ worker2 မှာ <code>changed</code> ဖြစ်မလား ကြည့်ပါ။</li>
+    <li>Ubuntu worker အသစ်တစ်လုံး (192.168.56.13) ထပ်ထည့်ပြီး inventory မှာ <code>[ubuntu]</code> group ဆောက်ကာ <code>[workers:children]</code> ထဲ ပေါင်းကြည့်ပါ — playbook မပြင်ဘဲ ufw task run သွားလား စမ်းပါ။</li>
   </ol>
 
   <h2 id="quiz">Check Questions</h2>
@@ -242,6 +320,8 @@ curl http://192.168.56.11</code></pre></div>
   <details><summary>၃။ <code>become: true</code> က ဘာလုပ်ပေးတာလဲ?</summary><p>Task တွေကို sudo (root permission) နဲ့ run ပေးတာပါ။ Package install လုပ်တာ၊ service manage လုပ်တာတွေမှာ လိုပါတယ်။</p></details>
   <details><summary>၄။ Playbook ဒုတိယအကြိမ် run ရင် <code>changed</code> က ဘာဖြစ်သွားမလဲ?</summary><p><code>changed=0</code> ဖြစ်သွားပါမယ်။ nginx က install ဖြစ်ပြီး run နေပြီးသားမို့ task တွေက <code>ok</code> လို့ပဲ ပြပါမယ်။</p></details>
   <details><summary>၅။ Ad-hoc command နဲ့ playbook ဘာကွာလဲ?</summary><p>Ad-hoc က command တစ်ကြောင်းတည်းနဲ့ ချက်ချင်း အလုပ်ခိုင်းတာ (စမ်းသပ်ဖို့ ကောင်းတယ်)။ Playbook က လုပ်ရမယ့် အလုပ်တွေကို YAML file ထဲ ရေးထားတာ — ပြန်သုံးလို့ရတယ်၊ Git ထဲ သိမ်းလို့ရတယ်၊ အဖွဲ့နဲ့ မျှဝေလို့ရတယ်။</p></details>
+
+  <details><summary>၆။ <code>when: ansible_os_family == "RedHat"</code> က ဘာလုပ်ပေးတာလဲ? Rocky နဲ့ RHEL နှစ်လုံးလုံးမှာ run မလား?</summary><p>Task ကို RedHat family OS တွေမှာပဲ run ပြီး ကျန်တာမှာ skip လုပ်ပေးတာပါ။ Rocky ရော RHEL ရော <code>ansible_os_family</code> က <code>"RedHat"</code> ဖြစ်လို့ နှစ်လုံးလုံးမှာ run ပါတယ်။ Ubuntu မှာတော့ <code>"Debian"</code> ဖြစ်လို့ skip ဖြစ်သွားပါမယ်။</p></details>
 
   <div class="card">
     <h3>နောက်အခန်း</h3>
