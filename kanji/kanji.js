@@ -192,35 +192,89 @@ function restoreProgress(){
     show();
   };
 
-  /* Quiz */
-  var quizScore=0,quizTotal=0,quizCard=null;
-  function nextQuiz(){
-    quizCard=CARDS[Math.floor(Math.random()*CARDS.length)];
-    document.getElementById('quizWord').textContent=quizCard.w;
-    var askReading=Math.random()<0.5;
-    document.getElementById('quizQ').textContent=askReading?'အသံထွက် ရွေးပါ':'အဓိပ္ပာယ် ရွေးပါ';
-    var correct=askReading?quizCard.r:quizCard.m;
-    var opts=[correct];
-    while(opts.length<4){
+  /* Quiz — AI confusable distractors (cached + prefetched), deck fallback */
+  var quizScore=0,quizTotal=0,quizCard=null,quizSeq=0,prefetched=null;
+  var distCache={};
+  try{distCache=JSON.parse(localStorage.getItem('km_distractors')||'{}');}catch(e){distCache={};}
+  function distKey(card,askReading){return card.w+'|'+(askReading?'r':'m');}
+  function fetchDistractors(card,askReading){
+    var key=distKey(card,askReading);
+    if(distCache[key])return Promise.resolve(distCache[key]);
+    var ctrl=('AbortController' in window)?new AbortController():null;
+    var timer=ctrl?setTimeout(function(){ctrl.abort();},25000):null;
+    return fetch('/api/quiz-distractors',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({word:card.w,reading:card.r,meaning:card.m,type:askReading?'reading':'meaning'}),
+      signal:ctrl?ctrl.signal:undefined
+    }).then(function(r){
+      if(timer)clearTimeout(timer);
+      if(!r.ok)throw new Error('http '+r.status);
+      return r.json();
+    }).then(function(d){
+      if(!d||!Array.isArray(d.options)||d.options.length<3)throw new Error('bad options');
+      var opts=d.options.slice(0,3);
+      distCache[key]=opts;
+      try{localStorage.setItem('km_distractors',JSON.stringify(distCache));}catch(e){}
+      return opts;
+    }).catch(function(e){if(timer)clearTimeout(timer);throw e;});
+  }
+  function deckDistractors(correct,askReading){
+    var opts=[];
+    while(opts.length<3){
       var c=CARDS[Math.floor(Math.random()*CARDS.length)];
       var v=askReading?c.r:c.m;
-      if(opts.indexOf(v)<0)opts.push(v);
+      if(v!==correct&&opts.indexOf(v)<0)opts.push(v);
     }
-    shuffle(opts);
-    var box=document.getElementById('quizOpts');box.innerHTML='';
-    opts.forEach(function(o){
-      var b=document.createElement('button');b.className='tool';b.textContent=o;
-      b.onclick=function(){
-        quizTotal++;
-        if(o===correct){quizScore++;b.classList.add('right');knownSet[quizCard.w]=1;delete wrongSet[quizCard.w];}
-        else{b.classList.add('wrong');wrongSet[quizCard.w]=1;
-          Array.prototype.forEach.call(box.children,function(x){if(x.textContent===correct)x.classList.add('right')});}
-        save();
-        document.getElementById('quizScore').textContent='🎯 '+quizScore+' / '+quizTotal;
-        current=quizCard;if(typeof speakCurrent==='function')speakCurrent();
-        setTimeout(nextQuiz,1100);
-      };
-      box.appendChild(b);
+    return opts;
+  }
+  function pickQuestion(){
+    return {card:CARDS[Math.floor(Math.random()*CARDS.length)],askReading:Math.random()<0.5};
+  }
+  function prefetchNext(){
+    var q=pickQuestion();
+    prefetched={q:q,promise:fetchDistractors(q.card,q.askReading).catch(function(){return null;})};
+  }
+  function nextQuiz(){
+    var seq=++quizSeq;
+    var q=(prefetched&&prefetched.q)?prefetched.q:pickQuestion();
+    var pending=prefetched?prefetched.promise:null;
+    prefetched=null;
+    quizCard=q.card;
+    var askReading=q.askReading;
+    document.getElementById('quizWord').textContent=quizCard.w;
+    document.getElementById('quizQ').textContent=askReading?'အသံထွက် ရွေးပါ':'အဓိပ္ပာယ် ရွေးပါ';
+    var correct=askReading?quizCard.r:quizCard.m;
+    var box=document.getElementById('quizOpts');
+    box.innerHTML='';
+    for(var i=0;i<4;i++){
+      var s=document.createElement('button');s.className='tool skeleton';s.disabled=true;s.textContent='✦ AI စဉ်းစားနေတယ်…';
+      box.appendChild(s);
+    }
+    var cardRef=quizCard;
+    (pending||fetchDistractors(cardRef,askReading).catch(function(){return null;}))
+    .then(function(aiOpts){
+      if(seq!==quizSeq)return; /* a newer question superseded this one */
+      var wrong=(aiOpts&&aiOpts.length>=3)?aiOpts.slice(0,3):deckDistractors(correct,askReading);
+      var opts=shuffle([correct].concat(wrong));
+      box.innerHTML='';
+      var answered=false;
+      opts.forEach(function(o){
+        var b=document.createElement('button');b.className='tool';b.textContent=o;
+        b.onclick=function(){
+          if(answered)return;answered=true;
+          quizTotal++;
+          if(o===correct){quizScore++;b.classList.add('right');knownSet[cardRef.w]=1;delete wrongSet[cardRef.w];}
+          else{b.classList.add('wrong');wrongSet[cardRef.w]=1;
+            Array.prototype.forEach.call(box.children,function(x){if(x.textContent===correct)x.classList.add('right')});}
+          save();
+          document.getElementById('quizScore').textContent='🎯 '+quizScore+' / '+quizTotal;
+          current=cardRef;if(typeof speakCurrent==='function')speakCurrent();
+          setTimeout(nextQuiz,1100);
+        };
+        box.appendChild(b);
+      });
+      prefetchNext(); /* warm the next question while user answers */
     });
   }
   document.getElementById('modeQuiz').onclick=function(){

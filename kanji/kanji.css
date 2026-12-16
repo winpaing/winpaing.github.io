@@ -282,3 +282,5 @@ body{
   .flip{min-height:420px;height:56dvh}
   .menubtn:hover,.tool:hover{background:var(--glass-strong)}
 }
+#quizOpts .tool.skeleton{opacity:.45;animation:quizPulse 1.2s ease-in-out infinite;pointer-events:none}
+@keyframes quizPulse{0%,100%{opacity:.3}50%{opacity:.6}}
