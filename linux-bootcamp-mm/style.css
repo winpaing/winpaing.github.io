@@ -70,3 +70,6 @@ figcaption{color:var(--muted);font-size:14px;text-align:center;margin-top:8px;li
 .day-card p{margin:6px 0 0;font-size:14px}
 main{min-width:0}img{max-width:100%}table{display:block;overflow-x:auto}
 @media(max-width:860px){.topbar{gap:8px;padding:10px 14px}.topbar a{font-size:13px}.brand{font-size:15px}h1{font-size:30px}}
+.hicon{width:25px;height:25px;vertical-align:-4px;color:var(--accent);margin-right:9px}
+figure img{border-radius:16px}
+.refs li{margin:10px 0}.ref-url{font-size:13px;color:var(--muted);word-break:break-all}

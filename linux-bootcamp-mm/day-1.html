@@ -24,6 +24,17 @@
   <a href="./#roadmap">Day 2–24 <span class="badge">Soon</span></a>
 </nav>
 <main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="12" cy="12" r="6.5" stroke-width="4" stroke-dasharray="3.2 2.3"/><circle cx="12" cy="12" r="2.4" stroke-width="2"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+<symbol id="i-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.8-1.3"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M6 20h12M12 6H5m7 0h7"/><path d="M5 6l-2.5 6a3.6 3.6 0 0 0 5 0L5 6zM19 6l-2.5 6a3.6 3.6 0 0 0 5 0L19 6z"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></symbol>
+<symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4M11 3v6l-5.5 9.5A2 2 0 0 0 7.2 21h9.6a2 2 0 0 0 1.7-2.5L13 9V3"/><path d="M8 15h8"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7L12.5 18.5"/></symbol>
+</defs></svg>
 <p class="eyebrow">Day 1 · Ubuntu Server Administration</p>
 <h1>Linux ဆိုတာဘာလဲ၊ History နဲ့ Free / Open-Source Software</h1>
 <p class="lead">Command တွေ မစခင် “Linux ဆိုတာ တကယ်တော့ ဘာလဲ၊ ဘယ်ကနေ ဖြစ်လာတာလဲ၊ free ဆိုတာ ဘာကို ဆိုလိုတာလဲ” ဆိုတဲ့ အခြေခံကို အရင် ရှင်းထားတဲ့နေ့။</p>
@@ -49,7 +60,7 @@
   </ul>
 </div>
 
-<h2>1. Lab အတွက် ပြင်ဆင်ထားတာ <a class="ts" href="https://www.youtube.com/watch?v=JSjNmzd0EjU&t=0s" target="_blank" rel="noopener">[video 0:00–24:00 ဝန်းကျင် ↗]</a></h2>
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-wrench"/></svg>1. Lab အတွက် ပြင်ဆင်ထားတာ <a class="ts" href="https://www.youtube.com/watch?v=JSjNmzd0EjU&t=0s" target="_blank" rel="noopener">[video 0:00–24:00 ဝန်းကျင် ↗]</a></h2>
 <p>ဒီ Bootcamp မှာ သုံးမယ့် distro က <strong>Ubuntu Server 22.04 LTS</strong> ဖြစ်ပါတယ်။ ကိုယ့် computer မှာ တိုက်ရိုက် install မလုပ်ဘဲ <strong>virtual machine (VM)</strong> ထဲမှာ လေ့ကျင့်တာ ပိုကောင်းတယ် — မှားသွားရင် VM ကို ဖျက်ပြီး အစက ပြန်စနိုင်တယ်၊ ကိုယ့် main OS ကို မထိခိုက်ဘူး။</p>
 <table>
   <tr><th>ကိုယ့် computer</th><th>Video မှာ ပြောထားတဲ့ ရွေးချယ်စရာ</th></tr>
@@ -59,7 +70,7 @@
 <p><strong>ဘာကြောင့် VM လဲ?</strong> Server admin လေ့ကျင့်တယ်ဆိုတာ config မှားတာ၊ service ကျတာ၊ permission ရှုပ်တာတွေကို တမင် စမ်းကြည့်ရတဲ့ အလုပ်မျိုး။ VM မှာဆိုရင် snapshot ယူထားပြီး ပျက်သွားရင် ပြန်လှည့်နိုင်တယ်။ ဒါကြောင့် အစကတည်းက VM နဲ့ စတာ မှန်တဲ့ အလေ့အကျင့်ပဲ။</p>
 <div class="note"><strong>LTS ဆိုတာ</strong> Long-Term Support — အချိန်ကြာကြာ security update ရတဲ့ version။ Server တွေမှာ version အသစ်ဆုံး ဖြစ်ဖို့ထက် တည်ငြိမ်ပြီး update ကြာကြာရဖို့က ပိုအရေးကြီးလို့ LTS ကို ရွေးကြတယ်။ (အသေးစိတ်ကို အောက်က အပိုင်း 6 မှာ ပြန်ရှင်းထားတယ်။)</div>
 
-<h2>2. Linux ဆိုတာဘာလဲ — Kernel <a class="ts" href="https://www.youtube.com/watch?v=JSjNmzd0EjU&t=1500s" target="_blank" rel="noopener">[video 25:00–32:00 ဝန်းကျင် ↗]</a></h2>
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-gear"/></svg>2. Linux ဆိုတာဘာလဲ — Kernel <a class="ts" href="https://www.youtube.com/watch?v=JSjNmzd0EjU&t=1500s" target="_blank" rel="noopener">[video 25:00–32:00 ဝန်းကျင် ↗]</a></h2>
 <p>အတိအကျ ပြောရရင် <strong>Linux ဆိုတာ kernel တစ်ခု</strong> ဖြစ်ပါတယ်။ Operating system တစ်ခုလုံး မဟုတ်ဘူး။</p>
 <p><strong>Kernel</strong> ဆိုတာ hardware နဲ့ application software ကြားမှာ ရှိတဲ့ software အလွှာ။ Application တစ်ခုက file ဖတ်ချင်တာ၊ network ပို့ချင်တာ၊ memory လိုချင်တာမျိုးရှိရင် hardware ကို တိုက်ရိုက် မခိုင်းဘဲ kernel ကို တောင်းရတယ်။ Kernel က process တွေ အလှည့်ကျ CPU သုံးအောင်၊ memory မရောအောင်၊ device တွေကို မှန်မှန်ကန်ကန် ထိန်းနိုင်အောင် စီမံပေးတယ်။</p>
 <figure>
@@ -69,7 +80,7 @@
 <p>ဒါဆို ကျွန်တော်တို့ သုံးနေတဲ့ Ubuntu, Debian, Rocky စတာတွေက ဘာလဲ? အဲဒါတွေက <strong>distribution (distro)</strong> တွေ။ Distro တစ်ခုမှာ Linux kernel အပြင် shell, command-line tools, package manager, installer စတာတွေ ပေါင်းထည့်ထားတယ်။ Kernel ချည်းပဲဆို သုံးလို့ မရသေးဘူး — ကားအင်ဂျင်ချည်းပဲ ရှိပြီး ကိုယ်ထည်၊ ဘီး၊ စတီယာရင် မရှိသလိုပဲ။</p>
 <div class="note"><strong>မှတ်ထားရန်:</strong> “Linux သုံးတယ်” လို့ ပြောရင် အများအားဖြင့် distro တစ်ခုလုံးကို ဆိုလိုတာ။ ဒါပေမဲ့ technical အတိအကျဆိုရင် Linux = kernel၊ Ubuntu = distro။</div>
 
-<h2>3. History — Unix ကနေ Linux အထိ <a class="ts" href="https://www.youtube.com/watch?v=JSjNmzd0EjU&t=1920s" target="_blank" rel="noopener">[video 32:00–1:14:00 ဝန်းကျင် ↗]</a></h2>
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-clock"/></svg>3. History — Unix ကနေ Linux အထိ <a class="ts" href="https://www.youtube.com/watch?v=JSjNmzd0EjU&t=1920s" target="_blank" rel="noopener">[video 32:00–1:14:00 ဝန်းကျင် ↗]</a></h2>
 <figure>
   <img src="diagram-timeline.svg" alt="1969 Unix, 1983 GNU, 1987 MINIX, 1991 Linux timeline diagram">
   <figcaption>ပုံ ၂ — Linux ဖြစ်လာတဲ့ လမ်းကြောင်း အကျဉ်း (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption>
@@ -83,7 +94,7 @@
 <h3>MINIX နဲ့ Linus Torvalds</h3>
 <p>1987 မှာ သင်ကြားရေးအတွက် ရည်ရွယ်တဲ့ Unix-like system <strong>MINIX</strong> ပေါ်လာတယ်။ 1991 မှာ Finland က ကျောင်းသား <strong>Linus Torvalds</strong> က ကိုယ့် PC အတွက် kernel အသေးလေး စရေးပြီး internet ပေါ် မျှဝေခဲ့တယ် — အဲဒါ <strong>Linux kernel</strong> ရဲ့ အစပဲ။ GNU tool တွေနဲ့ Linux kernel ပေါင်းလိုက်တဲ့အခါ သုံးလို့ရတဲ့ operating system အပြည့်အစုံ ဖြစ်လာပြီး distro တွေ တစ်စတစ်စ ပေါ်လာခဲ့တယ်။</p>
 
-<h2>4. “Free” ဆိုတာ ဘာလဲ <a class="ts" href="https://www.youtube.com/watch?v=JSjNmzd0EjU&t=4440s" target="_blank" rel="noopener">[video 1:14:00–1:28:00 ဝန်းကျင် ↗]</a></h2>
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-unlock"/></svg>4. “Free” ဆိုတာ ဘာလဲ <a class="ts" href="https://www.youtube.com/watch?v=JSjNmzd0EjU&t=4440s" target="_blank" rel="noopener">[video 1:14:00–1:28:00 ဝန်းကျင် ↗]</a></h2>
 <p>Video မှာ အလေးပေးပြောတဲ့ စကားတစ်ခွန်း ရှိတယ် — <strong>“Free as in free speech, not as in free beer.”</strong> ဆိုလိုတာက free software မှာ free ဆိုတာ “အလကား” ကို ပြောတာ မဟုတ်ဘူး၊ <strong>လွတ်လပ်ခွင့် (freedom)</strong> ကို ပြောတာ။ ဈေးမပေးရဘဲ ရတာနဲ့ လွတ်လပ်ခွင့် ရှိတာ မတူဘူး။</p>
 <table>
   <tr><th>အမျိုးအစား</th><th>သဘောတရား</th><th>သတိထားရန်</th></tr>
@@ -95,7 +106,7 @@
 </table>
 <p>Free software ရဲ့ အခြေခံ လွတ်လပ်ခွင့် လေးခု (four essential freedoms) က — (၁) ရည်ရွယ်ချက်မရွေး run ခွင့်၊ (၂) source code ကို လေ့လာပြီး ပြင်ခွင့်၊ (၃) copy ကို ပြန်မျှဝေခွင့်၊ (၄) ပြင်ထားတာကို ပြန်မျှဝေခွင့်။ Source code ကို မရရင် အမှတ် (၂) နဲ့ (၄) က လက်တွေ့မှာ မဖြစ်နိုင်ဘူး။ ဒါကြောင့် free software မှာ source code ရဖို့က မရှိမဖြစ် ဖြစ်လာတာပဲ။</p>
 
-<h2>5. Copyleft vs Permissive license <a class="ts" href="https://www.youtube.com/watch?v=JSjNmzd0EjU&t=5340s" target="_blank" rel="noopener">[video 1:29:00–2:22:00 ဝန်းကျင် ↗]</a></h2>
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-scale"/></svg>5. Copyleft vs Permissive license <a class="ts" href="https://www.youtube.com/watch?v=JSjNmzd0EjU&t=5340s" target="_blank" rel="noopener">[video 1:29:00–2:22:00 ဝန်းကျင် ↗]</a></h2>
 <p>Video ရဲ့ whiteboard မှာ ဒီနှစ်ခုကို ဘေးချင်းယှဉ် ရေးပြထားတယ်။ အကျဉ်းချုပ်က ဒီလိုပဲ:</p>
 <table>
   <tr><th></th><th>Free Software (copyleft)</th><th>Open-Source (permissive)</th></tr>
@@ -108,7 +119,7 @@
 <h3>ဒါဆို company တွေ ဘယ်လို ပိုက်ဆံရှာလဲ — subscription / license fees</h3>
 <p>Software က free/open-source ဖြစ်တိုင်း company က ဝင်ငွေ မရှိတာ မဟုတ်ဘူး။ Video မှာ <strong>subscription fees</strong> နဲ့ <strong>license fees</strong> ကို ပြောပြီး Ubuntu ရဲ့ support subscription (video အချိန်က Ubuntu Advantage) ကို ဥပမာ ပြထားတယ်။ သဘောက — software ကိုယ်တိုင်က အခမဲ့ ရနိုင်ပေမဲ့ <strong>support, security update အာမခံချက်, အကူအညီ</strong> စတာတွေအတွက် company တွေက subscription ဝယ်ကြတယ်။ Server ပျက်ရင် ကိုယ့်ဘာသာ ဖြေရှင်းရတာနဲ့ vendor support ရှိတာ ကွာတာကိုး။</p>
 
-<h2>6. Version ရွေးချယ်မှု နဲ့ package format များ <a class="ts" href="https://www.youtube.com/watch?v=JSjNmzd0EjU&t=8580s" target="_blank" rel="noopener">[video 2:23:00–2:27:56 ဝန်းကျင် ↗]</a></h2>
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-box"/></svg>6. Version ရွေးချယ်မှု နဲ့ package format များ <a class="ts" href="https://www.youtube.com/watch?v=JSjNmzd0EjU&t=8580s" target="_blank" rel="noopener">[video 2:23:00–2:27:56 ဝန်းကျင် ↗]</a></h2>
 <p>Video အဆုံးပိုင်းမှာ Ubuntu version တွေကို ဥပမာ ပေးထားတယ် — <strong>22.04 LTS, 23.04, 23.10</strong>။ Ubuntu version နံပါတ်က ထွက်တဲ့ ခုနှစ်.လ ကို ပြတာ (22.04 = 2022 April)။</p>
 <ul>
   <li><strong>LTS (Long-Term Support)</strong> — ၂ နှစ်တစ်ခါ ထွက်ပြီး အချိန်ကြာကြာ update ရတယ်။ Server အတွက် ပုံမှန် ရွေးချယ်မှု။</li>
@@ -118,7 +129,7 @@
 </ul>
 <p>နောက်ဆုံးမှာ <strong>AppImage, Flatpak, Snap</strong> ဆိုတဲ့ package format သုံးမျိုးကိုလည်း မိတ်ဆက်ထားတယ်။ ဒါတွေက application တစ်ခုကို လိုအပ်တဲ့ library တွေနဲ့ အတူ ထုပ်ပိုးပေးတဲ့ နည်းလမ်းတွေ — distro ရဲ့ package manager နဲ့ မတူဘဲ distro အမျိုးမျိုးမှာ တူညီစွာ run နိုင်အောင် လုပ်ပေးတာမျိုး။ အသေးစိတ်ကတော့ နောက်နေ့တွေမှာ ပါလာလိမ့်မယ်။</p>
 
-<h2>Lab — ကိုယ့် lab ကို ပြင်ဆင်ပြီး စစ်ကြည့်မယ်</h2>
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-flask"/></svg>Lab — ကိုယ့် lab ကို ပြင်ဆင်ပြီး စစ်ကြည့်မယ်</h2>
 <p>ဒီနေ့က သဘောတရား နေ့ဖြစ်လို့ lab က ပြင်ဆင်မှု အဓိကပဲ။ အောက်ကဟာတွေကို လုပ်ကြည့်ပါ:</p>
 <ol>
   <li>ကိုယ့် computer အမျိုးအစားအလိုက် hypervisor ရွေးပါ — Windows/Linux ဆိုရင် VirtualBox/KVM/Hyper-V၊ Mac M1/M2 ဆိုရင် UTM။</li>
@@ -130,12 +141,52 @@
 cat /etc/os-release # distro နာမည်နဲ့ version ကို ပြတယ်</code></pre></div>
 <p><strong>ဘာဖြစ်သွားလဲ?</strong> <code>uname -r</code> က kernel version ကိုပဲ ပြတယ် — ဒါက “Linux” အတိအကျ အပိုင်း။ <code>/etc/os-release</code> ကတော့ distro (Ubuntu စသည်) ရဲ့ အချက်အလက်။ နှစ်ခု မတူတာကို ကိုယ်တိုင် မြင်ရင် အပိုင်း 2 က kernel vs distro ကွာခြားချက် ပိုရှင်းသွားလိမ့်မယ်။</p>
 
-<h2>Check Questions</h2>
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-check"/></svg>Check Questions</h2>
 <details><summary>1. “Linux ဆိုတာ operating system တစ်ခုလုံး” ဆိုတဲ့ စကား မှန်လား?</summary><p>အတိအကျဆိုရင် မမှန်ဘူး။ Linux က kernel ဖြစ်ပြီး၊ Ubuntu လို distro က kernel + tools + package manager စတာတွေ ပေါင်းထားတဲ့ OS အပြည့်အစုံ ဖြစ်တယ်။</p></details>
 <details><summary>2. GNU Project က ဘာတွေ ပြီးစီးခဲ့ပြီး ဘာကျန်ခဲ့လဲ?</summary><p>Compiler, shell, core utilities စတဲ့ tool တွေ ပြီးစီးခဲ့ပေမဲ့ kernel အဆင်သင့် မဖြစ်ခဲ့ဘူး။ Linux kernel ပေါ်လာမှ ပေါင်းပြီး သုံးနိုင်တဲ့ OS ဖြစ်လာတာ။</summary></details>
 <details><summary>3. Freeware နဲ့ free software ဘာကွာလဲ?</summary><p>Freeware က အလကား သုံးခွင့်ပဲ ပေးပြီး source code မပေးဘူး။ Free software က သုံး၊ လေ့လာ၊ ပြင်၊ မျှဝေခွင့် ဆိုတဲ့ လွတ်လပ်ခွင့်ကို ပေးတာ — “free speech” ဘက်က free။</p></details>
 <details><summary>4. GPL code ကို ပြင်ပြီး product အဖြစ် ဖြန့်ရင် ဘာလုပ်ရမလဲ?</summary><p>Copyleft စည်းကမ်းအရ ပြင်ထားတဲ့ source code ကိုပါ GPL အောက်မှာ ဖွင့်ပေးရတယ်။ MIT/BSD လို permissive license ဆိုရင်တော့ ပိတ်ထားတဲ့ product ထဲ ထည့်သုံးခွင့် ရှိတတ်တယ်။</p></details>
 <details><summary>5. Server အတွက် LTS version ကို ဘာကြောင့် ရွေးကြလဲ?</summary><p>Support ကာလ ကြာပြီး security update ကြာကြာ ရလို့။ Server မှာ feature အသစ်ထက် တည်ငြိမ်မှုနဲ့ update အာမခံချက်က ပိုအရေးကြီးတယ်။</p></details>
+
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-link"/></svg>References — ကိုးကားလင့်ခ်များ</h2>
+<p>ဒီ chapter နဲ့ ဆက်စပ်တဲ့ မူရင်းနဲ့ official လင့်ခ်တွေ စုထားပါတယ်။</p>
+
+<h3>မူရင်း video</h3>
+<ul class="refs">
+  <li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">Linux Bootcamp playlist</a> — Know Your Linux channel ရဲ့ မူရင်း series အပြည့်အစုံ<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW</span></li>
+  <li><a href="https://www.youtube.com/watch?v=JSjNmzd0EjU" target="_blank" rel="noopener">Linux Bootcamp [Day 1] video</a> — ဒီ chapter ရဲ့ မူရင်း video (Naing Ye Min)<br><span class="ref-url">youtube.com/watch?v=JSjNmzd0EjU</span></li>
+</ul>
+
+<h3>Lab ပြင်ဆင်ရန်</h3>
+<ul class="refs">
+  <li><a href="https://ubuntu.com/download/server" target="_blank" rel="noopener">Ubuntu Server download</a> — Ubuntu Server ISO ကို official site ကနေ ဆွဲရန်<br><span class="ref-url">ubuntu.com/download/server</span></li>
+  <li><a href="https://www.virtualbox.org/wiki/Downloads" target="_blank" rel="noopener">VirtualBox downloads</a> — Windows/Linux/Mac အတွက် VirtualBox ဆွဲရန်<br><span class="ref-url">virtualbox.org/wiki/Downloads</span></li>
+  <li><a href="https://linux-kvm.org/page/Main_Page" target="_blank" rel="noopener">KVM</a> — Linux kernel ထဲက virtualization အကြောင်း official page<br><span class="ref-url">linux-kvm.org/page/Main_Page</span></li>
+  <li><a href="https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/features-terminology" target="_blank" rel="noopener">Microsoft Hyper-V</a> — Windows ပေါ်က Hyper-V အကြောင်း Microsoft Learn<br><span class="ref-url">learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/features-terminology</span></li>
+  <li><a href="https://getutm.app/" target="_blank" rel="noopener">UTM</a> — Mac (Apple Silicon အပါအဝင်) အတွက် VM app<br><span class="ref-url">getutm.app</span></li>
+</ul>
+
+<h3>Kernel နဲ့ Free Software</h3>
+<ul class="refs">
+  <li><a href="https://www.kernel.org/" target="_blank" rel="noopener">kernel.org</a> — Linux kernel source code ရဲ့ official နေရာ<br><span class="ref-url">kernel.org</span></li>
+  <li><a href="https://www.gnu.org/philosophy/free-sw.html" target="_blank" rel="noopener">What is Free Software? (GNU)</a> — four essential freedoms ရဲ့ မူရင်း ရှင်းလင်းချက်<br><span class="ref-url">gnu.org/philosophy/free-sw.html</span></li>
+</ul>
+
+<h3>License များ</h3>
+<ul class="refs">
+  <li><a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GNU GPL v3</a> — copyleft license ရဲ့ မူရင်း စာသား<br><span class="ref-url">gnu.org/licenses/gpl-3.0.html</span></li>
+  <li><a href="https://opensource.org/license/MIT" target="_blank" rel="noopener">MIT License</a> — permissive license (Open Source Initiative)<br><span class="ref-url">opensource.org/license/MIT</span></li>
+  <li><a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache License 2.0</a> — permissive license ရဲ့ မူရင်း စာသား<br><span class="ref-url">apache.org/licenses/LICENSE-2.0</span></li>
+  <li><a href="https://opensource.org/license/bsd-3-clause" target="_blank" rel="noopener">BSD 3-Clause License</a> — permissive license (Open Source Initiative)<br><span class="ref-url">opensource.org/license/bsd-3-clause</span></li>
+</ul>
+
+<h3>Package format များ</h3>
+<ul class="refs">
+  <li><a href="https://appimage.org/" target="_blank" rel="noopener">AppImage</a> — install မလိုဘဲ run လို့ရတဲ့ app format<br><span class="ref-url">appimage.org</span></li>
+  <li><a href="https://flatpak.org/" target="_blank" rel="noopener">Flatpak</a> — distro မရွေး သုံးလို့ရတဲ့ app format<br><span class="ref-url">flatpak.org</span></li>
+  <li><a href="https://snapcraft.io/" target="_blank" rel="noopener">Snap / Snapcraft</a> — Canonical ရဲ့ Snap package နဲ့ store<br><span class="ref-url">snapcraft.io</span></li>
+</ul>
 
 <section class="credit" aria-label="Credit">
   <h3>🙏 Credit &amp; Source</h3>
