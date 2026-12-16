@@ -18,24 +18,32 @@
 </header>
 <div class="layout">
 <nav class="sidebar" id="sidebar">
-<h4>စတင်ရန်</h4>
-<a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
-<a href="chapter-1.html">Chapter 1 — Shell ဆိုတာဘာလဲ + ပထမဆုံး Script <span class="badge done">Ready</span></a>
-<a href="chapter-2.html">Chapter 2 — Variables & Input <span class="badge done">Ready</span></a>
-<a href="chapter-3.html">Chapter 3 — Conditionals — if နဲ့ ဆုံးဖြတ်ချက် <span class="badge done">Ready</span></a>
-<a href="chapter-4.html">Chapter 4 — Loops — အထပ်ထပ် လုပ်ခြင်း <span class="badge done">Ready</span></a>
-<a href="chapter-5.html">Chapter 5 — Functions & Arguments <span class="badge done">Ready</span></a>
-<a href="chapter-6.html">Chapter 6 — Redirection & Pipes <span class="badge done">Ready</span></a>
-<a href="chapter-7.html">Chapter 7 — Text Processing <span class="badge done">Ready</span></a>
-<a href="chapter-8.html">Chapter 8 — Error Handling & Debugging <span class="badge done">Ready</span></a>
-<a href="chapter-9.html" class="active">Chapter 9 — Cron & Automation <span class="badge done">Ready</span></a>
-<a href="chapter-10.html">Chapter 10 — Real-World SysAdmin Scripts <span class="badge done">Ready</span></a>
+  <input class="sidebar-search" id="sidebarSearch" type="search" placeholder="Chapter ရှာရန်…" aria-label="Chapter ရှာရန်">
+  <details class="nav-group"><summary>စတင်ရန်</summary>
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  </details>
+  <details class="nav-group"><summary>အခြေခံ</summary>
+  <a href="chapter-1.html">Chapter 1 — Shell ဆိုတာဘာလဲ + ပထမဆုံး Script <span class="badge done">Ready</span></a>
+  <a href="chapter-2.html">Chapter 2 — Variables & Input <span class="badge done">Ready</span></a>
+  <a href="chapter-3.html">Chapter 3 — Conditionals — if နဲ့ ဆုံးဖြတ်ချက် <span class="badge done">Ready</span></a>
+  </details>
+  <details class="nav-group"><summary>Loops, Functions & Pipes</summary>
+  <a href="chapter-4.html">Chapter 4 — Loops — အထပ်ထပ် လုပ်ခြင်း <span class="badge done">Ready</span></a>
+  <a href="chapter-5.html">Chapter 5 — Functions & Arguments <span class="badge done">Ready</span></a>
+  <a href="chapter-6.html">Chapter 6 — Redirection & Pipes <span class="badge done">Ready</span></a>
+  </details>
+  <details class="nav-group" open><summary>လက်တွေ့သုံး Scripts</summary>
+  <a href="chapter-7.html">Chapter 7 — Text Processing <span class="badge done">Ready</span></a>
+  <a href="chapter-8.html">Chapter 8 — Error Handling & Debugging <span class="badge done">Ready</span></a>
+  <a href="chapter-9.html" class="active">Chapter 9 — Cron & Automation <span class="badge done">Ready</span></a>
+  <a href="chapter-10.html">Chapter 10 — Real-World SysAdmin Scripts <span class="badge done">Ready</span></a>
+  </details>
 </nav>
 <main>
 <div class="eyebrow">Chapter 9 / 10</div>
   <h1>Cron & Automation</h1>
   <p class="lead">crontab minute-first စည်းမျဉ်း, systemd timer, log rotation script။</p>
-  <figure style="margin:16px 0"><img src="assets/diagram-ch9.svg" alt="Chapter 9 diagram" style="width:100%;height:auto;border-radius:16px;display:block"></figure>
+  <figure class="diagram-figure"><img loading="lazy" decoding="async" src="assets/diagram-ch9.svg" alt="Chapter 9 diagram"></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
   <h2>ဘာကြောင့် cron လိုလဲ</h2>
   <p>Backup ကို နေ့တိုင်း မနက် ၂ နာရီမှာ လုပ်ရမယ်၊ log ကို အပတ်တိုင်း ရှင်းရမယ် — ဒါတွေကို လူက သတိရပြီး လုပ်နေရင် မေ့တတ်တယ်။ <strong>Cron</strong> က သတ်မှတ်ထားတဲ့ အချိန်မှာ script ကို အလိုအလျောက် run ပေးတဲ့ Linux service ပါ။</p>
 
@@ -48,7 +56,7 @@
 <span class="tok-c"># │ │ │ │ │</span>
   0 2 * * *  /home/win/scripts/backup.sh</code></pre></div>
   <div class="note warn"><strong>မှတ်ထားပါ:</strong> အစဉ်က <strong>minute → hour</strong> ပါ။ မနက် ၂ နာရီ အတိအကျဆိုရင် <code>0 2 * * *</code> (minute 0, hour 2)။ <code>2 0 * * *</code> လို့ ရေးမိရင် ညသန်းခေါင် ၁၂ နာရီ ၂ မိနစ် ဖြစ်သွားမယ်။ <code>*</code> က "အားလုံး" လို့ အဓိပ္ပာယ်ရတယ်။</div>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Schedule</th><th>အဓိပ္ပာယ်</th></tr>
     <tr><td><code>0 2 * * *</code></td><td>နေ့တိုင်း မနက် ၂:၀၀</td></tr>
     <tr><td><code>30 3 * * 1</code></td><td>တနင်္လာနေ့တိုင်း မနက် ၃:၃၀</td></tr>
@@ -58,23 +66,26 @@
     <tr><td><code>0 9-17 * * 1-5</code></td><td>အလုပ်ရက်တွေမှာ မနက် ၉ ကနေ ညနေ ၅ အထိ နာရီတိုင်း</td></tr>
     <tr><td><code>@reboot</code></td><td>Machine စတက်တဲ့အခါ တစ်ခါ</td></tr>
     <tr><td><code>@daily</code></td><td><code>0 0 * * *</code> နဲ့ အတူတူ</td></tr>
-  </table>
+  </table></div>
 
   <h2>Crontab စီမံခြင်း</h2>
-  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>crontab -e    <span class="tok-c"># ကိုယ့် crontab ကို ပြင် (editor ပွင့်လာမယ်)</span>
-crontab -l    <span class="tok-c"># လက်ရှိ crontab ကြည့်</span>
-crontab -r    <span class="tok-c"># ⚠ crontab တစ်ခုလုံး ဖျက် (သတိထားပါ)</span></code></pre></div>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># ကိုယ့် crontab ကို ပြင် (editor ပွင့်လာမယ်)</span>
+crontab -e
+<span class="tok-c"># လက်ရှိ crontab ကြည့်</span>
+crontab -l
+<span class="tok-c"># ⚠ crontab တစ်ခုလုံး ဖျက် (သတိထားပါ)</span>
+crontab -r</code></pre></div>
   <p>System တစ်ခုလုံးအတွက် ဆိုရင် <code>/etc/crontab</code> နဲ့ <code>/etc/cron.d/</code> ရှိတယ် — အဲဒီမှာ user column တစ်ခု ပိုပါတယ်။</p>
 
   <h2>Cron script ရေးတဲ့ စည်းမျဉ်းတွေ</h2>
   <p>Cron environment က ကိုယ့် terminal နဲ့ မတူဘူး။ ဒါတွေကို မသိရင် "terminal မှာ ရပြီး cron မှာ မရဘူး" ဆိုတဲ့ ပြဿနာ ဖြစ်တတ်တယ်:</p>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>ပြဿနာ</th><th>အကြောင်းရင်း</th><th>ဖြေရှင်းနည်း</th></tr>
     <tr><td>Command မတွေ့ဘူး</td><td>Cron ရဲ့ <code>PATH</code> က တိုတယ်</td><td>အပြည့်အစုံ လမ်းကြောင်း သုံးပါ ဒါမှမဟုတ် script အစမှာ <code>PATH</code> သတ်မှတ်ပါ</td></tr>
     <tr><td>File မတွေ့ဘူး</td><td>Working directory က home folder</td><td>Relative path မသုံးဘဲ absolute path သုံးပါ</td></tr>
     <tr><td>Output ပျောက်သွားတယ်</td><td>Screen မရှိဘူး</td><td>Log file ဆီ redirect လုပ်ပါ</td></tr>
     <tr><td>Variable မရှိဘူး</td><td><code>.bashrc</code> မဖတ်ဘူး</td><td>Script ထဲမှာပဲ သတ်မှတ်ပါ</td></tr>
-  </table>
+  </table></div>
   <div class="codeblock"><div class="head"><span>crontab</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># ✅ ကောင်းတဲ့ ရေးနည်း — absolute path + log redirect (အစဉ် မှန်အောင်)</span>
 0 2 * * * /home/win/scripts/backup.sh &gt;&gt; /home/win/logs/backup.log 2&gt;&amp;1</code></pre></div>
   <div class="note"><strong>အကျင့်ကောင်း:</strong> Cron မှာ မထည့်ခင် script ကို terminal မှာ အရင် run ကြည့်ပြီး၊ ပြီးရင် <code>env -i /bin/bash script.sh</code> နဲ့ environment အလွတ်နဲ့လည်း စမ်းကြည့်ပါ။</div>
@@ -101,13 +112,13 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now backup.timer
 systemctl list-timers backup.timer
 journalctl -u backup.service</code></pre></div>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th></th><th>Cron</th><th>systemd timer</th></tr>
     <tr><td>ရိုးရှင်းမှု</td><td>တစ်ကြောင်းတည်း</td><td>File ၂ ခု လိုတယ်</td></tr>
     <tr><td>Log</td><td>ကိုယ်တိုင် redirect လုပ်ရ</td><td>journal မှာ အလိုအလျောက်</td></tr>
     <tr><td>လွတ်သွားရင်</td><td>မလုပ်တော့ဘူး</td><td><code>Persistent=true</code> ဆို ပြန်လုပ်ပေးတယ်</td></tr>
     <tr><td>ဘယ်တော့ သုံး</td><td>ရိုးရှင်းတဲ့ အလုပ်၊ နေရာတိုင်းမှာ ရှိတယ်</td><td>systemd system မှာ အရေးကြီးတဲ့ အလုပ်</td></tr>
-  </table>
+  </table></div>
 
   <h2>Lab — log rotation script + cron</h2>
   <div class="codeblock"><div class="head"><span>rotate-logs.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
@@ -116,11 +127,11 @@ set -euo pipefail
 LOG_DIR=<span class="tok-s">"${1:-$HOME/logs}"</span>
 
 if [[ ! -d <span class="tok-s">"$LOG_DIR"</span> ]]; then
-    echo <span class="tok-s">"ERROR: $LOG_DIR မရှိဘူး"</span> &gt;&amp;2
+    echo <span class="tok-s">"ERROR: $LOG_DIR not found"</span> &gt;&amp;2
     exit 1
 fi
 
-echo <span class="tok-s">"[$(date '+%F %T')] Log rotation စပါပြီ: $LOG_DIR"</span>
+echo <span class="tok-s">"[$(date '+%F %T')] Log rotation started: $LOG_DIR"</span>
 
 <span class="tok-c"># ၇ ရက်ကျော် .log တွေကို ချုံ့</span>
 find <span class="tok-s">"$LOG_DIR"</span> -name <span class="tok-s">'*.log'</span> -mtime +7 -exec gzip {} \;
@@ -128,9 +139,10 @@ find <span class="tok-s">"$LOG_DIR"</span> -name <span class="tok-s">'*.log'</sp
 <span class="tok-c"># ၃၀ ရက်ကျော် .gz တွေ ဖျက်</span>
 find <span class="tok-s">"$LOG_DIR"</span> -name <span class="tok-s">'*.log.gz'</span> -mtime +30 -delete
 
-echo <span class="tok-s">"[$(date '+%F %T')] ပြီးပါပြီ"</span></code></pre></div>
+echo <span class="tok-s">"[$(date '+%F %T')] done"</span></code></pre></div>
   <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>chmod +x ~/scripts/rotate-logs.sh
-~/scripts/rotate-logs.sh ~/logs    <span class="tok-c"># အရင် လက်နဲ့ စမ်း</span>
+<span class="tok-c"># အရင် လက်နဲ့ စမ်း</span>
+~/scripts/rotate-logs.sh ~/logs
 
 <span class="tok-c"># အဆင်ပြေရင် crontab ထဲ ထည့် (နေ့တိုင်း မနက် ၃:၃၀)</span>
 crontab -e
@@ -144,13 +156,13 @@ crontab -e
   <p>၅ မိနစ်တစ်ခါ run တာပါ။ Health check လို မကြာခဏ စစ်ရတဲ့ အလုပ်တွေအတွက် သုံးတယ်။</p></details>
 
   <h2>အမှားများ</h2>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>အမှား</th><th>အကြောင်းရင်း</th><th>ဖြေရှင်းနည်း</th></tr>
     <tr><td>အချိန် မှားပြီး run တယ်</td><td>Hour/minute အစဉ် မှားတာ</td><td>Minute အရင် — <code>0 2</code> က မနက် ၂:၀၀</td></tr>
     <tr><td>Cron မှာ မရဘူး၊ terminal မှာ ရတယ်</td><td>PATH / relative path ပြဿနာ</td><td>Absolute path သုံးပါ</td></tr>
     <tr><td>Script run မရဘူး</td><td>Execute permission မရှိတာ</td><td><code>chmod +x</code> ပေးပါ</td></tr>
     <tr><td>Log မတွေ့ဘူး</td><td>Redirect မလုပ်ထားတာ</td><td><code>&gt;&gt; log 2&gt;&amp;1</code> ထည့်ပါ</td></tr>
-  </table>
+  </table></div>
 
   <h2>Check Questions</h2>
   <details><summary>၁။ မနက် ၂ နာရီ အတိအကျ cron ဘယ်လိုရေးလဲ?</summary><p><code>0 2 * * *</code> — minute (0) အရင်၊ hour (2) နောက်။</p></details>
@@ -168,7 +180,7 @@ crontab -e
   <div style="margin-top:44px"><a class="btn ghost" href="chapter-8.html">← Chapter 8</a> <a class="btn" href="chapter-10.html">Chapter 10 →</a></div>
 </main>
 </div>
-<footer>Shell Scripting မြန်မာ Docs — by <a href="../">Win Paing Soe</a> · Based on the <a href="https://www.gnu.org/software/bash/manual/bash.html" target="_blank" rel="noopener">GNU Bash Manual</a> · Bash is a trademark of the Free Software Foundation. Unofficial study notes.</footer>
+<footer>Shell Scripting မြန်မာ Docs · <a href="./">မိတ်ဆက်</a></footer>
 <script src="app.js"></script>
 </body>
 </html>

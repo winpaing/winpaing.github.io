@@ -18,24 +18,32 @@
 </header>
 <div class="layout">
 <nav class="sidebar" id="sidebar">
-<h4>စတင်ရန်</h4>
-<a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
-<a href="chapter-1.html">Chapter 1 — Shell ဆိုတာဘာလဲ + ပထမဆုံး Script <span class="badge done">Ready</span></a>
-<a href="chapter-2.html" class="active">Chapter 2 — Variables & Input <span class="badge done">Ready</span></a>
-<a href="chapter-3.html">Chapter 3 — Conditionals — if နဲ့ ဆုံးဖြတ်ချက် <span class="badge done">Ready</span></a>
-<a href="chapter-4.html">Chapter 4 — Loops — အထပ်ထပ် လုပ်ခြင်း <span class="badge">Soon</span></a>
-<a href="chapter-5.html">Chapter 5 — Functions & Arguments <span class="badge">Soon</span></a>
-<a href="chapter-6.html">Chapter 6 — Redirection & Pipes <span class="badge">Soon</span></a>
-<a href="chapter-7.html">Chapter 7 — Text Processing <span class="badge">Soon</span></a>
-<a href="chapter-8.html">Chapter 8 — Error Handling & Debugging <span class="badge">Soon</span></a>
-<a href="chapter-9.html">Chapter 9 — Cron & Automation <span class="badge">Soon</span></a>
-<a href="chapter-10.html">Chapter 10 — Real-World SysAdmin Scripts <span class="badge">Soon</span></a>
+  <input class="sidebar-search" id="sidebarSearch" type="search" placeholder="Chapter ရှာရန်…" aria-label="Chapter ရှာရန်">
+  <details class="nav-group"><summary>စတင်ရန်</summary>
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  </details>
+  <details class="nav-group" open><summary>အခြေခံ</summary>
+  <a href="chapter-1.html">Chapter 1 — Shell ဆိုတာဘာလဲ + ပထမဆုံး Script <span class="badge done">Ready</span></a>
+  <a href="chapter-2.html" class="active">Chapter 2 — Variables & Input <span class="badge done">Ready</span></a>
+  <a href="chapter-3.html">Chapter 3 — Conditionals — if နဲ့ ဆုံးဖြတ်ချက် <span class="badge done">Ready</span></a>
+  </details>
+  <details class="nav-group"><summary>Loops, Functions & Pipes</summary>
+  <a href="chapter-4.html">Chapter 4 — Loops — အထပ်ထပ် လုပ်ခြင်း <span class="badge done">Ready</span></a>
+  <a href="chapter-5.html">Chapter 5 — Functions & Arguments <span class="badge done">Ready</span></a>
+  <a href="chapter-6.html">Chapter 6 — Redirection & Pipes <span class="badge done">Ready</span></a>
+  </details>
+  <details class="nav-group"><summary>လက်တွေ့သုံး Scripts</summary>
+  <a href="chapter-7.html">Chapter 7 — Text Processing <span class="badge done">Ready</span></a>
+  <a href="chapter-8.html">Chapter 8 — Error Handling & Debugging <span class="badge done">Ready</span></a>
+  <a href="chapter-9.html">Chapter 9 — Cron & Automation <span class="badge done">Ready</span></a>
+  <a href="chapter-10.html">Chapter 10 — Real-World SysAdmin Scripts <span class="badge done">Ready</span></a>
+  </details>
 </nav>
 <main>
 <div class="eyebrow">Chapter 2 / 10</div>
   <h1>Variables & Input</h1>
   <p class="lead">NAME=win စည်းမျဉ်း, $1 $@ $# $?, read, quoting — အမှားအများဆုံး နေရာတွေ။</p>
-  <figure style="margin:16px 0"><img src="assets/diagram-ch2.svg" alt="Chapter 2 diagram" style="width:100%;height:auto;border-radius:16px;display:block"></figure>
+  <figure class="diagram-figure"><img loading="lazy" decoding="async" src="assets/diagram-ch2.svg" alt="Chapter 2 diagram"></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
   <h2>Variable ဆိုတာ ဘာလဲ</h2>
   <p>Variable က တန်ဖိုးတစ်ခု သိမ်းထားတဲ့ နာမည်ပါ။ နာမည်ကို ခေါ်လိုက်ရင် တန်ဖိုး ပြန်ရတယ်။ Script မှာ path, hostname, ရက်စွဲ စတာတွေကို တစ်နေရာတည်းမှာ သတ်မှတ်ထားရင် ပြင်ရလွယ်ပြီး အမှားနည်းတယ်။</p>
   <div class="codeblock"><div class="head"><span>vars.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
@@ -49,45 +57,50 @@ echo <span class="tok-s">"Backup: $BACKUP_DIR"</span></code></pre></div>
 
   <h2>အရေးအကြီးဆုံး စည်းမျဉ်း — NAME=win</h2>
   <div class="note warn"><strong>မှတ်ထားပါ:</strong> Variable သတ်မှတ်တဲ့အခါ <code>$</code> မပါရဘူး၊ <code>=</code> ရဲ့ ဘေးနှစ်ဖက်မှာ <strong>space မဝင်ရဘူး</strong>။ <code>$</code> က တန်ဖိုးကို <em>ယူသုံးတဲ့အခါမှ</em> ထည့်ရတာပါ။</div>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>ရေးနည်း</th><th>မှန်/မှား</th><th>ဘာဖြစ်သွားလဲ</th></tr>
     <tr><td><code>NAME=win</code></td><td>✅ မှန်</td><td>NAME ထဲ "win" သိမ်းတယ်</td></tr>
     <tr><td><code>$NAME=win</code></td><td>❌ မှား</td><td>Bash က command လို့ ထင်ပြီး error တက်တယ်</td></tr>
     <tr><td><code>NAME = win</code></td><td>❌ မှား</td><td><code>NAME</code> ဆိုတဲ့ command ကို <code>=</code> နဲ့ <code>win</code> argument ပေးပြီး run ဖို့ ကြိုးစားတယ်</td></tr>
     <tr><td><code>echo $NAME</code></td><td>✅ မှန်</td><td>တန်ဖိုး ယူသုံးတာ — ဒီမှာ <code>$</code> လိုတယ်</td></tr>
-  </table>
+  </table></div>
   <p>ဘာကြောင့် space မရတာလဲ ဆိုတော့ Bash က space ကို "စကားလုံး ခွဲတဲ့နေရာ" လို့ သတ်မှတ်ထားလို့ပါ။ <code>NAME = win</code> က စကားလုံး ၃ လုံး ဖြစ်သွားပြီး ပထမဆုံးကို command လို့ ယူဆတယ်။</p>
   <h3>${...} ဘယ်တော့ လိုလဲ</h3>
   <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>FILE=backup
-echo <span class="tok-s">"$FILE_2026.tar.gz"</span>    <span class="tok-c"># ❌ FILE_2026 ဆိုတဲ့ variable ကို ရှာတယ် (မရှိလို့ အလွတ်)</span>
+<span class="tok-c"># ❌ FILE_2026 ဆိုတဲ့ variable ကို ရှာတယ် (မရှိလို့ အလွတ်)</span>
+echo <span class="tok-s">"$FILE_2026.tar.gz"</span>
 echo <span class="tok-s">"${FILE}_2026.tar.gz"</span>  <span class="tok-c"># ✅ backup_2026.tar.gz</span></code></pre></div>
   <p>Variable နာမည် ဘယ်မှာ ဆုံးလဲ ရှင်းအောင် <code>${ }</code> နဲ့ ဝိုင်းပေးတာပါ။</p>
 
   <h2>Quoting — " " နဲ့ ' ' ကွာခြားချက်</h2>
   <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>NAME=win
-echo <span class="tok-s">"Hello $NAME"</span>   <span class="tok-c"># Hello win  — double quote ထဲမှာ variable အလုပ်လုပ်တယ်</span>
-echo <span class="tok-s">'Hello $NAME'</span>   <span class="tok-c"># Hello $NAME — single quote ထဲမှာ စာသားအတိုင်းပဲ</span>
+<span class="tok-c"># Hello win  — double quote ထဲမှာ variable အလုပ်လုပ်တယ်</span>
+echo <span class="tok-s">"Hello $NAME"</span>
+<span class="tok-c"># Hello $NAME — single quote ထဲမှာ စာသားအတိုင်းပဲ</span>
+echo <span class="tok-s">'Hello $NAME'</span>
 
 FILE=<span class="tok-s">"my backup.txt"</span>
-ls $FILE     <span class="tok-c"># ❌ space မှာ ကွဲပြီး file ၂ ခု ရှာတယ်</span>
-ls <span class="tok-s">"$FILE"</span>   <span class="tok-c"># ✅ တစ်ခုတည်းအဖြစ် ရှာတယ်</span></code></pre></div>
+<span class="tok-c"># ❌ space မှာ ကွဲပြီး file ၂ ခု ရှာတယ်</span>
+ls $FILE
+<span class="tok-c"># ✅ တစ်ခုတည်းအဖြစ် ရှာတယ်</span>
+ls <span class="tok-s">"$FILE"</span></code></pre></div>
   <div class="note"><strong>အကျင့်ကောင်း:</strong> Variable သုံးတိုင်း double quote ထည့်ပါ — <code>"$VAR"</code>။ Space ပါတဲ့ တန်ဖိုးတွေ၊ အလွတ် တန်ဖိုးတွေကြောင့် ဖြစ်တဲ့ bug အများစုကို ကာကွယ်ပေးတယ်။</div>
 
   <h2>Script argument တွေ — $1, $@, $#, $?</h2>
   <p>Script ကို run တဲ့အခါ နောက်က ထည့်ပေးတဲ့ စကားလုံးတွေကို <strong>positional parameter</strong> လို့ခေါ်တယ်။</p>
   <div class="codeblock"><div class="head"><span>greet.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
-echo <span class="tok-s">"Script နာမည် : $0"</span>
-echo <span class="tok-s">"ပထမ argument : $1"</span>
-echo <span class="tok-s">"ဒုတိယ argument: $2"</span>
-echo <span class="tok-s">"Argument အရေအတွက်: $#"</span>
-echo <span class="tok-s">"Argument အားလုံး : $@"</span></code></pre></div>
+echo <span class="tok-s">"Script name    : $0"</span>
+echo <span class="tok-s">"First argument : $1"</span>
+echo <span class="tok-s">"Second argument: $2"</span>
+echo <span class="tok-s">"Argument count : $#"</span>
+echo <span class="tok-s">"All arguments  : $@"</span></code></pre></div>
   <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>./greet.sh win yangon
 <span class="tok-c"># Script နာမည် : ./greet.sh</span>
 <span class="tok-c"># ပထမ argument : win</span>
 <span class="tok-c"># ဒုတိယ argument: yangon</span>
 <span class="tok-c"># Argument အရေအတွက်: 2</span>
 <span class="tok-c"># Argument အားလုံး : win yangon</span></code></pre></div>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Variable</th><th>အဓိပ္ပာယ်</th></tr>
     <tr><td><code>$0</code></td><td>Script နာမည်</td></tr>
     <tr><td><code>$1</code> … <code>$9</code></td><td>Argument တစ်ချင်းစီ (၁၀ ခုမြောက်ဆို <code>${10}</code>)</td></tr>
@@ -95,23 +108,25 @@ echo <span class="tok-s">"Argument အားလုံး : $@"</span></code></pr
     <tr><td><code>"$@"</code></td><td>Argument အားလုံး (quote နဲ့ သုံးပါ)</td></tr>
     <tr><td><code>$?</code></td><td>နောက်ဆုံး command ရဲ့ exit code (0 = အောင်မြင်)</td></tr>
     <tr><td><code>$$</code></td><td>လက်ရှိ script ရဲ့ PID</td></tr>
-  </table>
+  </table></div>
   <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>ls /nonexistent
-echo $?    <span class="tok-c"># 2 (မအောင်မြင်ဘူး)</span>
+<span class="tok-c"># 2 (မအောင်မြင်ဘူး)</span>
+echo $?
 ls /tmp
-echo $?    <span class="tok-c"># 0 (အောင်မြင်တယ်)</span></code></pre></div>
+<span class="tok-c"># 0 (အောင်မြင်တယ်)</span>
+echo $?</code></pre></div>
   <p><code>$?</code> က နောက်ဆုံး command တစ်ခုတည်းအတွက်ပဲ မှန်တယ် — ကြားမှာ command တစ်ခု run မိရင် တန်ဖိုး ပြောင်းသွားပြီ။ Chapter 8 မှာ အသေးစိတ် လာမယ်။</p>
 
   <h2>read — user ဆီက input ယူခြင်း</h2>
   <div class="codeblock"><div class="head"><span>ask.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
-read -p <span class="tok-s">"သင့်နာမည် ရိုက်ထည့်ပါ: "</span> USER_NAME
+read -p <span class="tok-s">"Enter your name: "</span> USER_NAME
 read -p <span class="tok-s">"Server hostname: "</span> HOST
-echo <span class="tok-s">"မင်္ဂလာပါ $USER_NAME — $HOST ကို စစ်ပါမယ်"</span>
+echo <span class="tok-s">"Hello $USER_NAME — checking $HOST"</span>
 
 <span class="tok-c"># Password လို မမြင်ရအောင် ရိုက်ချင်ရင် -s</span>
 read -sp <span class="tok-s">"Password: "</span> PASS
 echo
-echo <span class="tok-s">"Password လက်ခံရရှိပါပြီ (အရှည် ${#PASS} လုံး)"</span></code></pre></div>
+echo <span class="tok-s">"Password received (length ${#PASS} chars)"</span></code></pre></div>
   <ul>
     <li><code>read -p "prompt" VAR</code> — မေးခွန်း ပြပြီး အဖြေကို VAR ထဲ သိမ်းတယ်</li>
     <li><code>-s</code> — ရိုက်တာ မမြင်ရဘူး (password အတွက်)</li>
@@ -120,7 +135,8 @@ echo <span class="tok-s">"Password လက်ခံရရှိပါပြီ (�
   <div class="note warn"><strong>သတိ:</strong> Cron နဲ့ run မယ့် script မှာ <code>read</code> မသုံးပါနဲ့ — လူ မရှိလို့ အဖြေ စောင့်ရင်း ရပ်နေမယ်။ Automation script က argument ဒါမှမဟုတ် config file ကနေ ယူရတယ်။</div>
 
   <h2>Default တန်ဖိုး — ${VAR:-default}</h2>
-  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>PORT=<span class="tok-s">"${1:-8080}"</span>   <span class="tok-c"># argument မပေးရင် 8080 သုံးမယ်</span>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># argument မပေးရင် 8080 သုံးမယ်</span>
+PORT=<span class="tok-s">"${1:-8080}"</span>
 echo <span class="tok-s">"Port: $PORT"</span>
 <span class="tok-c"># ./script.sh       → Port: 8080</span>
 <span class="tok-c"># ./script.sh 3000  → Port: 3000</span></code></pre></div>
@@ -134,7 +150,7 @@ DATE=$(date +%Y%m%d)
 echo <span class="tok-s">"Source : $SOURCE"</span>
 echo <span class="tok-s">"Dest   : $DEST"</span>
 echo <span class="tok-s">"File   : backup-${DATE}.tar.gz"</span>
-echo <span class="tok-s">"Args   : $# ခု လက်ခံရရှိတယ်"</span></code></pre></div>
+echo <span class="tok-s">"Args   : received $#"</span></code></pre></div>
   <p><code>./backup-info.sh</code>၊ <code>./backup-info.sh /home</code>၊ <code>./backup-info.sh /home /mnt/backup</code> သုံးမျိုး run ကြည့်ပြီး output ကွာခြားချက် ကြည့်ပါ။</p>
 
   <h2>လေ့ကျင့်ခန်း</h2>
@@ -150,13 +166,13 @@ NAME=win paing</code></pre></div>
   <p>အဖြေ: <code>CITY=yangon</code> ($ နဲ့ space ဖြုတ်)၊ <code>echo "$CITY"</code> ($ လိုတယ်)၊ <code>NAME="win paing"</code> (space ပါရင် quote လိုတယ်)။</p></details>
 
   <h2>အမှားများ</h2>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>အမှား</th><th>အကြောင်းရင်း</th><th>ဖြေရှင်းနည်း</th></tr>
     <tr><td><code>NAME: command not found</code></td><td><code>NAME = win</code> space ပါသွားတာ</td><td><code>NAME=win</code></td></tr>
     <tr><td>Variable အလွတ် ထွက်လာတယ်</td><td>နာမည် စာလုံးပေါင်း မှားတာ ဒါမှမဟုတ် <code>${ }</code> လိုတာ</td><td><code>echo "[$VAR]"</code> နဲ့ စစ်ကြည့်ပါ</td></tr>
     <tr><td>Space ပါတဲ့ file ရှာမတွေ့ဘူး</td><td>Quote မထည့်တာ</td><td><code>"$FILE"</code> လို့ ရေးပါ</td></tr>
     <tr><td><code>$?</code> အမြဲ 0 ဖြစ်နေတယ်</td><td>ကြားမှာ <code>echo</code> run မိပြီး exit code ပြောင်းသွားတာ</td><td>Command ပြီးပြီးချင်း <code>CODE=$?</code> သိမ်းထားပါ</td></tr>
-  </table>
+  </table></div>
 
   <h2>Check Questions</h2>
   <details><summary>၁။ <code>NAME=win</code> နဲ့ <code>NAME = win</code> ဘာကွာလဲ?</summary><p>ပထမတစ်ခုက variable သတ်မှတ်တာ။ ဒုတိယက <code>NAME</code> command ကို run ဖို့ ကြိုးစားတာမို့ error တက်တယ်။ <code>=</code> ဘေးမှာ space မဝင်ရဘူး။</p></details>
@@ -174,7 +190,7 @@ NAME=win paing</code></pre></div>
   <div style="margin-top:44px"><a class="btn ghost" href="chapter-1.html">← Chapter 1</a> <a class="btn" href="chapter-3.html">Chapter 3 →</a></div>
 </main>
 </div>
-<footer>Shell Scripting မြန်မာ Docs — by <a href="../">Win Paing Soe</a> · Based on the <a href="https://www.gnu.org/software/bash/manual/bash.html" target="_blank" rel="noopener">GNU Bash Manual</a> · Bash is a trademark of the Free Software Foundation. Unofficial study notes.</footer>
+<footer>Shell Scripting မြန်မာ Docs · <a href="./">မိတ်ဆက်</a></footer>
 <script src="app.js"></script>
 </body>
 </html>

@@ -18,57 +18,72 @@
 </header>
 <div class="layout">
 <nav class="sidebar" id="sidebar">
-<h4>စတင်ရန်</h4>
-<a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
-<a href="chapter-1.html">Chapter 1 — Shell ဆိုတာဘာလဲ + ပထမဆုံး Script <span class="badge done">Ready</span></a>
-<a href="chapter-2.html">Chapter 2 — Variables & Input <span class="badge done">Ready</span></a>
-<a href="chapter-3.html">Chapter 3 — Conditionals — if နဲ့ ဆုံးဖြတ်ချက် <span class="badge done">Ready</span></a>
-<a href="chapter-4.html">Chapter 4 — Loops — အထပ်ထပ် လုပ်ခြင်း <span class="badge done">Ready</span></a>
-<a href="chapter-5.html">Chapter 5 — Functions & Arguments <span class="badge done">Ready</span></a>
-<a href="chapter-6.html">Chapter 6 — Redirection & Pipes <span class="badge done">Ready</span></a>
-<a href="chapter-7.html">Chapter 7 — Text Processing <span class="badge done">Ready</span></a>
-<a href="chapter-8.html" class="active">Chapter 8 — Error Handling & Debugging <span class="badge done">Ready</span></a>
-<a href="chapter-9.html">Chapter 9 — Cron & Automation <span class="badge done">Ready</span></a>
-<a href="chapter-10.html">Chapter 10 — Real-World SysAdmin Scripts <span class="badge">Soon</span></a>
+  <input class="sidebar-search" id="sidebarSearch" type="search" placeholder="Chapter ရှာရန်…" aria-label="Chapter ရှာရန်">
+  <details class="nav-group"><summary>စတင်ရန်</summary>
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  </details>
+  <details class="nav-group"><summary>အခြေခံ</summary>
+  <a href="chapter-1.html">Chapter 1 — Shell ဆိုတာဘာလဲ + ပထမဆုံး Script <span class="badge done">Ready</span></a>
+  <a href="chapter-2.html">Chapter 2 — Variables & Input <span class="badge done">Ready</span></a>
+  <a href="chapter-3.html">Chapter 3 — Conditionals — if နဲ့ ဆုံးဖြတ်ချက် <span class="badge done">Ready</span></a>
+  </details>
+  <details class="nav-group"><summary>Loops, Functions & Pipes</summary>
+  <a href="chapter-4.html">Chapter 4 — Loops — အထပ်ထပ် လုပ်ခြင်း <span class="badge done">Ready</span></a>
+  <a href="chapter-5.html">Chapter 5 — Functions & Arguments <span class="badge done">Ready</span></a>
+  <a href="chapter-6.html">Chapter 6 — Redirection & Pipes <span class="badge done">Ready</span></a>
+  </details>
+  <details class="nav-group" open><summary>လက်တွေ့သုံး Scripts</summary>
+  <a href="chapter-7.html">Chapter 7 — Text Processing <span class="badge done">Ready</span></a>
+  <a href="chapter-8.html" class="active">Chapter 8 — Error Handling & Debugging <span class="badge done">Ready</span></a>
+  <a href="chapter-9.html">Chapter 9 — Cron & Automation <span class="badge done">Ready</span></a>
+  <a href="chapter-10.html">Chapter 10 — Real-World SysAdmin Scripts <span class="badge done">Ready</span></a>
+  </details>
 </nav>
 <main>
 <div class="eyebrow">Chapter 8 / 10</div>
   <h1>Error Handling & Debugging</h1>
   <p class="lead">set -euo pipefail, exit code, trap, set -x, shellcheck။</p>
-  <figure style="margin:16px 0"><img src="assets/diagram-ch8.svg" alt="Chapter 8 diagram" style="width:100%;height:auto;border-radius:16px;display:block"></figure>
+  <figure class="diagram-figure"><img loading="lazy" decoding="async" src="assets/diagram-ch8.svg" alt="Chapter 8 diagram"></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
   <h2>ပြဿနာ — script က အမှားကို မသိဘဲ ဆက်သွားတာ</h2>
   <p>Bash ရဲ့ ပုံမှန် အပြုအမူက command တစ်ခု fail ဖြစ်လည်း နောက်တစ်ခုကို ဆက်လုပ်တာပါ။ Backup script မှာ <code>cd /backup</code> fail ဖြစ်ပြီး <code>rm -rf *</code> က လက်ရှိ folder မှာ run မိရင် အန္တရာယ် ကြီးတယ်။ ဒီအခန်းက အဲဒါကို ကာကွယ်နည်းပါ။</p>
   <div class="codeblock"><div class="head"><span>danger.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
 <span class="tok-c"># ❌ အန္တရာယ်ရှိတယ် — cd fail ဖြစ်လည်း rm ဆက် run မယ်</span>
 cd /nonexistent
 rm -rf *.tmp
-echo <span class="tok-s">"ပြီးပြီ"</span>   <span class="tok-c"># အမှားဖြစ်တာတောင် "ပြီးပြီ" ပြတယ်</span></code></pre></div>
+<span class="tok-c"># အမှားဖြစ်တာတောင် "ပြီးပြီ" ပြတယ်</span>
+echo <span class="tok-s">"Done"</span></code></pre></div>
 
   <h2>set -e — error ဖြစ်ရင် ချက်ချင်း ရပ်</h2>
   <div class="codeblock"><div class="head"><span>safe.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
-set -e    <span class="tok-c"># command တစ်ခု fail ဖြစ်တာနဲ့ script ရပ်မယ်</span>
+<span class="tok-c"># command တစ်ခု fail ဖြစ်တာနဲ့ script ရပ်မယ်</span>
+set -e
 
-cd /nonexistent    <span class="tok-c"># ဒီမှာ ရပ်သွားမယ်</span>
-rm -rf *.tmp       <span class="tok-c"># ဒီကြောင်း မရောက်တော့ဘူး</span>
-echo <span class="tok-s">"ပြီးပြီ"</span></code></pre></div>
+<span class="tok-c"># ဒီမှာ ရပ်သွားမယ်</span>
+cd /nonexistent
+<span class="tok-c"># ဒီကြောင်း မရောက်တော့ဘူး</span>
+rm -rf *.tmp
+echo <span class="tok-s">"Done"</span></code></pre></div>
   <div class="note"><strong>မှတ်ထားပါ:</strong> <code>set -e</code> က "error ဖြစ်ရင် ရပ်" ပါ။ Script အစမှာ ထည့်တဲ့ အကျင့် လုပ်ပါ။ ဒါပေမယ့် <code>if</code> အခြေအနေထဲက command တွေ၊ <code>||</code> နဲ့ ခံထားတာတွေကတော့ fail ဖြစ်လည်း မရပ်ဘူး — အဲဒါတွေက ကိုယ်တိုင် ကိုင်တွယ်နေတာမို့ပါ။</div>
 
   <h2>set -u — မသတ်မှတ်ရသေးတဲ့ variable ကို error ပြ</h2>
   <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
 set -u
 BACKUP_DIR=<span class="tok-s">"/tmp/backups"</span>
-echo <span class="tok-s">"$BAKUP_DIR"</span>   <span class="tok-c"># စာလုံးပေါင်း မှားထားတယ်</span>
+<span class="tok-c"># စာလုံးပေါင်း မှားထားတယ်</span>
+echo <span class="tok-s">"$BAKUP_DIR"</span>
 <span class="tok-c"># set -u မပါရင် အလွတ် ထွက်ပြီး bug ကို မသိဘူး</span>
 <span class="tok-c"># set -u ပါရင်: BAKUP_DIR: unbound variable လို့ error ပြတယ်</span></code></pre></div>
 
   <h2>set -o pipefail — pipe ထဲက error ကို ဖမ်း</h2>
   <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># ပုံမှန်အားဖြင့် pipe ရဲ့ exit code က နောက်ဆုံး command ပဲ</span>
 cat /nonexistent | grep ERROR
-echo $?    <span class="tok-c"># 1 (grep) — cat fail ဖြစ်တာ မသိရဘူး</span>
+<span class="tok-c"># 1 (grep) — cat fail ဖြစ်တာ မသိရဘူး</span>
+echo $?
 
 set -o pipefail
 cat /nonexistent | grep ERROR
-echo $?    <span class="tok-c"># cat ရဲ့ error code ပါ ပါလာတယ်</span></code></pre></div>
+<span class="tok-c"># cat ရဲ့ error code ပါ ပါလာတယ်</span>
+echo $?</code></pre></div>
 
   <h2>စံနည်း — set -euo pipefail</h2>
   <div class="codeblock"><div class="head"><span>template.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
@@ -78,23 +93,23 @@ set -euo pipefail
 <span class="tok-c"># -o pipefail  pipe ထဲက တစ်ခုခု fail ရင် fail လို့ ယူ</span>
 
 <span class="tok-c"># ဒီကနေ စပြီး ကိုယ့် script ရေး</span>
-echo <span class="tok-s">"အဆင်သင့်"</span></code></pre></div>
+echo <span class="tok-s">"Ready"</span></code></pre></div>
   <p>Script အသစ် တိုင်းကို ဒီသုံးကြောင်းနဲ့ စတဲ့ အကျင့် လုပ်ပါ။ သတိထားရမှာက <code>set -u</code> ပါရင် <code>$1</code> လို argument မပေးထားတာကိုလည်း error ပြတယ် — <code>${1:-}</code> လို့ default နဲ့ ရေးပါ။</p>
 
   <h2>Exit code — script ရဲ့ အဖြေ</h2>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Exit code</th><th>အဓိပ္ပာယ်</th></tr>
     <tr><td>0</td><td>အောင်မြင်တယ်</td></tr>
     <tr><td>1</td><td>ပုံမှန် error</td></tr>
     <tr><td>2</td><td>အသုံးပြုနည်း မှားတယ် (usage error)</td></tr>
     <tr><td>126 / 127</td><td>Run လို့မရ / command မတွေ့</td></tr>
-  </table>
+  </table></div>
   <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># Script ထဲကနေ အခြေအနေအလိုက် ထွက်</span>
 if [[ -z <span class="tok-s">"${1:-}"</span> ]]; then
     echo <span class="tok-s">"Usage: $0 &lt;file&gt;"</span> &gt;&amp;2
     exit 2
 fi
-[[ -f <span class="tok-s">"$1"</span> ]] || { echo <span class="tok-s">"File မရှိဘူး: $1"</span> &gt;&amp;2; exit 1; }
+[[ -f <span class="tok-s">"$1"</span> ]] || { echo <span class="tok-s">"File not found: $1"</span> &gt;&amp;2; exit 1; }
 echo <span class="tok-s">"OK: $1"</span>
 exit 0</code></pre></div>
   <p>Cron နဲ့ monitoring system တွေက script ရဲ့ exit code ကိုပဲ ကြည့်ပြီး အောင်မြင်/မအောင်မြင် ဆုံးဖြတ်တယ်။ ဒါကြောင့် မှန်တဲ့ exit code ပြန်ပေးဖို့ အရေးကြီးတယ်။</p>
@@ -108,14 +123,14 @@ echo <span class="tok-s">"Temp file: $TMPFILE"</span>
 
 <span class="tok-c"># Script ဘယ်လိုပဲ ထွက်ထွက် (အောင်မြင်၊ error၊ Ctrl+C) ဒါကို လုပ်မယ်</span>
 cleanup() {
-    echo <span class="tok-s">"ရှင်းလင်းနေတယ်..."</span>
+    echo <span class="tok-s">"Cleaning up..."</span>
     rm -f <span class="tok-s">"$TMPFILE"</span>
 }
 trap cleanup EXIT
 
-echo <span class="tok-s">"အလုပ်လုပ်နေတယ်"</span>
+echo <span class="tok-s">"Working..."</span>
 sleep 2
-echo <span class="tok-s">"ပြီးပြီ"</span>
+echo <span class="tok-s">"Done"</span>
 <span class="tok-c"># ဒီမှာ cleanup အလိုအလျောက် run မယ်</span></code></pre></div>
   <p><code>trap ... EXIT</code> က temp file ရှင်းတာ၊ lock file ဖျက်တာ စတဲ့ "ဘယ်လိုဖြစ်ဖြစ် လုပ်ရမယ့်" အလုပ်တွေအတွက် အကောင်းဆုံးပါ။</p>
 
@@ -124,9 +139,11 @@ echo <span class="tok-s">"ပြီးပြီ"</span>
 bash -x script.sh
 
 <span class="tok-c"># Script ထဲမှာ အပိုင်းလိုက်ပဲ ကြည့်</span>
-set -x    <span class="tok-c"># ဒီကနေ စပြီး command တိုင်း ပြမယ် (+ နဲ့ စတယ်)</span>
+<span class="tok-c"># ဒီကနေ စပြီး command တိုင်း ပြမယ် (+ နဲ့ စတယ်)</span>
+set -x
 DISK=$(df / | awk <span class="tok-s">'NR==2 {print $5}'</span>)
-set +x    <span class="tok-c"># ဒီကနေ ရပ်</span></code></pre></div>
+<span class="tok-c"># ဒီကနေ ရပ်</span>
+set +x</code></pre></div>
   <p><code>set -x</code> က variable တန်ဖိုး အစားထိုးပြီးသား command ကို ပြပေးလို့ "ဘာကြောင့် ဒီလို ဖြစ်နေတာလဲ" ဆိုတာ ရှာရလွယ်တယ်။</p>
 
   <h2>ShellCheck — script စစ်ပေးတဲ့ tool</h2>
@@ -148,14 +165,14 @@ if [[ -z <span class="tok-s">"$SOURCE"</span> ]]; then
     exit 2
 fi
 if [[ ! -d <span class="tok-s">"$SOURCE"</span> ]]; then
-    echo <span class="tok-s">"ERROR: $SOURCE က folder မဟုတ်ဘူး"</span> &gt;&amp;2
+    echo <span class="tok-s">"ERROR: $SOURCE is not a folder"</span> &gt;&amp;2
     exit 1
 fi
 
 DEST=<span class="tok-s">"/tmp/backup-$(date +%Y%m%d-%H%M%S).tar.gz"</span>
 echo <span class="tok-s">"Backup: $SOURCE → $DEST"</span>
 tar -czf <span class="tok-s">"$DEST"</span> <span class="tok-s">"$SOURCE"</span>
-echo <span class="tok-s">"အောင်မြင်တယ်: $(du -h "$DEST" | cut -f1)"</span></code></pre></div>
+echo <span class="tok-s">"Success: $(du -h "$DEST" | cut -f1)"</span></code></pre></div>
   <p>စမ်းကြည့်ပါ — argument မပေးဘဲ၊ မရှိတဲ့ folder ပေးပြီး၊ မှန်တဲ့ folder ပေးပြီး သုံးမျိုး run ကြည့်ပါ။ Exit code တွေ <code>echo $?</code> နဲ့ စစ်ပါ။</p>
 
   <h2>လေ့ကျင့်ခန်း</h2>
@@ -170,13 +187,13 @@ echo <span class="tok-s">"Working in $TMPDIR_WORK"</span>
 sleep 10</code></pre></div></details>
 
   <h2>အမှားများ</h2>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>အမှား</th><th>အကြောင်းရင်း</th><th>ဖြေရှင်းနည်း</th></tr>
     <tr><td>Script ရုတ်တရက် ရပ်သွားတယ်</td><td><code>set -e</code> နဲ့ command တစ်ခု fail ဖြစ်တာ</td><td><code>bash -x</code> နဲ့ ဘယ်ကြောင်းမှာ ရပ်လဲ ရှာပါ</td></tr>
     <tr><td><code>unbound variable</code></td><td><code>set -u</code> နဲ့ argument မပေးတာ</td><td><code>${1:-}</code> default နဲ့ ရေးပါ</td></tr>
     <tr><td>Error ဖြစ်တာတောင် exit 0</td><td>နောက်ဆုံး <code>echo</code> က exit code ကို ဖုံးသွားတာ</td><td>အမှားနေရာမှာ <code>exit 1</code> တိုက်ရိုက် ထည့်ပါ</td></tr>
     <tr><td>Temp file တွေ ကျန်ခဲ့တယ်</td><td>Cleanup ကို ပုံမှန် လမ်းကြောင်းမှာပဲ ထားတာ</td><td><code>trap cleanup EXIT</code> သုံးပါ</td></tr>
-  </table>
+  </table></div>
 
   <h2>Check Questions</h2>
   <details><summary>၁။ <code>set -e</code> က ဘာလုပ်ပေးလဲ?</summary><p>Command တစ်ခု fail ဖြစ်တာနဲ့ script ကို ချက်ချင်း ရပ်ပေးတယ်။</p></details>
@@ -195,7 +212,7 @@ sleep 10</code></pre></div></details>
   <div style="margin-top:44px"><a class="btn ghost" href="chapter-7.html">← Chapter 7</a> <a class="btn" href="chapter-9.html">Chapter 9 →</a></div>
 </main>
 </div>
-<footer>Shell Scripting မြန်မာ Docs — by <a href="../">Win Paing Soe</a> · Based on the <a href="https://www.gnu.org/software/bash/manual/bash.html" target="_blank" rel="noopener">GNU Bash Manual</a> · Bash is a trademark of the Free Software Foundation. Unofficial study notes.</footer>
+<footer>Shell Scripting မြန်မာ Docs · <a href="./">မိတ်ဆက်</a></footer>
 <script src="app.js"></script>
 </body>
 </html>

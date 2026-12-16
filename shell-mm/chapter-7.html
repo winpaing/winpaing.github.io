@@ -18,46 +18,60 @@
 </header>
 <div class="layout">
 <nav class="sidebar" id="sidebar">
-<h4>စတင်ရန်</h4>
-<a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
-<a href="chapter-1.html">Chapter 1 — Shell ဆိုတာဘာလဲ + ပထမဆုံး Script <span class="badge done">Ready</span></a>
-<a href="chapter-2.html">Chapter 2 — Variables & Input <span class="badge done">Ready</span></a>
-<a href="chapter-3.html">Chapter 3 — Conditionals — if နဲ့ ဆုံးဖြတ်ချက် <span class="badge done">Ready</span></a>
-<a href="chapter-4.html">Chapter 4 — Loops — အထပ်ထပ် လုပ်ခြင်း <span class="badge done">Ready</span></a>
-<a href="chapter-5.html">Chapter 5 — Functions & Arguments <span class="badge done">Ready</span></a>
-<a href="chapter-6.html">Chapter 6 — Redirection & Pipes <span class="badge done">Ready</span></a>
-<a href="chapter-7.html" class="active">Chapter 7 — Text Processing <span class="badge done">Ready</span></a>
-<a href="chapter-8.html">Chapter 8 — Error Handling & Debugging <span class="badge done">Ready</span></a>
-<a href="chapter-9.html">Chapter 9 — Cron & Automation <span class="badge">Soon</span></a>
-<a href="chapter-10.html">Chapter 10 — Real-World SysAdmin Scripts <span class="badge">Soon</span></a>
+  <input class="sidebar-search" id="sidebarSearch" type="search" placeholder="Chapter ရှာရန်…" aria-label="Chapter ရှာရန်">
+  <details class="nav-group"><summary>စတင်ရန်</summary>
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  </details>
+  <details class="nav-group"><summary>အခြေခံ</summary>
+  <a href="chapter-1.html">Chapter 1 — Shell ဆိုတာဘာလဲ + ပထမဆုံး Script <span class="badge done">Ready</span></a>
+  <a href="chapter-2.html">Chapter 2 — Variables & Input <span class="badge done">Ready</span></a>
+  <a href="chapter-3.html">Chapter 3 — Conditionals — if နဲ့ ဆုံးဖြတ်ချက် <span class="badge done">Ready</span></a>
+  </details>
+  <details class="nav-group"><summary>Loops, Functions & Pipes</summary>
+  <a href="chapter-4.html">Chapter 4 — Loops — အထပ်ထပ် လုပ်ခြင်း <span class="badge done">Ready</span></a>
+  <a href="chapter-5.html">Chapter 5 — Functions & Arguments <span class="badge done">Ready</span></a>
+  <a href="chapter-6.html">Chapter 6 — Redirection & Pipes <span class="badge done">Ready</span></a>
+  </details>
+  <details class="nav-group" open><summary>လက်တွေ့သုံး Scripts</summary>
+  <a href="chapter-7.html" class="active">Chapter 7 — Text Processing <span class="badge done">Ready</span></a>
+  <a href="chapter-8.html">Chapter 8 — Error Handling & Debugging <span class="badge done">Ready</span></a>
+  <a href="chapter-9.html">Chapter 9 — Cron & Automation <span class="badge done">Ready</span></a>
+  <a href="chapter-10.html">Chapter 10 — Real-World SysAdmin Scripts <span class="badge done">Ready</span></a>
+  </details>
 </nav>
 <main>
 <div class="eyebrow">Chapter 7 / 10</div>
   <h1>Text Processing</h1>
   <p class="lead">grep / sed / awk / cut / sort / uniq ကို script ထဲ သုံးနည်း။</p>
-  <figure style="margin:16px 0"><img src="assets/diagram-ch7.svg" alt="Chapter 7 diagram" style="width:100%;height:auto;border-radius:16px;display:block"></figure>
+  <figure class="diagram-figure"><img loading="lazy" decoding="async" src="assets/diagram-ch7.svg" alt="Chapter 7 diagram"></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
   <h2>ဘာကြောင့် text processing လိုလဲ</h2>
   <p>Linux မှာ အချက်အလက် အများစုက text file တွေပါ — log, config, <code>/etc/passwd</code>။ Script က အဲဒီ text ထဲက လိုတာကို ရှာ၊ ဖြတ်၊ ပြောင်း၊ ရေတွက်နိုင်မှ အသုံးဝင်တယ်။ Tool ၆ ခုက အလုပ်အများစုကို လုပ်ပေးနိုင်တယ်။</p>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Tool</th><th>အလုပ်</th></tr>
     <tr><td><code>grep</code></td><td>ကိုက်ညီတဲ့ ကြောင်း ရှာ</td></tr>
     <tr><td><code>cut</code> / <code>awk</code></td><td>Column ဖြတ်ထုတ်</td></tr>
     <tr><td><code>sed</code></td><td>စာသား ရှာပြီး အစားထိုး</td></tr>
     <tr><td><code>sort</code> / <code>uniq</code></td><td>အစဉ်စီ / ထပ်တာတွေ ရေတွက်</td></tr>
     <tr><td><code>wc</code> / <code>head</code> / <code>tail</code></td><td>ရေတွက် / အစ / အဆုံး ကြည့်</td></tr>
-  </table>
+  </table></div>
 
   <h2>grep — ကြောင်း ရှာခြင်း</h2>
-  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>grep <span class="tok-s">"ERROR"</span> /var/log/syslog          <span class="tok-c"># ERROR ပါတဲ့ ကြောင်းတွေ</span>
-grep -i <span class="tok-s">"error"</span> app.log               <span class="tok-c"># အကြီးအသေး မခွဲ</span>
-grep -v <span class="tok-s">"DEBUG"</span> app.log              <span class="tok-c"># DEBUG မပါတာတွေ</span>
-grep -c <span class="tok-s">"ERROR"</span> app.log               <span class="tok-c"># အရေအတွက်ပဲ</span>
-grep -r <span class="tok-s">"TODO"</span> /etc/nginx/             <span class="tok-c"># folder အောက်က file အားလုံး</span>
-grep -E <span class="tok-s">"ERROR|WARN"</span> app.log         <span class="tok-c"># ERROR ဒါမှမဟုတ် WARN</span>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># ERROR ပါတဲ့ ကြောင်းတွေ</span>
+grep <span class="tok-s">"ERROR"</span> /var/log/syslog
+<span class="tok-c"># အကြီးအသေး မခွဲ</span>
+grep -i <span class="tok-s">"error"</span> app.log
+<span class="tok-c"># DEBUG မပါတာတွေ</span>
+grep -v <span class="tok-s">"DEBUG"</span> app.log
+<span class="tok-c"># အရေအတွက်ပဲ</span>
+grep -c <span class="tok-s">"ERROR"</span> app.log
+<span class="tok-c"># folder အောက်က file အားလုံး</span>
+grep -r <span class="tok-s">"TODO"</span> /etc/nginx/
+<span class="tok-c"># ERROR ဒါမှမဟုတ် WARN</span>
+grep -E <span class="tok-s">"ERROR|WARN"</span> app.log
 
 <span class="tok-c"># Script ထဲမှာ — ရှိမရှိ စစ် (output မလိုဘူး)</span>
 if grep -q <span class="tok-s">"^PermitRootLogin no"</span> /etc/ssh/sshd_config; then
-    echo <span class="tok-s">"Root login ပိတ်ထားပြီ"</span>
+    echo <span class="tok-s">"Root login is disabled"</span>
 fi</code></pre></div>
   <p><code>grep -q</code> က output မပြဘဲ exit code ပဲ ပေးတယ် — <code>if</code> နဲ့ တွဲသုံးဖို့ အကောင်းဆုံးပါ။</p>
 
@@ -93,8 +107,10 @@ cp /etc/ssh/sshd_config /etc/ssh/sshd_config.bak
 sed -i <span class="tok-s">'s/^#Port 22/Port 2222/'</span> /etc/ssh/sshd_config
 
 <span class="tok-c"># ကြောင်း ဖျက်</span>
-sed <span class="tok-s">'/^#/d'</span> config.txt     <span class="tok-c"># comment ကြောင်းတွေ ဖျက်</span>
-sed <span class="tok-s">'/^$/d'</span> config.txt     <span class="tok-c"># အလွတ်ကြောင်းတွေ ဖျက်</span></code></pre></div>
+<span class="tok-c"># comment ကြောင်းတွေ ဖျက်</span>
+sed <span class="tok-s">'/^#/d'</span> config.txt
+<span class="tok-c"># အလွတ်ကြောင်းတွေ ဖျက်</span>
+sed <span class="tok-s">'/^$/d'</span> config.txt</code></pre></div>
   <div class="note warn"><strong>သတိ:</strong> <code>sed -i</code> က file ကို တိုက်ရိုက် ပြင်ပစ်တယ်။ Config file ပြင်မယ်ဆိုရင် အရင် backup ကူးထားပါ၊ ပြီးရင် <code>diff</code> နဲ့ ဘာပြောင်းသွားလဲ စစ်ပါ။</div>
 
   <h2>sort + uniq — ရေတွက်ခြင်း</h2>
@@ -110,10 +126,14 @@ awk <span class="tok-s">'{print $1}'</span> access.log | sort | uniq -c | sort -
   <p><code>uniq</code> က ဘေးချင်းကပ်နေတဲ့ ထပ်တာတွေကိုပဲ ပေါင်းပေးလို့ <code>sort</code> အရင် လုပ်ရတယ်။ ဒီ pattern က log analysis ရဲ့ အခြေခံပါ။</p>
 
   <h2>head / tail / wc</h2>
-  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>head -20 app.log        <span class="tok-c"># ပထမ ၂၀ ကြောင်း</span>
-tail -50 app.log        <span class="tok-c"># နောက်ဆုံး ၅၀ ကြောင်း</span>
-tail -f app.log         <span class="tok-c"># အသစ်ဝင်လာတာ ဆက်ကြည့်နေ (Ctrl+C နဲ့ ရပ်)</span>
-wc -l app.log           <span class="tok-c"># ကြောင်း အရေအတွက်</span></code></pre></div>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># ပထမ ၂၀ ကြောင်း</span>
+head -20 app.log
+<span class="tok-c"># နောက်ဆုံး ၅၀ ကြောင်း</span>
+tail -50 app.log
+<span class="tok-c"># အသစ်ဝင်လာတာ ဆက်ကြည့်နေ (Ctrl+C နဲ့ ရပ်)</span>
+tail -f app.log
+<span class="tok-c"># ကြောင်း အရေအတွက်</span>
+wc -l app.log</code></pre></div>
 
   <h2>Lab — log analyzer အသေး</h2>
   <div class="codeblock"><div class="head"><span>log-report.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
@@ -121,16 +141,16 @@ wc -l app.log           <span class="tok-c"># ကြောင်း အရေအ
 LOG=<span class="tok-s">"${1:-/var/log/syslog}"</span>
 
 if [[ ! -f <span class="tok-s">"$LOG"</span> ]]; then
-    echo <span class="tok-s">"ERROR: $LOG မရှိဘူး"</span> &gt;&amp;2
+    echo <span class="tok-s">"ERROR: $LOG not found"</span> &gt;&amp;2
     exit 1
 fi
 
 echo <span class="tok-s">"===== $LOG ====="</span>
-echo <span class="tok-s">"စုစုပေါင်း ကြောင်း : $(wc -l &lt; "$LOG")"</span>
-echo <span class="tok-s">"ERROR ကြောင်း     : $(grep -ci 'error' "$LOG")"</span>
-echo <span class="tok-s">"WARN ကြောင်း      : $(grep -ci 'warn' "$LOG")"</span>
+echo <span class="tok-s">"Total lines    : $(wc -l &lt; "$LOG")"</span>
+echo <span class="tok-s">"ERROR lines    : $(grep -ci 'error' "$LOG")"</span>
+echo <span class="tok-s">"WARN lines     : $(grep -ci 'warn' "$LOG")"</span>
 echo
-echo <span class="tok-s">"နောက်ဆုံး ERROR ၅ ကြောင်း:"</span>
+echo <span class="tok-s">"Last 5 ERROR lines:"</span>
 grep -i <span class="tok-s">'error'</span> <span class="tok-s">"$LOG"</span> | tail -5</code></pre></div>
   <p>Rocky/RHEL မှာ log က <code>/var/log/messages</code> ဖြစ်တတ်တယ် — <code>./log-report.sh /var/log/messages</code> လို့ argument ပေးပြီး run ကြည့်ပါ။</p>
 
@@ -141,13 +161,13 @@ grep -i <span class="tok-s">'error'</span> <span class="tok-s">"$LOG"</span> | t
   <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>ps aux --sort=-%mem | head -6</code></pre></div></details>
 
   <h2>အမှားများ</h2>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>အမှား</th><th>အကြောင်းရင်း</th><th>ဖြေရှင်းနည်း</th></tr>
     <tr><td>awk <code>$1</code> အလွတ် ထွက်တယ်</td><td>Double quote သုံးမိလို့ shell က ယူသွားတာ</td><td><code>awk '{print $1}'</code> single quote သုံးပါ</td></tr>
     <tr><td><code>uniq</code> မပေါင်းပေးဘူး</td><td><code>sort</code> အရင် မလုပ်တာ</td><td><code>sort | uniq -c</code> အစဉ်နဲ့ သုံးပါ</td></tr>
     <tr><td>sed ပြင်တာ အကုန် မပြောင်းဘူး</td><td><code>g</code> မထည့်တာ — ကြောင်းတိုင်းမှာ ပထမတစ်ခုပဲ ပြောင်းတယ်</td><td><code>s/old/new/g</code></td></tr>
     <tr><td>Config ပျက်သွားတယ်</td><td><code>sed -i</code> backup မယူဘဲ ပြင်တာ</td><td>အရင် <code>cp file file.bak</code> လုပ်ပါ</td></tr>
-  </table>
+  </table></div>
 
   <h2>Check Questions</h2>
   <details><summary>၁။ <code>grep -q</code> ဘာအတွက် သုံးလဲ?</summary><p>Output မပြဘဲ exit code ပဲ ပေးလို့ <code>if</code> နဲ့ တွဲပြီး ရှိမရှိ စစ်ဖို့ပါ။</p></details>
@@ -166,7 +186,7 @@ grep -i <span class="tok-s">'error'</span> <span class="tok-s">"$LOG"</span> | t
   <div style="margin-top:44px"><a class="btn ghost" href="chapter-6.html">← Chapter 6</a> <a class="btn" href="chapter-8.html">Chapter 8 →</a></div>
 </main>
 </div>
-<footer>Shell Scripting မြန်မာ Docs — by <a href="../">Win Paing Soe</a> · Based on the <a href="https://www.gnu.org/software/bash/manual/bash.html" target="_blank" rel="noopener">GNU Bash Manual</a> · Bash is a trademark of the Free Software Foundation. Unofficial study notes.</footer>
+<footer>Shell Scripting မြန်မာ Docs · <a href="./">မိတ်ဆက်</a></footer>
 <script src="app.js"></script>
 </body>
 </html>
