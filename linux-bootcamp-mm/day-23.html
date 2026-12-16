@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Day 23 — AppArmor — DAC ကနေ MAC၊ Profile နဲ့ Program ကို ကန့်သတ်မယ် | Linux Bootcamp မြန်မာ Notes</title>
 <meta name="description" content="Linux Bootcamp Day 23 မြန်မာ notes — AppArmor: DAC vs MAC, /etc/apparmor.d profiles, abstractions/tunables, aa-status (40 profiles, 25 enforce, 15 complain), aa-genprof နဲ့ aatest.py profile ထုတ်ပုံ, complain vs enforce, owner rw rule, apparmor_parser, syslog မှာ DENIED/ALLOWED log ဖတ်ပုံ။">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -92,7 +95,87 @@
 <div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> AppArmor နဲ့ SELinux နှစ်ခုစလုံးက kernel ထဲက <strong>LSM (Linux Security Module)</strong> framework ကို သုံးတဲ့ စနစ်တွေပါ။ Ubuntu မှာ AppArmor က install လုပ်ပြီးသား၊ boot တက်တာနဲ့ loaded ဖြစ်နေပြီးသား ဖြစ်တယ် — ကိုယ်တိုင် ဖွင့်စရာ မလိုဘူး။ ဒီနေ့ video က AppArmor ကိုပဲ အာရုံစိုက်သွားမှာ ဖြစ်ပြီး SELinux ကို နာမည်အဖြစ်ပဲ ဖော်ပြထားတယ်။</div>
 
 <p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
-<figure><img loading="lazy" decoding="async" src="diagram-day23-apparmor.svg" alt="AppArmor diagram — DAC နဲ့ MAC ကွာခြားချက်၊ apache2 profile က ခွင့်ပြုတဲ့ path တွေနဲ့ တားတဲ့ path၊ complain ကနေ genprof scan ပြီးမှ enforce လုပ်တဲ့ အဆင့်ဆင့်"><figcaption>ပုံ ၁ — DAC က user ကို ကြည့်ပြီး MAC က program ကို ကြည့်ပုံ၊ profile ဘောင်အပြင်က access ကို တားပုံနဲ့ complain → scan → enforce အဆင့်ဆင့် (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption></figure>
+<figure><svg class="inline-diagram inl-diagram-day23-apparmor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" role="img" aria-label="AppArmor diagram — DAC နဲ့ MAC ကွာခြားချက်၊ apache2 profile က ခွင့်ပြုတဲ့ path တွေနဲ့ တားတဲ့ path၊ complain ကနေ genprof scan ပြီးမှ enforce လုပ်တဲ့ အဆင့်ဆင့်" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<defs>
+  <linearGradient id="diagram-day23-apparmor--bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101a2e"/><stop offset="1" stop-color="#0a101d"/></linearGradient>
+  <pattern id="diagram-day23-apparmor--dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity="0.05"/></pattern>
+  <marker id="diagram-day23-apparmor--arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker>
+  <marker id="diagram-day23-apparmor--arrg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#34d399"/></marker>
+  <marker id="diagram-day23-apparmor--arrr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker>
+</defs>
+<style>.inl-diagram-day23-apparmor text{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#e5edf7}.inl-diagram-day23-apparmor .h{font-size:31px;font-weight:800}.inl-diagram-day23-apparmor .hsub{font-size:17px;fill:#9fb0c3}.inl-diagram-day23-apparmor .t{font-size:22px;font-weight:800}.inl-diagram-day23-apparmor .s{font-size:16px;fill:#9fb0c3}.inl-diagram-day23-apparmor .mono{font-family:ui-monospace,Menlo,Consolas,"Noto Sans Myanmar","Pyidaungsu",monospace;font-size:15px}.inl-diagram-day23-apparmor .pill{font-size:15px;font-weight:800}.inl-diagram-day23-apparmor .ic{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<rect width="960" height="620" rx="24" fill="url(#diagram-day23-apparmor--bg)"/><rect width="960" height="620" rx="24" fill="url(#diagram-day23-apparmor--dots)"/>
+<rect x="1" y="1" width="958" height="618" rx="23" fill="none" stroke="#243044" stroke-width="2"/>
+<text x="480" y="50" text-anchor="middle" class="h">AppArmor — Program ကို Profile ဘောင်ထဲမှာ ထားမယ်</text>
+<text x="480" y="80" text-anchor="middle" class="hsub">DAC က user ကို ကြည့်တယ် · MAC က program ကို ကြည့်တယ် · ဘောင်အပြင်က access ကို kernel က တားတယ်</text>
+
+<!-- DAC panel -->
+<rect x="36" y="105" width="426" height="210" rx="20" fill="#2a1e08" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="84" cy="148" r="26" fill="#3a2a08" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#fcd34d" transform="translate(68 132) scale(1.35)"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></g>
+<text x="126" y="142" class="t">DAC</text>
+<text x="126" y="166" class="mono">user · group · others + rwx</text>
+<rect x="60" y="192" width="118" height="52" rx="14" fill="#0d1626" stroke="#fbbf24" stroke-opacity=".55" stroke-width="2"/>
+<text x="119" y="224" text-anchor="middle" class="mono">prog1</text>
+<path d="M184 218h34" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day23-apparmor--arr)"/>
+<rect x="224" y="192" width="118" height="52" rx="14" fill="#0d1626" stroke="#fbbf24" stroke-opacity=".55" stroke-width="2"/>
+<text x="283" y="216" text-anchor="middle" class="mono">file1</text>
+<text x="283" y="236" text-anchor="middle" class="s">user1:user1</text>
+<text x="249" y="276" text-anchor="middle" class="s">user ဖတ်ခွင့်ရှိသမျှ program လည်း ရတယ်</text>
+<text x="249" y="298" text-anchor="middle" class="s">program ထိန်းချုပ်ခံရရင် အကုန် ပါသွားနိုင်တယ်</text>
+
+<!-- MAC panel -->
+<rect x="498" y="105" width="426" height="210" rx="20" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="546" cy="148" r="26" fill="#06281c" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#6ee7b7" transform="translate(530 132) scale(1.35)"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></g>
+<text x="588" y="142" class="t">MAC — AppArmor</text>
+<text x="588" y="166" class="mono">profile per program · /etc/apparmor.d/</text>
+<rect x="522" y="192" width="118" height="52" rx="14" fill="#0d1626" stroke="#34d399" stroke-opacity=".55" stroke-width="2"/>
+<text x="581" y="224" text-anchor="middle" class="mono">apache2</text>
+<path d="M646 206h30" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day23-apparmor--arrg)"/>
+<rect x="682" y="186" width="218" height="40" rx="12" fill="#06281c" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<text x="791" y="211" text-anchor="middle" class="mono">/var/www/html · /tmp</text>
+<path d="M646 232h30" stroke="#f87171" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 7" marker-end="url(#diagram-day23-apparmor--arrr)"/>
+<rect x="682" y="228" width="218" height="40" rx="12" fill="#2a0f14" stroke="#f87171" stroke-opacity=".6" stroke-width="2"/>
+<text x="791" y="253" text-anchor="middle" class="s">profile မှာ မပါတဲ့ path — DENIED</text>
+<text x="711" y="298" text-anchor="middle" class="s">root ဖြစ်နေရင်တောင် ဘောင်ကို ကျော်မရဘူး</text>
+
+<!-- modes -->
+<rect x="36" y="340" width="426" height="96" rx="18" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".55" stroke-width="2"/>
+<text x="60" y="376" class="t">Complain mode</text>
+<text x="60" y="402" class="s">ခွင့်ပြုတယ် + log ပဲ ရေးတယ် (learning)</text>
+<text x="60" y="424" class="mono">aa-complain · aa-genprof အစ</text>
+
+<rect x="498" y="340" width="426" height="96" rx="18" fill="#2a1030" stroke="#e879f9" stroke-opacity=".55" stroke-width="2"/>
+<text x="522" y="376" class="t">Enforce mode</text>
+<text x="522" y="402" class="s">တားပစ်တယ် + log ရေးတယ် (confined)</text>
+<text x="522" y="424" class="mono">aa-enforce · aa-status မှာ စစ်</text>
+
+<!-- bottom flow -->
+<text x="36" y="478" class="t">Video ထဲက aatest.py လက်တွေ့ အဆင့်ဆင့်</text>
+<g>
+<rect x="36" y="496" width="158" height="88" rx="16" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".55" stroke-width="2"/>
+<text x="115" y="530" text-anchor="middle" class="t">Genprof</text>
+<text x="115" y="556" text-anchor="middle" class="mono">aa-genprof</text>
+<path d="M200 540h26" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day23-apparmor--arr)"/>
+<rect x="232" y="496" width="158" height="88" rx="16" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".55" stroke-width="2"/>
+<text x="311" y="530" text-anchor="middle" class="t">Scan log</text>
+<text x="311" y="556" text-anchor="middle" class="mono">owner rw allow</text>
+<path d="M396 540h26" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day23-apparmor--arr)"/>
+<rect x="428" y="496" width="158" height="88" rx="16" fill="#2a1030" stroke="#e879f9" stroke-opacity=".55" stroke-width="2"/>
+<text x="507" y="530" text-anchor="middle" class="t">Enforce</text>
+<text x="507" y="556" text-anchor="middle" class="mono">aa-enforce</text>
+<path d="M592 540h26" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day23-apparmor--arr)"/>
+<rect x="624" y="496" width="158" height="88" rx="16" fill="#2a1e08" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+<text x="703" y="530" text-anchor="middle" class="t">r / w စမ်း</text>
+<text x="703" y="556" text-anchor="middle" class="s">တစ်ခု ဖြုတ်ရင် ပျက်</text>
+<path d="M788 540h26" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day23-apparmor--arr)"/>
+<rect x="820" y="496" width="104" height="88" rx="16" fill="#2a0f14" stroke="#f87171" stroke-opacity=".65" stroke-width="2"/>
+<text x="872" y="530" text-anchor="middle" class="t">DENIED</text>
+<text x="872" y="556" text-anchor="middle" class="mono">syslog</text>
+</g>
+</svg><figcaption>ပုံ ၁ — DAC က user ကို ကြည့်ပြီး MAC က program ကို ကြည့်ပုံ၊ profile ဘောင်အပြင်က access ကို တားပုံနဲ့ complain → scan → enforce အဆင့်ဆင့် (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption></figure>
 
 <h2><svg class="hicon" aria-hidden="true"><use href="#i-folder"/></svg>2. Profile တွေ ဘယ်မှာနေလဲ — /etc/apparmor.d/ ကို လိုက်ကြည့်မယ် <a class="ts" href="https://www.youtube.com/watch?v=PBZTzlPtCjA&amp;t=1140s" target="_blank" rel="noopener">[video 0:19:00–0:26:30 ဝန်းကျင် ↗]</a></h2>
 <p>လက်တွေ့အပိုင်းကို terminal မှာ profile file တစ်ခု ဖွင့်ဖတ်ပြီး စတယ်:</p>
@@ -482,5 +565,6 @@ if(ss){ss.addEventListener('input',function(){var q=ss.value.trim().toLowerCase(
 document.querySelectorAll('#sidebar a').forEach(function(a){a.style.display=(!q||a.textContent.toLowerCase().indexOf(q)>-1)?'':'none'});
 document.querySelectorAll('#sidebar details.side-group').forEach(function(d){if(q)d.open=true});});}
 </script>
+<script src="gif-pause.js"></script>
 </body>
 </html>

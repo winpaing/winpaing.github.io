@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Day 24 — Linux Containers — Bare Metal, VM နဲ့ Docker vs LXC/LXD | Linux Bootcamp မြန်မာ Notes</title>
 <meta name="description" content="Linux Bootcamp Day 24 မြန်မာ notes — Linux Container မိတ်ဆက်: dependencies, bare metal vs VM vs container, hypervisor Type 1/Type 2, container engine နဲ့ shared kernel, Kubernetes, pets vs cattle, Docker application container vs LXC/LXD system container, namespaces/cgroups ထပ်ဖြည့်ရှင်းပြချက်နဲ့ လုံခြုံရေး သတိပေးချက်များ။">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -120,7 +123,79 @@ LXD/LXC</code></pre></div>
 </table>
 
 <p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
-<figure><img loading="lazy" decoding="async" src="diagram-day24-vm-vs-container.svg" alt="Bare metal, VM နဲ့ container အလွှာနှိုင်းယှဉ်ပုံ — VM က Guest OS/kernel ကိုယ်စီ, container က Container Engine အောက်မှာ host kernel မျှသုံး, အောက်မှာ Docker app container နဲ့ LXC/LXD system container ကွာပုံ"><figcaption>ပုံ ၁ — Bare Metal / VM / Container အလွှာကွာပုံနဲ့ App Container (Docker) vs OS/System Container (LXC/LXD) (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption></figure>
+<figure><svg class="inline-diagram inl-diagram-day24-vm-vs-container" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" role="img" aria-label="Bare metal, VM နဲ့ container အလွှာနှိုင်းယှဉ်ပုံ — VM က Guest OS/kernel ကိုယ်စီ, container က Container Engine အောက်မှာ host kernel မျှသုံး, အောက်မှာ Docker app container နဲ့ LXC/LXD system container ကွာပုံ" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<defs>
+  <linearGradient id="diagram-day24-vm-vs-container--bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101a2e"/><stop offset="1" stop-color="#0a101d"/></linearGradient>
+  <pattern id="diagram-day24-vm-vs-container--dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity="0.05"/></pattern>
+</defs>
+<style>.inl-diagram-day24-vm-vs-container text{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#e5edf7}.inl-diagram-day24-vm-vs-container .h{font-size:30px;font-weight:800}.inl-diagram-day24-vm-vs-container .hsub{font-size:16px;fill:#9fb0c3}.inl-diagram-day24-vm-vs-container .t{font-size:21px;font-weight:800}.inl-diagram-day24-vm-vs-container .s{font-size:15px;fill:#9fb0c3}.inl-diagram-day24-vm-vs-container .mono{font-family:ui-monospace,Menlo,Consolas,"Noto Sans Myanmar","Pyidaungsu",monospace;font-size:14px}.inl-diagram-day24-vm-vs-container .pill{font-size:14px;font-weight:800}.inl-diagram-day24-vm-vs-container .ic{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<rect width="960" height="640" rx="24" fill="url(#diagram-day24-vm-vs-container--bg)"/><rect width="960" height="640" rx="24" fill="url(#diagram-day24-vm-vs-container--dots)"/>
+<rect x="1" y="1" width="958" height="638" rx="23" fill="none" stroke="#243044" stroke-width="2"/>
+<text x="480" y="48" text-anchor="middle" class="h">Bare Metal · VM · Container — အလွှာတွေ ကွာပုံ</text>
+<text x="480" y="76" text-anchor="middle" class="hsub">VM က Guest OS + kernel ကိုယ်စီ · Container က host kernel ကို မျှသုံးတယ်</text>
+
+<!-- Bare metal -->
+<rect x="36" y="100" width="282" height="300" rx="20" fill="#0d1626" stroke="#64748b" stroke-opacity=".7" stroke-width="2"/>
+<circle cx="177" cy="140" r="24" fill="#1e293b" stroke="#94a3b8" stroke-opacity=".7" stroke-width="2"/>
+<g class="ic" stroke="#cbd5e1" transform="translate(162 125) scale(1.25)"><rect x="3" y="5" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><circle cx="7" cy="8" r=".6" fill="#cbd5e1"/><circle cx="7" cy="17" r=".6" fill="#cbd5e1"/></g>
+<text x="177" y="192" text-anchor="middle" class="t">Bare Metal</text>
+<rect x="60" y="212" width="234" height="44" rx="12" fill="#2a1e08" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+<text x="177" y="240" text-anchor="middle" class="pill" fill="#fcd34d">App + Dependencies</text>
+<rect x="60" y="264" width="234" height="44" rx="12" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".55" stroke-width="2"/>
+<text x="177" y="292" text-anchor="middle" class="pill" fill="#7dd3fc">Operating System</text>
+<rect x="60" y="316" width="234" height="44" rx="12" fill="#1e293b" stroke="#94a3b8" stroke-opacity=".6" stroke-width="2"/>
+<text x="177" y="344" text-anchor="middle" class="pill" fill="#cbd5e1">Hardware</text>
+<text x="177" y="384" text-anchor="middle" class="s">စက်တစ်လုံး = OS တစ်ခု အဓိက</text>
+
+<!-- VM -->
+<rect x="339" y="100" width="282" height="300" rx="20" fill="#160f2a" stroke="#a78bfa" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="480" cy="140" r="24" fill="#241743" stroke="#a78bfa" stroke-opacity=".7" stroke-width="2"/>
+<g class="ic" stroke="#c4b5fd" transform="translate(465 125) scale(1.25)"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></g>
+<text x="480" y="192" text-anchor="middle" class="t">Virtual Machine</text>
+<rect x="363" y="206" width="111" height="58" rx="12" fill="#2a1030" stroke="#e879f9" stroke-opacity=".55" stroke-width="2"/>
+<text x="418" y="231" text-anchor="middle" class="pill" fill="#f0abfc">VM 1</text>
+<text x="418" y="252" text-anchor="middle" class="mono">App · Guest OS</text>
+<rect x="486" y="206" width="111" height="58" rx="12" fill="#2a1030" stroke="#e879f9" stroke-opacity=".55" stroke-width="2"/>
+<text x="541" y="231" text-anchor="middle" class="pill" fill="#f0abfc">VM 2</text>
+<text x="541" y="252" text-anchor="middle" class="mono">App · Guest OS</text>
+<rect x="363" y="272" width="234" height="40" rx="12" fill="#06281c" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<text x="480" y="298" text-anchor="middle" class="pill" fill="#6ee7b7">Hypervisor (Type 1 / Type 2)</text>
+<rect x="363" y="320" width="234" height="40" rx="12" fill="#1e293b" stroke="#94a3b8" stroke-opacity=".6" stroke-width="2"/>
+<text x="480" y="346" text-anchor="middle" class="pill" fill="#cbd5e1">Hardware</text>
+<text x="480" y="384" text-anchor="middle" class="s">kernel ကိုယ်စီ · isolation ပိုပြင်း</text>
+
+<!-- Container -->
+<rect x="642" y="100" width="282" height="300" rx="20" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".65" stroke-width="2"/>
+<circle cx="783" cy="140" r="24" fill="#06281c" stroke="#34d399" stroke-opacity=".7" stroke-width="2"/>
+<g class="ic" stroke="#6ee7b7" transform="translate(768 125) scale(1.25)"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></g>
+<text x="783" y="192" text-anchor="middle" class="t">Container</text>
+<rect x="662" y="206" width="72" height="58" rx="12" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<text x="698" y="240" text-anchor="middle" class="pill" fill="#7dd3fc">App1</text>
+<rect x="746" y="206" width="72" height="58" rx="12" fill="#2a0f14" stroke="#f87171" stroke-opacity=".6" stroke-width="2"/>
+<text x="782" y="240" text-anchor="middle" class="pill" fill="#fca5a5">App2</text>
+<rect x="830" y="206" width="72" height="58" rx="12" fill="#172554" stroke="#60a5fa" stroke-opacity=".6" stroke-width="2"/>
+<text x="866" y="240" text-anchor="middle" class="pill" fill="#93c5fd">MySQL</text>
+<rect x="662" y="272" width="240" height="40" rx="12" fill="#06281c" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<text x="782" y="298" text-anchor="middle" class="pill" fill="#6ee7b7">Container Engine</text>
+<rect x="662" y="320" width="240" height="40" rx="12" fill="#2a1e08" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+<text x="782" y="346" text-anchor="middle" class="pill" fill="#fcd34d">Host OS · Kernel မျှသုံး</text>
+<text x="783" y="384" text-anchor="middle" class="s">ပေါ့တယ် · မြန်မြန် စတယ်</text>
+
+<!-- bottom Docker vs LXC -->
+<text x="36" y="442" class="t">Container နှစ်မျိုး — video ရဲ့ နောက်ဆုံး whiteboard</text>
+<rect x="36" y="460" width="432" height="104" rx="18" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".55" stroke-width="2"/>
+<text x="252" y="492" text-anchor="middle" class="t">App Container · Docker</text>
+<text x="252" y="520" text-anchor="middle" class="mono">ubuntu + apt + app · centos + yum</text>
+<text x="252" y="546" text-anchor="middle" class="s">application တစ်ခုကို အဓိက ထုပ်ပိုးတယ်</text>
+<rect x="492" y="460" width="432" height="104" rx="18" fill="#2a1e08" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+<text x="708" y="492" text-anchor="middle" class="t">OS / System Container · LXC/LXD</text>
+<text x="708" y="520" text-anchor="middle" class="mono">init/systemd · sshd · postfix · app</text>
+<text x="708" y="546" text-anchor="middle" class="s">Linux system တစ်ခုလို ခံစားရတယ်</text>
+
+<rect x="36" y="582" width="888" height="40" rx="14" fill="#2a0f14" stroke="#f87171" stroke-opacity=".6" stroke-width="2"/>
+<text x="480" y="608" text-anchor="middle" class="pill" fill="#fca5a5">သတိ — container ထဲက root / privileged က host လုံခြုံရေးကို ထိခိုက်နိုင်တယ်</text>
+</svg><figcaption>ပုံ ၁ — Bare Metal / VM / Container အလွှာကွာပုံနဲ့ App Container (Docker) vs OS/System Container (LXC/LXD) (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption></figure>
 
 <h2><svg class="hicon" aria-hidden="true"><use href="#i-layers"/></svg>3. Bare Metal နဲ့ Virtual Machine — Hypervisor Type 1 / Type 2 <a class="ts" href="https://www.youtube.com/watch?v=x0gMglhtOyg&amp;t=3120s" target="_blank" rel="noopener">[video 0:52:00–1:05:00 ဝန်းကျင် ↗]</a></h2>
 <p>Container ကို နားလည်ဖို့ video က အရင် <strong>Bare Metal → VM</strong> လမ်းကြောင်းကို ရှင်းပြတယ်။ Browser ထဲက "Bare metal, VMs, or Containers" ဆောင်းပါးမှာ bare metal ရဲ့ အားနည်းချက်အနေနဲ့ <strong>scalability</strong> ကို ထောက်ပြထားတယ် — resource ပိုလိုရင် hardware အသစ် ဝယ်ပြီး ပြင် configure လုပ်ရတာ နှေးပြီး စျေးကြီးတယ်။ စက်တစ်လုံးမှာ app တစ်ခုတည်း တင်ထားရင် resource အများစု အလဟဿ ဖြစ်နေတာလည်း ပါတယ်။</p>
@@ -274,5 +349,6 @@ if(ss){ss.addEventListener('input',function(){var q=ss.value.trim().toLowerCase(
 document.querySelectorAll('#sidebar a').forEach(function(a){a.style.display=(!q||a.textContent.toLowerCase().indexOf(q)>-1)?'':'none'});
 document.querySelectorAll('#sidebar details.side-group').forEach(function(d){if(q)d.open=true});});}
 </script>
+<script src="gif-pause.js"></script>
 </body>
 </html>

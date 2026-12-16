@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Day 3 — Encryption၊ Digital Signature နဲ့ SSH Key-based Authentication | Linux Bootcamp မြန်မာ Notes</title>
 <meta name="description" content="Linux Bootcamp Day 3 video ကို အခြေခံထားတဲ့ မြန်မာ study notes: symmetric/asymmetric encryption, hash နဲ့ digital signature, SSH session key, host key fingerprint, known_hosts, ssh-keygen, ssh-copy-id နဲ့ authorized_keys။">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -108,7 +111,86 @@ ip a</code></pre></div>
 <p><strong>Symmetric encryption</strong> မှာ encrypt လုပ်တဲ့ key နဲ့ decrypt လုပ်တဲ့ key က <strong>တစ်ချောင်းတည်း</strong>။ Video မှာ password နဲ့ ဥပမာ ပေးထားတယ် — Data ကို password နဲ့ encrypt လုပ်လိုက်ရင် ဖတ်မရတဲ့ data ဖြစ်သွားတယ်၊ ပြန်ဖွင့်ချင်ရင် အဲဒီ password အတူတူနဲ့ပဲ decrypt လုပ်ရတယ်။</p>
 <p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
 <figure>
-  <img loading="lazy" decoding="async" src="diagram-day3-encryption.svg" alt="Symmetric, asymmetric encryption နဲ့ digital signature diagram">
+  <svg class="inline-diagram inl-diagram-day3-encryption" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" role="img" aria-label="Symmetric, asymmetric encryption နဲ့ digital signature diagram" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<defs>
+  <linearGradient id="diagram-day3-encryption--bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101a2e"/><stop offset="1" stop-color="#0a101d"/></linearGradient>
+  <pattern id="diagram-day3-encryption--dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity="0.05"/></pattern>
+  <marker id="diagram-day3-encryption--arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker>
+  <marker id="diagram-day3-encryption--arrg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#34d399"/></marker>
+  <marker id="diagram-day3-encryption--arry" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker>
+</defs>
+<style>.inl-diagram-day3-encryption text{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#e5edf7}.inl-diagram-day3-encryption .h{font-size:34px;font-weight:800}.inl-diagram-day3-encryption .hsub{font-size:20px;fill:#9fb0c3}.inl-diagram-day3-encryption .t{font-size:27px;font-weight:800}.inl-diagram-day3-encryption .s{font-size:19px;fill:#9fb0c3}.inl-diagram-day3-encryption .box{font-size:20px;font-weight:700}.inl-diagram-day3-encryption .pill{font-size:16px;font-weight:700}.inl-diagram-day3-encryption .note{font-size:21px;font-weight:700}.inl-diagram-day3-encryption .ic{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<rect width="960" height="640" rx="24" fill="url(#diagram-day3-encryption--bg)"/>
+<rect width="960" height="640" rx="24" fill="url(#diagram-day3-encryption--dots)"/>
+<rect x="1" y="1" width="958" height="638" rx="23" fill="none" stroke="#243044" stroke-width="2"/>
+<text x="480" y="56" text-anchor="middle" class="h">Encryption နှစ်မျိုး</text>
+<text x="480" y="90" text-anchor="middle" class="hsub">Key တစ်ချောင်းတည်းလား၊ အတွဲလိုက်လား</text>
+
+<!-- Symmetric panel -->
+<rect x="48" y="118" width="416" height="300" rx="20" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".55" stroke-width="2"/>
+<circle cx="104" cy="168" r="30" fill="#082f49" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#7dd3fc" transform="translate(86 150) scale(1.5)"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9"/><path d="M16 5l3 3M13 8l2 2"/></g>
+<text x="150" y="162" class="t">Symmetric</text>
+<text x="150" y="192" class="s">Encrypt / decrypt — key တူတူပဲ</text>
+
+<rect x="76" y="232" width="96" height="52" rx="12" fill="#0f2e22" stroke="#34d399" stroke-opacity=".7" stroke-width="2"/>
+<text x="124" y="265" text-anchor="middle" class="box">Data</text>
+<path d="M176 258h44" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day3-encryption--arr)"/>
+<rect x="190" y="216" width="86" height="28" rx="14" fill="#082f49" stroke="#38bdf8" stroke-opacity=".5"/>
+<text x="233" y="236" text-anchor="middle" class="pill" fill="#7dd3fc">same key</text>
+<rect x="224" y="232" width="96" height="52" rx="12" fill="#2e2208" stroke="#fbbf24" stroke-opacity=".7" stroke-width="2"/>
+<text x="272" y="265" text-anchor="middle" class="box" fill="#fcd34d">x9f#…</text>
+<path d="M324 258h44" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day3-encryption--arr)"/>
+<rect x="338" y="216" width="86" height="28" rx="14" fill="#082f49" stroke="#38bdf8" stroke-opacity=".5"/>
+<text x="381" y="236" text-anchor="middle" class="pill" fill="#7dd3fc">same key</text>
+<rect x="372" y="232" width="76" height="52" rx="12" fill="#0f2e22" stroke="#34d399" stroke-opacity=".7" stroke-width="2"/>
+<text x="410" y="265" text-anchor="middle" class="box">Data</text>
+<text x="256" y="330" text-anchor="middle" class="s">မြန်တယ် — ဒါပေမဲ့ key ကို</text>
+<text x="256" y="358" text-anchor="middle" class="s">နှစ်ဖက်လုံး လုံခြုံစွာ မျှဝေရတာ ခက်တယ်</text>
+<rect x="146" y="376" width="220" height="30" rx="15" fill="#082f49" stroke="#38bdf8" stroke-opacity=".5"/>
+<text x="256" y="397" text-anchor="middle" class="pill" fill="#7dd3fc">SSH session key က ဒီမျိုး</text>
+
+<!-- Asymmetric panel -->
+<rect x="496" y="118" width="416" height="300" rx="20" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="552" cy="168" r="30" fill="#06281c" stroke="#34d399" stroke-opacity=".65" stroke-width="2"/>
+<g class="ic" stroke="#6ee7b7" transform="translate(534 150) scale(1.5)"><circle cx="7" cy="15" r="3.5"/><circle cx="17" cy="15" r="3.5"/><path d="m9.5 12.5 5-5M12 5h5v5"/></g>
+<text x="598" y="162" class="t">Asymmetric</text>
+<text x="598" y="192" class="s">Public key / Private key အတွဲ</text>
+
+<rect x="524" y="232" width="96" height="52" rx="12" fill="#0f2e22" stroke="#34d399" stroke-opacity=".7" stroke-width="2"/>
+<text x="572" y="265" text-anchor="middle" class="box">Data</text>
+<path d="M624 258h44" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day3-encryption--arrg)"/>
+<rect x="626" y="212" width="104" height="28" rx="14" fill="#06281c" stroke="#34d399" stroke-opacity=".5"/>
+<text x="678" y="232" text-anchor="middle" class="pill" fill="#6ee7b7">B_Pub နဲ့ ပိတ်</text>
+<rect x="672" y="232" width="96" height="52" rx="12" fill="#2e2208" stroke="#fbbf24" stroke-opacity=".7" stroke-width="2"/>
+<text x="720" y="265" text-anchor="middle" class="box" fill="#fcd34d">x9f#…</text>
+<path d="M772 258h44" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day3-encryption--arrg)"/>
+<rect x="764" y="212" width="118" height="28" rx="14" fill="#2a0f14" stroke="#fb7185" stroke-opacity=".55"/>
+<text x="823" y="232" text-anchor="middle" class="pill" fill="#fda4af">B_Priv နဲ့ ဖွင့်</text>
+<rect x="820" y="232" width="76" height="52" rx="12" fill="#0f2e22" stroke="#34d399" stroke-opacity=".7" stroke-width="2"/>
+<text x="858" y="265" text-anchor="middle" class="box">Data</text>
+<text x="704" y="330" text-anchor="middle" class="s">Public key ကို မျှဝေလို့ ရတယ်</text>
+<text x="704" y="358" text-anchor="middle" class="s">Private key ကို လုံးဝ လျှို့ဝှက်ထားရတယ်</text>
+<rect x="574" y="376" width="260" height="30" rx="15" fill="#06281c" stroke="#34d399" stroke-opacity=".5"/>
+<text x="704" y="397" text-anchor="middle" class="pill" fill="#6ee7b7">လက်ခံသူ တစ်ယောက်တည်း ဖွင့်နိုင်တယ်</text>
+
+<!-- Signature strip -->
+<rect x="48" y="442" width="864" height="142" rx="20" fill="#241a08" stroke="#fbbf24" stroke-opacity=".55" stroke-width="2"/>
+<circle cx="104" cy="513" r="32" fill="#3a2a0a" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#fcd34d" transform="translate(85 494) scale(1.6)"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></g>
+<text x="152" y="492" class="t">Digital Signature</text>
+<text x="152" y="524" class="s">Data → Hash → A_Priv နဲ့ လက်မှတ်ထိုး</text>
+<text x="152" y="552" class="s">လက်ခံသူ: A_Pub နဲ့ စစ် + hash နှစ်ခု တူလား နှိုင်း</text>
+<rect x="640" y="478" width="104" height="52" rx="12" fill="#0f2e22" stroke="#34d399" stroke-opacity=".7" stroke-width="2"/>
+<text x="692" y="511" text-anchor="middle" class="box">HASH</text>
+<path d="M748 504h40" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day3-encryption--arry)"/>
+<rect x="742" y="462" width="64" height="28" rx="14" fill="#2e2208" stroke="#fbbf24" stroke-opacity=".5"/>
+<text x="774" y="482" text-anchor="middle" class="pill" fill="#fcd34d">တူလား?</text>
+<rect x="792" y="478" width="104" height="52" rx="12" fill="#0f2e22" stroke="#34d399" stroke-opacity=".7" stroke-width="2"/>
+<text x="844" y="511" text-anchor="middle" class="box">HASH</text>
+<text x="768" y="556" text-anchor="middle" class="note" fill="#6ee7b7">တူရင် — မပြောင်းခဲ့</text>
+</svg>
   <figcaption>ပုံ ၁ — Symmetric က key တစ်ချောင်း၊ asymmetric က public/private အတွဲ၊ အောက်မှာ digital signature (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption>
 </figure>
 <p>Symmetric က မြန်လို့ data အများကြီး encrypt လုပ်ဖို့ ကောင်းတယ်။ ဒါပေမဲ့ ပြဿနာတစ်ခု ရှိတယ် — <strong>key ကို နှစ်ဖက်လုံး သိထားရမယ်</strong>။ Key ကို network ပေါ်က ပို့လိုက်ရင် ကြားက ခိုးယူသွားနိုင်တယ်၊ ဒါဆို encryption လုပ်ထားလည်း အလကားပဲ။ ဒီ “key မျှဝေရတဲ့ ပြဿနာ” ကို ဖြေရှင်းဖို့ asymmetric ပေါ်လာတာပဲ။</p>
@@ -200,7 +282,68 @@ cat /etc/ssh/ssh_host_ecdsa_key.pub</code></pre></div>
 </ul>
 <p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
 <figure>
-  <img loading="lazy" decoding="async" src="diagram-day3-ssh-key-auth.svg" alt="SSH key-based authentication flow diagram">
+  <svg class="inline-diagram inl-diagram-day3-ssh-key-auth" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-label="SSH key-based authentication flow diagram" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<defs>
+  <linearGradient id="diagram-day3-ssh-key-auth--bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101a2e"/><stop offset="1" stop-color="#0a101d"/></linearGradient>
+  <pattern id="diagram-day3-ssh-key-auth--dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity="0.05"/></pattern>
+  <marker id="diagram-day3-ssh-key-auth--arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker>
+  <marker id="diagram-day3-ssh-key-auth--arrg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#34d399"/></marker>
+  <marker id="diagram-day3-ssh-key-auth--arry" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker>
+</defs>
+<style>.inl-diagram-day3-ssh-key-auth text{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#e5edf7}.inl-diagram-day3-ssh-key-auth .h{font-size:34px;font-weight:800}.inl-diagram-day3-ssh-key-auth .hsub{font-size:20px;fill:#9fb0c3}.inl-diagram-day3-ssh-key-auth .t{font-size:29px;font-weight:800}.inl-diagram-day3-ssh-key-auth .s{font-size:19px;fill:#9fb0c3}.inl-diagram-day3-ssh-key-auth .box{font-size:20px;font-weight:700}.inl-diagram-day3-ssh-key-auth .pill{font-size:16px;font-weight:700}.inl-diagram-day3-ssh-key-auth .note{font-size:21px;font-weight:700}.inl-diagram-day3-ssh-key-auth .ic{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<rect width="960" height="600" rx="24" fill="url(#diagram-day3-ssh-key-auth--bg)"/>
+<rect width="960" height="600" rx="24" fill="url(#diagram-day3-ssh-key-auth--dots)"/>
+<rect x="1" y="1" width="958" height="598" rx="23" fill="none" stroke="#243044" stroke-width="2"/>
+<text x="480" y="56" text-anchor="middle" class="h">SSH Key-based Authentication</text>
+<text x="480" y="90" text-anchor="middle" class="hsub">Public key က server မှာ၊ Private key က client မှာပဲ</text>
+
+<!-- Client -->
+<rect x="64" y="130" width="300" height="330" rx="22" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="122" cy="184" r="30" fill="#082f49" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#7dd3fc" transform="translate(104 166) scale(1.5)"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M2 20h20"/></g>
+<text x="166" y="178" class="t">Client</text>
+<text x="166" y="206" class="s">ကိုယ့် computer</text>
+<rect x="92" y="240" width="244" height="78" rx="14" fill="#2a0f14" stroke="#fb7185" stroke-opacity=".65" stroke-width="2"/>
+<g class="ic" stroke="#fda4af" transform="translate(112 262) scale(1.4)"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></g>
+<text x="152" y="272" class="box">Private key</text>
+<text x="152" y="300" class="s">lbc_srv01 — မပို့ရ</text>
+<rect x="92" y="338" width="244" height="78" rx="14" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".65" stroke-width="2"/>
+<g class="ic" stroke="#6ee7b7" transform="translate(112 360) scale(1.4)"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9"/><path d="M16 5l3 3"/></g>
+<text x="152" y="370" class="box">Public key</text>
+<text x="152" y="398" class="s">lbc_srv01.pub</text>
+
+<!-- Server -->
+<rect x="596" y="130" width="300" height="330" rx="22" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="654" cy="184" r="30" fill="#06281c" stroke="#34d399" stroke-opacity=".65" stroke-width="2"/>
+<g class="ic" stroke="#6ee7b7" transform="translate(636 166) scale(1.5)"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></g>
+<text x="698" y="178" class="t">Server</text>
+<text x="698" y="206" class="s">Ubuntu VM · sysadm</text>
+<rect x="624" y="338" width="244" height="78" rx="14" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#7dd3fc" transform="translate(644 360) scale(1.4)"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 14h6M9 17h4"/></g>
+<text x="684" y="370" class="box">authorized_keys</text>
+<text x="684" y="398" class="s">~/.ssh/authorized_keys</text>
+<rect x="624" y="240" width="244" height="78" rx="14" fill="#241a08" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#fcd34d" transform="translate(644 262) scale(1.4)"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="m9 12 2 2 4-4"/></g>
+<text x="684" y="272" class="box">Host key</text>
+<text x="684" y="300" class="s">/etc/ssh/ssh_host_*</text>
+
+<!-- Arrows -->
+<path d="M368 377h220" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day3-ssh-key-auth--arrg)"/>
+<rect x="392" y="336" width="172" height="30" rx="15" fill="#06281c" stroke="#34d399" stroke-opacity=".55"/>
+<text x="478" y="357" text-anchor="middle" class="pill" fill="#6ee7b7">1 · ssh-copy-id နဲ့ ကူး</text>
+
+<path d="M592 279H372" stroke="#38bdf8" stroke-width="4" stroke-dasharray="9 8" stroke-linecap="round" marker-end="url(#diagram-day3-ssh-key-auth--arr)"/>
+<rect x="376" y="238" width="204" height="30" rx="15" fill="#082f49" stroke="#38bdf8" stroke-opacity=".55"/>
+<text x="478" y="259" text-anchor="middle" class="pill" fill="#7dd3fc">2 · challenge ကို စစ်ခိုင်း</text>
+
+<path d="M368 180h220" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day3-ssh-key-auth--arry)"/>
+<rect x="360" y="140" width="236" height="30" rx="15" fill="#2e2208" stroke="#fbbf24" stroke-opacity=".55"/>
+<text x="478" y="161" text-anchor="middle" class="pill" fill="#fcd34d">3 · private နဲ့ လက်မှတ်ထိုး</text>
+
+<text x="480" y="516" text-anchor="middle" class="note" fill="#6ee7b7">Private key ကိုယ်တိုင် network ပေါ် လုံးဝ မသွားဘူး</text>
+<text x="480" y="550" text-anchor="middle" class="s">မှန်ရင် login ရပြီး session တစ်ခုလုံး symmetric key နဲ့ encrypted ဖြစ်တယ်</text>
+</svg>
   <figcaption>ပုံ ၂ — Public key က server ရဲ့ authorized_keys ထဲမှာ၊ private key က client မှာပဲ နေတယ် (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption>
 </figure>
 <h3>အဆင့် ၁ — <code>ssh-keygen</code> နဲ့ key pair ဆောက်</h3>
@@ -351,5 +494,6 @@ if(ss){ss.addEventListener('input',function(){var q=ss.value.trim().toLowerCase(
 document.querySelectorAll('#sidebar a').forEach(function(a){a.style.display=(!q||a.textContent.toLowerCase().indexOf(q)>-1)?'':'none'});
 document.querySelectorAll('#sidebar details.side-group').forEach(function(d){if(q)d.open=true});});}
 </script>
+<script src="gif-pause.js"></script>
 </body>
 </html>
