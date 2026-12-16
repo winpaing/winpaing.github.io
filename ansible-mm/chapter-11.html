@@ -58,7 +58,7 @@
     <li><strong>ဘယ်သူ ဘာပြင်လဲ မသိတာ။</strong> အဖွဲ့နဲ့လုပ်ရင် "ဒီ line ကို ဘယ်သူ၊ ဘယ်တုန်းက၊ ဘာကြောင့် ပြင်တာလဲ" ဆိုတာ အရေးကြီးတယ်။ Git commit message က အဲဒီမှတ်တမ်းကို ပေးတယ်။</li>
     <li><strong>စက်တိုင်းမှာ မတူတာ။</strong> ကိုယ့်စက်က Ansible version၊ collection version၊ Python library တွေက သူများစက်နဲ့ မတူရင် "ငါ့စက်မှာ ရတယ်" ဆိုတဲ့ ပြဿနာ တက်ရော။ Execution Environment (container image) က အဲဒီပတ်ဝန်းကျင်တစ်ခုလုံးကို ပုံသေ သတ်မှတ်ပေးတယ်။</li>
   </ul>
-  <img src="assets/git-workflow-diagram.svg" alt="Git VS Code Navigator workflow diagram" style="width:100%;border-radius:14px;border:1px solid var(--line);margin:16px 0">
+  <figure class="diagram-figure"><img src="assets/git-workflow-diagram.svg" alt="Git VS Code Navigator workflow diagram"></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
   <p>ပုံထဲက အစီအစဉ်ကို မှတ်ထား — <strong>ရေး (VS Code) → စစ် (lint) → သိမ်း (Git) → run (navigator/ansible-playbook)</strong>။ <code>ansible.cfg</code> က project setting ကို တစ်နေရာတည်းမှာ ထိန်းထားပေးတော့ command တိုင်းမှာ option အရှည်ကြီး ရိုက်စရာ မလိုတော့ဘူး။</p>
 
   <h2 id="structure">Project Structure — Best Practice</h2>

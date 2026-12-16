@@ -60,7 +60,7 @@
     <li>အခြေအနေ ထည့်ရခက်တယ် — "RedHat ဆိုရင် ဒီအကြောင်း ပါ၊ Debian ဆိုရင် မပါ" လို logic ကို string ထဲ ထည့်လို့ မရဘူး။</li>
   </ul>
   <p>Template က ဒီသုံးခုလုံးကို ဖြေရှင်းတယ်။ Config ကို သူ့ဖိုင် သပ်သပ် (<code>.j2</code> ဖိုင်) ရေးတယ်၊ တန်ဖိုးထည့်မယ့်နေရာမှာ <code>{{ variable }}</code> လို့ မှတ်ထားတယ်၊ Ansible က host တစ်လုံးချင်းစီအတွက် တန်ဖိုးအမှန်တွေ ထည့်ပြီး (render လုပ်ပြီး) file ထုတ်ပေးတယ်။ ပုံစံခွက် တစ်ခုတည်း၊ ရလဒ်က host အလိုက် ကွဲတယ်။</p>
-  <img src="assets/templates-diagram.svg" alt="Jinja2 template rendering diagram" style="width:100%;border-radius:14px;border:1px solid var(--line);margin:16px 0">
+  <figure class="diagram-figure"><img src="assets/templates-diagram.svg" alt="Jinja2 template rendering diagram"></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
   <p>Jinja2 ဆိုတာ Python လောကမှာ အသုံးများတဲ့ template engine ပါ။ Ansible ရဲ့ <code>{{ }}</code> syntax အားလုံး — playbook ထဲက variable သုံးတဲ့နေရာတွေ အပါအဝင် — Jinja2 ပဲ။ ဒီအခန်းမှာ အဲဒီ syntax ကို file တစ်ခုလုံးစာ သုံးနည်းကို သင်မယ်။</p>
   <table>
     <tr><th>Syntax</th><th>အဓိပ္ပာယ်</th><th>ဥပမာ</th></tr>

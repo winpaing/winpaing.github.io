@@ -132,7 +132,7 @@ host_key_checking = False
 
   <h2 id="precedence">Precedence — ဘယ်သူ အနိုင်ရလဲ</h2>
   <p>Variable တစ်ခုတည်းကို နေရာအများကြီးမှာ သတ်မှတ်ထားမိရင် ဘယ်တန်ဖိုး ရမလဲ? Ansible မှာ စည်းမျဉ်း အတိအကျ ရှိတယ်၊ <strong>precedence</strong> လို့ ခေါ်တယ်။ Official list မှာ အဆင့် ၂၂ ဆင့်တောင် ရှိပေမယ့် exam အတွက်ရော လက်တွေ့အတွက်ပါ အောက်က အစဉ်ကို သိရင် လုံလောက်ပြီ။ မှတ်ထားရမှာက — <strong>အောက်က အဆင့်က အပေါ်ကဟာကို override လုပ်တယ်</strong>၊ ဆိုလိုတာက အောက်ကဟာ အနိုင်ရတယ်။</p>
-  <img src="assets/variables-diagram.svg" alt="Variable precedence diagram — group_vars ကနေ extra vars အထိ အားကောင်းလာပုံ" style="width:100%;border-radius:14px;border:1px solid var(--line);margin:16px 0">
+  <figure class="diagram-figure"><img src="assets/variables-diagram.svg" alt="Variable precedence diagram — group_vars ကနေ extra vars အထိ အားကောင်းလာပုံ"></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
   <table>
     <tr><th>အဆင့် (အားနည်း → အားကောင်း)</th><th>မှတ်ချက်</th></tr>
     <tr><td>Role defaults (<code>defaults/main.yml</code>)</td><td>အအားနည်းဆုံး — role သုံးသူက လွယ်လွယ် ပြောင်းနိုင်အောင် တမင် ဒီလိုထားတာ (Chapter 7)။</td></tr>

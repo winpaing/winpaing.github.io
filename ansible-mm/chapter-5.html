@@ -56,7 +56,7 @@
   <h2 id="why">ဘာကြောင့် လိုတာလဲ</h2>
   <p>ပြဿနာ သုံးခု စဉ်းစားကြည့်။ ပထမတစ်ခု — Rocky မှာ web server package က <code>httpd</code>၊ Ubuntu မှာ <code>apache2</code>။ Playbook တစ်ခုတည်းနဲ့ နှစ်မျိုးလုံး run ချင်ရင် "OS က RedHat family ဆိုရင်သာ ဒီ task ကို လုပ်" လို့ ပြောနိုင်ရမယ်။ ဒုတိယ — user ၁၀ ယောက် ဆောက်ဖို့ task ၁၀ ခု copy-paste လုပ်ရင် နာမည်တစ်ခု မှားတာနဲ့ bug ဖြစ်ပြီး user တိုးတိုင်း task ထပ်တိုးရမယ်။ တတိယ — config ပြောင်းတိုင်း service restart လုပ်ရမယ်၊ ဒါပေမယ့် config မပြောင်းတဲ့ run မှာပါ restart လုပ်နေရင် မလိုအပ်ဘဲ downtime ဖြစ်တယ်။</p>
   <p>အဖြေ သုံးခုက ဒီအခန်း ခေါင်းစဉ်ပဲ — <code>when</code> (လုပ်မလား)၊ <code>loop</code> (ဘယ်နှစ်ခါလဲ)၊ handler (ပြောင်းမှ နောက်ဆက်တွဲ လုပ်)။</p>
-  <img src="assets/conditionals-diagram.svg" alt="when, loop, handler flow diagram" style="width:100%;border-radius:14px;border:1px solid var(--line);margin:16px 0">
+  <figure class="diagram-figure"><img src="assets/conditionals-diagram.svg" alt="when, loop, handler flow diagram"></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
 
   <h2 id="when">when — Conditionals</h2>
   <p><code>when</code> က task တစ်ခုကို အခြေအနေ မှန်မှသာ run စေတယ်။ မမှန်ရင် <code>skipping</code> လို့ ပြပြီး ကျော်သွားတယ်။ Fail မဟုတ်ဘူးနော် — ဒါက ပုံမှန် အလုပ်လုပ်နေတာပဲ။</p>

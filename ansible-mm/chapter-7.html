@@ -64,7 +64,7 @@
     <li><strong>သူများပေးရခက်တယ်</strong> — ကိုယ့် web server setup ကို သူများသုံးစေချင်ရင် playbook ထဲက သက်ဆိုင်တဲ့အပိုင်းတွေကို နှိုက်ထုတ်ပေးနေရတယ်။</li>
   </ul>
   <p>Role က ဒီသုံးခုလုံးကို တစ်ချက်တည်း ရှင်းတယ်။ "Web server တင်တာ" ဆိုတဲ့ အလုပ်ကို folder တစ်ခုထဲ အစုံလိုက် ထည့်ထားလိုက်။ Playbook က role နာမည်ပဲ ခေါ်တယ်၊ အထဲမှာ task တွေ ဘယ်လိုစီထားလဲ သိစရာ မလိုဘူး။ ပြင်စရာရှိရင်လည်း role တစ်နေရာပဲ ပြင်၊ ခေါ်သုံးတဲ့ playbook အားလုံး လိုက်ပြောင်းသွားတယ်။ Host အလိုက် ကွဲချင်တဲ့ တန်ဖိုးကိုတော့ variable နဲ့ အပြင်က ပေး။ Code က တစ်ခု၊ တန်ဖိုးက အမျိုးမျိုး — အဲဒီသဘောပဲ။</p>
-  <img src="assets/roles-diagram.svg" alt="Ansible role reuse diagram" style="width:100%;border-radius:14px;border:1px solid var(--line);margin:16px 0">
+  <figure class="diagram-figure"><img src="assets/roles-diagram.svg" alt="Ansible role reuse diagram"></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
   <p>ဆိုပါစို့ <code>webserver</code> role တစ်ခုကို lab project မှာလည်း သုံးတယ်၊ နောက် project မှာလည်း သုံးတယ်။ ကွာတာက <code>site_title</code> တို့ <code>admin_email</code> တို့လို တန်ဖိုးတွေပဲ။ Role code ကို မထိဘဲ အပြုအမူ ပြောင်းလို့ရတာ role ရဲ့ အသက်ပဲ။</p>
   <div class="note"><strong>ဒီတစ်ချက်တော့ မရောနဲ့ — role က playbook မဟုတ်ဘူး:</strong> Role ကို တိုက်ရိုက် run လို့ မရဘူး။ Role က အလုပ်အစုံလိုက် ထုပ်ထားတဲ့ အထုပ်၊ playbook က "ဘယ် host တွေမှာ ဘယ် role run မယ်" ဆုံးဖြတ်ပေးတဲ့ဖိုင်။ <code>hosts:</code> တို့ <code>become:</code> တို့ဟာ playbook မှာပဲ ရှိတယ်၊ role ထဲမှာ မရှိဘူး။</div>
 

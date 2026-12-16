@@ -57,7 +57,7 @@
     <li><strong>Reboot ပြီးရင်လည်း ကျန်ရမယ်။</strong> Grading က system ကို reboot လုပ်ပြီးမှ စစ်တာ ဖြစ်နိုင်တယ်။ ဒါကြောင့် service ဆိုရင် <code>enabled: true</code> ပါရမယ်၊ firewall ဆိုရင် <code>permanent: true</code> ပါရမယ်၊ mount ဆိုရင် <code>/etc/fstab</code> ထဲ ရောက်ရမယ်။ "အခုတော့ အလုပ်လုပ်နေတယ်" ဆိုတာ မလုံလောက်ဘူး။</li>
     <li><strong>Task တွေက တစ်ခုနဲ့ တစ်ခု ဆက်နေတတ်တယ်။</strong> ပထမ task က inventory ဆောက်ခိုင်းတာ၊ နောက် task တွေက အဲဒီ inventory ကို သုံးခိုင်းတာမျိုးပါ။ ဒါကြောင့် အခြေခံ task (cfg, inventory) ကို မှားထားရင် နောက်က task အားလုံး ထိခိုက်တယ်။ အခြေခံကို အချိန်ပေး သေချာ လုပ်ပါ။</li>
   </ul>
-  <img src="assets/exam-workflow-diagram.svg" alt="RHCE EX294 exam workflow diagram" style="width:100%;border-radius:14px;border:1px solid var(--line);margin:16px 0">
+  <figure class="diagram-figure"><img src="assets/exam-workflow-diagram.svg" alt="RHCE EX294 exam workflow diagram"></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
   <p>ပုံထဲက အစီအစဉ်က task တိုင်းအတွက် သုံးရမယ့် ပုံသေ လုပ်ထုံးပါ — <strong>ဖတ် (နှစ်ခေါက်) → ansible-doc နဲ့ စစ် → ရေး + run → verify → ထပ် run ပြီး changed=0 စစ်</strong>။ ဒီအစီအစဉ်ကို လက်ကျင့် ဖြစ်သွားအောင် ဒီအခန်းက task တွေမှာ ထပ်ခါထပ်ခါ သုံးပါ။</p>
 
   <h2 id="strategy">ဖြေဆိုနည်း Strategy — အမှတ် မဆုံးရှုံးအောင်</h2>

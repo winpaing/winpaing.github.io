@@ -86,7 +86,7 @@
     <li>Variable နာမည်တွေပါ အကုန် ဖုံးသွားတယ်။ ဖိုင်ထဲမှာ ဘာ variable တွေ ရှိလဲတောင် အပြင်က မသိနိုင်ဘူး။ (ဒါကြောင့် နောက်မှာ ပြောမယ့် <code>vars.yml</code> + <code>vault.yml</code> pattern က အသုံးဝင်တာ။)</li>
     <li>Vault က ဖိုင်အမျိုးအစား မရွေးဘူး — YAML variable ဖိုင်၊ task ဖိုင်၊ template၊ binary ဖိုင်တောင် encrypt လုပ်လို့ရတယ်။ <code>copy</code> / <code>template</code> module ရဲ့ <code>src</code> က vault-encrypted ဖိုင် ဖြစ်နေရင် Ansible က decrypt လုပ်ပြီး destination မှာ plaintext အနေနဲ့ ချပေးတယ်။</li>
   </ul>
-  <img src="assets/vault-diagram.svg" alt="Ansible Vault encryption flow diagram" style="width:100%;border-radius:14px;border:1px solid var(--line);margin:16px 0">
+  <figure class="diagram-figure"><img src="assets/vault-diagram.svg" alt="Ansible Vault encryption flow diagram"></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
   <div class="note warn"><strong>Vault က "data at rest" ကိုပဲ ကာကွယ်တယ်:</strong> ဆိုလိုတာက disk ပေါ်မှာ သိမ်းထားတဲ့အချိန် (Git ထဲမှာ ရှိတဲ့အချိန်) ပဲ လုံခြုံတာ။ Playbook run လို့ decrypt လုပ်ပြီးတဲ့နောက် secret က memory ထဲမှာ plaintext ဖြစ်သွားပြီ။ အဲဒီအချိန်မှာ output မှာ ပေါ်မပေါ်၊ ဖိုင်အနေနဲ့ ချတဲ့အခါ permission ဘယ်လိုထားလဲ ဆိုတာက ကိုယ့်တာဝန် ဖြစ်သွားတယ်။ ဒါကြောင့် <a href="#no-log"><code>no_log</code></a> နဲ့ file mode <code>0600</code> က Vault နဲ့ တွဲသုံးရတဲ့ အရာတွေပဲ။</div>
   <p>ရောတတ်တဲ့ အချက် တစ်ခုကို ရှင်းထားရအောင် — <strong>vault password နဲ့ secret က မတူဘူး</strong>။ Vault password က သော့ (ဖိုင်ကို ဖွင့်ဖို့)၊ secret က ဖိုင်ထဲက ပစ္စည်း (db password၊ token စသည်)။ Vault password ကို သိတဲ့သူက ဖိုင်ထဲက secret အားလုံးကို ရမယ်။ ဒါကြောင့် vault password ကိုယ်တိုင်က ခိုင်မာပြီး သပ်သပ် ထိန်းထားရမယ့် အရာပဲ။</p>
 

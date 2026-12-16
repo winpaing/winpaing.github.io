@@ -106,7 +106,7 @@ rhel_family</code></pre></div>
   <p>ဒီအခန်းမှာတော့ INI နဲ့ပဲ ဆက်သွားမယ်။ ဒါပေမဲ့ YAML ကိုလည်း သိထားဖို့ လိုတယ် — တခြား project တွေမှာ တွေ့ရမှာ သေချာတယ်။</p>
 
   <h2 id="groups">Hosts နဲ့ Groups</h2>
-  <img src="assets/inventory-diagram.svg" alt="Inventory group ဖွဲ့စည်းပုံ diagram" style="width:100%;border-radius:14px;border:1px solid var(--line);margin:16px 0">
+  <figure class="diagram-figure"><img src="assets/inventory-diagram.svg" alt="Inventory group ဖွဲ့စည်းပုံ diagram"></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
   <ul>
     <li><strong>Host</strong> — server တစ်လုံး။ နာမည်က ကိုယ်ပေးချင်တာ ပေးလို့ရတယ် (<code>worker1</code> လိုပေါ့)၊ တကယ့် IP ကိုတော့ <code>ansible_host</code> နဲ့ သတ်မှတ်တာ။</li>
     <li><strong>Group</strong> — host အစုအဝေး။ ဥပမာ <code>[web]</code> ဆို web server တွေ၊ <code>[rhel_family]</code> ဆို Rocky/RHEL တွေ။ ခွဲထားတဲ့ အကြောင်းက "web server တွေမှာပဲ nginx တင်ပါ" လိုမျိုး group လိုက် ခိုင်းလို့ရအောင်ပဲ။</li>
@@ -115,6 +115,7 @@ rhel_family</code></pre></div>
     <li><strong><code>ungrouped</code></strong> — ဘယ် group ထဲမှ မပါတဲ့ host တွေ စုနေတဲ့နေရာ။</li>
   </ul>
   <div class="note"><strong>အရေးကြီးတာ:</strong> Host တစ်လုံးက group အများကြီးထဲ တစ်ပြိုင်နက် ပါနေလို့ ရတယ်။ အပေါ်က ဥပမာမှာဆို <code>worker2</code> က <code>rhel_family</code> ထဲရော <code>web</code> ထဲရော ပါတယ်။ OS အလိုက် ခွဲတာရော role အလိုက် ခွဲတာရော နှစ်မျိုးလုံး လုပ်လို့ရတယ်ဆိုတဲ့ သဘောပေါ့။</div>
+  <p>ပုံထဲက <code>master</code> ကို သတိထားမိလား။ Chapter 1 မှာ သူက playbook run တဲ့ control node ပဲ။ ဒါပေမဲ့ ဒီပုံမှာတော့ <code>web</code> group ထဲမှာပါ ပါနေတယ် — control node ကိုယ်တိုင်လည်း managed host တစ်လုံးအနေနဲ့ ပါလို့ရတယ်ဆိုတဲ့ သဘောပဲ။ ကိုယ့်စက်ကိုယ် ပြန် configure လုပ်ချင်တဲ့အခါ ဒီလိုပဲ သုံးကြတာ။</p>
   <h3>Group ခွဲနည်း အကျင့်ကောင်း</h3>
   <table>
     <tr><th>ခွဲနည်း</th><th>ဥပမာ</th><th>ဘာအတွက်</th></tr>

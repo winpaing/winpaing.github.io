@@ -76,3 +76,15 @@ code{line-height:1.9}
   .spacer{display:none}
 }
 @media(max-width:420px){.brand{font-size:15px}.brand-logo{width:26px;height:26px}}
+
+/* Diagram figures: on phones keep the diagram at a readable width and let
+   it scroll sideways instead of shrinking the text. */
+.diagram-figure{margin:16px 0;overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:14px}
+.diagram-figure img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}
+.diagram-hint{display:none}
+@media(max-width:700px){
+  main{min-width:0}
+  .diagram-figure{max-width:100%}
+  .diagram-figure img{min-width:640px}
+  .diagram-hint{display:block;font-size:12.5px;color:var(--muted);margin:-8px 2px 16px}
+}

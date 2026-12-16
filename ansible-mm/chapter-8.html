@@ -91,7 +91,7 @@ ansible.posix.firewalld
     <li><strong>Collection</strong> — အထုပ်ရဲ့ နာမည်။ <code>posix</code> = Linux/POSIX စနစ်တွေအတွက်၊ <code>general</code> = အထွေထွေသုံး။</li>
     <li>Namespace ရှိလို့ နာမည်တိုက်တာ မရှိဘူး။ လူနှစ်ယောက်က <code>firewalld</code> module ကိုယ်စီ ရေးထားရင် <code>ansible.posix.firewalld</code> နဲ့ <code>someone.else.firewalld</code> လို့ ကွဲတယ်။</li>
   </ul>
-  <img src="assets/collections-diagram.svg" alt="Ansible collection bundle diagram" style="width:100%;border-radius:14px;border:1px solid var(--line);margin:16px 0">
+  <figure class="diagram-figure"><img src="assets/collections-diagram.svg" alt="Ansible collection bundle diagram"></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
   <p>ပုံထဲက ဒီအချက်ကို မလွတ်စေနဲ့ — collection ကို <strong>control node (master) မှာပဲ</strong> တင်ရတယ်။ Managed node (Rocky/RHEL) တွေမှာ တင်စရာ <strong>မလိုဘူး</strong>။ Ansible က module code ကို control node ကနေ SSH နဲ့ ပို့ပြီး managed node မှာ run တာမို့ module ရှိရမယ့်နေရာက master ပဲ။ "Collection ကို worker တွေမှာ တင်ရမလား" ဆိုတာ စသင်သူတွေ မေးလေ့ရှိတဲ့ မေးခွန်းပဲ၊ အဖြေက မလိုဘူး။</p>
   <div class="note"><strong><code>ansible.builtin</code> က အထူးပါ:</strong> <code>copy</code>၊ <code>template</code>၊ <code>dnf</code>၊ <code>service</code>၊ <code>debug</code> စတဲ့ အခြေခံ module တွေက <code>ansible.builtin</code> collection ထဲမှာ ရှိပြီး <code>ansible-core</code> နဲ့အတူ အမြဲ ပါလာတယ်။ သပ်သပ် တင်စရာ မလိုဘူး။ အရင် chapter တွေမှာ <code>ansible.builtin.dnf</code> လို့ FQCN နဲ့ ရေးခဲ့တာ မှတ်မိမှာပါ — အဲဒါ ဒီ collection ကို ခေါ်နေတာ။</div>
 
