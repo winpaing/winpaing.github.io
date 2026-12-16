@@ -281,3 +281,62 @@ function restoreProgress(){
     if(who&&who.textContent)t.textContent='✅ '+who.textContent;
   },2000);
 })();
+
+/* AI example sentence (NVIDIA via Cloudflare Pages Function /api/ai-example).
+   The API key never reaches the browser; on GitHub Pages there is no
+   function, so this fails gracefully with a Burmese message. */
+(function(){
+  var btn=document.getElementById('aiBtn');
+  var box=document.getElementById('aiBox');
+  var sEl=document.getElementById('aiSentence');
+  var rEl=document.getElementById('aiReading');
+  var tEl=document.getElementById('aiTranslation');
+  if(!btn||!box)return;
+  var cache={};
+  function hide(){box.style.display='none';}
+  function showMsg(msg){
+    box.style.display='block';
+    sEl.textContent=msg;rEl.textContent='';tEl.textContent='';
+  }
+  function showResult(d){
+    box.style.display='block';
+    sEl.textContent=d.sentence||'';
+    rEl.textContent=d.reading||'';
+    tEl.textContent=d.translation||'';
+  }
+  ['knowBtn','againBtn','shuffleBtn','resetBtn','deckPicker'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el)el.addEventListener('click',hide);
+  });
+  btn.addEventListener('click',function(){
+    if(!current)return;
+    var card=current;
+    if(cache[card.w]){showResult(cache[card.w]);return;}
+    btn.disabled=true;
+    showMsg('🤖 AI စဉ်းစားနေတယ်…');
+    fetch('/api/ai-example',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({word:card.w,reading:card.r,meaning:card.m})
+    }).then(function(res){
+      return res.json().catch(function(){return null;}).then(function(data){
+        return {ok:res.ok,status:res.status,data:data};
+      });
+    }).then(function(r){
+      btn.disabled=false;
+      if(r.ok&&r.data&&r.data.sentence){
+        cache[card.w]=r.data;
+        if(current===card)showResult(r.data);
+      }else if(r.data&&r.data.error==='key_not_configured'){
+        showMsg('🔑 AI key မထည့်ရသေးဘူး bro — Cloudflare မှာ NVIDIA_API_KEY secret ထည့်ပြီးမှ အလုပ်လုပ်မယ်။');
+      }else if(r.status===429||(r.data&&r.data.error==='rate_limited')){
+        showMsg('⏳ AI limit ပြည့်သွားပြီ bro — တစ်မိနစ်လောက် စောင့်ပြီး ထပ်နှိပ်ကြည့်။');
+      }else{
+        showMsg('😅 AI 例文 မရဘူး bro — winpaing.pages.dev ကနေ ဝင်ကြည့်ပါ (GitHub Pages မှာ AI မရဘူး)။');
+      }
+    }).catch(function(){
+      btn.disabled=false;
+      showMsg('😅 AI 例文 မရဘူး bro — winpaing.pages.dev ကနေ ဝင်ကြည့်ပါ (GitHub Pages မှာ AI မရဘူး)။');
+    });
+  });
+})();

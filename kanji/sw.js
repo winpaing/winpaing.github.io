@@ -1,4 +1,4 @@
-var CACHE='kanji-v1';
+var CACHE='kanji-v2';
 var ASSETS=['./','./index.html','./kanji.css','./kanji.js','./manifest.json'];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS)}).then(function(){return self.skipWaiting()}));
