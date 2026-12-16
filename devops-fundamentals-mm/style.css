@@ -107,22 +107,10 @@ h1,h2,h3{line-height:1.55}
 .credit-row .v{line-height:1.65}
 @media(max-width:560px){.credit-row{grid-template-columns:1fr;gap:2px;padding:10px 14px}}
 
-/* ===== Video card (original YouTube video / playlist) ===== */
-.video-card{display:flex;gap:0;margin:16px 0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#131c2e,#0e1626);color:var(--text);transition:border-color .15s,transform .15s}
-.video-card:hover{text-decoration:none;border-color:rgba(248,113,113,.55);transform:translateY(-1px)}
-.vc-thumb{position:relative;flex:0 0 46%;max-width:340px;aspect-ratio:16/9;background:#1e293b;overflow:hidden}
-.vc-thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.vc-thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(2,6,17,.55))}
-.vc-play{position:absolute;inset:0;margin:auto;width:58px;height:42px;border-radius:12px;background:#e62117;display:grid;place-items:center;z-index:2;box-shadow:0 8px 22px rgba(0,0,0,.45)}
-.vc-play svg{width:22px;height:22px;color:#fff;fill:#fff;margin-left:3px}
-.vc-duration{position:absolute;right:10px;bottom:10px;z-index:2;background:rgba(2,6,17,.85);color:#fff;font-size:12.5px;font-weight:700;line-height:1;padding:5px 8px;border-radius:6px;letter-spacing:.03em}
-.vc-body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:18px 20px;line-height:1.55;min-width:0}
-.vc-kicker{font-size:11.5px;font-weight:800;letter-spacing:.13em;color:#f87171;line-height:1.5}
-.vc-title{font-size:20px;font-weight:800;line-height:1.45}
-.vc-channel{color:var(--muted);font-size:14.5px;line-height:1.6}
-.vc-watch{display:inline-flex;align-items:center;gap:7px;margin-top:8px;align-self:flex-start;background:#e62117;color:#fff;font-weight:700;font-size:14px;line-height:1.4;padding:8px 15px;border-radius:999px}
-.vc-watch svg{width:15px;height:15px}
-@media(max-width:640px){.video-card{flex-direction:column}.vc-thumb{flex:none;max-width:none;width:100%}.vc-body{padding:15px 17px 17px}}
+/* Video link (simple link, no embed/card) */
+.video-link{margin:14px 0;line-height:1.7}
+.video-link a{display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border:1px solid rgba(248,113,113,.45);border-radius:999px;background:rgba(239,68,68,.10);color:var(--text);font-weight:700;font-size:14.5px}
+.video-link a:hover{text-decoration:none;border-color:rgba(248,113,113,.8);background:rgba(239,68,68,.16)}
 .playlist-row{display:flex;align-items:center;gap:13px;margin:12px 0;padding:13px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);line-height:1.55}
 .playlist-row:hover{text-decoration:none;border-color:rgba(248,113,113,.5)}
 .playlist-row .pl-ic{flex:0 0 auto;width:42px;height:42px;border-radius:11px;display:grid;place-items:center;background:rgba(239,68,68,.14);color:#f87171}
@@ -156,8 +144,6 @@ body{font-family:"MyanmarAdj","Noto Sans","Noto Sans Myanmar","Pyidaungsu",syste
 .brand-sub b{color:var(--accent2)}
 .brand .brand-mark{background:linear-gradient(135deg,var(--accent),#6ee7b7);color:#06281c}
 .brand .brand-sub{color:var(--muted)}
-.vc-thumb{background:radial-gradient(420px 220px at 20% 0%,rgba(52,211,153,.35),transparent 60%),linear-gradient(135deg,#14342b,#0d1526 70%)}
-.vc-thumb img{position:absolute;inset:0}
 
 /* prev/next chapter navigation */
 .prevnext{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:34px 0 6px}
@@ -211,16 +197,4 @@ p,li,td,th{overflow-wrap:break-word}
   figure img,figure svg{min-width:640px}
   figure::after{content:"ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်";display:block;color:var(--muted);font-size:13px;text-align:center;padding:6px 0 2px;line-height:1.7}
   figcaption{min-width:0}
-}
-/* Mobile video card: compact row so lesson content starts sooner */
-@media(max-width:640px){
-  .video-card{flex-direction:row;align-items:stretch}
-  .vc-thumb{flex:0 0 38%;max-width:150px;width:auto;aspect-ratio:16/9;align-self:center}
-  .vc-play{width:38px;height:28px;border-radius:8px}
-  .vc-play svg{width:15px;height:15px}
-  .vc-duration{right:6px;bottom:6px;font-size:11px;padding:4px 6px}
-  .vc-body{padding:11px 13px;gap:3px;justify-content:center}
-  .vc-kicker{display:none}
-  .vc-title{font-size:15px;line-height:1.5}
-  .vc-watch{margin-top:5px;font-size:12.5px;padding:6px 11px}
 }
