@@ -6,6 +6,9 @@
 <title>Day 52 — Operator Development Lab · DevOps Fundamentals မြန်မာ Notes</title>
 <meta name="description" content="Day 52 — Operator Development Lab မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -198,30 +201,30 @@ operator-sdk create api --group db --version v1alpha1 \
         ports:
           - { port: 3306, name: mariadb-port }</code></pre></div>
 <figure><svg viewBox="0 0 820 372" width="100%" role="img" aria-label="MariaDB operator lab workflow" style="background:#0f172a;border:1px solid #243044;border-radius:16px">
-<text x="32" y="40" fill="#34d399" font-size="24" font-weight="700" font-family="sans-serif">MariaDB operator lab workflow</text>
+<text x="32" y="40" fill="#34d399" font-size="24" font-weight="700" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">MariaDB operator lab workflow</text>
 <rect x="44" y="72" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
-<text x="151" y="108" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">CR apply</text>
-<text x="151" y="136" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">kind: MariaDB</text>
+<text x="151" y="108" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">CR apply</text>
+<text x="151" y="136" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace,'Noto Sans Myanmar','Pyidaungsu',sans-serif">kind: MariaDB</text>
 <line x1="258" y1="115" x2="298" y2="115" stroke="#34d399" stroke-width="3"/><polygon points="302,115 289,108 289,122" fill="#34d399"/>
 <rect x="302" y="72" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
-<text x="409" y="108" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">Check secret</text>
-<text x="409" y="136" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">ရှိပြီးလား</text>
+<text x="409" y="108" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">Check secret</text>
+<text x="409" y="136" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace,'Noto Sans Myanmar','Pyidaungsu',sans-serif">ရှိပြီးလား</text>
 <line x1="516" y1="115" x2="556" y2="115" stroke="#34d399" stroke-width="3"/><polygon points="560,115 547,108 547,122" fill="#34d399"/>
 <rect x="560" y="72" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
-<text x="667" y="108" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">Create secret</text>
-<text x="667" y="136" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">မရှိမှဆောက်</text>
+<text x="667" y="108" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">Create secret</text>
+<text x="667" y="136" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace,'Noto Sans Myanmar','Pyidaungsu',sans-serif">မရှိမှဆောက်</text>
 <line x1="667" y1="158" x2="667" y2="208" stroke="#34d399" stroke-width="3"/><polygon points="667,212 660,199 674,199" fill="#34d399"/>
 <rect x="560" y="212" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
-<text x="667" y="248" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">StatefulSet</text>
-<text x="667" y="276" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">data + identity</text>
+<text x="667" y="248" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">StatefulSet</text>
+<text x="667" y="276" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace,'Noto Sans Myanmar','Pyidaungsu',sans-serif">data + identity</text>
 <line x1="560" y1="255" x2="520" y2="255" stroke="#34d399" stroke-width="3"/><polygon points="516,255 529,248 529,262" fill="#34d399"/>
 <rect x="302" y="212" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
-<text x="409" y="248" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">Headless Service</text>
-<text x="409" y="276" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">DNS</text>
+<text x="409" y="248" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">Headless Service</text>
+<text x="409" y="276" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace,'Noto Sans Myanmar','Pyidaungsu',sans-serif">DNS</text>
 <line x1="302" y1="255" x2="262" y2="255" stroke="#34d399" stroke-width="3"/><polygon points="258,255 271,248 271,262" fill="#34d399"/>
 <rect x="44" y="212" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
-<text x="151" y="248" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">DB ready</text>
-<text x="151" y="276" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">pod Running</text>
+<text x="151" y="248" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">DB ready</text>
+<text x="151" y="276" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace,'Noto Sans Myanmar','Pyidaungsu',sans-serif">pod Running</text>
 </svg>
 <figcaption>ပုံ ၁ — CR တစ်ခုကနေ resource သုံးခု ပေါ်လာပုံ။ Secret ကို အရင် စစ်တာက ဒီနေ့ အဓိက သင်ခန်းစာပါ။</figcaption></figure>
 

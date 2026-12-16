@@ -6,6 +6,9 @@
 <title>Day 54 — Microservices Design Patterns · DevOps Fundamentals မြန်မာ Notes</title>
 <meta name="description" content="Day 54 — Microservices Design Patterns မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -143,27 +146,30 @@
 <p>Product page တစ်ခုအတွက် Product Info, Reviews, Inventory ဆိုတဲ့ service ၃ ခုကို client က ၃ ခါ ခေါ်နေရရင် နှေးတယ်။ Gateway က request တစ်ခုတည်း လက်ခံပြီး downstream တွေကို parallel ခေါ်၊ ရလဒ် ပေါင်းပြီး တစ်ခါတည်း ပြန်ပေးတယ် — round trip လျော့ပြီး performance/reliability ကောင်းလာတယ်။</p>
 <h3>Gateway Offloading</h3>
 <p>SSL termination, authentication, logging, caching လို service တိုင်း လိုတဲ့ cross-cutting အလုပ်တွေကို Gateway ဆီ ရွှေ့ထားတာ။ Service code က business logic ကိုပဲ အာရုံစိုက်ရတယ်၊ security ကို central က စီမံလို့ရတယ်။ <strong>သတိ:</strong> Business logic ကိုတော့ Gateway ထဲ ဘယ်တော့မှ မထည့်ရဘူး — Gateway က ဝင်ပေါက် ဖြစ်ရမယ်၊ app နောက်တစ်ခု မဖြစ်ရဘူး။</p>
-<figure><svg viewBox="0 0 820 372" width="100%" role="img" aria-label="API Gateway နဲ့ BFF" style="background:#0f172a;border:1px solid #243044;border-radius:16px">
-<text x="32" y="40" fill="#34d399" font-size="24" font-weight="700" font-family="sans-serif">API Gateway နဲ့ BFF</text>
-<rect x="44" y="72" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
-<text x="151" y="108" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">Desktop / Mobile</text>
-<text x="151" y="136" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">clients</text>
-<line x1="258" y1="115" x2="298" y2="115" stroke="#34d399" stroke-width="3"/><polygon points="302,115 289,108 289,122" fill="#34d399"/>
-<rect x="302" y="72" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
-<text x="409" y="108" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">BFF / Gateway</text>
-<text x="409" y="136" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">auth + routing</text>
-<line x1="516" y1="115" x2="556" y2="115" stroke="#34d399" stroke-width="3"/><polygon points="560,115 547,108 547,122" fill="#34d399"/>
-<rect x="560" y="72" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
-<text x="667" y="108" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">Orders</text>
-<text x="667" y="136" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">service</text>
-<line x1="667" y1="158" x2="667" y2="208" stroke="#34d399" stroke-width="3"/><polygon points="667,212 660,199 674,199" fill="#34d399"/>
-<rect x="560" y="212" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
-<text x="667" y="248" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">Reviews</text>
-<text x="667" y="276" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">service</text>
-<line x1="560" y1="255" x2="520" y2="255" stroke="#34d399" stroke-width="3"/><polygon points="516,255 529,248 529,262" fill="#34d399"/>
-<rect x="302" y="212" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
-<text x="409" y="248" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">Inventory</text>
-<text x="409" y="276" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">service</text>
+<figure><svg viewBox="0 0 820 372" width="100%" role="img" aria-label="API Gateway နဲ့ BFF" style="background:#0d1526;border:1px solid #243044;border-radius:16px">
+<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#34d399"/></marker><marker id="ahA" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#fbbf24"/></marker></defs>
+<text x="32" y="40" fill="#34d399" font-size="24" font-weight="700" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">API Gateway နဲ့ BFF</text>
+<rect x="36" y="143" width="190" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="131" y="179" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">Desktop / Mobile</text>
+<text x="131" y="207" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace,'Noto Sans Myanmar','Pyidaungsu',sans-serif">clients</text>
+<rect x="286" y="143" width="190" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="381" y="179" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">BFF / Gateway</text>
+<text x="381" y="207" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace,'Noto Sans Myanmar','Pyidaungsu',sans-serif">auth + routing</text>
+<rect x="556" y="58" width="228" height="72" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="670" y="87" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">Orders</text>
+<text x="670" y="115" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace,'Noto Sans Myanmar','Pyidaungsu',sans-serif">service</text>
+<rect x="556" y="150" width="228" height="72" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="670" y="179" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">Reviews</text>
+<text x="670" y="207" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace,'Noto Sans Myanmar','Pyidaungsu',sans-serif">service</text>
+<rect x="556" y="242" width="228" height="72" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="670" y="271" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">Inventory</text>
+<text x="670" y="299" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace,'Noto Sans Myanmar','Pyidaungsu',sans-serif">service</text>
+<path d="M226 186 H282" fill="none" stroke="#34d399" stroke-width="3" marker-end="url(#ah)"/>
+<path d="M476 186 H516" fill="none" stroke="#34d399" stroke-width="3"/>
+<path d="M516 94 V278" fill="none" stroke="#34d399" stroke-width="3"/>
+<path d="M516 94 H552" fill="none" stroke="#34d399" stroke-width="3" marker-end="url(#ah)"/>
+<path d="M516 186 H552" fill="none" stroke="#34d399" stroke-width="3" marker-end="url(#ah)"/>
+<path d="M516 278 H552" fill="none" stroke="#34d399" stroke-width="3" marker-end="url(#ah)"/>
 </svg>
 <figcaption>ပုံ ၁ — Client က ဝင်ပေါက် တစ်ခုတည်းကိုပဲ သိတယ်။ Routing, aggregation, offloading က အဲဒီ ဝင်ပေါက်မှာ ဖြစ်တယ်။</figcaption></figure>
 <div class="codeblock"><div class="head"><span>ingress.yaml — Kubernetes မှာ gateway routing ဥပမာ</span></div><pre><code>apiVersion: networking.k8s.io/v1
@@ -212,23 +218,26 @@ spec:
 <p><strong>Strangler Fig:</strong> Legacy monolith ကြီးကို တစ်ခါတည်း ပြန်ရေးတာ (big bang) က အရမ်း အန္တရာယ် များတယ်။ အစား façade/proxy တစ်ခု ရှေ့မှာ ထားပြီး function တစ်ခုချင်းစီကို service အသစ် အဖြစ် ခွဲထုတ်၊ traffic ကို တဖြည်းဖြည်း အသစ်ဆီ ရွှေ့သွားတယ်။ နောက်ဆုံးမှာ monolith က သေးသေးလေး ကျန်ပြီး ပိတ်လို့ရသွားတယ်။ Migration ကာလတစ်လျှောက် system က အလုပ်လုပ်နေဆဲ ဖြစ်တယ်။</p>
 <p><strong>Anti-Corruption Layer (ACL):</strong> System အသစ်က legacy နဲ့ ချိတ်ရင် legacy ရဲ့ ရှုပ်ထွေးတဲ့ data model/API က အသစ်ရဲ့ design ကို “ညစ်ပတ်” စေတတ်တယ်။ ကြားမှာ translation layer တစ်ခု ထားပြီး အသစ်က ACL နဲ့ပဲ စကားပြောတယ် — legacy ပုံစံက ACL အတွင်းမှာပဲ ရှိတယ်။ Trade-off က service တစ်ခု ပိုထိန်းရပြီး latency အနည်းငယ် တိုးတယ်။</p>
 <p><strong>Messaging Bridge:</strong> Messaging system မတူတဲ့ နှစ်ခု (ဥပမာ on-premise MSMQ နဲ့ cloud SQS/RabbitMQ) ကို ချိတ်ဖို့ bridge component တစ်ခု ထားတယ် — တစ်ဖက် queue က message ယူပြီး နောက်တစ်ဖက် queue ထဲ ထည့်ပေးတယ်၊ core payload ကို မပြောင်းဘူး။ System နှစ်ခုလုံးကို ပြင်စရာ မလိုဘူး။</p>
-<figure><svg viewBox="0 0 820 232" width="100%" role="img" aria-label="Strangler Fig migration" style="background:#0f172a;border:1px solid #243044;border-radius:16px">
-<text x="32" y="40" fill="#34d399" font-size="24" font-weight="700" font-family="sans-serif">Strangler Fig migration</text>
-<rect x="44" y="72" width="150" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
-<text x="119" y="108" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">Client</text>
-<text x="119" y="136" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">request</text>
-<line x1="194" y1="115" x2="234" y2="115" stroke="#34d399" stroke-width="3"/><polygon points="238,115 225,108 225,122" fill="#34d399"/>
-<rect x="238" y="72" width="150" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
-<text x="313" y="108" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">Facade</text>
-<text x="313" y="136" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">traffic ခွဲပို့</text>
-<line x1="388" y1="115" x2="428" y2="115" stroke="#34d399" stroke-width="3"/><polygon points="432,115 419,108 419,122" fill="#34d399"/>
-<rect x="432" y="72" width="150" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
-<text x="507" y="108" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">New services</text>
-<text x="507" y="136" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">တဖြည်းဖြည်း တိုး</text>
-<line x1="582" y1="115" x2="622" y2="115" stroke="#34d399" stroke-width="3"/><polygon points="626,115 613,108 613,122" fill="#34d399"/>
-<rect x="626" y="72" width="150" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
-<text x="701" y="108" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">Legacy monolith</text>
-<text x="701" y="136" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">တဖြည်းဖြည်း လျော့</text>
+<figure><svg viewBox="0 0 820 320" width="100%" role="img" aria-label="Strangler Fig migration" style="background:#0d1526;border:1px solid #243044;border-radius:16px">
+<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#34d399"/></marker><marker id="ahA" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#fbbf24"/></marker></defs>
+<text x="32" y="40" fill="#34d399" font-size="24" font-weight="700" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">Strangler Fig migration</text>
+<rect x="36" y="117" width="160" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="116" y="153" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">Client</text>
+<text x="116" y="181" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace,'Noto Sans Myanmar','Pyidaungsu',sans-serif">request</text>
+<rect x="256" y="117" width="170" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="341" y="153" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">Facade</text>
+<text x="341" y="181" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace,'Noto Sans Myanmar','Pyidaungsu',sans-serif">traffic ခွဲပို့</text>
+<rect x="526" y="68" width="258" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="655" y="101" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">New services</text>
+<text x="655" y="129" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace,'Noto Sans Myanmar','Pyidaungsu',sans-serif">တဖြည်းဖြည်း တိုး</text>
+<rect x="526" y="172" width="258" height="80" rx="14" fill="#111827" stroke="#fbbf24" stroke-width="2"/>
+<text x="655" y="205" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">Legacy monolith</text>
+<text x="655" y="233" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace,'Noto Sans Myanmar','Pyidaungsu',sans-serif">တဖြည်းဖြည်း လျော့</text>
+<path d="M196 160 H252" fill="none" stroke="#34d399" stroke-width="3" marker-end="url(#ah)"/>
+<path d="M426 160 H476" fill="none" stroke="#34d399" stroke-width="3"/>
+<path d="M476 108 V212" fill="none" stroke="#34d399" stroke-width="3"/>
+<path d="M476 108 H522" fill="none" stroke="#34d399" stroke-width="3" marker-end="url(#ah)"/>
+<path d="M476 212 H522" fill="none" stroke="#fbbf24" stroke-width="3" marker-end="url(#ahA)"/>
 </svg>
 <figcaption>ပုံ ၂ — တစ်ခါတည်း မပြောင်းဘဲ traffic ကို အဆင့်ဆင့် ရွှေ့သွားတာ။ ပြဿနာ ဖြစ်ရင် ပြန်လှည့်လို့ ရတယ်။</figcaption></figure>
 
