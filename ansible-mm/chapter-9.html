@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chapter 9 — Vault &amp; Security | Ansible မြန်မာ Docs</title>
 <meta name="description" content="Ansible Vault & Security — secret ကို Git ထဲ plaintext မထည့်ရတဲ့ အကြောင်း၊ ansible-vault create/edit/view/encrypt/decrypt/rekey၊ encrypt_string၊ group_vars vault.yml pattern၊ --ask-vault-pass၊ --vault-password-file (600)၊ multiple vault IDs၊ become/sudo password၊ SSH key၊ no_log နဲ့ lab — မြန်မာလို ရှင်းပြချက်။ RHCE EX294 objectives နဲ့ ကိုက်ညီအောင် စီထားတယ်။">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" type="image/svg+xml" href="assets/ansible-logo.svg">
 </head>
@@ -96,7 +99,36 @@
     <li>Variable နာမည်တွေပါ အကုန် ဖုံးသွားတယ်။ ဖိုင်ထဲမှာ ဘာ variable တွေ ရှိလဲတောင် အပြင်က မသိနိုင်ဘူး။ (ဒါကြောင့် နောက်မှာ ပြောမယ့် <code>vars.yml</code> + <code>vault.yml</code> pattern က အသုံးဝင်တာ။)</li>
     <li>Vault က ဖိုင်အမျိုးအစား မရွေးဘူး — YAML variable ဖိုင်၊ task ဖိုင်၊ template၊ binary ဖိုင်တောင် encrypt လုပ်လို့ရတယ်။ <code>copy</code> / <code>template</code> module ရဲ့ <code>src</code> က vault-encrypted ဖိုင် ဖြစ်နေရင် Ansible က decrypt လုပ်ပြီး destination မှာ plaintext အနေနဲ့ ချပေးတယ်။</li>
   </ul>
-  <figure class="diagram-figure"><img loading="lazy" decoding="async" src="assets/vault-diagram.svg" alt="Ansible Vault encryption flow diagram"></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
+  <figure class="diagram-figure"><svg class="inline-diagram inl-vault-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 430" role="img" aria-label="Ansible Vault encryption flow diagram" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<rect width="1000" height="430" rx="18" fill="#0f172a"/>
+<text x="500" y="42" text-anchor="middle" fill="#e5edf7" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="24" font-weight="700">Vault: secret ကို encrypt လုပ်ပြီး Git ထဲ ထည့်နိုင်တယ်</text>
+<g font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<rect x="25" y="95" width="235" height="215" rx="16" fill="#111827" stroke="#f87171" stroke-width="2"/>
+<text x="142" y="135" text-anchor="middle" fill="#fca5a5" font-size="20" font-weight="700">Plaintext secret</text>
+<text x="142" y="178" text-anchor="middle" fill="#d7e2ef" font-size="16">vault_db_password:</text>
+<text x="142" y="206" text-anchor="middle" fill="#fbbf24" font-size="16">"••••••••"</text>
+<text x="142" y="248" text-anchor="middle" fill="#fca5a5" font-size="15">ဒီအတိုင်း Git ထဲ</text>
+<text x="142" y="276" text-anchor="middle" fill="#fca5a5" font-size="15">လုံးဝ မထည့်ရ</text>
+<text x="285" y="205" text-anchor="middle" fill="#38bdf8" font-size="30">→</text>
+<text x="285" y="238" text-anchor="middle" fill="#9fb0c3" font-size="13">ansible-vault</text>
+<rect x="320" y="80" width="330" height="245" rx="16" fill="#111827" stroke="#818cf8" stroke-width="2"/>
+<text x="485" y="120" text-anchor="middle" fill="#a5b4fc" font-size="20" font-weight="700">group_vars/workers/vault.yml</text>
+<text x="485" y="158" text-anchor="middle" fill="#d7e2ef" font-size="15">$ANSIBLE_VAULT;1.1;AES256</text>
+<text x="485" y="190" text-anchor="middle" fill="#9fb0c3" font-size="15">6135393965353638…</text>
+<text x="485" y="232" text-anchor="middle" fill="#fbbf24" font-size="16">vault password နဲ့ သော့ခတ်ထား</text>
+<text x="485" y="264" text-anchor="middle" fill="#6ee7b7" font-size="15">Git ထဲ commit လုပ်လို့ရတယ်</text>
+<text x="485" y="294" text-anchor="middle" fill="#64748b" font-size="14">password file ကိုတော့ Git ထဲ မထည့်ရ</text>
+<text x="675" y="205" text-anchor="middle" fill="#38bdf8" font-size="30">→</text>
+<text x="675" y="238" text-anchor="middle" fill="#9fb0c3" font-size="13">run တဲ့အခါ decrypt</text>
+<rect x="710" y="95" width="265" height="95" rx="16" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="842" y="135" text-anchor="middle" fill="#6ee7b7" font-size="19" font-weight="700">worker1 (Rocky .11)</text>
+<text x="842" y="165" text-anchor="middle" fill="#d7e2ef" font-size="15">/etc/app/app.conf (0600)</text>
+<rect x="710" y="215" width="265" height="95" rx="16" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="842" y="255" text-anchor="middle" fill="#6ee7b7" font-size="19" font-weight="700">worker2 (RHEL .12)</text>
+<text x="842" y="285" text-anchor="middle" fill="#d7e2ef" font-size="15">appuser + password hash</text>
+</g>
+<text x="500" y="382" text-anchor="middle" fill="#9fb0c3" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="16">Vault က data at rest ကိုပဲ ကာကွယ်တယ် — output မှာ မပေါ်ဖို့ no_log နဲ့ file mode 0600 လည်း လိုတယ်</text>
+</svg></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
   <div class="note warn"><strong>Vault က "data at rest" ကိုပဲ ကာကွယ်တယ်:</strong> ဆိုလိုတာက disk ပေါ်မှာ သိမ်းထားတဲ့အချိန် (Git ထဲမှာ ရှိတဲ့အချိန်) ပဲ လုံခြုံတာ။ Playbook run လို့ decrypt လုပ်ပြီးတဲ့နောက် secret က memory ထဲမှာ plaintext ဖြစ်သွားပြီ။ အဲဒီအချိန်မှာ output မှာ ပေါ်မပေါ်၊ ဖိုင်အနေနဲ့ ချတဲ့အခါ permission ဘယ်လိုထားလဲ ဆိုတာက ကိုယ့်တာဝန် ဖြစ်သွားတယ်။ ဒါကြောင့် <a href="#no-log"><code>no_log</code></a> နဲ့ file mode <code>0600</code> က Vault နဲ့ တွဲသုံးရတဲ့ အရာတွေပဲ။</div>
   <p>ရောတတ်တဲ့ အချက် တစ်ခုကို ရှင်းထားရအောင် — <strong>vault password နဲ့ secret က မတူဘူး</strong>။ Vault password က သော့ (ဖိုင်ကို ဖွင့်ဖို့)၊ secret က ဖိုင်ထဲက ပစ္စည်း (db password၊ token စသည်)။ Vault password ကို သိတဲ့သူက ဖိုင်ထဲက secret အားလုံးကို ရမယ်။ ဒါကြောင့် vault password ကိုယ်တိုင်က ခိုင်မာပြီး သပ်သပ် ထိန်းထားရမယ့် အရာပဲ။</p>
 

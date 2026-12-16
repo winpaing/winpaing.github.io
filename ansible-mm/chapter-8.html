@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chapter 8 — Collections &amp; Galaxy | Ansible မြန်မာ Docs</title>
 <meta name="description" content="Ansible Collections & Galaxy — collection ဆိုတာဘာလဲ (namespace.collection), ansible-galaxy collection install/list, requirements.yml (roles + collections), FQCN, collections_path, ansible.posix (firewalld/selinux/mount/authorized_key), community.general, Automation Hub, version pinning နဲ့ lab — မြန်မာလို ရှင်းပြချက်။ RHCE EX294 objectives နဲ့ ကိုက်ညီအောင် စီထားတယ်။">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" type="image/svg+xml" href="assets/ansible-logo.svg">
 </head>
@@ -101,7 +104,36 @@ ansible.posix.firewalld
     <li><strong>Collection</strong> — အထုပ်ရဲ့ နာမည်။ <code>posix</code> = Linux/POSIX စနစ်တွေအတွက်၊ <code>general</code> = အထွေထွေသုံး။</li>
     <li>Namespace ရှိလို့ နာမည်တိုက်တာ မရှိဘူး။ လူနှစ်ယောက်က <code>firewalld</code> module ကိုယ်စီ ရေးထားရင် <code>ansible.posix.firewalld</code> နဲ့ <code>someone.else.firewalld</code> လို့ ကွဲတယ်။</li>
   </ul>
-  <figure class="diagram-figure"><img loading="lazy" decoding="async" src="assets/collections-diagram.svg" alt="Ansible collection bundle diagram"></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
+  <figure class="diagram-figure"><svg class="inline-diagram inl-collections-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 420" role="img" aria-label="Ansible collection bundle diagram" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<rect width="1000" height="420" rx="18" fill="#0f172a"/>
+<text x="500" y="42" text-anchor="middle" fill="#e5edf7" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="24" font-weight="700">Collection = module + role + plugin အစုံလိုက် ထုပ်ပိုးထားတဲ့ အထုပ်</text>
+<g font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<rect x="25" y="95" width="235" height="215" rx="16" fill="#111827" stroke="#38bdf8" stroke-width="2"/>
+<text x="142" y="135" text-anchor="middle" fill="#7dd3fc" font-size="20" font-weight="700">Galaxy / Hub</text>
+<text x="142" y="175" text-anchor="middle" fill="#d7e2ef" font-size="16">ansible-galaxy</text>
+<text x="142" y="203" text-anchor="middle" fill="#d7e2ef" font-size="16">collection install</text>
+<text x="142" y="245" text-anchor="middle" fill="#fbbf24" font-size="17">ansible.posix</text>
+<text x="142" y="282" text-anchor="middle" fill="#64748b" font-size="14">namespace.collection</text>
+<text x="285" y="205" text-anchor="middle" fill="#38bdf8" font-size="30">→</text>
+<text x="285" y="238" text-anchor="middle" fill="#9fb0c3" font-size="13">control node</text>
+<rect x="320" y="80" width="330" height="245" rx="16" fill="#111827" stroke="#818cf8" stroke-width="2"/>
+<text x="485" y="120" text-anchor="middle" fill="#a5b4fc" font-size="20" font-weight="700">~/.ansible/collections/</text>
+<text x="485" y="158" text-anchor="middle" fill="#d7e2ef" font-size="16">modules · roles · plugins</text>
+<text x="485" y="190" text-anchor="middle" fill="#d7e2ef" font-size="16">playbooks · docs</text>
+<text x="485" y="235" text-anchor="middle" fill="#fbbf24" font-size="16">ansible.posix.firewalld</text>
+<text x="485" y="265" text-anchor="middle" fill="#9fb0c3" font-size="14">FQCN နဲ့ အတိအကျ ခေါ်တယ်</text>
+<text x="485" y="295" text-anchor="middle" fill="#64748b" font-size="14">managed node မှာ တင်စရာ မလို</text>
+<text x="675" y="205" text-anchor="middle" fill="#38bdf8" font-size="30">→</text>
+<text x="675" y="238" text-anchor="middle" fill="#9fb0c3" font-size="13">SSH နဲ့ run</text>
+<rect x="710" y="95" width="265" height="95" rx="16" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="842" y="135" text-anchor="middle" fill="#6ee7b7" font-size="19" font-weight="700">worker1 (Rocky .11)</text>
+<text x="842" y="165" text-anchor="middle" fill="#d7e2ef" font-size="15">firewalld: http ဖွင့်မယ်</text>
+<rect x="710" y="215" width="265" height="95" rx="16" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="842" y="255" text-anchor="middle" fill="#6ee7b7" font-size="19" font-weight="700">worker2 (RHEL .12)</text>
+<text x="842" y="285" text-anchor="middle" fill="#d7e2ef" font-size="15">SELinux state စစ်မယ်</text>
+</g>
+<text x="500" y="382" text-anchor="middle" fill="#9fb0c3" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="16">requirements.yml မှာ version pin ထားရင် ဘယ်စက်မှာမဆို အထုပ်အတူတူ ပြန်တင်နိုင်တယ်</text>
+</svg></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
   <p>ပုံထဲက ဒီအချက်ကို မလွတ်စေနဲ့ — collection ကို <strong>control node (master) မှာပဲ</strong> တင်ရတယ်။ Managed node (Rocky/RHEL) တွေမှာ တင်စရာ <strong>မလိုဘူး</strong>။ Ansible က module code ကို control node ကနေ SSH နဲ့ ပို့ပြီး managed node မှာ run တာမို့ module ရှိရမယ့်နေရာက master ပဲ။ "Collection ကို worker တွေမှာ တင်ရမလား" ဆိုတာ စသင်သူတွေ မေးလေ့ရှိတဲ့ မေးခွန်းပဲ၊ အဖြေက မလိုဘူး။</p>
   <div class="note"><strong><code>ansible.builtin</code> က အထူးပါ:</strong> <code>copy</code>၊ <code>template</code>၊ <code>dnf</code>၊ <code>service</code>၊ <code>debug</code> စတဲ့ အခြေခံ module တွေက <code>ansible.builtin</code> collection ထဲမှာ ရှိပြီး <code>ansible-core</code> နဲ့အတူ အမြဲ ပါလာတယ်။ သပ်သပ် တင်စရာ မလိုဘူး။ အရင် chapter တွေမှာ <code>ansible.builtin.dnf</code> လို့ FQCN နဲ့ ရေးခဲ့တာ မှတ်မိမှာပါ — အဲဒါ ဒီ collection ကို ခေါ်နေတာ။</div>
 

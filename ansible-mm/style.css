@@ -1,6 +1,5 @@
-@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;700&display=swap");
 :root{--bg:#0b0f17;--panel:#111827;--panel2:#0f172a;--line:#243044;--text:#e5edf7;--muted:#9fb0c3;--accent:#38bdf8;--accent2:#818cf8;--green:#34d399;--amber:#fbbf24;--code:#0a0f1c;--radius:16px}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(900px 500px at 85% -10%,rgba(56,189,248,.14),transparent 60%),radial-gradient(700px 450px at -10% 10%,rgba(129,140,248,.12),transparent 55%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI","Noto Sans Myanmar",sans-serif;line-height:1.95;font-size:16.5px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(900px 500px at 85% -10%,rgba(56,189,248,.14),transparent 60%),radial-gradient(700px 450px at -10% 10%,rgba(129,140,248,.12),transparent 55%),var(--bg);color:var(--text);font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.95;font-size:16.5px}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:12px 20px;background:rgba(11,15,23,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .brand{font-weight:800;letter-spacing:.2px;color:var(--text)}.brand span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -131,3 +130,9 @@ p code,li code,td code{overflow-wrap:anywhere}
   .gif-figure figcaption{position:sticky;left:0}
   .gif-hint,.table-hint{display:block;font-size:12.5px;color:var(--muted);margin:-8px 2px 16px}
 }
+
+/* Inline diagrams (2026-12-16): diagram SVGs are inlined into the page so
+   the page webfont (Noto Sans Myanmar) shapes Burmese text; SVG loaded via
+   <img> is isolated from page fonts and fell back to poor system shaping. */
+figure>svg.inline-diagram,.diagram-figure>svg.inline-diagram{display:block;width:100%;height:auto;background:#0d1526;border:1px solid var(--line);border-radius:16px}
+@media(max-width:860px){figure>svg.inline-diagram,.diagram-figure>svg.inline-diagram{min-width:640px}}
