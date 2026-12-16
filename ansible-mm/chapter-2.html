@@ -75,8 +75,7 @@ worker2 ansible_host=192.168.56.12 ansible_user=vagrant
 master  ansible_host=192.168.56.10 ansible_user=vagrant
 
 <span class="tok-k">[workers:children]</span>
-rhel_family
-web</code></pre></div>
+rhel_family</code></pre></div>
   <h3>YAML format — structure ရှင်းတယ်</h3>
   <div class="codeblock"><div class="head"><span>inventory.yml</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">all</span>:
   <span class="tok-k">children</span>:
@@ -90,14 +89,14 @@ web</code></pre></div>
             <span class="tok-k">worker2</span>:
               <span class="tok-v">ansible_host</span>: 192.168.56.12
               <span class="tok-v">ansible_user</span>: vagrant
-        <span class="tok-k">web</span>:
-          <span class="tok-k">hosts</span>:
-            <span class="tok-k">worker2</span>:
-              <span class="tok-v">ansible_host</span>: 192.168.56.12
-              <span class="tok-v">ansible_user</span>: vagrant
-            <span class="tok-k">master</span>:
-              <span class="tok-v">ansible_host</span>: 192.168.56.10
-              <span class="tok-v">ansible_user</span>: vagrant</code></pre></div>
+    <span class="tok-k">web</span>:
+      <span class="tok-k">hosts</span>:
+        <span class="tok-k">worker2</span>:
+          <span class="tok-v">ansible_host</span>: 192.168.56.12
+          <span class="tok-v">ansible_user</span>: vagrant
+        <span class="tok-k">master</span>:
+          <span class="tok-v">ansible_host</span>: 192.168.56.10
+          <span class="tok-v">ansible_user</span>: vagrant</code></pre></div>
   <table>
     <tr><th></th><th>INI</th><th>YAML</th></tr>
     <tr><td>အားသာချက်</td><td>တိုတယ်၊ ဖတ်ရလည်း လွယ်တယ်</td><td>Variable တွေ များလာရင် ဒါက ပိုရှင်းတယ်၊ list/dict value လည်း ရတယ်</td></tr>
@@ -216,9 +215,9 @@ ansible-inventory -i inventory.ini --host worker1</code></pre></div>
   |  |--@rhel_family:
   |  |  |--worker1
   |  |  |--worker2
-  |  |--@web:
-  |  |  |--worker2
-  |  |  |--master</code></pre></div>
+  |--@web:
+  |  |--worker2
+  |  |--master</code></pre></div>
   <p>Group ဖွဲ့စည်းပုံ မှန်လား၊ host တွေ နေရာမှန်လားဆိုတာ ဒီ output နဲ့ တစ်ချက်တည်း သိရတယ်။ Inventory ပြင်တိုင်း <code>--graph</code> အရင် run ကြည့်တဲ့ အကျင့် လုပ်ထားလိုက်။</p>
 
   <h2 id="dynamic">Dynamic Inventory</h2>
