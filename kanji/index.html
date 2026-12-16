@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Kanji N2 Flashcards</title>
 <meta name="theme-color" content="#08080f">
-<link rel="stylesheet" href="kanji.css?v=9">
+<link rel="stylesheet" href="kanji.css?v=10">
 <link rel="manifest" href="manifest.json">
 </head>
 <body>
 <div class="wrap">
   <header class="topbar">
     <div class="title"><span class="pink">N2</span> Kanji <span class="decklabel" id="deckName">Day 5 · 94</span></div>
-    <button class="menubtn" id="menuBtn" aria-label="Menu">☰</button>
+    <button class="menubtn" id="menuBtn" aria-label="Menu"><svg class="ic ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   </header>
 
   <div id="study">
@@ -36,7 +36,7 @@
           <div class="reading" id="reading"></div>
           <div class="meaning" id="meaning"></div>
           <div class="en" id="en"></div>
-          <button class="tool aibtn" id="aiBtn">✦ AI 例文</button>
+          <button class="tool aibtn" id="aiBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4l1.7 4.3L17 10l-4.3 1.7L11 16l-1.7-4.3L5 10l4.3-1.7z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>AI 例文</span></button>
         </div>
       </div>
     </div>
@@ -48,16 +48,16 @@
     </div>
 
     <div class="actions" id="actions">
-      <button class="btn again" id="againBtn">မသိဘူး</button>
-      <button class="btn know" id="knowBtn">သိတယ်</button>
+      <button class="btn again" id="againBtn"><svg class="ic ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg><span>မသိဘူး</span></button>
+      <button class="btn know" id="knowBtn"><svg class="ic ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>သိတယ်</span></button>
     </div>
   </div>
 
   <div class="done" id="done">
-    <div class="big">✦</div>
+    <div class="big"><svg class="ic ic-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg></div>
     <h2>ပြီးသွားပြီ bro!</h2>
     <p id="doneText"></p>
-    <button class="btn know" id="againAllBtn">တစ်ခေါက် ထပ်ကျက်မယ်</button>
+    <button class="btn know" id="againAllBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></svg><span>တစ်ခေါက် ထပ်ကျက်မယ်</span></button>
   </div>
 </div>
 
@@ -66,31 +66,31 @@
   <div id="sheet">
     <div class="sheethead">
       <strong>Menu</strong>
-      <span class="chip mint" id="streak">0 day streak</span>
-      <button class="tool closebtn" id="sheetClose" aria-label="Close">✕</button>
+      <span class="chip mint" id="streak"><svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4.4 0 7-2.8 7-6.8 0-3-1.9-5.2-3.4-7C14.2 6.5 13 4.6 13 2c-3 2-5 4.6-5 7.5 0 1 .2 1.9.6 2.7C7.7 11.4 7 10.2 6.6 8.8 5.6 10.3 5 12 5 14.2 5 18.4 7.6 22 12 22z"/></svg><span>0 day streak</span></span>
+      <button class="tool closebtn" id="sheetClose" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
 
-    <p class="sheetlabel">Deck ရွေးပါ</p>
+    <p class="sheetlabel"><svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg><span>Deck ရွေးပါ</span></p>
     <div id="deckPicker"></div>
 
-    <p class="sheetlabel">Mode</p>
+    <p class="sheetlabel"><svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 4.9-9 4.9-9-4.9z"/><path d="m3 12 9 4.9 9-4.9"/><path d="m3 17 9 4.9 9-4.9"/></svg><span>Mode</span></p>
     <div class="tools grid3">
-      <button class="tool" id="modeCards">Cards</button>
-      <button class="tool" id="modeQuiz">Quiz</button>
-      <button class="tool" id="modeWrong">မှားတာပဲ</button>
+      <button class="tool" id="modeCards"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 4.9-9 4.9-9-4.9z"/><path d="m3 12 9 4.9 9-4.9"/><path d="m3 17 9 4.9 9-4.9"/></svg><span>Cards</span></button>
+      <button class="tool" id="modeQuiz"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Quiz</span></button>
+      <button class="tool" id="modeWrong"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg><span>မှားတာပဲ</span></button>
     </div>
-    <span class="chip duechip" id="dueChip">SRS due: 0</span>
+    <span class="chip duechip" id="dueChip"><svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>SRS due: 0</span></span>
 
-    <p class="sheetlabel">အသံ / စီစဉ်တာ</p>
+    <p class="sheetlabel"><svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.6 5.4a9 9 0 0 1 0 13.2"/></svg><span>အသံ / စီစဉ်တာ</span></p>
     <div class="tools grid2">
-      <button class="tool" id="speakBtn">အသံထွက်</button>
-      <button class="tool" id="autoBtn">Auto: ON</button>
-      <button class="tool" id="shuffleBtn">Shuffle</button>
-      <button class="tool" id="resetBtn">အစက ပြန်စ</button>
+      <button class="tool" id="speakBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.6 5.4a9 9 0 0 1 0 13.2"/></svg><span>အသံထွက်</span></button>
+      <button class="tool" id="autoBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 14 8-14 8z"/></svg><span>Auto: ON</span></button>
+      <button class="tool" id="shuffleBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18h4l10-12h4"/><path d="m18 4 2 2-2 2"/><path d="M2 6h4l2.5 3"/><path d="M13.5 15 16 18h4"/><path d="m18 16 2 2-2 2"/></svg><span>Shuffle</span></button>
+      <button class="tool" id="resetBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></svg><span>အစက ပြန်စ</span></button>
     </div>
 
-    <p class="sheetlabel">ရှာမယ်</p>
-    <button class="tool wide" id="searchToggle">Search ဖွင့်မယ်</button>
+    <p class="sheetlabel"><svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span>ရှာမယ်</span></p>
+    <button class="tool wide" id="searchToggle"><span class="wlabel"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span>Search ဖွင့်မယ်</span></span><svg class="ic chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
     <div id="searchSection" style="display:none">
       <input id="searchBox" placeholder="Kanji / reading / meaning ရှာပါ">
       <select id="filterSel">
@@ -101,21 +101,21 @@
       <ul id="searchList"></ul>
     </div>
 
-    <p class="sheetlabel">Account</p>
-    <button class="tool wide" id="authToggle">Login</button>
+    <p class="sheetlabel"><svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-3.8 4-6 8-6s7.2 2.2 8 6"/></svg><span>Account</span></p>
+    <button class="tool wide" id="authToggle"><span class="wlabel"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-3.8 4-6 8-6s7.2 2.2 8 6"/></svg><span id="authToggleLabel">Login</span></span><svg class="ic chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
     <div id="authBox" style="display:none">
       <div id="authLoggedOut">
         <strong>Login ဝင်ရင် progress sync ဖြစ်မယ်</strong>
         <input id="authEmail" type="email" placeholder="Email" autocomplete="email">
         <input id="authPass" type="password" placeholder="Password (6+)" autocomplete="current-password">
         <div class="tools grid2">
-          <button class="tool primary" id="authLogin">Login</button>
-          <button class="tool" id="authSignup">Sign up</button>
+          <button class="tool primary" id="authLogin"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg><span>Login</span></button>
+          <button class="tool" id="authSignup"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M2 21c.8-3.8 4-6 8-6 1.5 0 2.9.3 4.1 1"/><path d="M19 16v6M16 19h6"/></svg><span>Sign up</span></button>
         </div>
       </div>
       <div id="authLoggedIn" style="display:none">
         <span id="authWho"></span>
-        <button class="tool" id="authLogout">Logout</button>
+        <button class="tool" id="authLogout"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>Logout</span></button>
       </div>
       <p id="authMsg"></p>
       <p id="savedMsg"></p>
@@ -124,6 +124,6 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="kanji.js?v=9"></script>
+<script src="kanji.js?v=10"></script>
 </body>
 </html>

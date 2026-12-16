@@ -1,6 +1,6 @@
 /* Kanji app — modern premium dark UI (2026).
    Mobile-first: one big glass card, two thumb buttons, everything else
-   in the ☰ bottom sheet. */
+   in the menu bottom sheet. */
 :root{
   --bg:#08080f;
   --ink:#f4f4f8;
@@ -175,7 +175,7 @@ body{
   width:100%;display:flex;align-items:center;justify-content:space-between;
   text-align:left;padding:15px 18px;min-height:56px;border-radius:18px;
 }
-.tool.wide::after{content:"›";font-size:22px;line-height:1;color:var(--faint);font-weight:400}
+
 .tool.primary{
   background:linear-gradient(135deg,var(--accent),var(--accent2));
   border-color:rgba(199,210,254,.5);color:#fff;font-weight:700;
@@ -296,3 +296,21 @@ body{
 .tool.deckchip{min-height:50px;padding:7px 2px;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .tool.deckchip .decknum{font-size:17px;font-weight:750;line-height:1.1}
 @media (max-width:380px){.deckgrid{gap:6px}.tool.deckchip{min-height:48px;border-radius:13px}.tool.deckchip .decknum{font-size:16px}}
+
+/* Inline SVG icons (Lucide-style) */
+.ic{width:19px;height:19px;flex:0 0 auto;vertical-align:-3px}
+.ic-sm{width:15px;height:15px}
+.ic-lg{width:22px;height:22px}
+.ic-xl{width:56px;height:56px;stroke-width:1.6}
+.menubtn,.tool,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.tool.wide{justify-content:space-between}
+.wlabel{display:inline-flex;align-items:center;gap:10px;min-width:0}
+.wlabel span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chev{color:var(--faint)}
+.chip{gap:6px}
+.sheetlabel{display:flex;align-items:center;gap:7px}
+.done .big{color:#a5b4fc;display:flex;justify-content:center}
+#quizScore{display:flex;align-items:center;justify-content:center;gap:7px}
+#searchList .ic{width:16px;height:16px;vertical-align:-2px}
+#searchList .ok{color:#6ee7b7}#searchList .bad{color:#fda4af}
+#savedMsg{display:flex;align-items:center;gap:7px}
