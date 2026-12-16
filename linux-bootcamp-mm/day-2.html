@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Day 2 — Ubuntu Server Install လုပ်နည်း နဲ့ Filesystem Hierarchy (FHS) | Linux Bootcamp မြန်မာ Notes</title>
 <meta name="description" content="Linux Bootcamp Day 2 video ကို အခြေခံထားတဲ့ မြန်မာ study notes: VirtualBox VM creation, Ubuntu Server 22.04 LTS installation, SHA256 checksum, partition/mount point နဲ့ FHS directory များ။">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -150,7 +153,62 @@
 <p>Linux မှာတော့ သဘောတရား မတူဘူး။ Whiteboard ဥပမာက 40 GB disk တစ်လုံးကို ဒီလို ခွဲထားတယ်:</p>
 <p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
 <figure>
-  <img loading="lazy" decoding="async" src="diagram-day2-partition-mount.svg" alt="Windows drive letter နဲ့ Linux partition mount point ယှဉ်ပြ diagram">
+  <svg class="inline-diagram inl-diagram-day2-partition-mount" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 660" role="img" aria-label="Windows drive letter နဲ့ Linux partition mount point ယှဉ်ပြ diagram" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<defs>
+  <linearGradient id="diagram-day2-partition-mount--bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101a2e"/><stop offset="1" stop-color="#0a101d"/></linearGradient>
+  <pattern id="diagram-day2-partition-mount--dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity="0.05"/></pattern>
+  <marker id="diagram-day2-partition-mount--arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#34d399"/></marker>
+</defs>
+<style>.inl-diagram-day2-partition-mount text{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#e5edf7}.inl-diagram-day2-partition-mount .h{font-size:33px;font-weight:800}.inl-diagram-day2-partition-mount .hsub{font-size:20px;fill:#9fb0c3}.inl-diagram-day2-partition-mount .t{font-size:26px;font-weight:800}.inl-diagram-day2-partition-mount .s{font-size:19px;fill:#9fb0c3}.inl-diagram-day2-partition-mount .seg{font-size:21px;font-weight:800}.inl-diagram-day2-partition-mount .segs{font-size:17px;fill:#cbd5e1}.inl-diagram-day2-partition-mount .pill{font-size:17px;font-weight:700}.inl-diagram-day2-partition-mount .note{font-size:22px;font-weight:700;fill:#6ee7b7}.inl-diagram-day2-partition-mount .ic{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<rect width="960" height="660" rx="24" fill="url(#diagram-day2-partition-mount--bg)"/>
+<rect width="960" height="660" rx="24" fill="url(#diagram-day2-partition-mount--dots)"/>
+<rect x="1" y="1" width="958" height="658" rx="23" fill="none" stroke="#243044" stroke-width="2"/>
+<text x="480" y="56" text-anchor="middle" class="h">Partition နဲ့ Mount Point</text>
+<text x="480" y="90" text-anchor="middle" class="hsub">Windows က drive letter၊ Linux က directory tree တစ်ခုတည်း</text>
+
+<!-- Windows -->
+<text x="70" y="140" class="t">Windows — 1 TB disk</text>
+<rect x="70" y="158" width="400" height="86" rx="14" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<rect x="474" y="158" width="400" height="86" rx="14" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<text x="270" y="196" text-anchor="middle" class="seg">C:  500 GB</text>
+<text x="270" y="226" text-anchor="middle" class="segs">NTFS filesystem</text>
+<text x="674" y="196" text-anchor="middle" class="seg">D:  500 GB</text>
+<text x="674" y="226" text-anchor="middle" class="segs">NTFS filesystem</text>
+
+<path d="M480 258v34" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day2-partition-mount--arr)"/>
+<rect x="512" y="262" width="220" height="32" rx="16" fill="#0f2e22" stroke="#34d399" stroke-opacity=".5"/>
+<text x="622" y="285" text-anchor="middle" class="pill" fill="#6ee7b7">Linux မှာ mount လုပ်တယ်</text>
+
+<!-- Linux disk 1 -->
+<text x="70" y="340" class="t">Linux — Disk 1 (40 GB)</text>
+<g>
+  <rect x="70" y="358" width="86" height="92" rx="12" fill="#2a1f08" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+  <rect x="160" y="358" width="150" height="92" rx="12" fill="#2a1f08" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+  <rect x="314" y="358" width="300" height="92" rx="12" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".8" stroke-width="2.5"/>
+  <rect x="618" y="358" width="256" height="92" rx="12" fill="#141c30" stroke="#a78bfa" stroke-opacity=".6" stroke-width="2"/>
+  <text x="113" y="396" text-anchor="middle" class="seg">GRUB</text>
+  <text x="113" y="426" text-anchor="middle" class="segs">1 MB</text>
+  <text x="235" y="396" text-anchor="middle" class="seg">/boot</text>
+  <text x="235" y="426" text-anchor="middle" class="segs">2 GB</text>
+  <text x="464" y="396" text-anchor="middle" class="seg">/  (root)</text>
+  <text x="464" y="426" text-anchor="middle" class="segs">20 GB · root filesystem</text>
+  <text x="746" y="396" text-anchor="middle" class="seg">/data</text>
+  <text x="746" y="426" text-anchor="middle" class="segs">18 GB</text>
+</g>
+
+<!-- Linux disk 2 -->
+<text x="70" y="500" class="t">Linux — Disk 2 (40 GB)</text>
+<rect x="70" y="518" width="804" height="72" rx="12" fill="#141c30" stroke="#a78bfa" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="122" cy="554" r="26" fill="#1e1b3a" stroke="#a78bfa" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#c4b5fd" transform="translate(108 540) scale(1.2)">
+  <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+</g>
+<text x="472" y="550" text-anchor="middle" class="seg">/storage</text>
+<text x="472" y="578" text-anchor="middle" class="segs">နောက် disk တစ်ခုလုံးကို directory တစ်ခုမှာ mount — ext4 / XFS</text>
+
+<text x="480" y="634" text-anchor="middle" class="note">Disk ဘယ်နှလုံးရှိရှိ / အောက်မှာ တစ်ခုတည်း မြင်ရတယ်</text>
+</svg>
   <figcaption>ပုံ ၁ — Windows က C:/D: drive letter၊ Linux က partition တွေကို directory တွေမှာ mount လုပ်ပြီး tree တစ်ခုတည်း (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption>
 </figure>
 <ul>
@@ -184,7 +242,68 @@ sda3   # partition 3
 <p><strong>Filesystem Hierarchy Standard (FHS)</strong> ဆိုတာ Linux မှာ directory တွေ ဘယ်နေရာမှာ ဘာထားရမလဲ ဆိုတဲ့ စံနှုန်းပါ။ Video မှာ Wikipedia ရဲ့ FHS page ကို ဖွင့်ပြီး directory table ကို တစ်ကြောင်းချင်း လိုက်ဖတ်ပြထားတယ်။ အဲဒီ page မှာ ရေးထားတဲ့ အဓိက အချက်က — <strong>file နဲ့ directory အားလုံးက root directory <code>/</code> အောက်မှာ ပေါ်တယ်</strong>၊ တကယ်တော့ သူတို့က physical/virtual device မတူတဲ့နေရာတွေမှာ ရှိနေရင်တောင်မှပေါ့။ ဒါက အပေါ်က mount point သဘောတရားနဲ့ တိုက်ရိုက် ဆက်စပ်နေတယ်။ FHS နောက်ဆုံးထွက် version က 3.0 (2015) ဖြစ်ပြီး Linux Foundation က ထိန်းသိမ်းထားတယ်လို့ page မှာ ပြထားပါတယ်။</p>
 <p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
 <figure>
-  <img loading="lazy" decoding="async" src="diagram-day2-fhs-tree.svg" alt="FHS directory အုပ်စုများ diagram">
+  <svg class="inline-diagram inl-diagram-day2-fhs-tree" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 700" role="img" aria-label="FHS directory အုပ်စုများ diagram" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<defs>
+  <linearGradient id="diagram-day2-fhs-tree--bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101a2e"/><stop offset="1" stop-color="#0a101d"/></linearGradient>
+  <pattern id="diagram-day2-fhs-tree--dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity="0.05"/></pattern>
+</defs>
+<style>.inl-diagram-day2-fhs-tree text{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#e5edf7}.inl-diagram-day2-fhs-tree .h{font-size:33px;font-weight:800}.inl-diagram-day2-fhs-tree .hsub{font-size:20px;fill:#9fb0c3}.inl-diagram-day2-fhs-tree .t{font-size:24px;font-weight:800}.inl-diagram-day2-fhs-tree .d{font-size:21px;font-weight:700}.inl-diagram-day2-fhs-tree .s{font-size:18px;fill:#9fb0c3}.inl-diagram-day2-fhs-tree .note{font-size:22px;font-weight:700;fill:#6ee7b7}.inl-diagram-day2-fhs-tree .ic{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<rect width="960" height="700" rx="24" fill="url(#diagram-day2-fhs-tree--bg)"/>
+<rect width="960" height="700" rx="24" fill="url(#diagram-day2-fhs-tree--dots)"/>
+<rect x="1" y="1" width="958" height="698" rx="23" fill="none" stroke="#243044" stroke-width="2"/>
+<text x="480" y="54" text-anchor="middle" class="h">FHS — Directory တွေ ဘယ်မှာရှိလဲ</text>
+<text x="480" y="88" text-anchor="middle" class="hsub">Filesystem Hierarchy Standard · အားလုံး / (root) အောက်မှာ</text>
+
+<!-- root chip -->
+<rect x="400" y="112" width="160" height="64" rx="16" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".8" stroke-width="2.5"/>
+<circle cx="442" cy="144" r="22" fill="#06281c" stroke="#34d399" stroke-opacity=".7" stroke-width="2"/>
+<g class="ic" stroke="#6ee7b7" transform="translate(430 132) scale(1)">
+  <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+</g>
+<text x="500" y="155" text-anchor="middle" class="t">/ root</text>
+<path d="M480 176v26M150 202h660M150 202v24M370 202v24M590 202v24M810 202v24" stroke="#34d399" stroke-width="3" fill="none" stroke-linecap="round" opacity=".65"/>
+
+<!-- Card template x=40,260,480,700 w=200 -->
+<g>
+  <rect x="40" y="226" width="220" height="392" rx="16" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".55" stroke-width="2"/>
+  <text x="150" y="266" text-anchor="middle" class="t" fill="#7dd3fc">System</text>
+  <text x="64" y="312" class="d">/bin · /sbin</text><text x="64" y="338" class="s">အခြေခံ command တွေ</text>
+  <text x="64" y="378" class="d">/lib</text><text x="64" y="404" class="s">library တွေ</text>
+  <text x="64" y="444" class="d">/boot</text><text x="64" y="470" class="s">kernel + bootloader</text>
+  <text x="64" y="510" class="d">/dev</text><text x="64" y="536" class="s">device file တွေ</text>
+  <text x="64" y="576" class="d">/proc · /sys · /run</text><text x="64" y="602" class="s">kernel / runtime info</text>
+</g>
+<g>
+  <rect x="280" y="226" width="220" height="392" rx="16" fill="#2a1f08" stroke="#fbbf24" stroke-opacity=".55" stroke-width="2"/>
+  <text x="390" y="266" text-anchor="middle" class="t" fill="#fcd34d">Config + User</text>
+  <text x="304" y="312" class="d">/etc</text><text x="304" y="338" class="s">config file တွေ</text>
+  <text x="304" y="378" class="d">/home</text><text x="304" y="404" class="s">user တွေရဲ့ home</text>
+  <text x="304" y="444" class="d">/root</text><text x="304" y="470" class="s">root user ရဲ့ home</text>
+  <text x="304" y="510" class="d">/opt</text><text x="304" y="536" class="s">add-on software</text>
+  <text x="304" y="576" class="d">/srv</text><text x="304" y="602" class="s">server က ပေးတဲ့ data</text>
+</g>
+<g>
+  <rect x="520" y="226" width="220" height="392" rx="16" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".55" stroke-width="2"/>
+  <text x="630" y="266" text-anchor="middle" class="t" fill="#6ee7b7">Programs</text>
+  <text x="544" y="312" class="d">/usr/bin</text><text x="544" y="338" class="s">program အများစု</text>
+  <text x="544" y="378" class="d">/usr/sbin</text><text x="544" y="404" class="s">admin program တွေ</text>
+  <text x="544" y="444" class="d">/usr/lib</text><text x="544" y="470" class="s">program library တွေ</text>
+  <text x="544" y="510" class="d">/usr/local</text><text x="544" y="536" class="s">ကိုယ်တိုင် install တာ</text>
+  <text x="544" y="576" class="d">/usr/share</text><text x="544" y="602" class="s">doc, man page စသည်</text>
+</g>
+<g>
+  <rect x="760" y="226" width="170" height="392" rx="16" fill="#1e1b3a" stroke="#a78bfa" stroke-opacity=".55" stroke-width="2"/>
+  <text x="845" y="266" text-anchor="middle" class="t" fill="#c4b5fd">Data</text>
+  <text x="782" y="312" class="d">/var/log</text><text x="782" y="338" class="s">log file တွေ</text>
+  <text x="782" y="378" class="d">/var/cache</text><text x="782" y="404" class="s">cache data</text>
+  <text x="782" y="444" class="d">/var/lib</text><text x="782" y="470" class="s">program state</text>
+  <text x="782" y="510" class="d">/tmp</text><text x="782" y="536" class="s">ယာယီ file တွေ</text>
+  <text x="782" y="576" class="d">/media · /mnt</text><text x="782" y="602" class="s">mount နေရာ</text>
+</g>
+
+<text x="480" y="664" text-anchor="middle" class="note">နေရာသိရင် file ရှာရတာ လွယ်တယ် — ဒါ FHS ရဲ့ အကျိုး</text>
+</svg>
   <figcaption>ပုံ ၂ — FHS directory တွေကို အုပ်စုလေးစု ခွဲမြင်ထားပုံ (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption>
 </figure>
 <h3>System အခြေခံ directory များ</h3>
@@ -321,5 +440,6 @@ if(ss){ss.addEventListener('input',function(){var q=ss.value.trim().toLowerCase(
 document.querySelectorAll('#sidebar a').forEach(function(a){a.style.display=(!q||a.textContent.toLowerCase().indexOf(q)>-1)?'':'none'});
 document.querySelectorAll('#sidebar details.side-group').forEach(function(d){if(q)d.open=true});});}
 </script>
+<script src="gif-pause.js"></script>
 </body>
 </html>

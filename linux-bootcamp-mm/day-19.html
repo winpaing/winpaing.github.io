@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Day 19 — Logical Volume Manager (LVM) — PV, VG, LV နဲ့ Online Resize | Linux Bootcamp မြန်မာ Notes</title>
 <meta name="description" content="Linux Bootcamp Day 19 မြန်မာ notes — Logical Volume Manager (LVM): PV/VG/LV အလွှာများ, wipefs, pvcreate, vgcreate, lvcreate, mkfs.xfs, mount, vgextend, lvextend, xfs_growfs, pvmove, vgreduce လက်တွေ့ အဆင့်ဆင့်။">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -108,7 +111,80 @@
   <li><strong>PV ရဲ့ အောက်မှာ RAID ရှိနေနိုင်တယ်</strong> — disk1 အောက်မှာ 1T + 1T <code>RAID-1</code> အတွဲကို ဆွဲပြထားတယ်။ ဆိုလိုတာက LVM က RAID array တစ်ခုကို PV အဖြစ် သုံးနိုင်တယ် — အလွှာတွေ ထပ်ဆင့်လို့ရတဲ့ သဘောပေါ့။</li>
 </ul>
 <p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
-<figure><img loading="lazy" decoding="async" src="diagram-day19-pv-vg-lv.svg" alt="PV နှစ်ခုကို VG data-vg pool အဖြစ် ပေါင်းပြီး data-lv1 5G /data နဲ့ data-lv2 10G /data2 LV များ ခွဲထုတ်ထားသော diagram"><figcaption>ပုံ ၁ — PV → VG → LV အလွှာများ (ဒီနေ့ လက်တွေ့ နောက်ဆုံးအခြေအနေ — ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption></figure>
+<figure><svg class="inline-diagram inl-diagram-day19-pv-vg-lv" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" role="img" aria-label="PV နှစ်ခုကို VG data-vg pool အဖြစ် ပေါင်းပြီး data-lv1 5G /data နဲ့ data-lv2 10G /data2 LV များ ခွဲထုတ်ထားသော diagram" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<defs>
+  <linearGradient id="diagram-day19-pv-vg-lv--bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101a2e"/><stop offset="1" stop-color="#0a101d"/></linearGradient>
+  <pattern id="diagram-day19-pv-vg-lv--dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity="0.05"/></pattern>
+  <marker id="diagram-day19-pv-vg-lv--arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker>
+  <marker id="diagram-day19-pv-vg-lv--arrg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#34d399"/></marker>
+</defs>
+<style>.inl-diagram-day19-pv-vg-lv text{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#e5edf7}.inl-diagram-day19-pv-vg-lv .h{font-size:32px;font-weight:800}.inl-diagram-day19-pv-vg-lv .hsub{font-size:18px;fill:#9fb0c3}.inl-diagram-day19-pv-vg-lv .t{font-size:23px;font-weight:800}.inl-diagram-day19-pv-vg-lv .s{font-size:17px;fill:#9fb0c3}.inl-diagram-day19-pv-vg-lv .mono{font-family:ui-monospace,Menlo,Consolas,"Noto Sans Myanmar","Pyidaungsu",monospace;font-size:16px}.inl-diagram-day19-pv-vg-lv .pill{font-size:16px;font-weight:800}.inl-diagram-day19-pv-vg-lv .ic{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<rect width="960" height="620" rx="24" fill="url(#diagram-day19-pv-vg-lv--bg)"/><rect width="960" height="620" rx="24" fill="url(#diagram-day19-pv-vg-lv--dots)"/>
+<rect x="1" y="1" width="958" height="618" rx="23" fill="none" stroke="#243044" stroke-width="2"/>
+<text x="480" y="52" text-anchor="middle" class="h">PV → VG → LV — LVM အလွှာများ</text>
+<text x="480" y="84" text-anchor="middle" class="hsub">disk တွေကို pool တစ်ခုလို ပေါင်း · လိုတဲ့ size နဲ့ LV ခွဲထုတ် · နောက်မှ ချဲ့လို့ရ</text>
+
+<!-- PV column -->
+<text x="136" y="122" text-anchor="middle" class="pill" fill="#7dd3fc">PHYSICAL VOLUME (PV)</text>
+<rect x="36" y="138" width="200" height="104" rx="18" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="78" cy="190" r="26" fill="#082f49" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#7dd3fc" transform="translate(63 175) scale(1.25)"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></g>
+<text x="162" y="184" text-anchor="middle" class="t">/dev/sdc</text>
+<text x="162" y="212" text-anchor="middle" class="mono">10G</text>
+
+<rect x="36" y="262" width="200" height="104" rx="18" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="78" cy="314" r="26" fill="#082f49" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#7dd3fc" transform="translate(63 299) scale(1.25)"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></g>
+<text x="162" y="308" text-anchor="middle" class="t">/dev/sdd</text>
+<text x="162" y="336" text-anchor="middle" class="mono">10G</text>
+
+<rect x="36" y="386" width="200" height="104" rx="18" fill="#2a0f14" stroke="#f87171" stroke-opacity=".65" stroke-width="2" stroke-dasharray="7 6"/>
+<text x="136" y="428" text-anchor="middle" class="t">/dev/sdb</text>
+<text x="136" y="456" text-anchor="middle" class="mono">pvmove → vgreduce</text>
+<text x="136" y="480" text-anchor="middle" class="s">VG ကနေ ထုတ်ပြီး</text>
+
+<path d="M244 190h34" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day19-pv-vg-lv--arr)"/>
+<path d="M244 314h34" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day19-pv-vg-lv--arr)"/>
+
+<!-- VG -->
+<text x="416" y="122" text-anchor="middle" class="pill" fill="#6ee7b7">VOLUME GROUP (VG)</text>
+<rect x="286" y="138" width="260" height="352" rx="20" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="416" cy="196" r="32" fill="#06281c" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#6ee7b7" transform="translate(397 177) scale(1.6)"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 12h18M12 4v16"/></g>
+<text x="416" y="258" text-anchor="middle" class="t">data-vg</text>
+<text x="416" y="288" text-anchor="middle" class="mono">19.99G · VFree 4.99G</text>
+<text x="416" y="318" text-anchor="middle" class="s">နေရာလွတ် pool တစ်ခု</text>
+<g fill="#06281c" stroke="#34d399" stroke-opacity=".45">
+  <rect x="318" y="348" width="44" height="30" rx="7"/><rect x="370" y="348" width="44" height="30" rx="7"/>
+  <rect x="422" y="348" width="44" height="30" rx="7"/><rect x="474" y="348" width="44" height="30" rx="7"/>
+  <rect x="318" y="386" width="44" height="30" rx="7"/><rect x="370" y="386" width="44" height="30" rx="7"/>
+  <rect x="422" y="386" width="44" height="30" rx="7"/><rect x="474" y="386" width="44" height="30" rx="7" fill="#123524"/>
+</g>
+<text x="416" y="450" text-anchor="middle" class="mono">PE size 4.00 MiB</text>
+
+<path d="M554 214h34" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day19-pv-vg-lv--arrg)"/>
+<path d="M554 398h34" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day19-pv-vg-lv--arrg)"/>
+
+<!-- LV column -->
+<text x="760" y="122" text-anchor="middle" class="pill" fill="#fcd34d">LOGICAL VOLUME (LV)</text>
+<rect x="596" y="138" width="328" height="152" rx="20" fill="#2a1e08" stroke="#fbbf24" stroke-opacity=".65" stroke-width="2"/>
+<circle cx="650" cy="196" r="28" fill="#3a2a08" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#fcd34d" transform="translate(633 179) scale(1.4)"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></g>
+<text x="800" y="188" text-anchor="middle" class="t">data-lv1 · 5G</text>
+<text x="800" y="218" text-anchor="middle" class="mono">xfs → /data</text>
+<text x="760" y="262" text-anchor="middle" class="s">2G ကနေ lvextend + xfs_growfs</text>
+
+<rect x="596" y="322" width="328" height="168" rx="20" fill="#2a1030" stroke="#e879f9" stroke-opacity=".55" stroke-width="2"/>
+<circle cx="650" cy="388" r="28" fill="#3b123f" stroke="#e879f9" stroke-opacity=".55" stroke-width="2"/>
+<g class="ic" stroke="#f0abfc" transform="translate(633 371) scale(1.4)"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></g>
+<text x="800" y="380" text-anchor="middle" class="t">data-lv2 · 10G</text>
+<text x="800" y="410" text-anchor="middle" class="mono">xfs → /data2</text>
+<text x="760" y="452" text-anchor="middle" class="s">PV နှစ်ခုပေါ် ဖြန့်နေနိုင်</text>
+
+<rect x="36" y="526" width="888" height="62" rx="16" fill="#2a0f14" stroke="#f87171" stroke-opacity=".6" stroke-width="2"/>
+<text x="480" y="565" text-anchor="middle" class="pill" fill="#fca5a5">သတိ — pvcreate / vgreduce / lvremove မလုပ်ခင် disk နာမည်နဲ့ data ကို သေချာ စစ်ပါ</text>
+</svg><figcaption>ပုံ ၁ — PV → VG → LV အလွှာများ (ဒီနေ့ လက်တွေ့ နောက်ဆုံးအခြေအနေ — ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption></figure>
 <div class="note"><strong>မှတ်ထားရန်:</strong> VG ဆိုတာ <strong>နေရာလွတ် pool</strong> ပဲ၊ file သိမ်းတဲ့ နေရာ မဟုတ်ဘူး။ File တကယ် သိမ်းတာက LV ပေါ်က filesystem ထဲမှာပါ။ VG ထဲမှာ မခွဲရသေးတဲ့ နေရာလွတ် (VFree) ကျန်နေတာက ကောင်းတဲ့ အခြေအနေပဲ — နောက်မှ LV ချဲ့ဖို့ သုံးလို့ရတယ်။</div>
 
 <h2><svg class="hicon" aria-hidden="true"><use href="#i-harddrive"/></svg>3. Disk ပြင်ဆင်မယ် — wipefs, Partition Type 8e, pvcreate <a class="ts" href="https://www.youtube.com/watch?v=70n9EwNBUY8&amp;t=3465s" target="_blank" rel="noopener">[video 0:57:45–1:05:15 ဝန်းကျင် ↗]</a></h2>
@@ -321,5 +397,6 @@ if(ss){ss.addEventListener('input',function(){var q=ss.value.trim().toLowerCase(
 document.querySelectorAll('#sidebar a').forEach(function(a){a.style.display=(!q||a.textContent.toLowerCase().indexOf(q)>-1)?'':'none'});
 document.querySelectorAll('#sidebar details.side-group').forEach(function(d){if(q)d.open=true});});}
 </script>
+<script src="gif-pause.js"></script>
 </body>
 </html>

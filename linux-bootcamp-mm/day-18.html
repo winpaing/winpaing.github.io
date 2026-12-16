@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Day 18 — Partitioning, Persistent Mounting နဲ့ Linux SWAP | Linux Bootcamp မြန်မာ Notes</title>
 <meta name="description" content="Linux Bootcamp Day 18 မြန်မာ notes — Partitioning, Manual Mounting, Persistent Mounting (/etc/fstab, UUID, mount -a, noexec/nosuid/nodev/user), mkfs.xfs, fdisk swap partition (type 82), mkswap, swapon/swapoff, swap priority (pri=), dd နဲ့ swap file ဖန်တီးခြင်း။">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -116,7 +119,79 @@ ls -l /dev/disk/by-uuid/</code></pre></div>
 <div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> fstab comment ထဲမှာ ပြောထားတဲ့ <code>blkid</code> command နဲ့လည်း UUID ကြည့်လို့ရတယ် — <code>sudo blkid /dev/sdb1</code>။ ပြီးတော့ fstab မှာ <code>/dev/disk/by-uuid/&lt;uuid&gt;</code> လို့ ရေးတာနဲ့ <code>UUID=&lt;uuid&gt;</code> လို့ ရေးတာ နှစ်မျိုးလုံး အလုပ်လုပ်တယ်၊ video ထဲမှာတော့ <code>/dev/disk/by-uuid/…</code> ပုံစံကို သုံးပြသွားတယ်။</div>
 
 <p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
-<figure><img loading="lazy" decoding="async" src="diagram-day18-fstab-swap.svg" alt="Manual mount vs fstab persistent mount နဲ့ swap priority diagram"><figcaption>ပုံ ၁ — Manual mount က reboot မှာ ပျောက်တယ်၊ fstab က boot တိုင်း ပြန် mount ပေးတယ်။ အောက်မှာ swap priority အစဉ်လိုက် (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption></figure>
+<figure><svg class="inline-diagram inl-diagram-day18-fstab-swap" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-label="Manual mount vs fstab persistent mount နဲ့ swap priority diagram" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<defs>
+  <linearGradient id="diagram-day18-fstab-swap--bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101a2e"/><stop offset="1" stop-color="#0a101d"/></linearGradient>
+  <pattern id="diagram-day18-fstab-swap--dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity="0.05"/></pattern>
+  <marker id="diagram-day18-fstab-swap--arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker>
+  <marker id="diagram-day18-fstab-swap--arrg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#34d399"/></marker>
+  <marker id="diagram-day18-fstab-swap--arrr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker>
+</defs>
+<style>.inl-diagram-day18-fstab-swap text{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#e5edf7}.inl-diagram-day18-fstab-swap .h{font-size:31px;font-weight:800}.inl-diagram-day18-fstab-swap .hsub{font-size:17px;fill:#9fb0c3}.inl-diagram-day18-fstab-swap .t{font-size:22px;font-weight:800}.inl-diagram-day18-fstab-swap .s{font-size:16px;fill:#9fb0c3}.inl-diagram-day18-fstab-swap .mono{font-family:ui-monospace,Menlo,Consolas,"Noto Sans Myanmar","Pyidaungsu",monospace;font-size:15px}.inl-diagram-day18-fstab-swap .pill{font-size:15px;font-weight:800}.inl-diagram-day18-fstab-swap .ic{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<rect width="960" height="600" rx="24" fill="url(#diagram-day18-fstab-swap--bg)"/><rect width="960" height="600" rx="24" fill="url(#diagram-day18-fstab-swap--dots)"/>
+<rect x="1" y="1" width="958" height="598" rx="23" fill="none" stroke="#243044" stroke-width="2"/>
+<text x="480" y="50" text-anchor="middle" class="h">Manual Mount vs fstab — Persistent Mounting</text>
+<text x="480" y="80" text-anchor="middle" class="hsub">လက်နဲ့ mount လုပ်တာက ခဏပဲ · fstab ထဲ မှတ်ထားမှ boot တိုင်း ပြန်ဖြစ်တယ်</text>
+
+<!-- row 1 manual -->
+<rect x="36" y="108" width="250" height="118" rx="18" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="80" cy="146" r="24" fill="#082f49" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#7dd3fc" transform="translate(66 132) scale(1.2)"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M12 15h5"/></g>
+<text x="116" y="142" class="t">Manual mount</text>
+<text x="56" y="182" class="mono">mount /dev/sdb1 /data</text>
+<text x="56" y="206" class="s">အခု boot အတွက်ပဲ အသက်ဝင်</text>
+
+<path d="M294 167h52" stroke="#f87171" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day18-fstab-swap--arrr)"/>
+<rect x="292" y="120" width="74" height="30" rx="15" fill="#2a0f14"/><text x="329" y="141" text-anchor="middle" class="pill" fill="#fca5a5">reboot</text>
+
+<rect x="356" y="108" width="250" height="118" rx="18" fill="#2a0f14" stroke="#f87171" stroke-opacity=".55" stroke-width="2"/>
+<circle cx="400" cy="146" r="24" fill="#3a1118" stroke="#f87171" stroke-opacity=".55" stroke-width="2"/>
+<g class="ic" stroke="#fca5a5" transform="translate(386 132) scale(1.2)"><path d="M18 6 6 18M6 6l12 12"/></g>
+<text x="436" y="142" class="t">Mount ပျောက်</text>
+<text x="376" y="182" class="mono">ls /data/  →  အလွတ်</text>
+<text x="376" y="206" class="s">လက်နဲ့ ပြန် mount ရမယ်</text>
+
+<rect x="640" y="108" width="284" height="118" rx="18" fill="#0d1626" stroke="#243044" stroke-width="2"/>
+<text x="664" y="142" class="t">Mount options</text>
+<text x="664" y="172" class="mono">defaults,nosuid,nodev,noexec</text>
+<text x="664" y="198" class="s">/tmp · /data အတွက် လုံခြုံရေး တွဲ</text>
+
+<!-- row 2 fstab -->
+<rect x="36" y="262" width="250" height="118" rx="18" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="80" cy="300" r="24" fill="#06281c" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#6ee7b7" transform="translate(66 286) scale(1.2)"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 14h6M9 17h4"/></g>
+<text x="116" y="296" class="t">/etc/fstab</text>
+<text x="56" y="336" class="mono">UUID=… /data ext4 … 0 2</text>
+<text x="56" y="360" class="s">field ၆ ခု · UUID သုံးပါ</text>
+
+<path d="M294 321h52" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day18-fstab-swap--arrg)"/>
+<rect x="292" y="274" width="74" height="30" rx="15" fill="#06281c"/><text x="329" y="295" text-anchor="middle" class="pill" fill="#6ee7b7">boot</text>
+
+<rect x="356" y="262" width="250" height="118" rx="18" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="400" cy="300" r="24" fill="#06281c" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#6ee7b7" transform="translate(386 286) scale(1.2)"><path d="M20 6 9 17l-5-5"/></g>
+<text x="436" y="296" class="t">Auto mount</text>
+<text x="376" y="336" class="mono">df -hT → /dev/sdb2 … /data</text>
+<text x="376" y="360" class="s">boot တိုင်း အလိုအလျောက်</text>
+
+<rect x="640" y="262" width="284" height="118" rx="18" fill="#2a1e08" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+<text x="664" y="296" class="t">မပြင်ခင် စစ်ပါ</text>
+<text x="664" y="326" class="mono">cp /etc/fstab /etc/fstab.bak</text>
+<text x="664" y="352" class="mono">mount -a   # reboot မချခင် စမ်း</text>
+
+<!-- bottom swap priority -->
+<rect x="36" y="412" width="888" height="108" rx="18" fill="#0d1626" stroke="#243044" stroke-width="2"/>
+<text x="64" y="448" class="t">SWAP priority — ဂဏန်း ကြီးတာ အရင် သုံး</text>
+<rect x="64" y="466" width="252" height="38" rx="19" fill="#2a1030"/><text x="190" y="491" text-anchor="middle" class="mono">/data/swap2.img · pri=3</text>
+<path d="M324 485h30" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day18-fstab-swap--arr)"/>
+<rect x="362" y="466" width="252" height="38" rx="19" fill="#0c2438"/><text x="488" y="491" text-anchor="middle" class="mono">/dev/sdb3 partition · pri=2</text>
+<path d="M622 485h30" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day18-fstab-swap--arr)"/>
+<rect x="660" y="466" width="236" height="38" rx="19" fill="#06281c"/><text x="778" y="491" text-anchor="middle" class="mono">/swap.img file · pri=1</text>
+
+<rect x="36" y="536" width="888" height="44" rx="14" fill="#2a0f14" stroke="#f87171" stroke-opacity=".6" stroke-width="2"/>
+<text x="480" y="564" text-anchor="middle" class="pill" fill="#fca5a5">သတိ — mkfs / mkswap / dd က data ဖျက်တယ် · fstab မှားရင် boot မတက်နိုင် · VM + snapshot မှာပဲ လေ့ကျင့်ပါ</text>
+</svg><figcaption>ပုံ ၁ — Manual mount က reboot မှာ ပျောက်တယ်၊ fstab က boot တိုင်း ပြန် mount ပေးတယ်။ အောက်မှာ swap priority အစဉ်လိုက် (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption></figure>
 
 <h2><svg class="hicon" aria-hidden="true"><use href="#i-shield"/></svg>2. Mount Options — defaults နဲ့ noexec <a class="ts" href="https://www.youtube.com/watch?v=E7Ivhu5k7AE&amp;t=1080s" target="_blank" rel="noopener">[video 0:18:00–0:34:30 ဝန်းကျင် ↗]</a></h2>
 <p>နောက်ထပ် <code>man mount</code> ကို ဖတ်ပြီး mount option တွေကို တစ်ခုချင်း စမ်းပြတယ်။ အရင်ဆုံး <code>defaults</code> ဆိုတာ ဘာလဲ — ဒါက option အစုတစ်ခုရဲ့ အတိုကောက်ပဲ:</p>
@@ -397,5 +472,6 @@ if(ss){ss.addEventListener('input',function(){var q=ss.value.trim().toLowerCase(
 document.querySelectorAll('#sidebar a').forEach(function(a){a.style.display=(!q||a.textContent.toLowerCase().indexOf(q)>-1)?'':'none'});
 document.querySelectorAll('#sidebar details.side-group').forEach(function(d){if(q)d.open=true});});}
 </script>
+<script src="gif-pause.js"></script>
 </body>
 </html>
