@@ -105,7 +105,8 @@ autoBtn.addEventListener('click',function(){
 });
 function speakCurrent(){
   if(!current||!('speechSynthesis' in window))return;
-  var u=new SpeechSynthesisUtterance(current.w);u.lang='ja-JP';u.rate=0.85;
+  var reading=(current.r||'').split('/')[0].trim();
+  var u=new SpeechSynthesisUtterance(reading||current.w);u.lang='ja-JP';u.rate=0.9;
   var v=speechSynthesis.getVoices().find(function(x){return x.lang&&x.lang.indexOf('ja')===0});
   if(v)u.voice=v;
   speechSynthesis.cancel();speechSynthesis.speak(u);
