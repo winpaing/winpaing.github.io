@@ -2,123 +2,128 @@
 <html lang="my">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kanji Mastery 🐧 N2 Flashcards</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Kanji N2 Flashcards</title>
 <meta name="theme-color" content="#070b08">
-
-
-
 <link rel="stylesheet" href="kanji.css">
 <link rel="manifest" href="manifest.json">
 </head>
 <body>
 <div class="wrap">
-  <header style="margin-bottom:10px">
-    <h1 style="font-size:20px">🐧 Kanji <span class="pink">N2</span></h1>
+  <header class="topbar">
+    <div class="title">🐧 Kanji <span class="pink">N2</span> <span class="decklabel" id="deckName">Day 5</span></div>
+    <button class="menubtn" id="menuBtn" aria-label="Menu">☰</button>
   </header>
 
-  <div style="text-align:right;margin-bottom:8px"><button class="tool" id="authToggle">🔐 Login</button></div>
-  <div id="authBox" style="display:none" style="background:#0d1510;border:1px solid #1e3a26;border-radius:14px;padding:14px;margin-bottom:14px">
-    <div id="authLoggedOut" style="display:flex;flex-direction:column;gap:8px">
-      <strong style="color:#5b4356">🔐 Login ဝင်ရင် progress sync ဖြစ်မယ်</strong>
-      <input id="authEmail" type="email" placeholder="Email" autocomplete="email" style="padding:11px;border:2px solid #f3dce5;border-radius:12px;font:inherit">
-      <input id="authPass" type="password" placeholder="Password (6+)" autocomplete="current-password" style="padding:11px;border:2px solid #f3dce5;border-radius:12px;font:inherit">
-      <div style="display:flex;gap:8px">
-        <button class="tool" id="authLogin" style="flex:1">Login</button>
-        <button class="tool" id="authSignup" style="flex:1">Sign up</button>
-      </div>
-    </div>
-    <div id="authLoggedIn" style="display:none">
-      <span>✅ <span id="authWho"></span></span>
-      <button class="tool" id="authLogout" style="float:right">Logout</button>
-      <div style="clear:both"></div>
-    </div>
-    <p id="authMsg" style="color:#d14d7c;font-size:13.5px;font-weight:700;margin-top:8px"></p>
-    <p id="savedMsg" style="color:#2e8b62;font-size:13.5px;font-weight:700"></p>
-  </div>
-
   <div id="study">
-    <div class="top">
-      <span class="chip" id="deckName" style="display:none">N2 · Day 4</span>
-      <span class="chip mint" id="streak">🔥 0 day streak</span>
-    </div>
-    <div class="tools" id="deckPicker" style="margin-bottom:12px"></div>
-    
-    <div class="tools" style="margin-bottom:12px;flex-wrap:wrap">
-      <button class="tool" id="modeCards">📇 Cards</button>
-      <button class="tool" id="modeQuiz">🎯 Quiz</button>
-      <button class="tool" id="modeWrong">❌ မှားတာပဲ</button>
-      <span class="chip" id="dueChip" style="display:none">🧠 SRS due: 0</span>
-    </div>
-    <div id="quizBox" style="display:none;background:#0d1510;border:2px solid #22d3ee;border-radius:18px;padding:24px;text-align:center">
-      <div class="word" id="quizWord" style="font-size:56px"></div>
-      <p class="hint" id="quizQ">အဓိပ္ပာယ် ရွေးပါ</p>
-      <div id="quizOpts" style="display:flex;flex-direction:column;gap:10px;margin-top:16px"></div>
-      <p class="ptext" id="quizScore" style="text-align:center"></p>
-    </div>
     <div class="progress"><i id="bar"></i></div>
     <p class="ptext" id="ptext"></p>
+
+    <div id="quizBox" style="display:none">
+      <div class="word" id="quizWord"></div>
+      <p class="hint" id="quizQ">အဓိပ္ပာယ် ရွေးပါ</p>
+      <div id="quizOpts"></div>
+      <p class="ptext" id="quizScore" style="text-align:center"></p>
+    </div>
 
     <div class="flip" id="flip" role="button" aria-label="Flashcard — tap to flip" tabindex="0">
       <div class="inner">
         <div class="face front">
           <div class="word" id="word"></div>
-          
+          <p class="hint">နှိပ်ရင် အဖြေပေါ်မယ် 👆</p>
         </div>
         <div class="face back">
           <div class="reading" id="reading"></div>
           <div class="meaning" id="meaning"></div>
           <div class="en" id="en"></div>
+          <button class="tool aibtn" id="aiBtn">🤖 AI 例文</button>
         </div>
       </div>
     </div>
 
-    <div class="actions">
-      <button class="btn again" id="againBtn">😅 မရသေးဘူး</button>
-      <button class="btn know" id="knowBtn">😊 ရပြီ!</button>
+    <div id="aiBox" style="display:none">
+      <div id="aiSentence"></div>
+      <div id="aiReading"></div>
+      <div id="aiTranslation"></div>
     </div>
-    <div class="tools">
-      <button class="tool" id="speakBtn">🔊 အသံထွက်</button>
-      <button class="tool" id="autoBtn">🔊 Auto: ON</button>
-      <button class="tool" id="shuffleBtn">🔀 Shuffle</button>
-      <button class="tool" id="resetBtn">↺ အစက ပြန်စ</button>
-      <button class="tool" id="aiBtn">🤖 AI 例文</button>
+
+    <div class="actions" id="actions">
+      <button class="btn again" id="againBtn">😅 မသိဘူး</button>
+      <button class="btn know" id="knowBtn">😊 သိတယ်</button>
     </div>
-    <div id="aiBox" style="display:none;margin-top:14px;background:#0d1510;border:1px solid #1e3a26;border-radius:14px;padding:14px;text-align:left">
-      <div id="aiSentence" style="font-size:19px;font-weight:700;line-height:1.7"></div>
-      <div id="aiReading" style="color:#22d3ee;font-size:15px;line-height:1.7"></div>
-      <div id="aiTranslation" style="color:#a7d7b5;font-size:15px;line-height:1.7"></div>
-    </div>
-    
   </div>
 
-  
-  <div style="text-align:center;margin-top:22px"><button class="tool" id="searchToggle">🔍 Search</button></div>
-  <div id="searchSection" style="margin-top:16px;display:none">
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <input id="searchBox" placeholder="🔍 Kanji / reading / meaning ရှာပါ" style="flex:2;min-width:180px;padding:11px 14px;background:#0d1510;border:1px solid #1e3a26;border-radius:10px;color:#e6f2e8;font:inherit">
-      <select id="filterSel" style="flex:1;min-width:120px;padding:11px;background:#0d1510;border:1px solid #1e3a26;border-radius:10px;color:#e6f2e8;font:inherit">
-        <option value="all">အကုန်</option>
-        <option value="known">✅ ရပြီး</option>
-        <option value="unknown">❌ မရသေး</option>
-      </select>
-    </div>
-    <ul id="searchList" style="list-style:none;padding:0;line-height:2.1;margin-top:12px;font-size:15px"></ul>
-  </div>
   <div class="done" id="done">
-    <div class="big">🎉🌸</div>
+    <div class="big">🎉</div>
     <h2>ပြီးသွားပြီ bro!</h2>
     <p id="doneText"></p>
     <button class="btn know" id="againAllBtn">🔁 တစ်ခေါက် ထပ်ကျက်မယ်</button>
   </div>
 </div>
 
+<div id="sheetWrap" style="display:none">
+  <div id="sheetBg"></div>
+  <div id="sheet">
+    <div class="sheethead">
+      <strong>☰ Menu</strong>
+      <span class="chip mint" id="streak">🔥 0 day streak</span>
+      <button class="tool" id="sheetClose">✕ ပိတ်မယ်</button>
+    </div>
 
+    <p class="sheetlabel">📚 Deck ရွေးပါ</p>
+    <div class="tools wrap-tools" id="deckPicker"></div>
 
+    <p class="sheetlabel">🎮 Mode</p>
+    <div class="tools wrap-tools">
+      <button class="tool" id="modeCards">📇 Cards</button>
+      <button class="tool" id="modeQuiz">🎯 Quiz</button>
+      <button class="tool" id="modeWrong">❌ မှားတာပဲ</button>
+      <span class="chip" id="dueChip">🧠 SRS due: 0</span>
+    </div>
 
+    <p class="sheetlabel">🔊 အသံ / စီစဉ်တာ</p>
+    <div class="tools wrap-tools">
+      <button class="tool" id="speakBtn">🔊 အသံထွက်</button>
+      <button class="tool" id="autoBtn">🔊 Auto: ON</button>
+      <button class="tool" id="shuffleBtn">🔀 Shuffle</button>
+      <button class="tool" id="resetBtn">↺ အစက ပြန်စ</button>
+    </div>
+
+    <p class="sheetlabel">🔍 ရှာမယ်</p>
+    <button class="tool wide" id="searchToggle">🔍 Search ဖွင့်မယ်</button>
+    <div id="searchSection" style="display:none">
+      <input id="searchBox" placeholder="Kanji / reading / meaning ရှာပါ">
+      <select id="filterSel">
+        <option value="all">အကုန်</option>
+        <option value="known">✅ ရပြီး</option>
+        <option value="unknown">❌ မရသေး</option>
+      </select>
+      <ul id="searchList"></ul>
+    </div>
+
+    <p class="sheetlabel">🔐 Account</p>
+    <button class="tool wide" id="authToggle">🔐 Login</button>
+    <div id="authBox" style="display:none">
+      <div id="authLoggedOut">
+        <strong>Login ဝင်ရင် progress sync ဖြစ်မယ်</strong>
+        <input id="authEmail" type="email" placeholder="Email" autocomplete="email">
+        <input id="authPass" type="password" placeholder="Password (6+)" autocomplete="current-password">
+        <div class="tools">
+          <button class="tool" id="authLogin" style="flex:1">Login</button>
+          <button class="tool" id="authSignup" style="flex:1">Sign up</button>
+        </div>
+      </div>
+      <div id="authLoggedIn" style="display:none">
+        <span>✅ <span id="authWho"></span></span>
+        <button class="tool" id="authLogout">Logout</button>
+      </div>
+      <p id="authMsg"></p>
+      <p id="savedMsg"></p>
+    </div>
+  </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script src="kanji.js"></script>
 </body>
 </html>

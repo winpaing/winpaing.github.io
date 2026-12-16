@@ -340,3 +340,30 @@ function restoreProgress(){
     });
   });
 })();
+
+/* ===== Mobile menu sheet (UI only; no study logic changed) ===== */
+(function(){
+  var wrap=document.getElementById('sheetWrap');
+  function open(){wrap.style.display='block';}
+  function close(){wrap.style.display='none';}
+  document.getElementById('menuBtn').addEventListener('click',open);
+  document.getElementById('sheetClose').addEventListener('click',close);
+  document.getElementById('sheetBg').addEventListener('click',close);
+  /* Choosing a deck/mode/shuffle/reset closes the sheet back to the card */
+  ['deckPicker','modeCards','modeQuiz','modeWrong','shuffleBtn','resetBtn'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el)el.addEventListener('click',function(e){
+      if(id==='deckPicker'&&e.target.tagName!=='BUTTON')return;
+      close();
+    });
+  });
+  /* Quiz mode: hide the know/unknown buttons; cards/wrong bring them back */
+  var actions=document.getElementById('actions');
+  document.getElementById('modeQuiz').addEventListener('click',function(){actions.style.display='none';});
+  ['modeCards','modeWrong'].forEach(function(id){
+    document.getElementById(id).addEventListener('click',function(){actions.style.display='flex';});
+  });
+  /* AI button sits on the card back — don't flip the card when tapping it */
+  var ai=document.getElementById('aiBtn');
+  if(ai)ai.addEventListener('click',function(e){e.stopPropagation();},true);
+})();
