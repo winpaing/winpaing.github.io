@@ -21,90 +21,100 @@
 </header>
 <div class="layout">
 <nav class="sidebar" id="sidebar">
-  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
-  <h4>စတင်ရန်</h4>
-  <a href="day-1.html">Day 1 — Intro to DevOps</a>
-  <h4>Git</h4>
-  <a href="day-2.html">Day 2 — Git Basic</a>
-  <a href="day-3.html">Day 3 — GitLab</a>
-  <a href="day-4.html">Day 4 — Git Branching Models</a>
-  <h4>Containers / Podman</h4>
-  <a href="day-5.html">Day 5 — Linux Containers</a>
-  <a href="day-6.html">Day 6 — Podman Basic</a>
-  <a href="day-7.html">Day 7 — Podman Container Management</a>
-  <a href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
-  <a href="day-9.html">Day 9 — Container Networking</a>
-  <a href="day-10.html">Day 10 — Building Container Image</a>
-  <a href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
-  <a href="day-12.html">Day 12 — Image-building Best Practices</a>
-  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
-  <h4>Kubernetes</h4>
-  <a href="day-14.html">Day 14 — Kubernetes Distributions</a>
-  <a href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
-  <a href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
-  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
-  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
-  <a href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
-  <a href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
-  <a href="day-21.html">Day 21 — Secrets</a>
-  <a href="day-22.html">Day 22 — Service</a>
-  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
-  <a href="day-24.html">Day 24 — Ingress</a>
-  <a href="day-25.html">Day 25 — Secure Ingress</a>
-  <a href="day-26.html">Day 26 — Gateway API</a>
-  <a href="day-27.html">Day 27 — Taint and Toleration</a>
-  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
-  <a href="day-29.html">Day 29 — Resource Request and Limit</a>
-  <a href="day-30.html">Day 30 — Auto Scaling</a>
-  <a href="day-31.html">Day 31 — Health Probes</a>
-  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
-  <a href="day-33.html">Day 33 — Service Account</a>
-  <a href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
-  <a href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
-  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
-  <a href="day-37.html">Day 37 — Storage</a>
-  <a href="day-38.html">Day 38 — NFS CSI</a>
-  <a href="day-39.html">Day 39 — HostPath and Local Volume</a>
-  <a href="day-40.html">Day 40 — Local Static Provisioner</a>
-  <a href="day-41.html">Day 41 — Network Policy</a>
-  <a href="day-42.html">Day 42 — Kube-DNS</a>
-  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
-  <h4>Helm / Kustomize</h4>
-  <a href="day-44.html">Day 44 — Helm</a>
-  <a href="day-45.html">Day 45 — Developing Helm Chart</a>
-  <a href="day-46.html">Day 46 — Helm Template Language</a>
-  <a href="day-47.html">Day 47 — Kustomization</a>
-  <a href="day-48.html">Day 48 — Kustomization (Cont.)</a>
-  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
-  <h4>Operators / Microservices</h4>
-  <a href="day-50.html">Day 50 — Operators</a>
-  <a href="day-51.html">Day 51 — OperatorSDK</a>
-  <a href="day-52.html">Day 52 — Operator Development Lab</a>
-  <a href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
-  <a href="day-54.html">Day 54 — Microservices Design Patterns</a>
-  <h4>CI/CD / GitLab CI</h4>
-  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
-  <a href="day-56.html">Day 56 — GitLab Runners and Executors</a>
-  <a href="day-57.html">Day 57 — Code Integration Process</a>
-  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
-  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
-  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
-  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
-  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
-  <a href="day-63.html">Day 63 — GitLab Agent</a>
-  <h4>GitOps / FluxCD</h4>
-  <a href="day-64.html">Day 64 — GitOps</a>
-  <a href="day-65.html">Day 65 — FluxCD</a>
-  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
-  <a href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
-  <a href="day-68.html" class="active">Day 68 — Structuring GitOps Repos</a>
+  <div class="sidebar-search"><input id="sidebarSearch" type="search" placeholder="Day / topic ရှာမယ်…" aria-label="Chapter ရှာရန်" autocomplete="off"></div>
+  <a class="side-link" href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <details class="side-group" data-default-open="0"><summary>စတင်ရန် <span class="side-count">Day 1–1</span></summary>
+  <a class="side-link" href="day-1.html">Day 1 — Intro to DevOps</a>
+  </details>
+  <details class="side-group" data-default-open="0"><summary>Git <span class="side-count">Day 2–4</span></summary>
+  <a class="side-link" href="day-2.html">Day 2 — Git Basic</a>
+  <a class="side-link" href="day-3.html">Day 3 — GitLab</a>
+  <a class="side-link" href="day-4.html">Day 4 — Git Branching Models</a>
+  </details>
+  <details class="side-group" data-default-open="0"><summary>Containers / Podman <span class="side-count">Day 5–13</span></summary>
+  <a class="side-link" href="day-5.html">Day 5 — Linux Containers</a>
+  <a class="side-link" href="day-6.html">Day 6 — Podman Basic</a>
+  <a class="side-link" href="day-7.html">Day 7 — Podman Container Management</a>
+  <a class="side-link" href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
+  <a class="side-link" href="day-9.html">Day 9 — Container Networking</a>
+  <a class="side-link" href="day-10.html">Day 10 — Building Container Image</a>
+  <a class="side-link" href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
+  <a class="side-link" href="day-12.html">Day 12 — Image-building Best Practices</a>
+  <a class="side-link" href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  </details>
+  <details class="side-group" data-default-open="0"><summary>Kubernetes <span class="side-count">Day 14–43</span></summary>
+  <a class="side-link" href="day-14.html">Day 14 — Kubernetes Distributions</a>
+  <a class="side-link" href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
+  <a class="side-link" href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
+  <a class="side-link" href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a class="side-link" href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a class="side-link" href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
+  <a class="side-link" href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a class="side-link" href="day-21.html">Day 21 — Secrets</a>
+  <a class="side-link" href="day-22.html">Day 22 — Service</a>
+  <a class="side-link" href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a class="side-link" href="day-24.html">Day 24 — Ingress</a>
+  <a class="side-link" href="day-25.html">Day 25 — Secure Ingress</a>
+  <a class="side-link" href="day-26.html">Day 26 — Gateway API</a>
+  <a class="side-link" href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a class="side-link" href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a class="side-link" href="day-29.html">Day 29 — Resource Request and Limit</a>
+  <a class="side-link" href="day-30.html">Day 30 — Auto Scaling</a>
+  <a class="side-link" href="day-31.html">Day 31 — Health Probes</a>
+  <a class="side-link" href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a class="side-link" href="day-33.html">Day 33 — Service Account</a>
+  <a class="side-link" href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a class="side-link" href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
+  <a class="side-link" href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a class="side-link" href="day-37.html">Day 37 — Storage</a>
+  <a class="side-link" href="day-38.html">Day 38 — NFS CSI</a>
+  <a class="side-link" href="day-39.html">Day 39 — HostPath and Local Volume</a>
+  <a class="side-link" href="day-40.html">Day 40 — Local Static Provisioner</a>
+  <a class="side-link" href="day-41.html">Day 41 — Network Policy</a>
+  <a class="side-link" href="day-42.html">Day 42 — Kube-DNS</a>
+  <a class="side-link" href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  </details>
+  <details class="side-group" data-default-open="0"><summary>Helm / Kustomize <span class="side-count">Day 44–49</span></summary>
+  <a class="side-link" href="day-44.html">Day 44 — Helm</a>
+  <a class="side-link" href="day-45.html">Day 45 — Developing Helm Chart</a>
+  <a class="side-link" href="day-46.html">Day 46 — Helm Template Language</a>
+  <a class="side-link" href="day-47.html">Day 47 — Kustomization</a>
+  <a class="side-link" href="day-48.html">Day 48 — Kustomization (Cont.)</a>
+  <a class="side-link" href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  </details>
+  <details class="side-group" data-default-open="0"><summary>Operators / Microservices <span class="side-count">Day 50–54</span></summary>
+  <a class="side-link" href="day-50.html">Day 50 — Operators</a>
+  <a class="side-link" href="day-51.html">Day 51 — OperatorSDK</a>
+  <a class="side-link" href="day-52.html">Day 52 — Operator Development Lab</a>
+  <a class="side-link" href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a class="side-link" href="day-54.html">Day 54 — Microservices Design Patterns</a>
+  </details>
+  <details class="side-group" data-default-open="0"><summary>CI/CD / GitLab CI <span class="side-count">Day 55–63</span></summary>
+  <a class="side-link" href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a class="side-link" href="day-56.html">Day 56 — GitLab Runners and Executors</a>
+  <a class="side-link" href="day-57.html">Day 57 — Code Integration Process</a>
+  <a class="side-link" href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a class="side-link" href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a class="side-link" href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a class="side-link" href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a class="side-link" href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a class="side-link" href="day-63.html">Day 63 — GitLab Agent</a>
+  </details>
+  <details class="side-group" open data-default-open="1"><summary>GitOps / FluxCD <span class="side-count">Day 64–68</span></summary>
+  <a class="side-link" href="day-64.html">Day 64 — GitOps</a>
+  <a class="side-link" href="day-65.html">Day 65 — FluxCD</a>
+  <a class="side-link" href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a class="side-link" href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a class="side-link" href="day-68.html" class="active">Day 68 — Structuring GitOps Repos</a>
+  </details>
+  <p class="search-empty" id="searchEmpty" hidden>ရှာတာ မတွေ့ဘူး — တခြား စကားလုံးနဲ့ စမ်းကြည့်ပါ။</p>
 </nav>
 <main>
 <p class="eyebrow">Day 68 · Structuring GitOps Repos</p>
 <h1>GitOps Repo ဖွဲ့စည်းပုံ — Monorepo, Environment, Team, App အလိုက် ခွဲခြင်း</h1>
 <p class="lead">Series ရဲ့ နောက်ဆုံးနေ့။ Tool တွေ သိပြီးပြီ — အခု မေးခွန်းက <strong>repo တွေကို ဘယ်လို ဖွဲ့စည်းမလဲ</strong> ဆိုတာပဲ။ ဒါက နည်းပညာ မေးခွန်း သက်သက် မဟုတ်ဘူး — ဘယ်သူက ဘာကို ပြင်ခွင့်ရှိလဲ၊ production ကို ဘယ်လို ကာကွယ်မလဲ၊ အဖွဲ့ကြီးလာရင် ဘယ်လို scale လုပ်မလဲ ဆိုတဲ့ အဖွဲ့အစည်း မေးခွန်း ဖြစ်တယ်။ ပုံစံ ၄ မျိုး ရှိပြီး တစ်ခုမှ အမြဲ အမှန် မဟုတ်ဘူး။</p>
 <a class="video-card" href="https://www.youtube.com/watch?v=FYG0BysK3DA" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
-    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/FYG0BysK3DA/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">1:50:26</span></span>
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/FYG0BysK3DA/hqdefault.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">1:50:26</span></span>
     <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
     <span class="vc-title">Day 68: Structuring GitOps Repos</span>
     <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
@@ -123,15 +133,18 @@
 <h2>2. Monorepo — အကုန်လုံး Repo တစ်ခုတည်းမှာ <a class="ts" href="https://www.youtube.com/watch?v=FYG0BysK3DA&amp;t=1440s" target="_blank" rel="noopener">[video 0:24:00–0:57:00 ဝန်းကျင် ↗]</a></h2>
 <p>Flux docs ရဲ့ “Ways of structuring your repositories” က ပထမဆုံး ပြတာက monorepo — Kubernetes manifest အားလုံး repo တစ်ခုတည်း၊ branch တစ်ခုတည်း (main) မှာ ထားပြီး environment ကွာခြားချက်ကို folder နဲ့ ခွဲတယ်။</p>
 <div class="codeblock"><div class="head"><span>monorepo structure — Kustomize overlays ပုံစံ</span></div><pre><code>├── apps/
-│   ├── base/            # app တွေရဲ့ ဘုံ manifest
+# app တွေရဲ့ ဘုံ manifest
+│   ├── base/
 │   ├── production/      # production overlay
 │   └── staging/         # staging overlay
 ├── infrastructure/
-│   ├── base/            # controller တွေ (cert-manager, ingress, ...)
+# controller တွေ (cert-manager, ingress, ...)
+│   ├── base/
 │   ├── production/
 │   └── staging/
 └── clusters/
-    ├── production/      # ဒီ cluster က ဘာတွေ run မလဲ ဆိုတဲ့ entry point
+    # ဒီ cluster က ဘာတွေ run မလဲ ဆိုတဲ့ entry point
+    ├── production/
     └── staging/</code></pre></div>
 <figure><svg viewBox="0 0 820 320" role="img" aria-label="GitOps repo structure workflow" style="width:100%;height:auto;background:#0f172a;border:1px solid #243044;border-radius:14px"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#4ade80"/></marker></defs><text x="30" y="42" fill="#4ade80" font-size="24" font-weight="700" font-family="sans-serif">GitOps repo structure workflow</text><path d="M274 118 H294" stroke="#4ade80" stroke-width="4" marker-end="url(#ah)"/><path d="M542 118 H562" stroke="#4ade80" stroke-width="4" marker-end="url(#ah)"/><path d="M688 158 V178" stroke="#4ade80" stroke-width="4" marker-end="url(#ah)"/><path d="M566 222 H546" stroke="#4ade80" stroke-width="4" marker-end="url(#ah)"/><path d="M298 222 H278" stroke="#4ade80" stroke-width="4" marker-end="url(#ah)"/><rect x="30" y="78" width="244" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="152" y="112" text-anchor="middle" fill="#e5edf7" font-size="19" font-weight="700" font-family="sans-serif">apps/base</text><text x="152" y="138" text-anchor="middle" fill="#9fb0c3" font-size="14" font-family="monospace">shared manifests</text><rect x="298" y="78" width="244" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="420" y="112" text-anchor="middle" fill="#e5edf7" font-size="19" font-weight="700" font-family="sans-serif">apps/production</text><text x="420" y="138" text-anchor="middle" fill="#9fb0c3" font-size="14" font-family="monospace">overlay</text><rect x="566" y="78" width="244" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="688" y="112" text-anchor="middle" fill="#e5edf7" font-size="19" font-weight="700" font-family="sans-serif">infrastructure</text><text x="688" y="138" text-anchor="middle" fill="#9fb0c3" font-size="14" font-family="monospace">controllers first</text><rect x="566" y="182" width="244" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="688" y="216" text-anchor="middle" fill="#e5edf7" font-size="19" font-weight="700" font-family="sans-serif">clusters/production</text><text x="688" y="242" text-anchor="middle" fill="#9fb0c3" font-size="14" font-family="monospace">entry point</text><rect x="298" y="182" width="244" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="420" y="216" text-anchor="middle" fill="#e5edf7" font-size="19" font-weight="700" font-family="sans-serif">Flux Kustomization</text><text x="420" y="242" text-anchor="middle" fill="#9fb0c3" font-size="14" font-family="monospace">dependsOn order</text><rect x="30" y="182" width="244" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="152" y="216" text-anchor="middle" fill="#e5edf7" font-size="19" font-weight="700" font-family="sans-serif">Cluster</text><text x="152" y="242" text-anchor="middle" fill="#9fb0c3" font-size="14" font-family="monospace">apps after infra</text></svg><figcaption>ပုံ — Repo structure workflow: base ကနေ overlay၊ infrastructure အရင်၊ clusters entry point ကနေ Flux က အစဉ်လိုက် reconcile လုပ်တယ်။</figcaption></figure>
 <p>အပိုင်းသုံးပိုင်း ခွဲထားတဲ့ အကြောင်းက —</p>
@@ -153,7 +166,8 @@ spec:
     kind: GitRepository
     name: flux-system
   dependsOn:
-    - name: infrastructure   # infra အောင်မှ apps စမယ်</code></pre></div>
+    # infra အောင်မှ apps စမယ်</code>
+    - name: infrastructure</pre></div>
 <p>Video မှာ Flux ရဲ့ တရားဝင် example repo (flux2-kustomize-helm-example) ကို ဖွင့်ကြည့်တယ် — cert-manager လို infrastructure controller တွေ၊ podinfo app ရဲ့ base/staging/production overlay တွေ၊ clusters အောက်က infrastructure.yaml တွေ အကုန် ဒီပုံစံအတိုင်းပဲ။ ကိုယ့် repo ဆောက်တဲ့အခါ ဒီ example ကို အခြေခံပြီး စတာ အမြန်ဆုံးပဲ။</p>
 <h3>Delivery management — staging ကနေ production ကို</h3>
 <p>Monorepo မှာ promotion ဆိုတာ branch ပြောင်းတာ မဟုတ်ဘူး — <strong>overlay ပြောင်းတာ</strong>။ Trunk-based ပုံစံနဲ့ အသုတ်သေးသေး commit တွေကို main ထဲ merge လုပ်တယ်။ Staging က image update automation နဲ့ အလိုအလျောက် တက်တယ်၊ production ကတော့ pull request review နဲ့ လူက approve လုပ်ပြီးမှ တက်တယ်။ Infrastructure ပြောင်းလဲမှုဆိုရင် staging မှာ အရင် စမ်း၊ အောင်မှ production ကို promote လုပ်တယ် — cluster ပျက်နိုင်တဲ့ ပြောင်းလဲမှုကို တိုက်ရိုက် production မတင်ဘူး။</p>
@@ -279,6 +293,11 @@ spec:
 <footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
 <script>
 document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+(function(){var input=document.getElementById('sidebarSearch');if(!input)return;var links=[].slice.call(document.querySelectorAll('#sidebar .side-link'));var groups=[].slice.call(document.querySelectorAll('#sidebar .side-group'));var empty=document.getElementById('searchEmpty');
+input.addEventListener('input',function(){var q=input.value.trim().toLowerCase();var visible=0;
+links.forEach(function(a){var show=!q||a.textContent.toLowerCase().indexOf(q)>-1;a.style.display=show?'':'none';if(show)visible++});
+groups.forEach(function(g){var any=[].some.call(g.querySelectorAll('.side-link'),function(a){return a.style.display!=='none'});g.style.display=any?'':'none';g.open=q?any:g.dataset.defaultOpen==='1'});
+if(empty)empty.hidden=visible>0;});})();
 document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
 </script>
 </body>

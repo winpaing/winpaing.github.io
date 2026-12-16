@@ -176,3 +176,51 @@ figure{margin:18px 0}figure img{width:100%;height:auto;border-radius:16px;displa
 figcaption{color:var(--muted);font-size:14px;margin-top:8px;line-height:1.7}
 table{width:100%;border-collapse:collapse;margin:14px 0;font-size:15px}th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;line-height:1.65}th{background:rgba(52,211,153,.1)}
 details{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0;background:rgba(255,255,255,.02)}summary{cursor:pointer;font-weight:600;line-height:1.7}
+
+/* ===== Dual-review fixes 2026-12-16 (ChatGPT 8.2 + Muse audit) ===== */
+/* Sidebar search + collapsible topic groups */
+.sidebar-search{position:sticky;top:0;z-index:2;padding:2px 0 12px;background:inherit}
+.sidebar-search input{width:100%;padding:10px 13px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:15px;line-height:1.5}
+.sidebar-search input:focus{outline:2px solid rgba(52,211,153,.55);outline-offset:1px}
+.sidebar-search input::placeholder{color:var(--muted)}
+.side-group{border:0;background:none;padding:0;margin:6px 0}
+.side-group summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 8px 6px;font-size:12px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);line-height:1.6}
+.side-group summary::-webkit-details-marker{display:none}
+.side-group summary::after{content:"▸";font-size:13px;transition:transform .15s}
+.side-group[open] summary::after{transform:rotate(90deg)}
+.side-group summary:hover{color:var(--text)}
+.side-count{font-size:11px;letter-spacing:.04em;text-transform:none;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.search-empty{color:var(--muted);font-size:14.5px;padding:8px 12px;line-height:1.8}
+/* Responsive typography */
+main{max-width:820px}
+body{line-height:1.85}
+@media(max-width:860px){
+  body{font-size:16.5px;line-height:1.85}
+  main{padding:24px 18px 64px}
+  h1{font-size:28px;line-height:1.45}
+  h2{font-size:22px}
+  .lead{font-size:17px}
+  .codeblock code{font-size:13.5px}
+}
+/* Overflow: diagrams/code/tables scroll inside their container, page does not */
+figure{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.codeblock pre{overflow-x:auto;-webkit-overflow-scrolling:touch}
+p,li,td,th{overflow-wrap:break-word}
+@media(max-width:700px){
+  figure img,figure svg{min-width:640px}
+  figure::after{content:"ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်";display:block;color:var(--muted);font-size:13px;text-align:center;padding:6px 0 2px;line-height:1.7}
+  figcaption{min-width:0}
+}
+/* Mobile video card: compact row so lesson content starts sooner */
+@media(max-width:640px){
+  .video-card{flex-direction:row;align-items:stretch}
+  .vc-thumb{flex:0 0 38%;max-width:150px;width:auto;aspect-ratio:16/9;align-self:center}
+  .vc-play{width:38px;height:28px;border-radius:8px}
+  .vc-play svg{width:15px;height:15px}
+  .vc-duration{right:6px;bottom:6px;font-size:11px;padding:4px 6px}
+  .vc-body{padding:11px 13px;gap:3px;justify-content:center}
+  .vc-kicker{display:none}
+  .vc-title{font-size:15px;line-height:1.5}
+  .vc-watch{margin-top:5px;font-size:12.5px;padding:6px 11px}
+}
