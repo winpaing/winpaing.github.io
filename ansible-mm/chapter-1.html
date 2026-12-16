@@ -31,6 +31,7 @@
   <a href="#idempotent">Idempotency စမ်းကြည့်မယ်</a>
   <a href="#lab">Lab — Vagrant နဲ့ လက်တွေ့</a>
   <a href="#quiz">Check Questions</a>
+  <a href="#errors">အမှားများ ဖြေရှင်းနည်း</a>
   <h4>နောက်လာမည့် အခန်းများ</h4>
   <a href="#">Chapter 2 — Inventory <span class="badge">Soon</span></a>
   <a href="#">Chapter 3 — Playbooks <span class="badge">Soon</span></a>
@@ -53,7 +54,31 @@
     <tr><td><strong>SSH အခြေခံ</strong></td><td>Control node ကနေ SSH နဲ့ ချိတ်ပြီး command တွေ ပို့လုပ်တယ်။ Linux မှာ ပုံမှန် SSH၊ Windows မှာ WinRM သုံးတယ်။</td></tr>
     <tr><td><strong>Idempotent</strong></td><td>တစ်ခု တည်းသော playbook ကို ဘယ်နှစ်ခါ run run၊ ရလဒ်က အတူတူပဲ။ လိုအပ်တဲ့ အခြေအနေ ရောက်ပြီးသားဆိုရင် ထပ်မပြောင်းဘူး။</td></tr>
   </table>
-  <div class="note"><strong>Idempotent:</strong> "install လုပ်ပါ" မဟုတ်ဘဲ "<strong>install ဖြစ်နေတဲ့ အခြေအနေ</strong> ရောက်အောင်လုပ်ပါ" — ဖြစ်ပြီးသားဆို ဘာမှ မလုပ်ဘူး။ ဒါကြောင့် playbook ထပ်ခါထပ်ခါ run လို့ ရတယ်။</div>
+  <h3>ပြဿနာက ဘာလဲ — ဘာကြောင့် Automation လိုတာလဲ</h3>
+<p>Server တစ်လုံးတည်းဆိုရင် SSH ဝင်ပြီး လက်နဲ့ install လုပ်တာ လွယ်ပါတယ်။ ဒါပေမဲ့ server <strong>၁၀ လုံး၊ ၁၀၀ လုံး</strong> ဖြစ်လာရင်:</p>
+<ul>
+<li>တစ်လုံးချင်း SSH ဝင်ပြီး command အတူတူ ထပ်ရိုက်ရတယ် — အချိန်ကုန်၊ လူပင်ပန်း။</li>
+<li>လူဆိုတာ မေ့တတ်တယ် — server တစ်လုံးမှာ step တစ်ခု မေ့ကျန်ခဲ့ရင် အဲဒီစက်က ကျန်တာတွေနဲ့ မတူတော့ဘူး။ နောက်မှ ပြဿနာတက်ရင် ရှာရခက်တယ်။</li>
+<li>Server အသစ် ထပ်ထည့်တိုင်း အစကနေ ပြန်လုပ်ရတယ်။</li>
+</ul>
+<p><strong>Ansible က ဒါကို ဖြေရှင်းပေးတယ်:</strong> လုပ်ရမယ့်အလုပ်ကို file တစ်ခုထဲ <strong>တစ်ခါပဲ ရေးထား</strong>၊ server အားလုံးကို အဲဒီ file အတိုင်း အလိုအလျောက် လုပ်ပေးတယ်။ စက်အသစ် ထပ်ထည့်ရင်လည်း file ကို ပြန် run လိုက်ရုံပဲ။</p>
+<div class="note"><strong>ဥပမာ:</strong> Ansible ကို <strong>manager</strong> လို မြင်ကြည့်ပါ။ Manager က worker တွေဆီ ကိုယ်တိုင် သွားမလုပ်ဘူး — "ဒါတွေ လုပ်ထား" ဆိုတဲ့ ညွှန်ကြားချက် (playbook) ပို့ပေးတယ်။ Worker တွေက ညွှန်ကြားချက်အတိုင်း လုပ်ပြီး "ပြီးပြီ / ပြောင်းလိုက်ပြီ" လို့ ပြန်အစီရင်ခံတယ်။</div>
+<h3>Agentless ဆိုတာ ဘာလဲ</h3>
+<p>Automation tool တချို့က manage လုပ်မယ့် server တိုင်းပေါ်မှာ <strong>agent</strong> ဆိုတဲ့ software အရင် တင်ထားရတယ်။ Ansible က <strong>မလိုဘူး</strong> — Linux server တိုင်းမှာ ပါပြီးသား <strong>SSH</strong> ကိုပဲ သုံးတယ်။ ဒါကြောင့် server အသစ်ကို စာရင်းထဲ ထည့်လိုက်တာနဲ့ ချက်ချင်း စထိန်းလို့ရတယ်၊ agent တင်ဖို့ အရင် သွားစရာမလိုဘူး။</p>
+<div class="note"><strong>Idempotent:</strong> "install လုပ်ပါ" မဟုတ်ဘဲ "<strong>install ဖြစ်နေတဲ့ အခြေအနေ</strong> ရောက်အောင်လုပ်ပါ" — ဖြစ်ပြီးသားဆို ဘာမှ မလုပ်ဘူး။ ဒါကြောင့် playbook ထပ်ခါထပ်ခါ run လို့ ရတယ်။</div>
+<h3>Idempotency ကို နက်နက်နဲနဲ နားလည်မယ်</h3>
+<p>နည်းလမ်း ၂ မျိုး ရှိတယ်:</p>
+<table>
+<tr><th>နည်း</th><th>ဥပမာ</th><th>ထပ်လုပ်ရင်</th></tr>
+<tr><td><strong>Steps</strong> (အဆင့်တွေ ခိုင်းတာ)</td><td>"<code>apt install nginx</code> run ပါ"</td><td>ရှိနေပြီးသားကို ထပ်� install လုပ်ဖို့ ကြိုးစားမယ်၊ error တက်နိုင်တယ်</td></tr>
+<tr><td><strong>Desired state</strong> (လိုချင်တဲ့ အခြေအနေ ပြောတာ)</td><td>"nginx <strong>install ဖြစ်နေရမယ်</strong>" (<code>state: present</code>)</td><td>ရှိနေရင် ဘာမှမလုပ်ဘူး (<code>ok</code>)၊ မရှိရင် install လုပ်တယ် (<code>changed</code>)</td></tr>
+</table>
+<p>Ansible module အများစုက <strong>desired state</strong> နည်းနဲ့ အလုပ်လုပ်တယ်။ ဒါကြောင့်:</p>
+<ul>
+<li>Playbook ကို <strong>စိတ်ချလက်ချ ထပ်ခါထပ်ခါ run</strong> လို့ရတယ် — ပျက်စီးမှာ မပူရဘူး။</li>
+<li>Server တစ်လုံး အခြေအနေ လွဲသွားရင် (ဥပမာ nginx stop ဖြစ်သွားရင်) playbook ပြန် run လိုက်ရင် <strong>အလိုအလျောက် ပြင်ပေးတယ်</strong>။</li>
+<li><code>changed</code> = တကယ် ပြောင်းလိုက်တယ်။ <code>ok</code> = လိုချင်တဲ့ အခြေအနေ ရောက်နေပြီးသား၊ ဘာမှမလုပ်ခဲ့ဘူး။</li>
+</ul>
 
   <h2 id="arch">Architecture — ဘယ်လို အလုပ်လုပ်လဲ</h2>
   <figure style="margin:16px 0"><img src="assets/lab-diagram.svg" alt="Ansible lab diagram: Ubuntu master control node SSH to Rocky and RHEL workers" style="width:100%;height:auto;border-radius:16px;display:block"></figure>
@@ -84,15 +109,25 @@
     <li><strong>Playbook</strong> — ဘာတွေ လုပ်ရမလဲ ဆိုတာ YAML နဲ့ ရေးထားတဲ့ file။</li>
     <li><strong>Module</strong> — တကယ့် အလုပ်လုပ်ပေးတဲ့ အပိုင်း (ဥပမာ <code>apt</code> module က package install လုပ်တယ်၊ <code>service</code> module က service start/stop လုပ်တယ်)။</li>
   </ul>
+<h3>ဘယ်သူက ဘာလုပ်တာလဲ</h3>
+<ul>
+<li><strong>Ansible က control node မှာပဲ run တယ်။</strong> Playbook ကို ဖတ်ပြီး "ဘယ် server ကို ဘာလုပ်ရမလဲ" ဆုံးဖြတ်တာ ဒီကပဲ။</li>
+<li><strong>Managed node ပေါ်မှာ</strong> Ansible က SSH နဲ့ ဝင်ပြီး module code ကို ပို့ပေးတယ်၊ အဲဒီ code က <strong>Python</strong> နဲ့ run တယ်။ ဒါကြောင့် managed node မှာ Python လိုတာ။ Ubuntu/Rocky/RHEL မှာ Python ပုံမှန် ပါပြီးသားမို့ ကိုယ်တိုင် တင်စရာ မလိုဘူး။</li>
+<li><strong>SSH key</strong> က သော့လိုပဲ — control node မှာ private key (သော့) သိမ်းထားပြီး၊ public key (သော့ခလောက်) ကို worker တွေဆီ ပို့ထားတယ်။ ဒါဆို password မရိုက်ဘဲ အလိုအလျောက် ဝင်လို့ရတယ်။ Lab အဆင့် ၄ မှာ ဒါကို လုပ်မယ်။</li>
+</ul>
 
   <h2 id="install">Install လုပ်နည်း (Ubuntu)</h2>
   <p>Control node မှာပဲ install လုပ်ရတယ်။ နည်း ၂ နည်း:</p>
   <h3>နည်း ၁ — apt နဲ့ (လွယ်ဆုံး)</h3>
   <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>sudo apt update
-sudo apt install -y ansible</code></pre></div>
+sudo apt install -y ansible</code></pre></div><ul>
+<li><code>sudo apt update</code> — package စာရင်း အသစ်ဆုံး ဖြစ်အောင် အရင် refresh လုပ်တာ။ <strong>ဘာကြောင့်လဲ:</strong> စာရင်း ဟောင်းနေရင် package ရှာမတွေ့တာ၊ version ဟောင်း ရတာတွေ ဖြစ်နိုင်တယ်။</li>
+<li><code>sudo</code> — admin (root) permission နဲ့ လုပ်တာ။ Software တင်ဖို့ လိုတယ်။</li>
+<li><code>-y</code> — "yes/no" မေးခွန်းကို အလိုအလျောက် yes ဖြေပေးတာ။ မပါရင် ကိုယ်တိုင် Enter နှိပ်ရမယ်။</li>
+</ul>
   <h3>နည်း ၂ — pip နဲ့ (version အသစ်ဆုံး ရတယ်)</h3>
   <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>sudo apt install -y python3-pip
-pip3 install --user ansible</code></pre></div>
+pip3 install --user ansible</code></pre></div><p><code>pip</code> က Python package တင်တဲ့ tool။ <code>--user</code> က system တစ်ခုလုံးမှာ မတင်ဘဲ <strong>ကိုယ့် user အတွက်ပဲ</strong> တင်တာ — permission ပြဿနာ နည်းတယ်။ apt version က ဟောင်းနေရင် ဒီနည်းက ပိုသစ်တယ်။ <strong>Beginner ဆိုရင် နည်း ၁ (apt) နဲ့ စပါ</strong> — လွယ်တယ်။</p>
   <p>Install ပြီးရင် version စစ်ကြည့်ပါ:</p>
   <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>ansible --version</code></pre></div>
   <p>မျှော်လင့်ရမယ့် output က ဒီလိုမျိုး ဖြစ်ပါမယ် (version နံပါတ်တော့ ကွာနိုင်ပါတယ်):</p>
@@ -118,7 +153,9 @@ rhel_family</code></pre></div>
     <li><code>ansible_host</code> — တကယ့် IP address။</li>
     <li><code>ansible_user</code> — SSH login ဝင်မယ့် user။ Vagrant VM မှာ ပုံမှန်က <code>vagrant</code> ပါ။</li>
   </ul>
-  <p>Inventory မှန်လား စစ်ချင်ရင်:</p>
+  <h3>Group ဘာကြောင့် ခွဲတာလဲ</h3>
+<p>Server တွေကို အုပ်စုခွဲထားရင် "ဒီအုပ်စုကို ဒါလုပ်" လို့ တစ်ခါတည်း ခိုင်းလို့ရတယ်။ ကျွန်တော်တို့က <strong>OS family အလိုက်</strong> ခွဲထားတယ် — ဘာကြောင့်လဲဆိုတော့ Ubuntu နဲ့ Rocky/RHEL က package manager၊ firewall မတူလို့၊ နောက်ပိုင်း task တွေကို အုပ်စုအလိုက် ခွဲလုပ်ရမှာ ဖြစ်လို့ပဲ။ ဥပမာ web server တွေ၊ database server တွေ ဆိုပြီးလည်း ခွဲလို့ရတယ်။</p>
+<p><code>ansible_host</code> / <code>ansible_user</code> လို တန်ဖိုးတွေကို <strong>host variables</strong> လို့ခေါ်တယ် — "ဒီ server ကို ဆက်သွယ်ရင် ဒီ IP၊ ဒီ user သုံး" လို့ Ansible ကို ပြောပြထားတာ။</p><p>Inventory မှန်လား စစ်ချင်ရင်:</p>
   <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>ansible-inventory -i inventory.ini --list</code></pre></div>
 
   <h2 id="adhoc">Ad-hoc Commands — တစ်ကြောင်းတည်း command များ</h2>
@@ -140,6 +177,14 @@ worker2 | SUCCESS =&gt; {
 ansible -i inventory.ini workers -m command -a "hostname"
 ansible -i inventory.ini workers -m command -a "uptime"</code></pre></div>
   <p>ပုံစံက <code>ansible -i &lt;inventory&gt; &lt;group/host&gt; -m &lt;module&gt; -a "&lt;arguments&gt;"</code> ပါ။</p>
+<h3>Ad-hoc vs Playbook — ဘယ်အချိန် ဘာသုံးမလဲ</h3>
+<table>
+<tr><th></th><th>Ad-hoc</th><th>Playbook</th></tr>
+<tr><td>ပုံစံ</td><td>Command တစ်ကြောင်း</td><td>YAML file</td></tr>
+<tr><td>ကောင်းတာ</td><td>ချက်ချင်း စမ်းဖို့၊ စစ်ဖို့ (ping, uptime, disk)</td><td>ထပ်ခါထပ်ခါ လုပ်ရမယ့် အလုပ်၊ အဆင့်များတဲ့ အလုပ်</td></tr>
+<tr><td>သိမ်းထားလို့ရလား</td><td>မရဘူး — ရိုက်ပြီးရင် ပျောက်သွားတယ်</td><td>ရတယ် — Git ထဲ သိမ်း၊ အဖွဲ့နဲ့ မျှဝေ၊ ပြန်သုံး</td></tr>
+</table>
+<p>အကျဉ်းချုပ်: <strong>စစ်ဖို့/စမ်းဖို့ ad-hoc၊ တကယ့်အလုပ် playbook။</strong></p>
 
   <h2 id="playbook">ပထမဆုံး Playbook — nginx install လုပ်မယ်</h2>
   <p><strong>Playbook</strong> = လုပ်ရမယ့်အလုပ်တွေကို YAML နဲ့ အစဉ်လိုက် ရေးထားတဲ့ file။ အောက်ကဟာက Rocky + RHEL နှစ်လုံးလုံးမှာ ရပြီး firewall task ကို OS family အလိုက် ခွဲထားတယ်။</p>
@@ -174,7 +219,22 @@ ansible -i inventory.ini workers -m command -a "uptime"</code></pre></div>
         <span class="tok-k">port:</span> <span class="tok-s">"80"</span>
         <span class="tok-k">proto:</span> tcp
       <span class="tok-k">when:</span> ansible_os_family == <span class="tok-s">"Debian"</span></code></pre></div>
-  <h3>တစ်ကြောင်းချင်း ရှင်းပြချက်</h3>
+  <h3>Playbook ရဲ့ အစိတ်အပိုင်းတွေ</h3>
+<ul>
+<li><strong>Play</strong> — "ဘယ် server တွေကို၊ ဘာတွေ လုပ်မယ်" ဆိုတဲ့ အပိုင်းကြီး တစ်ခု။ Playbook တစ်ခုထဲ play အများကြီး ပါနိုင်တယ်။</li>
+<li><strong>Task</strong> — အလုပ်တစ်ခု (ဥပမာ "nginx install လုပ်")။ Task တွေ အစဉ်လိုက် run တယ်။</li>
+<li><strong>Handler</strong> — အပြောင်းအလဲ ဖြစ်မှသာ run တဲ့ task အထူး (ဥပမာ config ပြောင်းရင် service restart)။ ဒီအခန်းမှာ မပါသေးဘူး၊ Chapter 5 မှာ လာမယ်။</li>
+<li><strong>Module</strong> — task ကို တကယ် လုပ်ပေးတဲ့ code။ <code>package</code>, <code>service</code>, <code>firewalld</code> စတာတွေ။</li>
+</ul>
+<h3>Module ဘာကြောင့် သုံးတာလဲ — shell command နဲ့ မရဘူးလား</h3>
+<p>ရတော့ရတယ် (<code>shell: apt install -y nginx</code>)၊ ဒါပေမဲ့ <strong>module က ပိုကောင်းတယ်</strong>:</p>
+<ul>
+<li><strong>Idempotent ဖြစ်တယ်</strong> — ရှိနေပြီးသားဆို ထပ်မလုပ်ဘူး။ Shell command က အမြဲ run ပြီး အမြဲ <code>changed</code> ပြမယ်၊ တကယ် ပြောင်းလား မပြောင်းလား မသိရဘူး။</li>
+<li><strong>OS ကွာခြားချက် ဖုံးပေးတယ်</strong> — <code>package</code> module က Ubuntu မှာ apt၊ Rocky/RHEL မှာ dnf ကို သူ့ဘာသာ ရွေးသုံးပေးတယ်။ Shell နဲ့ဆို ကိုယ်တိုင် ခွဲရေးရမယ်။</li>
+<li><strong>Error ပိုရှင်းတယ်</strong> — module က ဘာဖြစ်သွားလဲ structured အနေနဲ့ ပြန်ပြောပေးတယ်။</li>
+</ul>
+<p>စည်းမျဉ်း: <strong>module ရှိရင် module သုံး၊ မရှိမှ shell/command သုံး။</strong></p>
+<h3>တစ်ကြောင်းချင်း ရှင်းပြချက်</h3>
   <table>
     <tr><th>အပိုင်း</th><th>အဓိပ္ပာယ်</th></tr>
     <tr><td><code>---</code></td><td>YAML file စပြီ ဆိုတဲ့ အမှတ်အသား။</td></tr>
@@ -187,6 +247,12 @@ ansible -i inventory.ini workers -m command -a "uptime"</code></pre></div>
     <tr><td><code>ansible.builtin.service</code></td><td>Service ကို start လုပ်ပြီး boot တက်တိုင်း အလိုအလျောက် တက်အောင် <code>enabled: true</code> လုပ်တယ်။</td></tr>
   </table>
   <div class="note warn"><strong>YAML သတိထားရမှာ:</strong> Indentation (space) က အရေးကြီးတယ်။ Tab မသုံးရဘူး၊ space ပဲ သုံးရမယ်။ Space တစ်ခု လွဲရင် error တက်မယ်။</div>
+<h3><code>become: true</code> ဆိုတာ</h3>
+<p>SSH ဝင်တဲ့ user (<code>vagrant</code>) က သာမန် user ပဲ — package တင်တာ၊ service စတာတွေက <strong>admin (root) permission</strong> လိုတယ်။ <code>become: true</code> က "task တွေကို <code>sudo</code> နဲ့ run ပါ" လို့ ပြောတာ။ ဒါမပါရင် "Permission denied" error တက်မယ်။</p>
+<h3>Facts နဲ့ <code>when</code> — Ansible က OS ကို ဘယ်လို သိတာလဲ</h3>
+<p>Playbook စစချင်း <code>Gathering Facts</code> အဆင့်မှာ Ansible က server တစ်ခုချင်းရဲ့ အချက်အလက်တွေ (OS နာမည်၊ IP၊ memory, disk) ကို အလိုအလျောက် စုတယ်။ ဒါတွေကို <strong>facts</strong> လို့ခေါ်တယ်။ <code>ansible_os_family</code> က အဲဒီထဲက တစ်ခု — Ubuntu ဆို <code>"Debian"</code>၊ Rocky/RHEL ဆို <code>"RedHat"</code>။</p>
+<p><code>when:</code> က <strong>အခြေအနေ စစ်တာ</strong> — အခြေအနေ မှန်မှ task run တယ်၊ မမှန်ရင် <code>skipping</code> လို့ ပြပြီး ကျော်သွားတယ်။ Error မဟုတ်ဘူး၊ ပုံမှန်ပဲ။ ဒါကြောင့် playbook တစ်ခုတည်းနဲ့ OS မတူတဲ့ server တွေကို ထိန်းလို့ရတာ။</p>
+<div class="note warn"><strong>YAML indentation ဥပမာ:</strong> <code>tasks:</code> အောက်က task တွေက space ၄ လုံး ဝင်ရမယ်၊ task ထဲက module က space ၆ လုံး — အဆင့်တိုင်း <strong>space ၂ လုံး</strong> တိုးသွားတာ သတိထားပါ။ Tab နှိပ်မိရင် YAML error တက်မယ်။ Editor မှာ tab ကို space ပြောင်းတဲ့ setting ဖွင့်ထားပါ။</div>
   <h3>Playbook run မယ်</h3>
   <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>ansible-playbook -i inventory.ini site.yml</code></pre></div>
   <p>ပထမအကြိမ် run ရင် ဒီလိုမျိုး ထွက်ပါမယ်:</p>
@@ -220,6 +286,18 @@ worker2 : ok=4  changed=3  unreachable=0  failed=0  skipped=1</code></pre></div>
     <li><code>changed</code> — တကယ် ပြောင်းလဲမှု ဖြစ်သွားတယ် (install လုပ်လိုက်တယ်၊ service စလိုက်တယ်)။</li>
     <li><code>PLAY RECAP</code> — အကျဉ်းချုပ်။ <code>failed=0</code> ဆိုရင် အောင်မြင်တယ်။</li>
   </ul>
+<h3>Output ဖတ်နည်း</h3>
+<table>
+<tr><th>မြင်ရတာ</th><th>အဓိပ္ပာယ်</th></tr>
+<tr><td><code>PLAY [...]</code></td><td>Play တစ်ခု စပြီ</td></tr>
+<tr><td><code>TASK [...]</code></td><td>Task တစ်ခု run နေပြီ</td></tr>
+<tr><td><code>ok</code></td><td>လိုချင်တဲ့ အခြေအနေ ရောက်နေပြီးသား၊ ဘာမှမပြောင်းခဲ့ဘူး</td></tr>
+<tr><td><code>changed</code></td><td>တကယ် ပြောင်းလဲမှု လုပ်လိုက်တယ်</td></tr>
+<tr><td><code>skipping</code></td><td><code>when</code> အခြေအနေ မကိုက်လို့ ကျော်သွားတယ် (error မဟုတ်ဘူး)</td></tr>
+<tr><td><code>failed</code></td><td>Task fail ဖြစ်တယ် — အဲဒီ server မှာ နောက်က task တွေ ဆက်မ run တော့ဘူး</td></tr>
+<tr><td><code>unreachable</code></td><td>SSH ချိတ်လို့မရဘူး (server ပိတ်နေတာ၊ IP မှားတာ၊ key မရှိတာ)</td></tr>
+<tr><td><code>PLAY RECAP</code></td><td>Server တစ်ခုချင်း အကျဉ်းချုပ် — <code>failed=0</code> နဲ့ <code>unreachable=0</code> ဆို အောင်မြင်တယ်</td></tr>
+</table>
   <p>Browser ကနေ <code>http://192.168.56.11</code> နဲ့ <code>http://192.168.56.12</code> ဖွင့်ကြည့်ရင် nginx welcome page တွေ ပေါ်လာရပါမယ်။</p>
 
   <h2 id="idempotent">Idempotency စမ်းကြည့်မယ်</h2>
@@ -240,6 +318,14 @@ worker2 : ok=4  changed=0  unreachable=0  failed=0  skipped=1</code></pre></div>
 
   <h2 id="lab">Lab — Vagrant နဲ့ လက်တွေ့</h2>
   <p>VM ၃ လုံး lab ဆောက်မယ်။ RAM စုစုပေါင်း ~12GB (မလောက်ရင် VM တစ်ခုကို 2048 ထား)။</p>
+<h3>အရင် စကားလုံးတွေ နားလည်မယ်</h3>
+<ul>
+<li><strong>VirtualBox</strong> — ကိုယ့် computer ထဲမှာ VM (virtual machine = အတု computer) တွေ run ပေးတဲ့ software။ <strong>Provider</strong> လို့ခေါ်တယ် — VM ကို တကယ် run ပေးသူ။</li>
+<li><strong>Vagrant</strong> — VM တွေကို file တစ်ခုကနေ အလိုအလျောက် ဆောက်/ဖျက် လုပ်ပေးတဲ့ tool။ <code>Vagrantfile</code> ထဲ "ဘယ် OS၊ RAM ဘယ်လောက်၊ IP ဘာလဲ" ရေးထားရင် <code>vagrant up</code> တစ်ချက်နဲ့ VM တွေ တက်လာတယ်။ ပျက်သွားရင် ဖျက်ပြီး ပြန်ဆောက်ရုံပဲ — ဒါ lab အတွက် အကောင်းဆုံးအချက်ပဲ။</li>
+<li><strong>Box</strong> — အသင့်ဆောက်ပြီးသား VM image (ဥပမာ Ubuntu တင်ပြီးသား ပုံစံ)။ OS ကို အစကနေ install လုပ်စရာမလိုဘဲ box ကို download ဆွဲပြီး clone လုပ်လိုက်ရုံပဲ။</li>
+<li><strong>Private network IP</strong> (192.168.56.x) — VM အချင်းချင်းနဲ့ ကိုယ့် computer ကနေပဲ မြင်ရတဲ့ အတွင်း network။ Internet ကနေ ဝင်လို့မရဘူး — lab အတွက် လုံခြုံတယ်။ IP ကို ကိုယ်တိုင် သတ်မှတ်ထားလို့ ဘယ် VM က ဘယ် IP လဲ အမြဲ သိနေမယ်။</li>
+<li><strong>ဘာကြောင့် VM ၃ လုံးလဲ</strong> — master က ညွှန်ကြားသူ၊ worker ၂ လုံးက OS မတူတဲ့ server တွေ။ ဒါမှ "playbook တစ်ခုတည်း၊ OS အမျိုးမျိုး" ဆိုတာ လက်တွေ့ မြင်ရမှာ။</li>
+</ul>
   <div class="note warn"><strong>⚠️ HCP Vagrant ပိတ်တော့မယ်:</strong> Box တွေ download ပေးတဲ့ HCP Vagrant registry က <strong>2026-12-31</strong> မှာ ပိတ်မယ် (<a href="https://www.hashicorp.com/en/blog/hcp-vagrant-deprecation-important-dates-and-migration-guidance" target="_blank" rel="noopener">HashiCorp ကြေညာချက်</a>)။ အဲဒီမတိုင်ခင် box ၃ ခုလုံး ကြိုဆွဲထားပါ — ပိတ်ပြီးမှ <code>vagrant up</code> လုပ်ရင် download မရဘဲ lab စလို့မရ ဖြစ်နိုင်တယ်။
   <div class="codeblock"><div class="head"><span>bash — box ကြိုဆွဲထားရန်</span><button class="copy-btn">Copy</button></div><pre><code>vagrant box add bento/ubuntu-24.04 --provider virtualbox
 vagrant box add bento/rockylinux-9 --provider virtualbox
@@ -313,7 +399,20 @@ curl http://192.168.56.12</code></pre></div>
     <li>Ubuntu worker အသစ်တစ်လုံး (192.168.56.13) ထပ်ထည့်ပြီး inventory မှာ <code>[ubuntu]</code> group ဆောက်ကာ <code>[workers:children]</code> ထဲ ပေါင်းကြည့်ပါ — playbook မပြင်ဘဲ ufw task run သွားလား စမ်းပါ။</li>
   </ol>
 
-  <h2 id="quiz">Check Questions</h2>
+  <h2 id="errors">အမှားများ ဖြေရှင်းနည်း</h2>
+<p>Beginner တွေ အတွေ့ရဆုံး error တွေနဲ့ ဖြေရှင်းနည်း:</p>
+<table>
+<tr><th>Error</th><th>အကြောင်းရင်း</th><th>ဖြေရှင်းနည်း</th></tr>
+<tr><td><code>Permission denied (publickey)</code></td><td>SSH key မပို့ရသေးဘူး၊ ဒါမှမဟုတ် user မှားနေတယ်</td><td>Lab အဆင့် ၄ က <code>ssh-copy-id</code> ပြန်လုပ်ပါ။ <code>ansible_user</code> မှန်လား စစ်ပါ။ အရင် လက်နဲ့ <code>ssh vagrant@192.168.56.11</code> ဝင်ကြည့်ပါ — ဒါဝင်ရမှ Ansible ရမယ်။</td></tr>
+<tr><td><code>Host key verification failed</code></td><td>Server ရဲ့ host key ပြောင်းသွားတယ် (VM ပြန်ဆောက်ထားရင် ဖြစ်တတ်တယ်)</td><td>Master မှာ <code>ssh-keygen -R 192.168.56.11</code> နဲ့ key အဟောင်း ဖျက်ပြီး ပြန် SSH ဝင်ပါ။ Lab မှာပဲ ဒီလိုလုပ်ပါ — production မှာတော့ key ဘာကြောင့် ပြောင်းလဲ အရင် စစ်ရမယ်။</td></tr>
+<tr><td><code>UNREACHABLE</code></td><td>Server ကို ချိတ်လို့မရဘူး — VM ပိတ်နေတာ၊ IP မှားတာ</td><td><code>vagrant status</code> နဲ့ VM run နေလား စစ်ပါ။ Inventory ထဲ IP မှန်လား၊ <code>ping 192.168.56.11</code> ရလား စစ်ပါ။</td></tr>
+<tr><td>YAML error (<code>mapping values are not allowed</code> စတာ)</td><td>Indentation လွဲနေတယ်၊ Tab ပါသွားတယ်</td><td>Error ပြတဲ့ line နံပါတ်ကို ကြည့်ပြီး space အရေအတွက် စစ်ပါ။ Tab လုံးဝ မသုံးပါနဲ့။ <code>ansible-playbook --syntax-check site.yml</code> နဲ့ ကြိုစစ်လို့ရတယ်။</td></tr>
+<tr><td><code>No package matching 'nginx' found</code> (RHEL)</td><td>RHEL subscription register မလုပ်ရသေးလို့ repo မပွင့်ဘူး</td><td><code>sudo subscription-manager register</code> လုပ်ပါ၊ ဒါမှမဟုတ် Rocky worker နဲ့ အရင် စမ်းပါ။</td></tr>
+<tr><td>Task မှာ <code>skipping</code> တွေ များနေတယ်</td><td>Error မဟုတ်ဘူး — <code>when</code> အခြေအနေ မကိုက်လို့ ကျော်သွားတာ</td><td>ဘာမှ လုပ်စရာမလိုဘူး။ ဘယ် OS မှာ ဘယ် task run သင့်လဲ ပြန်စဉ်းစားကြည့်ပါ။</td></tr>
+</table>
+<div class="note"><strong>စည်းမျဉ်း:</strong> Ansible error တက်ရင် အရင် <strong>လက်နဲ့ SSH ဝင်ကြည့်ပါ</strong>။ SSH မရရင် Ansible လည်း မရဘူး — ပြဿနာက Ansible မှာ မဟုတ်ဘဲ network/key မှာ ဖြစ်နေတာ များတယ်။</div>
+
+<h2 id="quiz">Check Questions</h2>
   <details><summary>၁။ Ansible ကို managed node တွေမှာ install လုပ်ဖို့ လိုလား?</summary><p>မလိုပါဘူး။ Ansible က agentless ပါ — control node မှာပဲ install လုပ်ရပြီး၊ managed node တွေမှာ SSH နဲ့ Python ရှိရင် ရပါတယ်။</p></details>
   <details><summary>၂။ Idempotent ဆိုတာ ဘာလဲ? ဘာကြောင့် အရေးကြီးတာလဲ?</summary><p>Playbook ကို ဘယ်နှစ်ခါ run run ရလဒ် အတူတူ ဖြစ်ပြီး၊ လိုချင်တဲ့ အခြေအနေ ရောက်ပြီးသားဆိုရင် ဘာမှ ထပ်မပြောင်းတာပါ။ ဒါကြောင့် playbook ကို စိတ်ချလက်ချ ထပ်ခါထပ်ခါ run လို့ ရပြီး၊ server အခြေအနေကို အမြဲ မှန်အောင် ထိန်းထားနိုင်ပါတယ်။</p></details>
   <details><summary>၃။ <code>become: true</code> က ဘာလုပ်ပေးတာလဲ?</summary><p>Task တွေကို sudo (root permission) နဲ့ run ပေးတာပါ။ Package install လုပ်တာ၊ service manage လုပ်တာတွေမှာ လိုပါတယ်။</p></details>
