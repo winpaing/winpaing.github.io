@@ -113,11 +113,7 @@
 <p class="eyebrow">Day 37 · Storage</p>
 <h1>Kubernetes Storage အခြေခံ — PV, PVC, StorageClass</h1>
 <p class="lead">Pod က သေသွားရင် သူ့ filesystem လည်း ပါသွားတယ်။ Database data၊ upload file တွေလို ကျန်နေရမယ့် data အတွက် persistent storage လိုတယ်။ ဒီနေ့ StorageClass / PV / PVC သုံးခု ဘယ်လို ဆက်နွယ်လဲ၊ access mode နဲ့ reclaim policy ဆိုတာ ဘာလဲ ဆိုတာ အခြေခံကနေ ရှင်းမယ် — နောက်နေ့တွေရဲ့ NFS, Local volume တွေက ဒီအပေါ်မှာပဲ တည်တယ်။</p>
-<a class="video-card" href="https://www.youtube.com/watch?v=qQH7RWDSk6M" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
-    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/qQH7RWDSk6M/hqdefault.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">1:58:43</span></span>
-    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
-    <span class="vc-title">Day 37: Storage</span>
-    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+<p class="video-link"><a href="https://www.youtube.com/watch?v=qQH7RWDSk6M" target="_blank" rel="noopener">▶ မူရင်း video ကြည့်ရန် — Day 37: Storage (1:58:43) ↗</a></p>
 <div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul><li>Container filesystem ဘာကြောင့် ephemeral ဖြစ်တာလဲ</li><li>StorageClass / PV / PVC တစ်ခုချင်းရဲ့ အခန်းကဏ္ဍ</li><li>Static နဲ့ Dynamic provisioning ကွာခြားချက်</li><li>Access mode လေးမျိုး — RWO, ROX, RWX, RWOP</li><li>Reclaim policy — Retain, Delete, Recycle(deprecated)</li><li>Default StorageClass နဲ့ local-path provisioner</li></ul></div>
 <h2>1. Docker storage ကနေ စခြင်း <a class="ts" href="https://www.youtube.com/watch?v=qQH7RWDSk6M&amp;t=0s" target="_blank" rel="noopener">[video 0:00–0:10 ဝန်းကျင် ↗]</a></h2>
 <p>Container image က read-only layer တွေ ထပ်ထားတာ ဖြစ်ပြီး container run တဲ့အခါ အပေါ်မှာ writable layer တစ်ခု ထပ်တင်တယ်။ Container ဖျက်လိုက်ရင် writable layer လည်း ပျောက်သွားတယ် — ဒါကြောင့် container ထဲ တိုက်ရိုက် ရေးထားတဲ့ data က မကျန်ဘူး။ Docker မှာ volume နဲ့ bind mount က ဒီပြဿနာကို ဖြေရှင်းတယ်။ Kubernetes မှာတော့ ဒီအလုပ်ကို PV/PVC စနစ်က လုပ်တယ် — ပိုပြီး စနစ်ကျပြီး cluster အဆင့်မှာ စီမံလို့ရတယ်။</p>

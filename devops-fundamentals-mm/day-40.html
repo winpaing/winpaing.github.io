@@ -113,11 +113,7 @@
 <p class="eyebrow">Day 40 · Local Static Provisioner</p>
 <h1>Local Static Provisioner — Local PV တွေကို အလိုအလျောက် ဆောက်ပေးခြင်း</h1>
 <p class="lead">Local PV ကောင်းပေမဲ့ node တိုင်း၊ disk တိုင်းအတွက် PV YAML လက်နဲ့ ရေးနေရတာ မနိုင်ဘူး။ Local Static Provisioner က node ပေါ်က discovery directory ကို စောင့်ကြည့်ပြီး disk တွေ့တာနဲ့ PV အလိုအလျောက် ဆောက်ပေးတယ်။ ဒီနေ့ တပ်ဆင်ပုံ၊ disk ပြင်ဆင်ပုံနဲ့ replicated storage (Longhorn/Rook) နဲ့ ကွာခြားချက်ကို ကြည့်မယ်။</p>
-<a class="video-card" href="https://www.youtube.com/watch?v=L60WyqHDP5o" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
-    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/L60WyqHDP5o/hqdefault.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">1:54:43</span></span>
-    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
-    <span class="vc-title">Day 40: Local Static Provisioner</span>
-    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+<p class="video-link"><a href="https://www.youtube.com/watch?v=L60WyqHDP5o" target="_blank" rel="noopener">▶ မူရင်း video ကြည့်ရန် — Day 40: Local Static Provisioner (1:54:43) ↗</a></p>
 <div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul><li>Local Static Provisioner ဘာလုပ်ပေးတာလဲ</li><li>Discovery directory သဘောတရား</li><li>DaemonSet အဖြစ် node တိုင်းမှာ run ပုံ</li><li>storageClassMap config — hostDir / mountDir / blockCleanerCommand</li><li>Disk ကို format + mount + fstab ပြင်ဆင်ပုံ</li><li>Longhorn / Rook-Ceph လို replicated storage နဲ့ ကွာခြားချက်</li></ul></div>
 <h2>1. ပြဿနာ — Local PV လက်နဲ့ ဆောက်ရတာ <a class="ts" href="https://www.youtube.com/watch?v=L60WyqHDP5o&amp;t=0s" target="_blank" rel="noopener">[video 0:00–0:12 ဝန်းကျင် ↗]</a></h2>
 <p>Day 39 မှာ local PV တစ်ခု လက်နဲ့ ဆောက်ခဲ့တယ်။ Node ၃ လုံး၊ node တစ်လုံးမှာ disk ၂ လုံးဆိုရင် PV ၆ ခု၊ nodeAffinity တစ်ခုချင်း မှန်အောင် ရေးရမယ်။ Disk အသစ် ထည့်တိုင်း၊ node အသစ် ဝင်တိုင်း လက်နဲ့ လိုက်လုပ်နေရတယ်။ ဒါက automation မရှိတဲ့ အလုပ်မျိုး ဖြစ်တယ်။</p>

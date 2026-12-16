@@ -113,11 +113,7 @@
 <p class="eyebrow">Day 39 · HostPath and Local Volume</p>
 <h1>HostPath နဲ့ Local Volume — Node ပေါ်က Disk ကို တိုက်ရိုက် သုံးခြင်း</h1>
 <p class="lead">NFS က မျှသုံးလို့ ကောင်းပေမဲ့ network ကြောင့် နှေးတယ်။ Node ကိုယ်တိုင်ရဲ့ disk က မြန်တယ် — ဒါပေမဲ့ data က အဲဒီ node မှာပဲ ရှိနေတယ်။ HostPath နဲ့ Local Volume က ဒီ trade-off ကို ကိုင်တွယ်တဲ့ နည်းနှစ်မျိုး ဖြစ်ပြီး ဘယ်အချိန်မှာ ဘယ်ဟာ သုံးရမလဲ ဆိုတာ ဒီနေ့ ရှင်းမယ်။</p>
-<a class="video-card" href="https://www.youtube.com/watch?v=PXNGJwQCWSM" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
-    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/PXNGJwQCWSM/hqdefault.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:07:02</span></span>
-    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
-    <span class="vc-title">Day 39: HostPath and Local Volume</span>
-    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+<p class="video-link"><a href="https://www.youtube.com/watch?v=PXNGJwQCWSM" target="_blank" rel="noopener">▶ မူရင်း video ကြည့်ရန် — Day 39: HostPath and Local Volume (2:07:02) ↗</a></p>
 <div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul><li>Block storage နဲ့ File storage ကွာခြားချက်</li><li>HostPath volume ဆိုတာ ဘာလဲ၊ ဘာကြောင့် အန္တရာယ် ရှိတာလဲ</li><li>Local PV မှာ nodeAffinity ဘာကြောင့် မဖြစ်မနေ လိုတာလဲ</li><li>WaitForFirstConsumer binding mode ရဲ့ အဓိပ္ပာယ်</li><li>Node cordon လုပ်ရင် local volume Pod ဘာဖြစ်သွားလဲ</li><li>Local storage မြန်ပေမဲ့ HA မရတဲ့ အကြောင်းရင်း</li></ul></div>
 <h2>1. Storage အမျိုးအစားတွေ <a class="ts" href="https://www.youtube.com/watch?v=PXNGJwQCWSM&amp;t=0s" target="_blank" rel="noopener">[video 0:00–0:22 ဝန်းကျင် ↗]</a></h2>
 <p>အစမှာ storage ကို နှစ်မျိုး ခွဲပြတယ်။ <strong>Block device</strong> က disk အစိမ်းကို တိုက်ရိုက် ပေးတာ (filesystem ကိုယ်တိုင် တင်ရတယ်)၊ <strong>File system / NAS</strong> က NFS/SMB လို folder အဆင့်မှာ မျှသုံးတာ ဖြစ်တယ်။ Access mode နဲ့ ဆက်စပ်ရင် block က အများအားဖြင့် RWO (node တစ်ခု)၊ file/NAS က RWX (node အများကြီး) ရတယ်။</p>

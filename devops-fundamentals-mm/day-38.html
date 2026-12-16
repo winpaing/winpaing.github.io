@@ -113,11 +113,7 @@
 <p class="eyebrow">Day 38 · NFS CSI</p>
 <h1>NFS CSI — Network Storage ကို Dynamic Provisioning နဲ့ သုံးခြင်း</h1>
 <p class="lead">Pod တွေ node ပြောင်းသွားလည်း data မပျောက်ဖို့၊ Pod အများကြီး data တစ်ခုတည်းကို မျှသုံးဖို့ network storage လိုတယ်။ NFS က အလွယ်ဆုံး ရွေးချယ်မှု ဖြစ်ပြီး CSI driver က PVC တောင်းတိုင်း NFS ပေါ်မှာ folder အလိုအလျောက် ဆောက်ပေးတယ်။ ဒီနေ့ NFS server ကနေ StorageClass, PVC, Pod mount အထိ အစအဆုံး လုပ်မယ်။</p>
-<a class="video-card" href="https://www.youtube.com/watch?v=yaAlLITR1ec" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
-    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/yaAlLITR1ec/hqdefault.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:08:19</span></span>
-    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
-    <span class="vc-title">Day 38: NFS CSI</span>
-    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+<p class="video-link"><a href="https://www.youtube.com/watch?v=yaAlLITR1ec" target="_blank" rel="noopener">▶ မူရင်း video ကြည့်ရန် — Day 38: NFS CSI (2:08:19) ↗</a></p>
 <div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul><li>PV / PVC / StorageClass သုံးခု ဆက်နွယ်ပုံ ပြန်နွှေးခြင်း</li><li>CSI ဆိုတာ ဘာလဲ၊ in-tree provisioner နဲ့ ကွာခြားချက်</li><li>csi-driver-nfs တပ်ပုံ</li><li>NFS export ဆောက်ပြီး mount စမ်းပုံနဲ့ root_squash သဘောတရား</li><li>StorageClass nfs-csi နဲ့ PVC RWX ဆောက်ပုံ</li><li>Permission ပြဿနာ — nobody:nogroup နဲ့ runAsUser ဆက်နွယ်ပုံ</li></ul></div>
 <h2>1. ပြန်နွှေးခြင်း — PV, PVC, StorageClass <a class="ts" href="https://www.youtube.com/watch?v=yaAlLITR1ec&amp;t=0s" target="_blank" rel="noopener">[video 0:00–0:16 ဝန်းကျင် ↗]</a></h2>
 <p>Day 37 က Storage အခြေခံကို ပြန်နွှေးတယ်။ <strong>PV (PersistentVolume)</strong> က cluster ထဲက တကယ့် storage အပိုင်း၊ <strong>PVC (PersistentVolumeClaim)</strong> က app က တောင်းတဲ့ “2Gi လိုတယ်၊ ဒီ access mode နဲ့” ဆိုတဲ့ တောင်းဆိုချက်၊ <strong>StorageClass</strong> က “ဘယ် provisioner က၊ ဘယ် parameter နဲ့ ဆောက်ပေးရမလဲ” ဆိုတဲ့ ချက်ပြုတ်နည်း ဖြစ်တယ်။</p>

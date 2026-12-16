@@ -113,11 +113,7 @@
 <p class="eyebrow">Day 41 · Network Policy</p>
 <h1>NetworkPolicy — Pod အချင်းချင်း စကားပြောခွင့်ကို ထိန်းချုပ်ခြင်း</h1>
 <p class="lead">Default အရ Kubernetes cluster ထဲက Pod တိုင်းက Pod တိုင်းဆီ ဆက်သွယ်နိုင်တယ်။ Frontend Pod က database ဆီ တိုက်ရိုက် ဝင်နိုင်တာမျိုး မဖြစ်ချင်ရင် NetworkPolicy နဲ့ firewall လို စည်းကမ်း ချရတယ်။ ဒီနေ့ Calico CNI နဲ့ ingress/egress policy တွေ လက်တွေ့ စမ်းမယ်။</p>
-<a class="video-card" href="https://www.youtube.com/watch?v=fCQ7H9a6OPw" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
-    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/fCQ7H9a6OPw/hqdefault.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:18:54</span></span>
-    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
-    <span class="vc-title">Day 41: Network Policy</span>
-    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+<p class="video-link"><a href="https://www.youtube.com/watch?v=fCQ7H9a6OPw" target="_blank" rel="noopener">▶ မူရင်း video ကြည့်ရန် — Day 41: Network Policy (2:18:54) ↗</a></p>
 <div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul><li>CNI ဆိုတာ ဘာလဲ၊ NetworkPolicy ကို CNI က enforce လုပ်တာ</li><li>Default allow အခြေအနေကနေ policy ထည့်လိုက်ရင် ဘာပြောင်းသွားလဲ</li><li>podSelector / namespaceSelector / ipBlock သုံးမျိုး</li><li>Selector နှစ်ခု ပေါင်းရေးရင် AND ဖြစ်တာ၊ သီးခြား ရေးရင် OR ဖြစ်တာ</li><li>Default deny policy ရေးနည်း</li><li>Egress policy နဲ့ DNS ကို မပိတ်မိအောင် သတိထားနည်း</li></ul></div>
 <h2>1. CNI နဲ့ NetworkPolicy ဆက်နွယ်မှု <a class="ts" href="https://www.youtube.com/watch?v=fCQ7H9a6OPw&amp;t=240s" target="_blank" rel="noopener">[video 0:04–0:24 ဝန်းကျင် ↗]</a></h2>
 <p><strong>CNI (Container Network Interface)</strong> က Pod networking ကို ကိုင်တွယ်တဲ့ plugin စံနှုန်း ဖြစ်တယ်။ Kubernetes ကိုယ်တိုင်က network ကို မဆောက်ဘူး — Calico, Cilium, Flannel စတဲ့ CNI plugin တစ်ခုခုက ဆောက်ပေးတယ်။ NetworkPolicy object ကို Kubernetes API က လက်ခံပေမဲ့ <strong>တကယ် enforce လုပ်တာက CNI</strong> ဖြစ်တယ်။</p>
