@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 67 — SealedSecret and Mozilla SOPS · DevOps Fundamentals မြန်မာ Notes</title>
+<meta name="description" content="Day 67 — SealedSecret and Mozilla SOPS မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <h4>စတင်ရန်</h4>
+  <a href="day-1.html">Day 1 — Intro to DevOps</a>
+  <h4>Git</h4>
+  <a href="day-2.html">Day 2 — Git Basic</a>
+  <a href="day-3.html">Day 3 — GitLab</a>
+  <a href="day-4.html">Day 4 — Git Branching Models</a>
+  <h4>Containers / Podman</h4>
+  <a href="day-5.html">Day 5 — Linux Containers</a>
+  <a href="day-6.html">Day 6 — Podman Basic</a>
+  <a href="day-7.html">Day 7 — Podman Container Management</a>
+  <a href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
+  <a href="day-9.html">Day 9 — Container Networking</a>
+  <a href="day-10.html">Day 10 — Building Container Image</a>
+  <a href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
+  <a href="day-12.html">Day 12 — Image-building Best Practices</a>
+  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  <h4>Kubernetes</h4>
+  <a href="day-14.html">Day 14 — Kubernetes Distributions</a>
+  <a href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
+  <a href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
+  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
+  <a href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a href="day-21.html">Day 21 — Secrets</a>
+  <a href="day-22.html">Day 22 — Service</a>
+  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a href="day-24.html">Day 24 — Ingress</a>
+  <a href="day-25.html">Day 25 — Secure Ingress</a>
+  <a href="day-26.html">Day 26 — Gateway API</a>
+  <a href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a href="day-29.html">Day 29 — Resource Request and Limit</a>
+  <a href="day-30.html">Day 30 — Auto Scaling</a>
+  <a href="day-31.html">Day 31 — Health Probes</a>
+  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a href="day-33.html">Day 33 — Service Account</a>
+  <a href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
+  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a href="day-37.html">Day 37 — Storage</a>
+  <a href="day-38.html">Day 38 — NFS CSI</a>
+  <a href="day-39.html">Day 39 — HostPath and Local Volume</a>
+  <a href="day-40.html">Day 40 — Local Static Provisioner</a>
+  <a href="day-41.html">Day 41 — Network Policy</a>
+  <a href="day-42.html">Day 42 — Kube-DNS</a>
+  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  <h4>Helm / Kustomize</h4>
+  <a href="day-44.html">Day 44 — Helm</a>
+  <a href="day-45.html">Day 45 — Developing Helm Chart</a>
+  <a href="day-46.html">Day 46 — Helm Template Language</a>
+  <a href="day-47.html">Day 47 — Kustomization</a>
+  <a href="day-48.html">Day 48 — Kustomization (Cont.)</a>
+  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  <h4>Operators / Microservices</h4>
+  <a href="day-50.html">Day 50 — Operators</a>
+  <a href="day-51.html">Day 51 — OperatorSDK</a>
+  <a href="day-52.html">Day 52 — Operator Development Lab</a>
+  <a href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a href="day-54.html">Day 54 — Microservices Design Patterns</a>
+  <h4>CI/CD / GitLab CI</h4>
+  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a href="day-56.html">Day 56 — GitLab Runners and Executors</a>
+  <a href="day-57.html">Day 57 — Code Integration Process</a>
+  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a href="day-63.html">Day 63 — GitLab Agent</a>
+  <h4>GitOps / FluxCD</h4>
+  <a href="day-64.html">Day 64 — GitOps</a>
+  <a href="day-65.html">Day 65 — FluxCD</a>
+  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a href="day-67.html" class="active">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a href="day-68.html">Day 68 — Structuring GitOps Repos</a>
+</nav>
+<main>
+<p class="eyebrow">Day 67 · SealedSecret and Mozilla SOPS</p>
+<h1>Secret တွေကို Git ထဲ လုံလုံခြုံခြုံ ထားခြင်း — Sealed Secrets နဲ့ SOPS</h1>
+<p class="lead">GitOps ရဲ့ အကြီးဆုံး မေးခွန်းက ဒါပဲ — desired state အားလုံး Git ထဲမှာ ရှိရမယ်ဆိုရင် password နဲ့ token တွေကရော? အဖြေက <strong>plain text အဖြစ် ဘယ်တော့မှ မထားဘူး၊ encrypt လုပ်ပြီးမှ ထားတယ်</strong>။ ဒီနေ့ နည်းလမ်းနှစ်ခု ကြည့်မယ် — cluster ကိုယ်တိုင် key ကိုင်တဲ့ Sealed Secrets နဲ့ file ကို encrypt လုပ်ပြီး Flux က decrypt လုပ်တဲ့ SOPS။</p>
+<a class="video-card" href="https://www.youtube.com/watch?v=v6JMIJvefck" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/v6JMIJvefck/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:21:39</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 67: SealedSecret and Mozilla SOPS</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+<div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul>
+<li>Base64 က encryption မဟုတ်တဲ့ အကြောင်း</li>
+<li>Sealed Secrets: kubeseal နဲ့ seal လုပ်ပုံ၊ scope သုံးမျိုး၊ public cert ထုတ်ပုံ</li>
+<li>SOPS: GPG/age key နဲ့ encrypt လုပ်ပုံ၊ <code>.sops.yaml</code> creation rules</li>
+<li>Flux Kustomization မှာ <code>decryption</code> block ထည့်ပုံ</li>
+<li>နှစ်ခုထဲက ဘယ်ဟာ ဘယ်အခြေအနေမှာ ရွေးမလဲ</li>
+</ul></div>
+
+<h2>1. ပြဿနာ — Secret ကို Git ထဲ ဘယ်လို ထည့်မလဲ <a class="ts" href="https://www.youtube.com/watch?v=v6JMIJvefck&amp;t=0s" target="_blank" rel="noopener">[video 0:00:00–0:24:00 ဝန်းကျင် ↗]</a></h2>
+<p>Kubernetes Secret ရဲ့ <code>data</code> field က base64 encode လုပ်ထားတာပဲ ရှိတယ် — <code>base64 -d</code> တစ်ချက်နဲ့ မူရင်း ပြန်ရတယ်။ ဒါကြောင့် Secret YAML ကို Git ထဲ တိုက်ရိုက် commit လုပ်တာက password ကို plain text တင်တာနဲ့ အတူတူပဲ။ Repo private ဖြစ်နေရင်တောင် — repo ဖတ်ခွင့်ရသူ အားလုံး secret ရသွားမယ်၊ history ထဲမှာ ထာဝရ ကျန်နေမယ်၊ ပေါက်သွားရင် ပြန်ဖျက်လို့ မရတော့ဘူး။</p>
+<p>Flux docs က ရွေးချယ်စရာတွေကို အုပ်စု ခွဲပြတယ် —</p>
+<table><tr><th>အုပ်စု</th><th>အလုပ်လုပ်ပုံ</th><th>ဥပမာ</th></tr>
+<tr><td><strong>Secrets Decryption Operator</strong></td><td>Encrypt လုပ်ထားတဲ့ CRD ကို Git ထဲ ထားတယ်၊ cluster ထဲက operator က decrypt လုပ်ပြီး Secret ဖန်တီးတယ်</td><td>Sealed Secrets</td></tr>
+<tr><td><strong>Flux ကိုယ်တိုင် decrypt</strong></td><td>Encrypt လုပ်ထားတဲ့ Secret ကို kustomize-controller က apply မလုပ်ခင် decrypt လုပ်တယ်၊ controller အပို မလိုဘူး</td><td>SOPS (age / GPG / cloud KMS / Vault)</td></tr>
+<tr><td><strong>External synchronizer</strong></td><td>Secret က Git ထဲ လုံးဝ မရှိဘူး၊ အပြင် store ကနေ ဆွဲယူတယ် — Git ထဲမှာ pointer ပဲ ရှိတယ်</td><td>External Secrets Operator + Vault/cloud</td></tr></table>
+<p>ဒီနေ့က ပထမနှစ်ခုကို လက်တွေ့ လုပ်ပြတယ်။ တတိယအုပ်စုက secret ကို Git ကနေ လုံးဝ ခွဲထုတ်ချင်တဲ့ အဖွဲ့အစည်းကြီးတွေအတွက် — ဒါပေမဲ့ အပြင် store ကို သီးသန့် လည်ပတ်ရတဲ့ ဝန် ရှိတယ်။</p>
+<figure><svg viewBox="0 0 820 320" role="img" aria-label="Secret encryption workflow" style="width:100%;height:auto;background:#0f172a;border:1px solid #243044;border-radius:14px"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#4ade80"/></marker></defs><text x="30" y="42" fill="#4ade80" font-size="24" font-weight="700" font-family="sans-serif">Secret encryption workflow</text><path d="M274 118 H294" stroke="#4ade80" stroke-width="4" marker-end="url(#ah)"/><path d="M542 118 H562" stroke="#4ade80" stroke-width="4" marker-end="url(#ah)"/><path d="M688 158 V178" stroke="#4ade80" stroke-width="4" marker-end="url(#ah)"/><path d="M566 222 H546" stroke="#4ade80" stroke-width="4" marker-end="url(#ah)"/><path d="M298 222 H278" stroke="#4ade80" stroke-width="4" marker-end="url(#ah)"/><rect x="30" y="78" width="244" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="152" y="112" text-anchor="middle" fill="#e5edf7" font-size="19" font-weight="700" font-family="sans-serif">Plain Secret</text><text x="152" y="138" text-anchor="middle" fill="#9fb0c3" font-size="14" font-family="monospace">never commit</text><rect x="298" y="78" width="244" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="420" y="112" text-anchor="middle" fill="#e5edf7" font-size="19" font-weight="700" font-family="sans-serif">kubeseal / sops</text><text x="420" y="138" text-anchor="middle" fill="#9fb0c3" font-size="14" font-family="monospace">encrypt values</text><rect x="566" y="78" width="244" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="688" y="112" text-anchor="middle" fill="#e5edf7" font-size="19" font-weight="700" font-family="sans-serif">Git repo</text><text x="688" y="138" text-anchor="middle" fill="#9fb0c3" font-size="14" font-family="monospace">ciphertext only</text><rect x="566" y="182" width="244" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="688" y="216" text-anchor="middle" fill="#e5edf7" font-size="19" font-weight="700" font-family="sans-serif">Flux / controller</text><text x="688" y="242" text-anchor="middle" fill="#9fb0c3" font-size="14" font-family="monospace">decrypt in cluster</text><rect x="298" y="182" width="244" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="420" y="216" text-anchor="middle" fill="#e5edf7" font-size="19" font-weight="700" font-family="sans-serif">K8s Secret</text><text x="420" y="242" text-anchor="middle" fill="#9fb0c3" font-size="14" font-family="monospace">materialised</text><rect x="30" y="182" width="244" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="152" y="216" text-anchor="middle" fill="#e5edf7" font-size="19" font-weight="700" font-family="sans-serif">Pod</text><text x="152" y="242" text-anchor="middle" fill="#9fb0c3" font-size="14" font-family="monospace">env / volume</text></svg><figcaption>ပုံ — Secret encryption workflow: plain Secret ကို encrypt လုပ်၊ ciphertext ကိုပဲ Git ထဲ ထည့်၊ cluster ထဲမှာမှ decrypt လုပ်ပြီး Pod က သုံးတယ်။</figcaption></figure>
+
+<h2>2. Sealed Secrets — Cluster ကိုပဲ ဖွင့်နိုင်တဲ့ သော့ခလောက် <a class="ts" href="https://www.youtube.com/watch?v=v6JMIJvefck&amp;t=1440s" target="_blank" rel="noopener">[video 0:24:00–0:45:00 ဝန်းကျင် ↗]</a></h2>
+<p>Sealed Secrets က အစိတ်အပိုင်း နှစ်ခု ပါတယ် — cluster ထဲက <strong>controller</strong> (private key ကိုင်ထားတယ်) နဲ့ ကိုယ့်စက်ပေါ်က <strong>kubeseal</strong> CLI (public key နဲ့ encrypt လုပ်တယ်)။ Asymmetric encryption ဖြစ်လို့ encrypt လုပ်နိုင်သူ အားလုံးက decrypt လုပ်နိုင်တာ မဟုတ်ဘူး — controller တစ်ခုတည်းပဲ ဖွင့်နိုင်တယ်။ Seal လုပ်သူ ကိုယ်တိုင်တောင် ပြန်ဖွင့်လို့ မရဘူး။</p>
+<p>Video မှာ controller ကို Flux HelmRelease နဲ့ <code>flux-system</code> namespace ထဲ တပ်တယ် — ဒါလည်း GitOps ပဲ၊ controller ကိုယ်တိုင်ရဲ့ manifest က Git ထဲမှာ ရှိတယ်။ Controller စတက်တဲ့အခါ key pair ထုတ်ပြီး private key ကို cluster ထဲက Secret အဖြစ် သိမ်းတယ်။</p>
+<div class="warn note"><strong>သတိထားရန်:</strong> Private key က cluster ထဲမှာပဲ ရှိတယ် ဆိုတော့ cluster ပျက်သွားရင် sealed secret အားလုံး ဖွင့်မရတော့ဘူး။ Controller ရဲ့ key Secret ကို backup လုပ်ထားဖို့က disaster recovery အစီအစဉ်ရဲ့ အစိတ်အပိုင်း ဖြစ်ရမယ် — ဒါပေမဲ့ backup ကိုလည်း လုံခြုံတဲ့ နေရာမှာ ထားရမယ်၊ Git ထဲ မဟုတ်ဘူး။</div>
+
+<h3>Public cert ထုတ်ခြင်း</h3>
+<div class="codeblock"><div class="head"><span>terminal — kubeseal အတွက် public cert ယူမယ်</span></div><pre><code>kubeseal --fetch-cert \
+  --controller-name=sealed-secrets-controller \
+  --controller-namespace=flux-system \
+  &gt; pub-sealed-secrets.pem</code></pre></div>
+<p>Video မှာ ဒီ command က “cannot fetch certificate: error trying to reach service” ဆိုတဲ့ error ကြုံရတယ် — controller နာမည်/namespace မကိုက်တာ ဒါမှမဟုတ် service မတက်သေးတာကြောင့် ဖြစ်တတ်တယ်။ အခြားနည်းအဖြစ် controller ရဲ့ key Secret ထဲက <code>tls.crt</code> (public cert) ကို တိုက်ရိုက် ထုတ်ယူလို့လည်း ရတယ်။ Public cert က Git ထဲ ထည့်ထားလို့ ရတယ် — အဖွဲ့သားတွေက cluster ကို တိုက်ရိုက် မဆက်ဘဲ offline seal လုပ်နိုင်ဖို့။ ဒါပေမဲ့ key က အချိန်အလိုက် rotate ဖြစ်လို့ cert ကို ပုံမှန် refresh လုပ်ရမယ်။</p>
+
+<h3>Secret ကို Seal လုပ်ခြင်း <a class="ts" href="https://www.youtube.com/watch?v=v6JMIJvefck&amp;t=3960s" target="_blank" rel="noopener">[video 1:06:00–1:30:00 ဝန်းကျင် ↗]</a></h3>
+<div class="codeblock"><div class="head"><span>terminal — plain Secret ကနေ SealedSecret ထုတ်မယ်</span></div><pre><code># plain Secret ကို dry-run နဲ့ ထုတ်တယ် — cluster ထဲ မထည့်ဘူး၊ Git ထဲ မထည့်ဘူး
+kubectl -n gitops-lab-01 create secret generic basic-auth \
+  --from-literal=username=&lt;username&gt; \
+  --from-literal=password="&lt;password&gt;" \
+  --dry-run=client -o yaml &gt; basic-auth.yaml
+
+# kubeseal နဲ့ encrypt လုပ်တယ်
+kubeseal --format yaml --cert pub-sealed-secrets.pem \
+  &lt; basic-auth.yaml &gt; basic-auth-sealed.yaml
+
+# plain file ကို ဖျက်ပစ်ပါ — sealed file ကိုပဲ commit လုပ်ပါ
+rm basic-auth.yaml</code></pre></div>
+<div class="codeblock"><div class="head"><span>basic-auth-sealed.yaml — ပုံစံ (ciphertext ကို ချန်ထားတယ်)</span></div><pre><code>apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: basic-auth
+  namespace: gitops-lab-01
+spec:
+  encryptedData:
+    password: &lt;ciphertext&gt;
+    user: &lt;ciphertext&gt;
+  template:
+    metadata:
+      name: basic-auth
+      namespace: gitops-lab-01</code></pre></div>
+<p>ဒီ file ကို manifests folder ထဲ ထည့်ပြီး commit လုပ်လိုက်ရင် Flux က apply လုပ်တယ်၊ sealed-secrets controller က မြင်ပြီး decrypt လုပ်ကာ သာမန် Secret ကို ဖန်တီးပေးတယ်။ Pod က အဲဒီ Secret ကို ပုံမှန်အတိုင်း သုံးရုံပဲ — app ဘက်က ဘာမှ ပြောင်းစရာ မလိုဘူး။</p>
+
+<h3>Scope သုံးမျိုး — Ciphertext က ဘယ်နေရာနဲ့ ချည်ထားလဲ</h3>
+<table><tr><th>Scope</th><th>အဓိပ္ပာယ်</th><th>ဘယ်အခါ သုံးမလဲ</th></tr>
+<tr><td><strong>strict</strong> (default)</td><td>Name + namespace အတိအကျနဲ့ ချည်ထားတယ် — တစ်ခုခု ပြောင်းရင် decrypt မရဘူး</td><td>ပုံမှန် အခြေအနေ အားလုံး — အလုံခြုံဆုံး</td></tr>
+<tr><td><strong>namespace-wide</strong></td><td>Namespace တစ်ခုထဲမှာ နာမည် ပြောင်းလို့ ရတယ်</td><td>နာမည် မသေချာသေးတဲ့ အခြေအနေ</td></tr>
+<tr><td><strong>cluster-wide</strong></td><td>ဘယ် namespace၊ ဘယ်နာမည်နဲ့မဆို ဖွင့်လို့ ရတယ်</td><td>မျှဝေသုံးတဲ့ secret — သတိနဲ့ သုံးပါ၊ အကာအကွယ် အနည်းဆုံး</td></tr></table>
+<p>Strict scope က ဘာကြောင့် အရေးကြီးလဲ — sealed secret ကို copy ယူပြီး တခြား namespace မှာ သုံးလို့ မရအောင် တားထားတာ။ Ciphertext ပေါက်သွားရင်တောင် သတ်မှတ်ထားတဲ့ နေရာမှာပဲ အသုံးဝင်တယ်။</p>
+
+<h2>3. SOPS — File ကို Encrypt လုပ်ပြီး Flux က Decrypt လုပ်ခြင်း <a class="ts" href="https://www.youtube.com/watch?v=v6JMIJvefck&amp;t=5400s" target="_blank" rel="noopener">[video 1:30:00–1:57:00 ဝန်းကျင် ↗]</a></h2>
+<p>SOPS (Secrets OPerationS) က မူလ Mozilla က ထုတ်ခဲ့ပြီး အခု CNCF project ဖြစ်တယ်။ အလုပ်လုပ်ပုံက Sealed Secrets နဲ့ ပြောင်းပြန် နီးပါး — key ကို ကိုယ်တိုင် ကိုင်ထားတယ် (GPG, age, ဒါမှမဟုတ် cloud KMS), file ထဲက <strong>value တွေကိုပဲ</strong> encrypt လုပ်ပြီး key နာမည်တွေကို plain text ချန်ထားတယ်။ ဒါကြောင့် Git diff မှာ “ဘယ် field ပြောင်းသွားလဲ” မြင်ရပြီး တန်ဖိုးကိုတော့ မမြင်ရဘူး — review လုပ်ရတာ အများကြီး ပိုလွယ်တယ်။</p>
+<p>Video မှာ Flux docs အတိုင်း GPG key နဲ့ လုပ်ပြတယ်။ အသစ်စမယ်ဆိုရင် age က ပိုရိုးရှင်းပြီး SOPS docs ကလည်း age ကို အကြံပြုတယ် — ဒါပေမဲ့ သဘောတရားက အတူတူပဲ။</p>
+<div class="codeblock"><div class="head"><span>terminal — GPG key ထုတ်ပြီး Flux ကို private key ပေးမယ်</span></div><pre><code># passphrase မပါတဲ့ GPG key ထုတ်တယ် (controller က လူမပါဘဲ decrypt လုပ်ရမှာမို့)
+gpg --batch --full-generate-key &lt;&lt;EOF
+%no-protection
+Key-Type: 1
+Key-Length: 4096
+Subkey-Type: 1
+Subkey-Length: 4096
+Expire-Date: 0
+Name-Comment: flux secrets
+Name-Real: &lt;your-name&gt;
+EOF
+
+# fingerprint ကို env ထဲ ထည့်တယ်
+export KEY_FP="&lt;key-fingerprint&gt;"
+
+# private key ကို cluster ထဲက Secret အဖြစ် ထည့်တယ် — Git ထဲ မဟုတ်ဘူး
+gpg --export-secret-keys --armor "${KEY_FP}" | \
+  kubectl create secret generic sops-gpg \
+    --namespace=flux-system \
+    --from-file=sops.asc=/dev/stdin</code></pre></div>
+<div class="warn note"><strong>သတိထားရန်:</strong> Private key ကို ကိုယ့်စက်ပေါ်မှာ ဆက်ထားရင် ပေါက်နိုင်တဲ့ နေရာ နှစ်ခု ဖြစ်သွားတယ်။ Cluster ထဲ ထည့်ပြီးရင် ကိုယ့်စက်က key ကို ဖျက်ဖို့ စဉ်းစားပါ — ဒါပေမဲ့ backup မရှိဘဲ ဖျက်ရင် secret အသစ် ပြင်လို့ မရတော့ဘူး။ ဒီ trade-off ကို အဖွဲ့နဲ့ ဆုံးဖြတ်ပြီး မှတ်တမ်းထားပါ။ Public key ကိုတော့ Git ထဲ ထည့်ထားလို့ ရတယ် — အဖွဲ့သားတွေ encrypt လုပ်နိုင်ဖို့။</div>
+
+<h3>.sops.yaml — ဘယ် file ကို ဘယ် key နဲ့ encrypt လုပ်မလဲ</h3>
+<div class="codeblock"><div class="head"><span>.sops.yaml — repo ထဲမှာ ထားတဲ့ creation rules</span></div><pre><code>creation_rules:
+  - path_regex: .*\.yaml
+    encrypted_regex: ^(data|stringData)$
+    pgp: &lt;key-fingerprint&gt;</code></pre></div>
+<ul>
+<li><code>path_regex</code> — ဘယ် file တွေကို ဒီ rule သုံးမလဲ။ Environment အလိုက် key ခွဲချင်ရင် rule အများကြီး ထားလို့ ရတယ် (ပထမဆုံး ကိုက်တဲ့ rule က အနိုင်ရတယ်)။</li>
+<li><code>encrypted_regex: ^(data|stringData)$</code> — Secret ရဲ့ data field ကိုပဲ encrypt လုပ်တယ်။ <code>apiVersion</code>, <code>kind</code>, <code>metadata</code> ကို encrypt လုပ်ရင် Flux က ဖတ်လို့ မရဘူး။</li>
+</ul>
+<div class="codeblock"><div class="head"><span>terminal — encrypt လုပ်မယ်</span></div><pre><code>sops --encrypt --in-place basic-auth.yaml
+cat basic-auth.yaml
+# data field က ENC[AES256_GCM,...] ဖြစ်သွားပြီး
+# file အောက်ခြေမှာ sops: metadata block ပါလာမယ်</code></pre></div>
+<p>Video မှာ <code>.sops.yaml</code> မရှိသေးခင် encrypt လုပ်မိလို့ “config file not found, or has no creation rules” error ကြုံရတယ် — SOPS က ဘယ် key သုံးရမလဲ မသိလို့ ရပ်သွားတာ။ ဒါက ကောင်းတဲ့ အပြုအမူပဲ — မသိရင် encrypt မလုပ်ဘဲ ရပ်တာ၊ plain text ကို တိတ်တိတ်လေး ချန်ထားတာထက် အများကြီး ပိုကောင်းတယ်။</p>
+
+<h3>Flux Kustomization မှာ Decryption ဖွင့်ခြင်း <a class="ts" href="https://www.youtube.com/watch?v=v6JMIJvefck&amp;t=7020s" target="_blank" rel="noopener">[video 1:57:00–2:21:39 ဝန်းကျင် ↗]</a></h3>
+<div class="codeblock"><div class="head"><span>kustomization.yaml — decryption block ထည့်ထားပုံ</span></div><pre><code>apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: gitops-secrets
+  namespace: flux-system
+spec:
+  interval: 10m
+  path: ./manifests
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: gitops-lab-01
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-gpg</code></pre></div>
+<p>ဒီ block မထည့်ရင် Flux က “Secret ... is SOPS encrypted, configuring decryption is required” ဆိုတဲ့ error နဲ့ reconcile ကျရှုံးတယ် — video မှာလည်း ဒီ error ကို မြင်ရတယ်။ Decryption secret က Kustomization နဲ့ namespace တူတဲ့နေရာမှာ ရှိရမယ်၊ age key ဆိုရင် Secret ထဲက entry နာမည်က <code>.agekey</code> နဲ့ ဆုံးရမယ်၊ GPG ဆိုရင် <code>.asc</code> နဲ့ ဆုံးရမယ် — controller က suffix ကြည့်ပြီး key အမျိုးအစား ခွဲတယ်။</p>
+<p>SOPS က age, GPG အပြင် AWS KMS, GCP KMS, Azure Key Vault, HashiCorp Vault တို့နဲ့လည်း ရတယ်။ Cloud KMS သုံးရင် private key ကို cluster ထဲ သိမ်းစရာ မလိုတော့ဘူး — controller က cloud identity နဲ့ decrypt တောင်းတယ်။ ဒါက အဖွဲ့အစည်းကြီးတွေမှာ အကြိုက်ဆုံး ပုံစံပဲ။</p>
+
+<h2>4. ဘယ်ဟာ ရွေးမလဲ — Sealed Secrets vs SOPS</h2>
+<table><tr><th></th><th>Sealed Secrets</th><th>SOPS</th></tr>
+<tr><td>Private key ဘယ်မှာလဲ</td><td>Cluster ထဲက controller ဆီမှာ</td><td>ကိုယ်တိုင် စီမံတယ် (သို့ cloud KMS)</td></tr>
+<tr><td>Encrypt လုပ်သူ</td><td>Public cert ရှိသူ အားလုံး</td><td>Public key / recipient ရှိသူ</td></tr>
+<tr><td>Decrypt လုပ်နိုင်သူ</td><td>Controller တစ်ခုတည်း — လူက ပြန်ဖွင့်မရဘူး</td><td>Private key ရှိသူ အားလုံး (လူအပါအဝင်)</td></tr>
+<tr><td>Git diff ဖတ်ရတာ</td><td>Ciphertext တစ်ခုလုံး ပြောင်းသွားတယ်</td><td>Field နာမည် မြင်ရတယ်၊ value ပဲ ဝှက်ထားတယ်</td></tr>
+<tr><td>Cluster အများကြီး</td><td>Cluster တစ်ခုချင်းအတွက် သီးသန့် seal လုပ်ရတယ်</td><td>Recipient အများကြီး ထည့်လို့ ရတယ် — file တစ်ခုတည်း အကုန်သုံး</td></tr>
+<tr><td>Controller အပို လိုလား</td><td>လိုတယ်</td><td>မလိုဘူး — Flux ကိုယ်တိုင် decrypt လုပ်တယ်</td></tr></table>
+<p>အကျဉ်းချုပ် — cluster နည်းနည်းနဲ့ ရိုးရိုးရှင်းရှင်း ဆိုရင် Sealed Secrets၊ environment/cluster အများကြီး၊ CI မှာပါ decrypt လုပ်ဖို့ လိုရင်၊ cloud KMS ရှိပြီးသားဆိုရင် SOPS။ နှစ်ခုလုံးမှာ ဘုံအချက်က — <strong>ciphertext က Git ထဲမှာ၊ private key က Git အပြင်မှာ</strong>။</p>
+
+<h2>Lab — ကိုယ်တိုင် လုပ်ကြည့်မယ်</h2>
+<ol>
+<li>Sealed Secrets controller ကို HelmRelease နဲ့ တပ်ပြီး public cert ထုတ်ပါ။ Cert ကို Git ထဲ ထည့်ပါ။</li>
+<li>Basic-auth Secret ကို seal လုပ်ပြီး manifests ထဲ commit လုပ်ပါ။ Cluster ထဲမှာ Secret ပေါ်လာတာ စစ်ပါ။ Plain file ကို ဖျက်ဖို့ မမေ့ပါနဲ့။</li>
+<li>SealedSecret ကို တခြား namespace မှာ apply ကြည့်ပါ — strict scope ကြောင့် decrypt မရတာ ကိုယ်တိုင် မြင်ပါ။</li>
+<li>Age key ထုတ်ပြီး <code>.sops.yaml</code> နဲ့ Secret တစ်ခုကို encrypt လုပ်ပါ။ Diff မှာ field နာမည် မြင်ရပြီး value မမြင်ရတာ သတိထားကြည့်ပါ။</li>
+<li>Kustomization မှာ decryption block ထည့်ပြီး reconcile အောင်တာ စစ်ပါ။ ပြီးရင် block ကို ဖြုတ်ကြည့်ပြီး error message ကို မှတ်ထားပါ — နောင် debugging အတွက်။</li>
+</ol>
+
+<h2>Check Questions</h2>
+<details><summary>1. Base64 encode လုပ်ထားတဲ့ Secret ကို Git ထဲ ထည့်လို့ ရလား?</summary><p>မရဘူး။ Base64 က encoding ပဲ၊ encryption မဟုတ်ဘူး — ဘယ်သူမဆို decode လုပ်ပြီး မူရင်း ပြန်ရတယ်။</p></details>
+<details><summary>2. SealedSecret ကို seal လုပ်သူ ကိုယ်တိုင် ပြန်ဖွင့်လို့ ရလား?</summary><p>မရဘူး။ Private key က cluster ထဲက controller ဆီမှာပဲ ရှိတယ်။ ဒါကြောင့် controller key backup က အရေးကြီးတယ်။</p></details>
+<details><summary>3. Strict scope က ဘာကို ကာကွယ်တာလဲ?</summary><p>Ciphertext ကို name + namespace အတိအကျနဲ့ ချည်ထားလို့ တခြားနေရာမှာ copy ယူသုံးလို့ မရအောင် ကာကွယ်တယ်။</p></details>
+<details><summary>4. SOPS မှာ <code>encrypted_regex</code> ဘာကြောင့် လိုတာလဲ?</summary><p>data/stringData ကိုပဲ encrypt လုပ်ဖို့။ apiVersion/kind/metadata ကို encrypt လုပ်ရင် Flux က manifest ကို ဖတ်လို့ မရဘူး။</p></details>
+<details><summary>5. “configuring decryption is required” error တက်ရင် ဘာလိုနေတာလဲ?</summary><p>Kustomization မှာ <code>decryption: {provider: sops, secretRef: ...}</code> block မထည့်ရသေးတာ။</p></details>
+
+<h2>အမှားများ — သတိထားရန်</h2>
+<table><tr><th>အမှား</th><th>အမှန်</th></tr>
+<tr><td>Plain Secret YAML ကို commit လုပ်မိတာ</td><td>Seal/encrypt ပြီးသား file ကိုပဲ commit လုပ်ပါ၊ plain file ကို ဖျက်ပါ</td></tr>
+<tr><td>Private key ကို Git ထဲ ထည့်တာ</td><td>Public key/cert ပဲ Git ထဲ ထည့်ပါ — private က cluster/KMS/backup ထဲမှာ</td></tr>
+<tr><td>Controller key backup မလုပ်ထားတာ</td><td>Cluster ပျက်ရင် sealed secret အားလုံး ဆုံးရှုံးမယ် — backup အစီအစဉ် ထားပါ</td></tr>
+<tr><td>Metadata ပါ encrypt လုပ်မိတာ</td><td><code>encrypted_regex: ^(data|stringData)$</code> နဲ့ ကန့်သတ်ပါ</td></tr>
+<tr><td>Cluster-wide scope ကို အလွယ်သုံးတာ</td><td>Strict က default — တကယ်လိုမှပဲ scope ကျယ်ပါ</td></tr>
+<tr><td>Secret ကို log/screen မှာ ထုတ်ပြတာ</td><td>Credential မြင်ရတဲ့ output ကို share မလုပ်ပါနဲ့</td></tr></table>
+
+<h2>References — ကိုးကားလင့်ခ်များ</h2>
+<ul class="refs">
+<li><a href="https://github.com/bitnami/sealed-secrets" target="_blank" rel="noopener">Sealed Secrets — GitHub</a> — kubeseal, scope, controller အသေးစိတ်<br><span class="ref-url">github.com/bitnami/sealed-secrets</span></li>
+<li><a href="https://fluxcd.io/flux/guides/mozilla-sops/" target="_blank" rel="noopener">Flux — Manage Kubernetes secrets with SOPS</a> — GPG/age/KMS နဲ့ decryption setup<br><span class="ref-url">fluxcd.io/flux/guides/mozilla-sops/</span></li>
+<li><a href="https://opengitops.dev/blog/sec-gitops/" target="_blank" rel="noopener">Security of GitOps — OpenGitOps</a> — secret ကာကွယ်ရေးနဲ့ repo လုံခြုံရေး<br><span class="ref-url">opengitops.dev/blog/sec-gitops/</span></li>
+</ul>
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card" href="day-66.html"><span class="pn-k">← အရင်အခန်း</span><span class="pn-t">Day 66 — FluxCD Auto Image Update</span></a><a class="pn-card" href="day-68.html"><span class="pn-k">နောက်အခန်း →</span><span class="pn-t">Day 68 — Structuring GitOps Repos</span></a></nav>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>

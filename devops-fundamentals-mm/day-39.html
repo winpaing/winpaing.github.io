@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 39 — HostPath and Local Volume · DevOps Fundamentals မြန်မာ Notes</title>
+<meta name="description" content="Day 39 — HostPath and Local Volume မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <h4>စတင်ရန်</h4>
+  <a href="day-1.html">Day 1 — Intro to DevOps</a>
+  <h4>Git</h4>
+  <a href="day-2.html">Day 2 — Git Basic</a>
+  <a href="day-3.html">Day 3 — GitLab</a>
+  <a href="day-4.html">Day 4 — Git Branching Models</a>
+  <h4>Containers / Podman</h4>
+  <a href="day-5.html">Day 5 — Linux Containers</a>
+  <a href="day-6.html">Day 6 — Podman Basic</a>
+  <a href="day-7.html">Day 7 — Podman Container Management</a>
+  <a href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
+  <a href="day-9.html">Day 9 — Container Networking</a>
+  <a href="day-10.html">Day 10 — Building Container Image</a>
+  <a href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
+  <a href="day-12.html">Day 12 — Image-building Best Practices</a>
+  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  <h4>Kubernetes</h4>
+  <a href="day-14.html">Day 14 — Kubernetes Distributions</a>
+  <a href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
+  <a href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
+  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
+  <a href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a href="day-21.html">Day 21 — Secrets</a>
+  <a href="day-22.html">Day 22 — Service</a>
+  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a href="day-24.html">Day 24 — Ingress</a>
+  <a href="day-25.html">Day 25 — Secure Ingress</a>
+  <a href="day-26.html">Day 26 — Gateway API</a>
+  <a href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a href="day-29.html">Day 29 — Resource Request and Limit</a>
+  <a href="day-30.html">Day 30 — Auto Scaling</a>
+  <a href="day-31.html">Day 31 — Health Probes</a>
+  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a href="day-33.html">Day 33 — Service Account</a>
+  <a href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
+  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a href="day-37.html">Day 37 — Storage</a>
+  <a href="day-38.html">Day 38 — NFS CSI</a>
+  <a href="day-39.html" class="active">Day 39 — HostPath and Local Volume</a>
+  <a href="day-40.html">Day 40 — Local Static Provisioner</a>
+  <a href="day-41.html">Day 41 — Network Policy</a>
+  <a href="day-42.html">Day 42 — Kube-DNS</a>
+  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  <h4>Helm / Kustomize</h4>
+  <a href="day-44.html">Day 44 — Helm</a>
+  <a href="day-45.html">Day 45 — Developing Helm Chart</a>
+  <a href="day-46.html">Day 46 — Helm Template Language</a>
+  <a href="day-47.html">Day 47 — Kustomization</a>
+  <a href="day-48.html">Day 48 — Kustomization (Cont.)</a>
+  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  <h4>Operators / Microservices</h4>
+  <a href="day-50.html">Day 50 — Operators</a>
+  <a href="day-51.html">Day 51 — OperatorSDK</a>
+  <a href="day-52.html">Day 52 — Operator Development Lab</a>
+  <a href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a href="day-54.html">Day 54 — Microservices Design Patterns</a>
+  <h4>CI/CD / GitLab CI</h4>
+  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a href="day-56.html">Day 56 — GitLab Runners and Executors</a>
+  <a href="day-57.html">Day 57 — Code Integration Process</a>
+  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a href="day-63.html">Day 63 — GitLab Agent</a>
+  <h4>GitOps / FluxCD</h4>
+  <a href="day-64.html">Day 64 — GitOps</a>
+  <a href="day-65.html">Day 65 — FluxCD</a>
+  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a href="day-68.html">Day 68 — Structuring GitOps Repos</a>
+</nav>
+<main>
+<p class="eyebrow">Day 39 · HostPath and Local Volume</p>
+<h1>HostPath နဲ့ Local Volume — Node ပေါ်က Disk ကို တိုက်ရိုက် သုံးခြင်း</h1>
+<p class="lead">NFS က မျှသုံးလို့ ကောင်းပေမဲ့ network ကြောင့် နှေးတယ်။ Node ကိုယ်တိုင်ရဲ့ disk က မြန်တယ် — ဒါပေမဲ့ data က အဲဒီ node မှာပဲ ရှိနေတယ်။ HostPath နဲ့ Local Volume က ဒီ trade-off ကို ကိုင်တွယ်တဲ့ နည်းနှစ်မျိုး ဖြစ်ပြီး ဘယ်အချိန်မှာ ဘယ်ဟာ သုံးရမလဲ ဆိုတာ ဒီနေ့ ရှင်းမယ်။</p>
+<a class="video-card" href="https://www.youtube.com/watch?v=PXNGJwQCWSM" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/PXNGJwQCWSM/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:07:02</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 39: HostPath and Local Volume</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+<div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul><li>Block storage နဲ့ File storage ကွာခြားချက်</li><li>HostPath volume ဆိုတာ ဘာလဲ၊ ဘာကြောင့် အန္တရာယ် ရှိတာလဲ</li><li>Local PV မှာ nodeAffinity ဘာကြောင့် မဖြစ်မနေ လိုတာလဲ</li><li>WaitForFirstConsumer binding mode ရဲ့ အဓိပ္ပာယ်</li><li>Node cordon လုပ်ရင် local volume Pod ဘာဖြစ်သွားလဲ</li><li>Local storage မြန်ပေမဲ့ HA မရတဲ့ အကြောင်းရင်း</li></ul></div>
+<h2>1. Storage အမျိုးအစားတွေ <a class="ts" href="https://www.youtube.com/watch?v=PXNGJwQCWSM&amp;t=0s" target="_blank" rel="noopener">[video 0:00–0:22 ဝန်းကျင် ↗]</a></h2>
+<p>အစမှာ storage ကို နှစ်မျိုး ခွဲပြတယ်။ <strong>Block device</strong> က disk အစိမ်းကို တိုက်ရိုက် ပေးတာ (filesystem ကိုယ်တိုင် တင်ရတယ်)၊ <strong>File system / NAS</strong> က NFS/SMB လို folder အဆင့်မှာ မျှသုံးတာ ဖြစ်တယ်။ Access mode နဲ့ ဆက်စပ်ရင် block က အများအားဖြင့် RWO (node တစ်ခု)၊ file/NAS က RWX (node အများကြီး) ရတယ်။</p>
+<p>Video ထဲမှာ <code>dd</code> နဲ့ speed တိုင်းပြတယ် — local-path (node disk) က NFS ထက် သိသိသာသာ မြန်တယ်။ ဒါက local storage ရဲ့ အဓိက အားသာချက် ဖြစ်ပြီး database တွေက local disk ကို ကြိုက်ရတဲ့ အကြောင်းရင်းလည်း ဖြစ်တယ်။</p>
+<div class="codeblock"><div class="head"><span>terminal — speed တိုင်းကြည့်နည်း (lab မှာ)</span></div><pre><code># Pod ထဲမှာ mount လုပ်ထားတဲ့ နေရာမှာ ရေးကြည့်မယ်
+dd if=/dev/zero of=/mnt/testfile bs=1M count=1000
+df -h /mnt</code></pre></div>
+<h2>2. HostPath — အလွယ်ဆုံး၊ အန္တရာယ် အရှိဆုံး <a class="ts" href="https://www.youtube.com/watch?v=PXNGJwQCWSM&amp;t=1320s" target="_blank" rel="noopener">[video 0:22–0:58 ဝန်းကျင် ↗]</a></h2>
+<p><strong>HostPath</strong> က node ပေါ်က folder/file တစ်ခုကို Pod ထဲ တိုက်ရိုက် mount လုပ်တာ ဖြစ်တယ်။ PV/PVC မလိုဘူး၊ Pod spec ထဲမှာ path ရေးလိုက်ရုံပဲ။</p>
+<div class="codeblock"><div class="head"><span>yaml — hostPath volume</span></div><pre><code>volumes:
+- name: data
+  hostPath:
+    path: /data/hostpath
+    type: DirectoryOrCreate
+containers:
+- name: app
+  volumeMounts:
+  - name: data
+    mountPath: /data</code></pre></div>
+<p>Video ထဲမှာ deployment ကို rollout restart လုပ်ပြတယ် — Pod အသစ် တက်လာပေမဲ့ တူညီတဲ့ node ပေါ် ကျရင် data ကျန်နေတယ်။ ဒါပေမဲ့ <strong>Pod က တခြား node ပေါ် ပြောင်းသွားရင် data မပါတော့ဘူး</strong> — အဲဒီ node ရဲ့ <code>/data</code> က folder အလွတ် ဖြစ်နေမယ်။ Scheduler က hostPath data ဘယ် node မှာ ရှိလဲ မသိဘူး။ ဒါကြောင့် hostPath ကို app data အတွက် production မှာ မသုံးသင့်ဘူး။</p>
+<table><tr><th>HostPath သုံးသင့်တဲ့ နေရာ</th><th>မသုံးသင့်တဲ့ နေရာ</th></tr>
+<tr><td>Node agent တွေ (log collector, monitoring) က node file တွေ ဖတ်ဖို့</td><td>Database data သိမ်းဖို့</td></tr>
+<tr><td>Lab / test အတွက် မြန်မြန် စမ်းဖို့</td><td>Pod ပြောင်းရွှေ့နိုင်တဲ့ app data</td></tr>
+<tr><td>Single-node cluster</td><td>Multi-node production app</td></tr></table>
+<div class="note warn"><strong>လုံခြုံရေး သတိ:</strong> HostPath က Pod ကို node file system ဆီ တိုက်ရိုက် ဝင်ခွင့် ပေးတယ်။ <code>/</code> (သို့) <code>/etc</code> ကို mount လုပ်မိရင် Pod က node တစ်ခုလုံးကို ထိန်းချုပ်နိုင်သွားတယ်။ Pod Security Standards မှာ hostPath ကို ကန့်သတ်ထားတာ ဒါကြောင့် ဖြစ်တယ်။</div>
+<h2>3. Local Volume — HostPath ရဲ့ စနစ်ကျတဲ့ ပုံစံ <a class="ts" href="https://www.youtube.com/watch?v=PXNGJwQCWSM&amp;t=3480s" target="_blank" rel="noopener">[video 0:58–1:28 ဝန်းကျင် ↗]</a></h2>
+<p><strong>Local PV</strong> က node disk ကိုပဲ သုံးပေမဲ့ PV/PVC စနစ်ထဲ ထည့်ထားတယ်။ အဓိက ကွာခြားချက်က <strong>nodeAffinity</strong> ပါတယ် — “ဒီ PV က worker3 ပေါ်မှာပဲ ရှိတယ်” လို့ scheduler ကို ပြောထားလို့ Pod ကို အဲဒီ node ပေါ်ပဲ ပို့တယ်။ Data ရှိတဲ့နေရာနဲ့ Pod ကျတဲ့နေရာ ကိုက်ညီသွားတယ်။</p>
+<div class="codeblock"><div class="head"><span>yaml — local PV</span></div><pre><code>apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: local-pv
+spec:
+  capacity:
+    storage: 2Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Delete
+  storageClassName: local-storage
+  local:
+    path: /mnt/disks/ssd1
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: kubernetes.io/hostname
+          operator: In
+          values:
+          - worker3</code></pre></div>
+<p>Video ထဲမှာ disk image file တစ်ခု ဆောက်၊ <code>mkfs.ext4</code> နဲ့ format လုပ်၊ mount လုပ်ပြီး local PV အဖြစ် သုံးပြတယ်။ တကယ့် environment မှာ ဒီနေရာက သီးခြား SSD partition ဖြစ်တတ်တယ်။</p>
+<figure><svg viewBox="0 0 820 230" style="width:100%;height:auto;background:#0f172a;border:1px solid #243044;border-radius:14px" role="img" aria-label="ပုံ ၁ — nodeAffinity က Pod ကို data ရှိတဲ့ node ဆီ အတင်း ပို့ပေးတယ်။ ဒါက hostPath နဲ့ အဓိက ကွာခြားချက် ဖြစ်တယ်။"><rect x="20" y="70" width="168" height="84" rx="14" fill="#14532d" stroke="#34d399" stroke-width="2"/><text x="104.0" y="106" text-anchor="middle" fill="#e5edf7" font-size="17" font-weight="700" font-family="sans-serif">Local PV</text><text x="104.0" y="130" text-anchor="middle" fill="#9fb0c3" font-size="13" font-family="monospace">path on worker3</text><line x1="192" y1="112" x2="220" y2="112" stroke="#34d399" stroke-width="3"/><polygon points="224,112 212,105 212,119" fill="#34d399"/><rect x="224" y="70" width="168" height="84" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="308.0" y="106" text-anchor="middle" fill="#e5edf7" font-size="17" font-weight="700" font-family="sans-serif">nodeAffinity</text><text x="308.0" y="130" text-anchor="middle" fill="#9fb0c3" font-size="13" font-family="monospace">hostname=worker3</text><line x1="396" y1="112" x2="424" y2="112" stroke="#34d399" stroke-width="3"/><polygon points="428,112 416,105 416,119" fill="#34d399"/><rect x="428" y="70" width="168" height="84" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="512.0" y="106" text-anchor="middle" fill="#e5edf7" font-size="17" font-weight="700" font-family="sans-serif">Scheduler</text><text x="512.0" y="130" text-anchor="middle" fill="#9fb0c3" font-size="13" font-family="monospace">pod -&gt; worker3</text><line x1="600" y1="112" x2="628" y2="112" stroke="#34d399" stroke-width="3"/><polygon points="632,112 620,105 620,119" fill="#34d399"/><rect x="632" y="70" width="168" height="84" rx="14" fill="#14532d" stroke="#34d399" stroke-width="2"/><text x="716.0" y="106" text-anchor="middle" fill="#e5edf7" font-size="17" font-weight="700" font-family="sans-serif">Pod</text><text x="716.0" y="130" text-anchor="middle" fill="#9fb0c3" font-size="13" font-family="monospace">data is here</text><text x="410.0" y="195" text-anchor="middle" fill="#fbbf24" font-size="14" font-family="monospace">affinity ties pod to data</text></svg><figcaption>ပုံ ၁ — nodeAffinity က Pod ကို data ရှိတဲ့ node ဆီ အတင်း ပို့ပေးတယ်။ ဒါက hostPath နဲ့ အဓိက ကွာခြားချက် ဖြစ်တယ်။</figcaption></figure>
+<h2>4. StorageClass နဲ့ WaitForFirstConsumer <a class="ts" href="https://www.youtube.com/watch?v=PXNGJwQCWSM&amp;t=4800s" target="_blank" rel="noopener">[video 1:20–1:46 ဝန်းကျင် ↗]</a></h2>
+<p>Local volume အတွက် StorageClass က provisioner မရှိဘူး (<code>kubernetes.io/no-provisioner</code>) — PV ကို admin က လက်နဲ့ ဆောက်ထားပြီးသား ဖြစ်လို့ ဖြစ်တယ်။ <code>volumeBindingMode: WaitForFirstConsumer</code> က အရေးကြီးတယ် — PVC ကို Pod ဆောက်တဲ့အချိန်ကျမှ bind လုပ်တယ်။ ဒါမှ scheduler က Pod ကျမယ့် node နဲ့ PV ရှိတဲ့ node ကိုက်မကိုက် တစ်ခါတည်း ဆုံးဖြတ်နိုင်တယ်။ Immediate mode ဆိုရင် PVC က အရင် bind ဖြစ်သွားပြီး Pod က အဲဒီ node ပေါ် မကျနိုင်ရင် Pending ဖြစ်နေမယ်။</p>
+<div class="codeblock"><div class="head"><span>yaml — local-storage StorageClass</span></div><pre><code>apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: local-storage
+provisioner: kubernetes.io/no-provisioner
+volumeBindingMode: WaitForFirstConsumer</code></pre></div>
+<p>Video ထဲမှာ “volume already bound to a different claim” ဆိုတဲ့ FailedBinding error လည်း ကြုံရတယ် — PV တစ်ခုက PVC တစ်ခုတည်းနဲ့ပဲ ချိတ်လို့ရပြီး အရင် claim က မရှင်းရသေးရင် အသစ် ချိတ်လို့ မရဘူး။ PV ရဲ့ status က <code>Released</code> ဖြစ်နေရင် claimRef ကို ရှင်းပေးရတယ် (data ဆုံးရှုံးနိုင်လို့ သတိထားပါ)။</p>
+<h2>5. Node ပျက်ရင် ဘာဖြစ်လဲ <a class="ts" href="https://www.youtube.com/watch?v=PXNGJwQCWSM&amp;t=5760s" target="_blank" rel="noopener">[video 1:36–2:07 ဝန်းကျင် ↗]</a></h2>
+<p>နောက်ဆုံးပိုင်းမှာ node ကို cordon လုပ်ပြီး Pod ဖျက်ကြည့်တယ် — Pod အသစ်က <strong>Pending</strong> ဖြစ်နေတယ်။ ဘာကြောင့်လဲဆိုတော့ data က cordon လုပ်ထားတဲ့ node ပေါ်မှာပဲ ရှိပြီး တခြား node ပေါ် တင်လို့ မရလို့ ဖြစ်တယ်။ Uncordon လုပ်လိုက်မှ Pod ပြန်တက်တယ်။</p>
+<p>ဒါက local storage ရဲ့ အခြေခံ trade-off ဖြစ်တယ် — <strong>မြန်တယ်၊ ဒါပေမဲ့ node နဲ့ အသက် ချိတ်ထားတယ်</strong>။ Node ပျက်ရင် data လည်း ပါတယ်။ ဒါကြောင့် local storage သုံးတဲ့ app တွေက ကိုယ်တိုင် replication လုပ်ရတယ် (ဥပမာ database cluster က node တိုင်းမှာ copy ထားတာ)။ ဒါမှမဟုတ် Longhorn လို replicated storage သုံးရတယ် — video အဆုံးမှာ Longhorn ကို မိတ်ဆက်သွားတယ်။ Local PV တွေကို အလိုအလျောက် ဆောက်ပေးတဲ့ Local Static Provisioner က နောက်နေ့ Day 40 ရဲ့ အကြောင်း ဖြစ်တယ်။</p>
+<h2>Lab — လက်တွေ့ စမ်းကြည့်မယ်</h2><ol><li>hostPath Pod တစ်ခု ဆောက်ပြီး file ရေးပါ။ Pod ဖျက်ပြီး ပြန်ဆောက်ကာ တူညီတဲ့ node ပေါ် ကျရင် file ကျန်တာ စစ်ပါ။</li><li>Pod ကို nodeSelector နဲ့ တခြား node ပေါ် အတင်း ပို့ကြည့်ပါ။ <em>File မရှိတော့တာ မြင်ရမယ် — hostPath ရဲ့ အားနည်းချက် ဖြစ်တယ်။</em></li><li>Node တစ်လုံးပေါ်မှာ folder ဆောက်ပြီး local PV + nodeAffinity နဲ့ PVC ချိတ်ပါ။ Pod က အဲဒီ node ပေါ်ပဲ ကျတာ စစ်ပါ။</li><li>Node ကို cordon လုပ်ပြီး Pod ဖျက်ကြည့်ပါ။ Pending ဖြစ်နေတဲ့ အကြောင်းကို <code>kubectl describe pod</code> မှာ ဖတ်ပါ။ ပြီးရင် uncordon ပြန်လုပ်ပါ။</li></ol>
+<h2>အမှားများ — သတိထားရန်</h2><table><tr><th>အမှား / လက္ခဏာ</th><th>အမှန် / ပြင်နည်း</th></tr><tr><td>Pod ပြောင်းသွားပြီး data ပျောက်သွားတယ်</td><td>hostPath သုံးထားလို့ ဖြစ်တယ်။ Local PV + nodeAffinity (သို့) network storage ပြောင်းသုံးပါ။</td></tr><tr><td>PVC Pending — no persistent volumes available</td><td>StorageClass နာမည် / access mode / capacity မကိုက်တာ။ PV နဲ့ PVC ကို ယှဉ်စစ်ပါ။</td></tr><tr><td>FailedBinding: already bound to a different claim</td><td>PV က အရင် PVC နဲ့ ချိတ်ထားဆဲ ဖြစ်တယ်။ Released PV ဆိုရင် claimRef ရှင်းရမယ်။</td></tr><tr><td>Pod Pending — node affinity conflict</td><td>Data ရှိတဲ့ node က cordon/NotReady ဖြစ်နေတာ။ Node အခြေအနေ အရင် စစ်ပါ။</td></tr></table>
+<h2>Check Questions</h2><details><summary>1. HostPath နဲ့ Local PV အဓိက ကွာခြားချက်က ဘာလဲ?</summary><p>Local PV မှာ nodeAffinity ပါလို့ scheduler က Pod ကို data ရှိတဲ့ node ဆီ ပို့တယ်။ HostPath မှာ အဲဒီ အာမခံချက် မရှိဘူး။</p></details><details><summary>2. WaitForFirstConsumer က ဘာကြောင့် လိုတာလဲ?</summary><p>PVC binding ကို Pod scheduling နဲ့ တစ်ချိန်တည်း ဆုံးဖြတ်နိုင်အောင် ဖြစ်တယ်။ Node မကိုက်တဲ့ binding ကို ရှောင်တယ်။</p></details><details><summary>3. Local storage က ဘာကြောင့် မြန်တာလဲ၊ ဘာအားနည်းချက် ရှိလဲ?</summary><p>Network မဖြတ်ရလို့ မြန်တယ်။ ဒါပေမဲ့ node ပျက်ရင် data ပါ ပျက်တယ် — replication ကိုယ်တိုင် လုပ်ရတယ်။</p></details><details><summary>4. no-provisioner StorageClass ဆိုတာ ဘာလဲ?</summary><p>PV ကို အလိုအလျောက် မဆောက်ဘူး၊ admin ဆောက်ထားတဲ့ PV တွေကိုပဲ သုံးတယ် ဆိုတဲ့ အဓိပ္ပာယ် ဖြစ်တယ်။</p></details><details><summary>5. HostPath ကို production app data အတွက် ဘာကြောင့် မသုံးသင့်တာလဲ?</summary><p>Pod တခြား node ပြောင်းရင် data မပါတော့ဘူး၊ လုံခြုံရေး အန္တရာယ်လည်း ရှိတယ်။</p></details>
+<h2>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>မူရင်း</h3>
+<ul class="refs"><li><a href="https://www.youtube.com/watch?v=PXNGJwQCWSM" target="_blank" rel="noopener">Day 39: HostPath and Local Volume</a> — ဒီ chapter ရဲ့ မူရင်း video<br><span class="ref-url">youtube.com/watch?v=PXNGJwQCWSM</span></li></ul>
+<h3>Official</h3>
+<ul class="refs"><li><a href="https://kubernetes.io/docs/concepts/storage/volumes/" target="_blank" rel="noopener">Kubernetes — Volumes (hostPath / local)</a> — Volume အမျိုးအစားများ<br><span class="ref-url">kubernetes.io/docs/concepts/storage/volumes/</span></li><li><a href="https://kubernetes.io/docs/concepts/storage/volumes/#local" target="_blank" rel="noopener">Kubernetes — Local Persistent Volumes</a> — Local PV နဲ့ nodeAffinity<br><span class="ref-url">kubernetes.io/docs/concepts/storage/volumes/#local</span></li><li><a href="https://kubernetes.io/docs/concepts/storage/storage-classes/#local" target="_blank" rel="noopener">Kubernetes — Storage Classes</a> — Local storage class နဲ့ WaitForFirstConsumer<br><span class="ref-url">kubernetes.io/docs/concepts/storage/storage-classes/#local</span></li><li><a href="https://longhorn.io/" target="_blank" rel="noopener">Longhorn</a> — Replicated block storage<br><span class="ref-url">longhorn.io/</span></li></ul>
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card" href="day-38.html"><span class="pn-k">← အရင်အခန်း</span><span class="pn-t">Day 38 — NFS CSI</span></a><a class="pn-card" href="day-40.html"><span class="pn-k">နောက်အခန်း →</span><span class="pn-t">Day 40 — Local Static Provisioner</span></a></nav>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>

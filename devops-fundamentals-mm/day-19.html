@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 19 — StatefulSet and DaemonSet · DevOps Fundamentals မြန်မာ Notes</title>
+<meta name="description" content="Day 19 — StatefulSet and DaemonSet မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <h4>စတင်ရန်</h4>
+  <a href="day-1.html">Day 1 — Intro to DevOps</a>
+  <h4>Git</h4>
+  <a href="day-2.html">Day 2 — Git Basic</a>
+  <a href="day-3.html">Day 3 — GitLab</a>
+  <a href="day-4.html">Day 4 — Git Branching Models</a>
+  <h4>Containers / Podman</h4>
+  <a href="day-5.html">Day 5 — Linux Containers</a>
+  <a href="day-6.html">Day 6 — Podman Basic</a>
+  <a href="day-7.html">Day 7 — Podman Container Management</a>
+  <a href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
+  <a href="day-9.html">Day 9 — Container Networking</a>
+  <a href="day-10.html">Day 10 — Building Container Image</a>
+  <a href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
+  <a href="day-12.html">Day 12 — Image-building Best Practices</a>
+  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  <h4>Kubernetes</h4>
+  <a href="day-14.html">Day 14 — Kubernetes Distributions</a>
+  <a href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
+  <a href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
+  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a href="day-19.html" class="active">Day 19 — StatefulSet and DaemonSet</a>
+  <a href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a href="day-21.html">Day 21 — Secrets</a>
+  <a href="day-22.html">Day 22 — Service</a>
+  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a href="day-24.html">Day 24 — Ingress</a>
+  <a href="day-25.html">Day 25 — Secure Ingress</a>
+  <a href="day-26.html">Day 26 — Gateway API</a>
+  <a href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a href="day-29.html">Day 29 — Resource Request and Limit</a>
+  <a href="day-30.html">Day 30 — Auto Scaling</a>
+  <a href="day-31.html">Day 31 — Health Probes</a>
+  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a href="day-33.html">Day 33 — Service Account</a>
+  <a href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
+  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a href="day-37.html">Day 37 — Storage</a>
+  <a href="day-38.html">Day 38 — NFS CSI</a>
+  <a href="day-39.html">Day 39 — HostPath and Local Volume</a>
+  <a href="day-40.html">Day 40 — Local Static Provisioner</a>
+  <a href="day-41.html">Day 41 — Network Policy</a>
+  <a href="day-42.html">Day 42 — Kube-DNS</a>
+  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  <h4>Helm / Kustomize</h4>
+  <a href="day-44.html">Day 44 — Helm</a>
+  <a href="day-45.html">Day 45 — Developing Helm Chart</a>
+  <a href="day-46.html">Day 46 — Helm Template Language</a>
+  <a href="day-47.html">Day 47 — Kustomization</a>
+  <a href="day-48.html">Day 48 — Kustomization (Cont.)</a>
+  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  <h4>Operators / Microservices</h4>
+  <a href="day-50.html">Day 50 — Operators</a>
+  <a href="day-51.html">Day 51 — OperatorSDK</a>
+  <a href="day-52.html">Day 52 — Operator Development Lab</a>
+  <a href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a href="day-54.html">Day 54 — Microservices Design Patterns</a>
+  <h4>CI/CD / GitLab CI</h4>
+  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a href="day-56.html">Day 56 — GitLab Runners and Executors</a>
+  <a href="day-57.html">Day 57 — Code Integration Process</a>
+  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a href="day-63.html">Day 63 — GitLab Agent</a>
+  <h4>GitOps / FluxCD</h4>
+  <a href="day-64.html">Day 64 — GitOps</a>
+  <a href="day-65.html">Day 65 — FluxCD</a>
+  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a href="day-68.html">Day 68 — Structuring GitOps Repos</a>
+</nav>
+<main>
+<p class="eyebrow">Day 19 · StatefulSet and DaemonSet</p>
+<h1>StatefulSet နဲ့ DaemonSet — Identity လိုတဲ့ App နဲ့ Node တိုင်းမှာ လိုတဲ့ App</h1>
+<p class="lead">Deployment က Pod တွေကို အစားထိုးလို့ရတဲ့ အတူတူတွေလို့ သဘောထားတယ်။ ဒါပေမဲ့ database လို app မှာ Pod တစ်ခုချင်းစီက identity ရှိတယ်၊ data ကိုယ်စီ ရှိတယ်။ Logging agent လို app ကတော့ node တိုင်းမှာ တစ်ခု စီ ရှိရတယ်။ ဒီနေ့မှာ အဲဒီ workload နှစ်မျိုးအတွက် StatefulSet နဲ့ DaemonSet ကို လေ့လာမယ်။</p>
+<a class="video-card" href="https://www.youtube.com/watch?v=Q1Jbeytwv1M" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/Q1Jbeytwv1M/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:14:19</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 19: StatefulSet and DaemonSet</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+
+<div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul>
+<li>StatefulSet က Pod တွေကို stable identity (web-0, web-1, web-2) နဲ့ ကိုယ်ပိုင် PVC ပေးပုံ</li>
+<li>Headless Service နဲ့ တွဲပြီး Pod တစ်ခုချင်းစီကို DNS နာမည်နဲ့ ခေါ်နိုင်ပုံ</li>
+<li>Ordered creation/deletion, podManagementPolicy, updateStrategy ကွာခြားချက်</li>
+<li>DaemonSet က node တိုင်းမှာ Pod တစ်ခု သေချာစေပုံနဲ့ taint/toleration အခန်းကဏ္ဍ</li>
+<li>ဘယ် workload ကို ဘယ်အချိန် ရွေးရမလဲ</li>
+</ul></div>
+
+<h2>1. ဘာကြောင့် Deployment နဲ့ မလုံလောက်တာလဲ <a class="ts" href="https://www.youtube.com/watch?v=Q1Jbeytwv1M&amp;t=200s" target="_blank" rel="noopener">[video 0:03:20–0:15:00 ဝန်းကျင် ↗]</a></h2>
+<p>Web server လို stateless app မှာ Pod တွေက အတူတူပဲ ဖြစ်တယ် — ဘယ် Pod က request ကိုင်ကိုင် အဖြေက အတူတူပဲ၊ Pod ပျက်ရင် နာမည်အသစ်နဲ့ အစားထိုးလိုက်လို့ ရတယ်။ ဒါပေမဲ့ MySQL cluster လို stateful app မှာ အခြေအနေ မတူဘူး။ တစ်ခုက master (write လက်ခံတယ်)၊ ကျန်တာတွေက replica (master ကနေ data ကူးတယ်)။ Pod တစ်ခုချင်းစီက ကိုယ့် data ကိုယ် ပိုင်တယ်၊ တစ်ခုနဲ့တစ်ခု လဲလို့ မရဘူး။ Deployment နဲ့ run ရင် Pod နာမည်တွေ random ဖြစ်ပြီး ဘယ်သူက master လဲ တည်တည်ငြိမ်ငြိမ် မသိနိုင်ဘူး၊ data volume ကိုလည်း Pod တစ်ခုချင်းစီနဲ့ တွဲပေးလို့ မရဘူး။</p>
+<p><strong>StatefulSet</strong> က ဒီပြဿနာကို ဖြေရှင်းတယ် — Pod တွေကို အစဉ်လိုက် နံပါတ်တပ်ပေးတယ် (web-0, web-1, web-2)၊ အဲဒီ identity က Pod ပျက်ပြီး ပြန်လာလည်း မပြောင်းဘူး၊ Pod တစ်ခုချင်းစီအတွက် PVC တစ်ခုစီ ဆောက်ပေးပြီး ပြန်လာတဲ့ Pod က ကိုယ့် volume အဟောင်းကိုပဲ ပြန်ရတယ်။</p>
+
+<h2>2. StatefulSet ရဲ့ အာမခံချက်တွေ <a class="ts" href="https://www.youtube.com/watch?v=Q1Jbeytwv1M&amp;t=1000s" target="_blank" rel="noopener">[video 0:16:40–0:28:20 ဝန်းကျင် ↗]</a></h2>
+<figure><svg viewBox="0 0 820 360" style="width:100%;height:auto;display:block;border-radius:16px" role="img" aria-label="StatefulSet diagram: web-0 web-1 web-2 each with own PVC, headless service DNS">
+<rect width="820" height="360" fill="#0d1526"/>
+<defs><marker id="ah19" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#4ade80"/></marker></defs>
+<g font-family="monospace" font-size="14" fill="#e5edf7" text-anchor="middle">
+<rect x="260" y="30" width="300" height="56" rx="12" fill="#111827" stroke="#fbbf24"/><text x="410" y="54">Headless Service: nginx</text><text x="410" y="74" fill="#9fb0c3" font-size="11">clusterIP: None</text>
+<g>
+<rect x="60" y="150" width="180" height="70" rx="12" fill="#14532d" stroke="#4ade80" stroke-width="2"/><text x="150" y="180">web-0</text><text x="150" y="200" fill="#9fb0c3" font-size="11">web-0.nginx</text>
+<rect x="320" y="150" width="180" height="70" rx="12" fill="#111827" stroke="#334155"/><text x="410" y="180">web-1</text><text x="410" y="200" fill="#9fb0c3" font-size="11">web-1.nginx</text>
+<rect x="580" y="150" width="180" height="70" rx="12" fill="#111827" stroke="#334155"/><text x="670" y="180">web-2</text><text x="670" y="200" fill="#9fb0c3" font-size="11">web-2.nginx</text>
+<rect x="60" y="270" width="180" height="56" rx="12" fill="#111827" stroke="#22d3ee"/><text x="150" y="294">PVC www-web-0</text><text x="150" y="312" fill="#9fb0c3" font-size="11">1Gi</text>
+<rect x="320" y="270" width="180" height="56" rx="12" fill="#111827" stroke="#22d3ee"/><text x="410" y="294">PVC www-web-1</text><text x="410" y="312" fill="#9fb0c3" font-size="11">1Gi</text>
+<rect x="580" y="270" width="180" height="56" rx="12" fill="#111827" stroke="#22d3ee"/><text x="670" y="294">PVC www-web-2</text><text x="670" y="312" fill="#9fb0c3" font-size="11">1Gi</text>
+<line x1="150" y1="220" x2="150" y2="264" stroke="#22d3ee" stroke-width="3" marker-end="url(#ah19)"/>
+<line x1="410" y1="220" x2="410" y2="264" stroke="#22d3ee" stroke-width="3" marker-end="url(#ah19)"/>
+<line x1="670" y1="220" x2="670" y2="264" stroke="#22d3ee" stroke-width="3" marker-end="url(#ah19)"/>
+<path d="M330 86 L170 144" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
+<line x1="410" y1="86" x2="410" y2="144" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
+<path d="M490 86 L650 144" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="410" y="128" fill="#9fb0c3" font-size="11">create order: 0 → 1 → 2 · delete/restart order: 2 → 1 → 0</text>
+</g></g></svg>
+<figcaption>ပုံ ၁ — StatefulSet: Pod တစ်ခုချင်းစီမှာ stable နာမည်၊ ကိုယ်ပိုင် PVC နဲ့ headless Service ကတစ်ဆင့် DNS နာမည် ရှိတယ်။</figcaption></figure>
+<ul>
+<li><strong>Stable identity:</strong> Pod နာမည်က <code>&lt;statefulset&gt;-&lt;ordinal&gt;</code> ပုံစံ အမြဲ တူတယ်။ web-1 ပျက်ရင် web-1 အဖြစ်ပဲ ပြန်လာတယ်။</li>
+<li><strong>Stable storage:</strong> <code>volumeClaimTemplates</code> က Pod တစ်ခုချင်းစီအတွက် PVC တစ်ခု ဆောက်ပေးတယ်။ Pod ပြန်လာရင် volume အဟောင်းကိုပဲ ပြန် mount တယ် — data မပျောက်ဘူး။</li>
+<li><strong>Ordered operations:</strong> Default <code>OrderedReady</code> policy မှာ Pod တွေကို 0 → 1 → 2 အစဉ်လိုက် ဆောက်ပြီး တစ်ခုက Ready ဖြစ်မှ နောက်တစ်ခု စတယ်။ ဖျက်တာ/scale down လုပ်တာက ပြောင်းပြန် 2 → 1 → 0 ဖြစ်တယ်။ Database cluster မှာ ဒီအစဉ်က အရေးကြီးတယ် — master အရင် တက်လာမှ replica တွေ join လို့ ရတာမျိုး ရှိတယ်။</li>
+<li><strong>Stable network identity:</strong> Headless Service (<code>clusterIP: None</code>) နဲ့ တွဲရင် Pod တစ်ခုချင်းစီကို <code>web-0.nginx.default.svc.cluster.local</code> လို DNS နာမည်နဲ့ တိုက်ရိုက် ခေါ်နိုင်တယ်။ Replica က master ကို နာမည်နဲ့ အမြဲ ရှာတွေ့နိုင်တာ ဒီကြောင့် ဖြစ်တယ်။</li>
+</ul>
+
+<h2>3. YAML ကို ဖတ်ကြည့်မယ် <a class="ts" href="https://www.youtube.com/watch?v=Q1Jbeytwv1M&amp;t=1100s" target="_blank" rel="noopener">[video 0:18:20–0:23:20 ဝန်းကျင် ↗]</a></h2>
+<div class="codeblock"><div class="head"><span>nginx-sts.yaml — headless Service + StatefulSet</span></div><pre><code>apiVersion: v1
+kind: Service
+metadata:
+  name: nginx
+  labels:
+    app: nginx
+spec:
+  ports:
+  - port: 80
+    name: web
+  clusterIP: None          # headless — Pod DNS အတွက်
+  selector:
+    app: nginx
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: web
+spec:
+  serviceName: "nginx"     # governing headless Service
+  replicas: 3
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:latest
+        ports:
+        - containerPort: 80
+          name: web
+        volumeMounts:
+        - name: www
+          mountPath: /usr/share/nginx/html
+  volumeClaimTemplates:    # Pod တစ်ခုချင်းစီအတွက် PVC တစ်ခု
+  - metadata:
+      name: www
+    spec:
+      accessModes: [ "ReadWriteOnce" ]
+      resources:
+        requests:
+          storage: 1Gi</code></pre></div>
+<p>Deployment YAML နဲ့ ကွာတာက သုံးနေရာပဲ ရှိတယ် — <code>kind: StatefulSet</code>, <code>serviceName</code> (headless Service ကို ညွှန်းတယ်) နဲ့ <code>volumeClaimTemplates</code> ဖြစ်တယ်။ ကျန်တာက Pod template ပုံမှန်အတိုင်းပဲ။</p>
+
+<h2>4. Pod ပျက်ရင်၊ restart လုပ်ရင် ဘာဖြစ်လဲ <a class="ts" href="https://www.youtube.com/watch?v=Q1Jbeytwv1M&amp;t=1900s" target="_blank" rel="noopener">[video 0:31:40–0:48:20 ဝန်းကျင် ↗]</a></h2>
+<p>Video ထဲမှာ web-1 ကို ဖျက်ပြထားတယ် — StatefulSet က web-1 ကိုပဲ ပြန်ဆောက်ပေးပြီး PVC အဟောင်း (<code>www-web-1</code>) ကို ပြန် mount ပေးတာမို့ အထဲမှာ ရေးထားတဲ့ index.html က ဆက်ရှိနေတယ်။ ဒါက StatefulSet ရဲ့ အဓိက တန်ဖိုးပဲ ဖြစ်တယ်။ <code>kubectl rollout restart statefulset web</code> လုပ်ရင် Pod တွေကို ပြောင်းပြန်အစဉ် 2 → 1 → 0 နဲ့ တစ်ခုချင်း restart လုပ်တယ် — တစ်ခုက Ready ပြန်ဖြစ်မှ နောက်တစ်ခု ဆက်လုပ်တာမို့ cluster တစ်ခုလုံး တစ်ပြိုင်တည်း မရပ်သွားဘူး။</p>
+<div class="codeblock"><div class="head"><span>terminal — identity နဲ့ storage ကို စစ်ကြည့်မယ်</span></div><pre><code>kubectl apply -f nginx-sts.yaml
+kubectl get pods -w            # web-0, web-1, web-2 အစဉ်လိုက် တက်လာတာ ကြည့်ပါ
+kubectl get pvc                # www-web-0/1/2 သုံးခု ရှိရမယ်
+
+# web-0 ထဲမှာ file ရေးပြီး Pod ကို ဖျက်ကြည့်မယ်
+kubectl exec web-0 -- sh -c 'echo "hello from web-0" &gt; /usr/share/nginx/html/index.html'
+kubectl delete pod web-0
+kubectl get pods -w            # web-0 အဖြစ်ပဲ ပြန်လာမယ်
+kubectl exec web-0 -- cat /usr/share/nginx/html/index.html
+# hello from web-0  ← data ဆက်ရှိနေတယ်</code></pre></div>
+
+<h2>5. podManagementPolicy နဲ့ updateStrategy <a class="ts" href="https://www.youtube.com/watch?v=Q1Jbeytwv1M&amp;t=4200s" target="_blank" rel="noopener">[video 1:10:00–1:18:20 ဝန်းကျင် ↗]</a></h2>
+<table><tr><th>Setting</th><th>အဓိပ္ပာယ်</th><th>ဘယ်အချိန် သုံးမလဲ</th></tr>
+<tr><td><code>podManagementPolicy: OrderedReady</code> (default)</td><td>Pod တွေကို အစဉ်လိုက် ဆောက်/ဖျက်၊ Ready စောင့်တယ်</td><td>အစဉ် အရေးကြီးတဲ့ cluster (database, Kafka)</td></tr>
+<tr><td><code>podManagementPolicy: Parallel</code></td><td>Pod အားလုံးကို ပြိုင်တူ ဆောက်/ဖျက်တယ်၊ Ready မစောင့်ဘူး</td><td>Identity လိုပေမယ့် အစဉ် မလိုတဲ့ workload</td></tr>
+<tr><td><code>updateStrategy: RollingUpdate</code> (default)</td><td>Template ပြောင်းရင် Pod တွေကို ပြောင်းပြန်အစဉ်နဲ့ တစ်ခုချင်း update လုပ်တယ်</td><td>ပုံမှန် update အများစု</td></tr>
+<tr><td><code>updateStrategy: OnDelete</code></td><td>Template ပြောင်းထားပေမယ့် Pod ကို ကိုယ်တိုင် ဖျက်မှ အသစ် ပြန်တက်တယ်</td><td>Update အချိန်ကို ကိုယ်တိုင် ထိန်းချုပ်ချင်ရင်</td></tr></table>
+<p><code>kubectl explain statefulset.spec.podManagementPolicy</code> လို explain command နဲ့ field တစ်ခုချင်းစီရဲ့ အဓိပ္ပာယ်ကို cluster ထဲကပဲ တိုက်ရိုက် ဖတ်နိုင်တယ် — docs မဖွင့်ဘဲ စစ်ချင်ရင် အသုံးဝင်တယ်။</p>
+
+<h2>6. DaemonSet — node တိုင်းမှာ တစ်ခု <a class="ts" href="https://www.youtube.com/watch?v=Q1Jbeytwv1M&amp;t=4800s" target="_blank" rel="noopener">[video 1:20:00–1:36:40 ဝန်းကျင် ↗]</a></h2>
+<p>တချို့ app တွေက “replicas ၃ ခု” မဟုတ်ဘဲ “node တိုင်းမှာ တစ်ခု” လိုတယ် — ဥပမာ log collector (node ရဲ့ log ကို ဖတ်ရတယ်)၊ monitoring agent (node ရဲ့ metric ကို တိုင်းရတယ်)၊ CNI networking plugin (node ရဲ့ network ကို စီမံရတယ်)။ <strong>DaemonSet</strong> က ဒါကို အာမခံတယ် — node အသစ် cluster ထဲ ဝင်လာရင် Pod အလိုအလျောက် တက်လာတယ်၊ node ထွက်သွားရင် Pod လည်း ပျောက်သွားတယ်။ Replicas အရေအတွက်ကို ကိုယ်တိုင် မသတ်မှတ်ရဘူး၊ node အရေအတွက်က သတ်မှတ်ပေးတယ်။</p>
+<div class="codeblock"><div class="head"><span>daemonset.yaml — node တိုင်းမှာ nginx တစ်ခု (ဥပမာ)</span></div><pre><code>apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: web-ds
+  labels:
+    app: web-ds
+spec:
+  selector:
+    matchLabels:
+      app: web-ds
+  template:
+    metadata:
+      labels:
+        app: web-ds
+    spec:
+      tolerations:
+      # control-plane node မှာပါ run ချင်ရင် taint ကို tolerate လုပ်ရတယ်
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
+        effect: NoSchedule
+      containers:
+      - name: nginx
+        image: nginx:latest
+        volumeMounts:
+        - name: varlog
+          mountPath: /var/log
+      volumes:
+      - name: varlog
+        hostPath:
+          path: /var/log</code></pre></div>
+<p>သတိထားစရာ နှစ်ခု ရှိတယ်။ ပထမက <strong>taint/toleration</strong> — control-plane node မှာ NoSchedule taint ရှိတော့ toleration မထည့်ရင် DaemonSet Pod က control-plane ပေါ် မတက်ဘူး။ Logging/monitoring agent တွေက node အားလုံးမှာ လိုတာမို့ toleration ထည့်လေ့ ရှိတယ်။ ဒုတိယက <strong>hostPath</strong> — agent က node ရဲ့ <code>/var/log</code> လို directory ကို တိုက်ရိုက် ဖတ်ရတာမို့ hostPath volume သုံးတယ်။ ဒါက အားကောင်းပေမယ့် node filesystem ကို ထိတွေ့ခွင့် ပေးတာမို့ လိုအပ်တဲ့နေရာမှာပဲ သုံးရတယ်။</p>
+<div class="codeblock"><div class="head"><span>terminal — DaemonSet စစ်ကြည့်မယ်</span></div><pre><code>kubectl get nodes
+kubectl apply -f daemonset.yaml
+kubectl get daemonset web-ds
+# DESIRED က node အရေအတွက်နဲ့ တူရမယ်
+kubectl get pods -o wide -l app=web-ds
+# Pod တစ်ခုချင်းစီက node တစ်ခုချင်းစီမှာ ရှိနေတာ မြင်ရမယ်</code></pre></div>
+
+<h2>7. ဘယ် workload ကို ရွေးမလဲ</h2>
+<table><tr><th>Workload</th><th>သင့်တော်တဲ့ app</th><th>အဓိက လက္ခဏာ</th></tr>
+<tr><td>Deployment</td><td>Web server, API (stateless)</td><td>Pod တွေ အစားထိုးလို့ရတယ်၊ random နာမည်</td></tr>
+<tr><td>StatefulSet</td><td>Database, Kafka, ZooKeeper (stateful)</td><td>Stable identity + ကိုယ်ပိုင် storage + အစဉ်</td></tr>
+<tr><td>DaemonSet</td><td>Log/monitoring agent, CNI</td><td>Node တိုင်းမှာ တစ်ခု အလိုအလျောက်</td></tr>
+<tr><td>Job / CronJob</td><td>တစ်ခါတည်း run တဲ့ အလုပ်၊ အချိန်ဇယားနဲ့ run တဲ့ အလုပ်</td><td>Day 20 မှာ လေ့လာမယ်</td></tr></table>
+
+<h2>Lab — StatefulSet နဲ့ DaemonSet ကို လက်တွေ့ စမ်းမယ်</h2>
+<ol>
+<li>အပေါ်က <code>nginx-sts.yaml</code> ကို apply လုပ်ပြီး <code>kubectl get pods -w</code> နဲ့ အစဉ်လိုက် တက်လာတာ ကြည့်ပါ။</li>
+<li><code>kubectl get pvc</code> မှာ PVC ၃ ခု ရှိတာ စစ်ပါ။ web-0 ထဲ file ရေးပြီး Pod ဖျက်၊ ပြန်တက်လာရင် file ဆက်ရှိတာ စစ်ပါ။</li>
+<li>Cluster အတွင်းကနေ DNS စမ်းပါ — <code>kubectl run tmp --rm -it --image=busybox -- nslookup web-0.nginx</code>။</li>
+<li><code>daemonset.yaml</code> ကို apply လုပ်ပြီး DESIRED အရေအတွက်က node အရေအတွက်နဲ့ တူတာ၊ Pod တွေ node အနှံ့ ရှိနေတာ စစ်ပါ။</li>
+<li>ရှင်းလင်းပါ — <code>kubectl delete -f nginx-sts.yaml -f daemonset.yaml</code>။ PVC တွေက ကျန်နေဦးမယ်၊ data ပါ ဖျက်ချင်ရင် <code>kubectl delete pvc -l app=nginx</code> ကို သတိထားပြီး လုပ်ပါ။</li>
+</ol>
+
+<h2>Check Questions</h2>
+<details><summary>1. StatefulSet Pod web-1 ပျက်သွားရင် ဘာပြန်လာမလဲ?</summary><p>web-1 ဆိုတဲ့ နာမည်အတိုင်းပဲ ပြန်လာပြီး PVC အဟောင်း www-web-1 ကို ပြန် mount တယ်။ Identity နဲ့ data နှစ်ခုလုံး မပြောင်းဘူး။</p></details>
+<details><summary>2. StatefulSet မှာ headless Service ဘာကြောင့် လိုတာလဲ?</summary><p>Pod တစ်ခုချင်းစီကို web-0.nginx လို stable DNS နာမည်နဲ့ တိုက်ရိုက် ခေါ်နိုင်ဖို့ ဖြစ်တယ်။ clusterIP: None ဖြစ်လို့ DNS က Pod IP တွေကို တိုက်ရိုက် ပြန်ပေးတယ်။</p></details>
+<details><summary>3. OrderedReady နဲ့ Parallel ဘာကွာလဲ?</summary><p>OrderedReady က Pod တွေကို အစဉ်လိုက် ဆောက်ပြီး Ready စောင့်တယ်။ Parallel က အားလုံးကို ပြိုင်တူ ဆောက်တယ်။ အစဉ် အရေးကြီးတဲ့ database cluster မှာ OrderedReady သုံးတယ်။</p></details>
+<details><summary>4. DaemonSet မှာ replicas ကို ကိုယ်တိုင် သတ်မှတ်ရလား?</summary><p>မသတ်မှတ်ရဘူး။ Node အရေအတွက်က အလိုအလျောက် သတ်မှတ်ပေးတယ် — node အသစ် ဝင်လာရင် Pod အသစ် တက်လာတယ်။</p></details>
+<details><summary>5. DaemonSet Pod က control-plane node ပေါ် မတက်ရင် ဘာစစ်ရမလဲ?</summary><p>Control-plane taint (NoSchedule) ကို tolerate လုပ်ထားလား စစ်ရမယ်။ Toleration မရှိရင် scheduler က အဲဒီ node ပေါ် Pod မထားဘူး။</p></details>
+
+<h2>အမှားများ — သတိထားရန်</h2>
+<table><tr><th>အမှား</th><th>အမှန်</th></tr>
+<tr><td>Database ကို Deployment နဲ့ run တာ</td><td>Identity နဲ့ ကိုယ်ပိုင် storage မရှိလို့ master/replica ခွဲမရဘူး။ StatefulSet သုံးပါ</td></tr>
+<tr><td>StatefulSet ဖျက်ရင် PVC ပါ ပျောက်သွားမယ် ထင်တာ</td><td>PVC က ကျန်နေတယ် (data ကာကွယ်ဖို့ တမင် ထားတာ)။ လိုမှ ကိုယ်တိုင် ဖျက်ပါ</td></tr>
+<tr><td>DaemonSet မှာ replicas ရှာတာ</td><td>Replicas field မရှိဘူး — node အရေအတွက်က ဆုံးဖြတ်တယ်</td></tr>
+<tr><td>hostPath ကို နေရာတိုင်း သုံးတာ</td><td>Node filesystem ကို တိုက်ရိုက် ထိတွေ့ခွင့် ပေးတာမို့ agent လို လိုအပ်တဲ့နေရာမှာပဲ သုံးပါ</td></tr></table>
+
+<h2>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>မူရင်း</h3>
+<ul class="refs">
+<li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener">DevOps Fundamentals [Burmese] Playlist</a> — မူရင်း playlist အပြည့်အစုံ<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ</span></li>
+<li><a href="https://www.youtube.com/watch?v=Q1Jbeytwv1M" target="_blank" rel="noopener">Day 19: StatefulSet and DaemonSet</a> — ဒီ chapter ရဲ့ မူရင်း video<br><span class="ref-url">youtube.com/watch?v=Q1Jbeytwv1M</span></li>
+</ul>
+<h3>Official</h3>
+<ul class="refs">
+<li><a href="https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/" target="_blank" rel="noopener">StatefulSets</a> — StatefulSet official concept<br><span class="ref-url">kubernetes.io/docs/concepts/workloads/controllers/statefulset</span></li>
+<li><a href="https://kubernetes.io/docs/tutorials/stateful-application/basic-stateful-set/" target="_blank" rel="noopener">StatefulSet Basics</a> — nginx StatefulSet tutorial<br><span class="ref-url">kubernetes.io/docs/tutorials/stateful-application/basic-stateful-set</span></li>
+<li><a href="https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/" target="_blank" rel="noopener">DaemonSet</a> — DaemonSet official concept<br><span class="ref-url">kubernetes.io/docs/concepts/workloads/controllers/daemonset</span></li>
+</ul>
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card" href="day-18.html"><span class="pn-k">← အရင်အခန်း</span><span class="pn-t">Day 18 — Kubernetes components and workflow</span></a><a class="pn-card" href="day-20.html"><span class="pn-k">နောက်အခန်း →</span><span class="pn-t">Day 20 — Jobs, CronJobs, and ConfigMaps</span></a></nav>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>

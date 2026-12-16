@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 54 — Microservices Design Patterns · DevOps Fundamentals မြန်မာ Notes</title>
+<meta name="description" content="Day 54 — Microservices Design Patterns မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <h4>စတင်ရန်</h4>
+  <a href="day-1.html">Day 1 — Intro to DevOps</a>
+  <h4>Git</h4>
+  <a href="day-2.html">Day 2 — Git Basic</a>
+  <a href="day-3.html">Day 3 — GitLab</a>
+  <a href="day-4.html">Day 4 — Git Branching Models</a>
+  <h4>Containers / Podman</h4>
+  <a href="day-5.html">Day 5 — Linux Containers</a>
+  <a href="day-6.html">Day 6 — Podman Basic</a>
+  <a href="day-7.html">Day 7 — Podman Container Management</a>
+  <a href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
+  <a href="day-9.html">Day 9 — Container Networking</a>
+  <a href="day-10.html">Day 10 — Building Container Image</a>
+  <a href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
+  <a href="day-12.html">Day 12 — Image-building Best Practices</a>
+  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  <h4>Kubernetes</h4>
+  <a href="day-14.html">Day 14 — Kubernetes Distributions</a>
+  <a href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
+  <a href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
+  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
+  <a href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a href="day-21.html">Day 21 — Secrets</a>
+  <a href="day-22.html">Day 22 — Service</a>
+  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a href="day-24.html">Day 24 — Ingress</a>
+  <a href="day-25.html">Day 25 — Secure Ingress</a>
+  <a href="day-26.html">Day 26 — Gateway API</a>
+  <a href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a href="day-29.html">Day 29 — Resource Request and Limit</a>
+  <a href="day-30.html">Day 30 — Auto Scaling</a>
+  <a href="day-31.html">Day 31 — Health Probes</a>
+  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a href="day-33.html">Day 33 — Service Account</a>
+  <a href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
+  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a href="day-37.html">Day 37 — Storage</a>
+  <a href="day-38.html">Day 38 — NFS CSI</a>
+  <a href="day-39.html">Day 39 — HostPath and Local Volume</a>
+  <a href="day-40.html">Day 40 — Local Static Provisioner</a>
+  <a href="day-41.html">Day 41 — Network Policy</a>
+  <a href="day-42.html">Day 42 — Kube-DNS</a>
+  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  <h4>Helm / Kustomize</h4>
+  <a href="day-44.html">Day 44 — Helm</a>
+  <a href="day-45.html">Day 45 — Developing Helm Chart</a>
+  <a href="day-46.html">Day 46 — Helm Template Language</a>
+  <a href="day-47.html">Day 47 — Kustomization</a>
+  <a href="day-48.html">Day 48 — Kustomization (Cont.)</a>
+  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  <h4>Operators / Microservices</h4>
+  <a href="day-50.html">Day 50 — Operators</a>
+  <a href="day-51.html">Day 51 — OperatorSDK</a>
+  <a href="day-52.html">Day 52 — Operator Development Lab</a>
+  <a href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a href="day-54.html" class="active">Day 54 — Microservices Design Patterns</a>
+  <h4>CI/CD / GitLab CI</h4>
+  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a href="day-56.html">Day 56 — GitLab Runners and Executors</a>
+  <a href="day-57.html">Day 57 — Code Integration Process</a>
+  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a href="day-63.html">Day 63 — GitLab Agent</a>
+  <h4>GitOps / FluxCD</h4>
+  <a href="day-64.html">Day 64 — GitOps</a>
+  <a href="day-65.html">Day 65 — FluxCD</a>
+  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a href="day-68.html">Day 68 — Structuring GitOps Repos</a>
+</nav>
+<main>
+<p class="eyebrow">Day 54 · Microservices Design Patterns</p>
+<h1>Microservices Design Patterns — ခွဲလိုက်လို့ ဖြစ်လာတဲ့ ပြဿနာတွေကို ပုံစံတကျ ဖြေရှင်းနည်း</h1>
+<p class="lead">Monolith ကို microservices ခွဲလိုက်ရင် deploy မြန်လာတယ်၊ team တွေ လွတ်လပ်လာတယ် — ဒါပေမယ့် client က service အများကြီးနဲ့ ဆက်သွယ်ရတာ၊ တစ်ခု ပျက်ရင် အကုန် လိုက်ပျက်တာ၊ legacy system နဲ့ ချိတ်ရတာ ဆိုတဲ့ ပြဿနာ အသစ်တွေ ပေါ်လာတယ်။ ဒီနေ့ pattern တွေက အဲဒီ ပြဿနာ သုံးစုကို ဖြေရှင်းတဲ့ နည်းလမ်းတွေ ဖြစ်တယ်။</p>
+<a class="video-card" href="https://www.youtube.com/watch?v=GVagLyfqd50" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/GVagLyfqd50/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">1:47:44</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 54: Microservices Design Patterns</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+
+<div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul>
+<li>Microservices ရဲ့ trade-off — velocity vs complexity</li>
+<li>Client ဆက်သွယ်မှု pattern တွေ — BFF, API Gateway, Routing, Aggregation, Offloading</li>
+<li>Resilience pattern တွေ — Bulkhead, Sidecar, Ambassador</li>
+<li>Legacy နဲ့ ပေါင်းစပ်မှု — Strangler Fig, Anti-Corruption Layer, Messaging Bridge</li>
+<li>Pattern တစ်ခုချင်းကို “ပြဿနာ → ပုံစံ → trade-off” နဲ့ စဉ်းစားနည်း</li>
+</ul></div>
+
+<h2>1. Trade-off — မြန်လာပေမယ့် ရှုပ်လာတယ် <a class="ts" href="https://www.youtube.com/watch?v=GVagLyfqd50&amp;t=240s" target="_blank" rel="noopener">[video 0:04:00–0:10:00 ဝန်းကျင် ↗]</a></h2>
+<p>Slide က အဓိက အချက်ကို အရင် ပြတယ် — monolith ခွဲလိုက်တာက deployment velocity နဲ့ autonomy ကို တိုးစေပေမယ့် architectural challenge အသစ်တွေ ယူလာတယ်။ သုံးစု ခွဲပြထားတယ် —</p>
+<table><tr><th>ပြဿနာစု</th><th>မေးခွန်း</th></tr>
+<tr><td><strong>Client Communication &amp; API Complexity</strong></td><td>Web/mobile client က service အများကြီးကို တိုက်ရိုက် မခေါ်ဘဲ တစ်နေရာတည်းကနေ ဘယ်လို ခေါ်မလဲ</td></tr>
+<tr><td><strong>Resilience &amp; Fault Tolerance</strong></td><td>Service တစ်ခု ပျက်/နှေးသွားရင် ကျန်တာတွေဆီ မကူးအောင် ဘယ်လို တားမလဲ</td></tr>
+<tr><td><strong>System Evolution &amp; Integration</strong></td><td>Legacy system ကို မဖျက်ဘဲ တဖြည်းဖြည်း ဘယ်လို အစားထိုးမလဲ၊ design မပျက်အောင် ဘယ်လို ချိတ်မလဲ</td></tr></table>
+<div class="note"><strong>မှတ်ချက်:</strong> Pattern ဆိုတာ “အမြဲ သုံးရမယ့် စည်းမျဉ်း” မဟုတ်ဘူး။ ပြဿနာ ရှိမှ pattern က တန်ဖိုး ရှိတယ်။ Service ၃ ခုပဲ ရှိတဲ့ system မှာ API Gateway + BFF + service mesh အကုန် ထည့်ရင် complexity ပဲ တိုးလာမယ်။</div>
+
+<h2>2. BFF — Backends for Frontends <a class="ts" href="https://www.youtube.com/watch?v=GVagLyfqd50&amp;t=600s" target="_blank" rel="noopener">[video 0:10:00–0:14:00 ဝန်းကျင် ↗]</a></h2>
+<p><strong>ပြဿနာ:</strong> Desktop web က data အများကြီး လိုတယ်၊ mobile က bandwidth နည်းလို့ data နည်းနည်း၊ အမြန် လိုတယ်။ Backend တစ်ခုတည်းက နှစ်ခုလုံးကို ကျေနပ်အောင် လုပ်ရင် နှစ်ခုလုံးအတွက် မကောင်းတဲ့ API ဖြစ်သွားတယ်။</p>
+<p><strong>ပုံစံ:</strong> Frontend တစ်ခုချင်းစီအတွက် သီးသန့် backend (BFF) ထားတယ် — Desktop BFF, Mobile BFF။ BFF က downstream microservice တွေဆီက data ကို စုပြီး ကိုယ့် client အတွက် အတိအကျ ပုံစံချ ပေးတယ်။ အကျိုးက client တစ်ခုချင်း လွတ်လပ်စွာ တိုးတက်နိုင်တယ်။ Trade-off ကတော့ BFF တွေကြား code ထပ်နိုင်တယ် — interface တွေ အရမ်း တူနေရင် ပေါင်းလိုက်တာ ပိုကောင်းလား စဉ်းစားရမယ်။</p>
+
+<h2>3. API Gateway — ဝင်ပေါက် တစ်ခုတည်း <a class="ts" href="https://www.youtube.com/watch?v=GVagLyfqd50&amp;t=840s" target="_blank" rel="noopener">[video 0:14:00–0:32:00 ဝန်းကျင် ↗]</a></h2>
+<p>Client က service တွေကို တိုက်ရိုက် မခေါ်ဘဲ Gateway ဆိုတဲ့ ဝင်ပေါက် တစ်ခုတည်းကိုပဲ ခေါ်တယ်။ Gateway က reverse proxy + façade အဖြစ် request ကို မှန်တဲ့ service ဆီ ပို့ပေးတယ်။ အကျိုးတွေ — client က URL တစ်ခုပဲ သိရတယ်၊ internal structure ကို ဖုံးထားလို့ service တွေ ပြန်စီရင် client မထိခိုက်ဘူး၊ authentication/rate limiting/logging ကို တစ်နေရာတည်းမှာ လုပ်လို့ရတယ်။ သတိထားရမှာက Gateway ကိုယ်တိုင် single point of failure / bottleneck ဖြစ်နိုင်လို့ HA (high availability) စဉ်းစားရမယ်။</p>
+<h3>Gateway Routing</h3>
+<p>URL path/header ကြည့်ပြီး request ကို မှန်တဲ့ service/version ဆီ ပို့တာ — ဥပမာ <code>api.com/orders</code> ကို Orders v1/v2 ခွဲပို့တာ။ Blue-green/canary deploy မှာ traffic ရာခိုင်နှုန်း ခွဲပို့ဖို့လည်း သုံးတယ်။ Whiteboard မှာ version အသစ်ဆီ traffic အနည်းငယ် အရင် ပို့ကြည့်တဲ့ ပုံ ဆွဲပြသွားတယ်။</p>
+<h3>Gateway Aggregation</h3>
+<p>Product page တစ်ခုအတွက် Product Info, Reviews, Inventory ဆိုတဲ့ service ၃ ခုကို client က ၃ ခါ ခေါ်နေရရင် နှေးတယ်။ Gateway က request တစ်ခုတည်း လက်ခံပြီး downstream တွေကို parallel ခေါ်၊ ရလဒ် ပေါင်းပြီး တစ်ခါတည်း ပြန်ပေးတယ် — round trip လျော့ပြီး performance/reliability ကောင်းလာတယ်။</p>
+<h3>Gateway Offloading</h3>
+<p>SSL termination, authentication, logging, caching လို service တိုင်း လိုတဲ့ cross-cutting အလုပ်တွေကို Gateway ဆီ ရွှေ့ထားတာ။ Service code က business logic ကိုပဲ အာရုံစိုက်ရတယ်၊ security ကို central က စီမံလို့ရတယ်။ <strong>သတိ:</strong> Business logic ကိုတော့ Gateway ထဲ ဘယ်တော့မှ မထည့်ရဘူး — Gateway က ဝင်ပေါက် ဖြစ်ရမယ်၊ app နောက်တစ်ခု မဖြစ်ရဘူး။</p>
+<figure><svg viewBox="0 0 820 372" width="100%" role="img" aria-label="API Gateway နဲ့ BFF" style="background:#0f172a;border:1px solid #243044;border-radius:16px">
+<text x="32" y="40" fill="#34d399" font-size="24" font-weight="700" font-family="sans-serif">API Gateway နဲ့ BFF</text>
+<rect x="44" y="72" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="151" y="108" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">Desktop / Mobile</text>
+<text x="151" y="136" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">clients</text>
+<line x1="258" y1="115" x2="298" y2="115" stroke="#34d399" stroke-width="3"/><polygon points="302,115 289,108 289,122" fill="#34d399"/>
+<rect x="302" y="72" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="409" y="108" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">BFF / Gateway</text>
+<text x="409" y="136" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">auth + routing</text>
+<line x1="516" y1="115" x2="556" y2="115" stroke="#34d399" stroke-width="3"/><polygon points="560,115 547,108 547,122" fill="#34d399"/>
+<rect x="560" y="72" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="667" y="108" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">Orders</text>
+<text x="667" y="136" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">service</text>
+<line x1="667" y1="158" x2="667" y2="208" stroke="#34d399" stroke-width="3"/><polygon points="667,212 660,199 674,199" fill="#34d399"/>
+<rect x="560" y="212" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="667" y="248" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">Reviews</text>
+<text x="667" y="276" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">service</text>
+<line x1="560" y1="255" x2="520" y2="255" stroke="#34d399" stroke-width="3"/><polygon points="516,255 529,248 529,262" fill="#34d399"/>
+<rect x="302" y="212" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="409" y="248" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">Inventory</text>
+<text x="409" y="276" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">service</text>
+</svg>
+<figcaption>ပုံ ၁ — Client က ဝင်ပေါက် တစ်ခုတည်းကိုပဲ သိတယ်။ Routing, aggregation, offloading က အဲဒီ ဝင်ပေါက်မှာ ဖြစ်တယ်။</figcaption></figure>
+<div class="codeblock"><div class="head"><span>ingress.yaml — Kubernetes မှာ gateway routing ဥပမာ</span></div><pre><code>apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: shop-gateway
+  annotations:
+    nginx.ingress.kubernetes.io/canary: &quot;true&quot;
+    nginx.ingress.kubernetes.io/canary-weight: &quot;10&quot;   # traffic 10% ကို v2 ဆီ
+spec:
+  rules:
+    - host: api.example.com
+      http:
+        paths:
+          - path: /orders
+            pathType: Prefix
+            backend:
+              service: { name: orders-v2, port: { number: 80 } }</code></pre></div>
+
+<h2>4. Bulkhead — ပျက်စီးမှု မကူးအောင် အခန်းခွဲထားတာ <a class="ts" href="https://www.youtube.com/watch?v=GVagLyfqd50&amp;t=1920s" target="_blank" rel="noopener">[video 0:32:00–0:44:00 ဝန်းကျင် ↗]</a></h2>
+<p>သင်္ဘောမှာ အခန်းခွဲထားတဲ့ bulkhead လိုပဲ — အခန်းတစ်ခု ရေဝင်ရင် ကျန်အခန်းတွေ မနစ်ဘူး။ <strong>ပြဿနာ:</strong> Service A နှေးသွားရင် သူ့ကို ခေါ်နေတဲ့ thread/connection တွေ အကုန် စောင့်နေရပြီး shared pool ကုန်သွားကာ Service B, C ပါ လိုက်ပျက်တယ် (cascading failure)။</p>
+<p><strong>ပုံစံ:</strong> Resource ကို pool ခွဲထားတယ် — A အတွက် pool တစ်ခု၊ B အတွက် တစ်ခု။ A ပျက်ရင် သူ့ pool ပဲ ကုန်ပြီး ကျန်တာ ဆက်အလုပ်လုပ်တယ်။ လက်တွေ့ နည်းလမ်းတွေ — service instance တွေ အုပ်စုခွဲတာ၊ consumer ဘက်မှာ connection pool သီးသန့် ထားတာ၊ container CPU/memory limit သတ်မှတ်တာ။ Kubernetes မှာ resource limit နဲ့ namespace quota က bulkhead ရဲ့ လက်တွေ့ ပုံစံပါ။</p>
+
+<h2>5. Sidecar နဲ့ Ambassador <a class="ts" href="https://www.youtube.com/watch?v=GVagLyfqd50&amp;t=2640s" target="_blank" rel="noopener">[video 0:44:00–1:18:00 ဝန်းကျင် ↗]</a></h2>
+<p><strong>Sidecar:</strong> Logging, monitoring, config လို အထောက်အကူ အလုပ်တွေကို app code ထဲ မထည့်ဘဲ ဘေးမှာ container တစ်လုံး ကပ်ထားတာ — Kubernetes Pod ထဲမှာ app container + logging agent container အတူ run တာမျိုး။ Language မတူတဲ့ app တွေမှာလည်း တူညီတဲ့ helper သုံးလို့ရတယ်။</p>
+<p><strong>Ambassador:</strong> Sidecar ရဲ့ အထူး ပုံစံ — network connectivity အလုပ်တွေ (retry, circuit breaking, routing, mTLS) ကို proxy sidecar က လုပ်ပေးတယ်။ App က localhost ကိုပဲ ခေါ်ပြီး ambassador က အပြင် service ဆီ ဆက်ပို့တယ်။ Service mesh (Istio/Linkerd) ရဲ့ envoy proxy က ဒီ pattern ရဲ့ နာမည်ကြီး ဥပမာပါ။ Whiteboard မှာ REST ကနေ SOAP ပြောင်းပေးတဲ့ adapter ပုံ ဆွဲပြတယ် — legacy protocol ကို app မသိဘဲ ဘေးက component က ပြောင်းပေးတဲ့ သဘောပါ။</p>
+<div class="codeblock"><div class="head"><span>pod.yaml — sidecar ပါတဲ့ Pod</span></div><pre><code>apiVersion: v1
+kind: Pod
+metadata:
+  name: shop
+spec:
+  containers:
+    - name: app
+      image: shop:1.0
+      ports: [{ containerPort: 8080 }]
+    - name: log-agent        # sidecar
+      image: fluent-bit:latest
+      volumeMounts:
+        - { name: logs, mountPath: /var/log/app }
+  volumes:
+    - name: logs
+      emptyDir: {{}}</code></pre></div>
+
+<h2>6. Legacy နဲ့ ပေါင်းစပ်မှု — Strangler Fig, ACL, Messaging Bridge <a class="ts" href="https://www.youtube.com/watch?v=GVagLyfqd50&amp;t=4680s" target="_blank" rel="noopener">[video 1:18:00–1:34:00 ဝန်းကျင် ↗]</a></h2>
+<p><strong>Strangler Fig:</strong> Legacy monolith ကြီးကို တစ်ခါတည်း ပြန်ရေးတာ (big bang) က အရမ်း အန္တရာယ် များတယ်။ အစား façade/proxy တစ်ခု ရှေ့မှာ ထားပြီး function တစ်ခုချင်းစီကို service အသစ် အဖြစ် ခွဲထုတ်၊ traffic ကို တဖြည်းဖြည်း အသစ်ဆီ ရွှေ့သွားတယ်။ နောက်ဆုံးမှာ monolith က သေးသေးလေး ကျန်ပြီး ပိတ်လို့ရသွားတယ်။ Migration ကာလတစ်လျှောက် system က အလုပ်လုပ်နေဆဲ ဖြစ်တယ်။</p>
+<p><strong>Anti-Corruption Layer (ACL):</strong> System အသစ်က legacy နဲ့ ချိတ်ရင် legacy ရဲ့ ရှုပ်ထွေးတဲ့ data model/API က အသစ်ရဲ့ design ကို “ညစ်ပတ်” စေတတ်တယ်။ ကြားမှာ translation layer တစ်ခု ထားပြီး အသစ်က ACL နဲ့ပဲ စကားပြောတယ် — legacy ပုံစံက ACL အတွင်းမှာပဲ ရှိတယ်။ Trade-off က service တစ်ခု ပိုထိန်းရပြီး latency အနည်းငယ် တိုးတယ်။</p>
+<p><strong>Messaging Bridge:</strong> Messaging system မတူတဲ့ နှစ်ခု (ဥပမာ on-premise MSMQ နဲ့ cloud SQS/RabbitMQ) ကို ချိတ်ဖို့ bridge component တစ်ခု ထားတယ် — တစ်ဖက် queue က message ယူပြီး နောက်တစ်ဖက် queue ထဲ ထည့်ပေးတယ်၊ core payload ကို မပြောင်းဘူး။ System နှစ်ခုလုံးကို ပြင်စရာ မလိုဘူး။</p>
+<figure><svg viewBox="0 0 820 232" width="100%" role="img" aria-label="Strangler Fig migration" style="background:#0f172a;border:1px solid #243044;border-radius:16px">
+<text x="32" y="40" fill="#34d399" font-size="24" font-weight="700" font-family="sans-serif">Strangler Fig migration</text>
+<rect x="44" y="72" width="150" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="119" y="108" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">Client</text>
+<text x="119" y="136" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">request</text>
+<line x1="194" y1="115" x2="234" y2="115" stroke="#34d399" stroke-width="3"/><polygon points="238,115 225,108 225,122" fill="#34d399"/>
+<rect x="238" y="72" width="150" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="313" y="108" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">Facade</text>
+<text x="313" y="136" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">traffic ခွဲပို့</text>
+<line x1="388" y1="115" x2="428" y2="115" stroke="#34d399" stroke-width="3"/><polygon points="432,115 419,108 419,122" fill="#34d399"/>
+<rect x="432" y="72" width="150" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="507" y="108" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">New services</text>
+<text x="507" y="136" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">တဖြည်းဖြည်း တိုး</text>
+<line x1="582" y1="115" x2="622" y2="115" stroke="#34d399" stroke-width="3"/><polygon points="626,115 613,108 613,122" fill="#34d399"/>
+<rect x="626" y="72" width="150" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="701" y="108" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">Legacy monolith</text>
+<text x="701" y="136" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">တဖြည်းဖြည်း လျော့</text>
+</svg>
+<figcaption>ပုံ ၂ — တစ်ခါတည်း မပြောင်းဘဲ traffic ကို အဆင့်ဆင့် ရွှေ့သွားတာ။ ပြဿနာ ဖြစ်ရင် ပြန်လှည့်လို့ ရတယ်။</figcaption></figure>
+
+<h2>7. Pattern မြေပုံ — ဘယ်ပြဿနာအတွက် ဘယ် pattern <a class="ts" href="https://www.youtube.com/watch?v=GVagLyfqd50&amp;t=5520s" target="_blank" rel="noopener">[video 1:32:00–1:47:44 ဝန်းကျင် ↗]</a></h2>
+<table><tr><th>ပြဿနာ</th><th>Pattern</th></tr>
+<tr><td>Client အမျိုးမျိုး၊ လိုအပ်ချက် မတူ</td><td>BFF</td></tr>
+<tr><td>Service နေရာ/version ကို client မသိစေချင်</td><td>Gateway Routing</td></tr>
+<tr><td>Page တစ်ခုအတွက် call အများကြီး</td><td>Gateway Aggregation</td></tr>
+<tr><td>SSL/auth/logging ကို central လုပ်ချင်</td><td>Gateway Offloading</td></tr>
+<tr><td>တစ်ခု ပျက်ရင် အကုန် လိုက်ပျက်</td><td>Bulkhead</td></tr>
+<tr><td>Logging/network logic ကို code မပြင်ဘဲ ထည့်ချင်</td><td>Sidecar / Ambassador</td></tr>
+<tr><td>Monolith ကို အန္တရာယ်နည်းနည်း ပြောင်းချင်</td><td>Strangler Fig</td></tr>
+<tr><td>Legacy model က design အသစ်ကို ညစ်ပတ်စေ</td><td>Anti-Corruption Layer</td></tr>
+<tr><td>Messaging system မတူတာ ချိတ်ချင်</td><td>Messaging Bridge</td></tr></table>
+<p>Slide နောက်ဆုံးစာကြောင်းက အနှစ်ချုပ်ပါ — architecture ကောင်းတယ်ဆိုတာ pattern အကုန် သိတာ မဟုတ်ဘူး၊ <strong>မှန်တဲ့ ပြဿနာအတွက် မှန်တဲ့ pattern ကို ရွေးနိုင်တာ</strong> ဖြစ်တယ်။</p>
+
+<h2>Lab — Pattern တွေကို မြေပုံချကြည့်မယ်</h2>
+<ol>
+<li>ကိုယ် သိတဲ့ app တစ်ခု (ဥပမာ online shop) ကို service ၄–၅ ခု ခွဲရေးကြည့်ပါ။ Client က ဘယ်လို ခေါ်မလဲ ပုံဆွဲပါ။</li>
+<li>Mobile နဲ့ desktop အတွက် data လိုအပ်ချက် ကွာရင် BFF လိုမလို ဆုံးဖြတ်ပြီး အကြောင်း ရေးပါ။</li>
+<li>KinD မှာ app + log sidecar ပါတဲ့ Pod တစ်ခု deploy လုပ်ပြီး sidecar က log ဖတ်တာ စစ်ပါ။</li>
+<li>Service တစ်ခုကို resource limit နည်းနည်း ပေးပြီး load တင်ကြည့်ပါ — ကျန် service မထိခိုက်တာ (bulkhead) ကြည့်ပါ။</li>
+<li>Legacy system တစ်ခုကို strangler fig နဲ့ ပြောင်းမယ်ဆိုရင် ပထမဆုံး ခွဲထုတ်မယ့် function က ဘာဖြစ်မလဲ၊ ဘာကြောင့်လဲ ရေးပါ။</li>
+</ol>
+
+<h2>Check Questions</h2>
+<details><summary>1. BFF နဲ့ API Gateway ဘာကွာလဲ?</summary><p>Gateway က ဝင်ပေါက် တစ်ခုတည်း အဖြစ် routing/auth စတာ လုပ်တယ်။ BFF က client အမျိုးအစားတစ်ခုချင်းစီအတွက် data ကို ပုံစံချ ပေးတဲ့ သီးသန့် backend ဖြစ်တယ်။ နှစ်ခု တွဲသုံးလို့လည်း ရတယ်။</p></details>
+<details><summary>2. Gateway ထဲ business logic ထည့်ရင် ဘာပြဿနာ ရှိလဲ?</summary><p>Gateway က app နောက်တစ်ခု ဖြစ်သွားပြီး bottleneck/single point of failure ပိုကြီးလာတယ်၊ service တွေ လွတ်လပ်စွာ deploy လုပ်ရခက်သွားတယ်။</p></details>
+<details><summary>3. Bulkhead က cascading failure ကို ဘယ်လို တားလဲ?</summary><p>Resource pool ခွဲထားလို့ service တစ်ခု ပျက်/နှေးရင် သူ့ pool ပဲ ကုန်ပြီး ကျန် service တွေရဲ့ pool ကို မထိခိုက်ဘူး။</p></details>
+<details><summary>4. Ambassador နဲ့ sidecar ဆက်နွယ်ပုံက?</summary><p>Ambassador က sidecar ရဲ့ အထူး ပုံစံ — network connectivity (retry, mTLS, routing) ကို proxy အဖြစ် လုပ်ပေးတဲ့ sidecar ဖြစ်တယ်။</p></details>
+<details><summary>5. Strangler Fig က big-bang rewrite ထက် ဘာကြောင့် လုံခြုံလဲ?</summary><p>Function တစ်ခုချင်း ပြောင်းပြီး traffic အဆင့်ဆင့် ရွှေ့လို့ system က အမြဲ အလုပ်လုပ်နေတယ်၊ ပြဿနာ ဖြစ်ရင် ပြန်လှည့်လို့ရတယ်။</p></details>
+
+<h2>အမှားများ — သတိထားရန်</h2>
+<table><tr><th>အမှား</th><th>အမှန်</th></tr>
+<tr><td>Pattern အကုန် တစ်ပြိုင်တည်း ထည့်တာ</td><td>ပြဿနာ ရှိတဲ့ နေရာမှာပဲ pattern သုံးပါ — မလိုရင် complexity ပဲ တိုးတယ်</td></tr>
+<tr><td>Gateway ကို business logic နေရာ လုပ်တာ</td><td>Gateway က routing/auth/offloading အတွက်ပဲ</td></tr>
+<tr><td>BFF တွေ အများကြီး ဆောက်ပြီး code ထပ်နေတာ</td><td>Interface တူနေရင် ပေါင်းဖို့ စဉ်းစားပါ</td></tr>
+<tr><td>Resource limit မပေးဘဲ bulkhead ရှိတယ်ထင်တာ</td><td>Pool/limit တကယ် ခွဲထားမှ isolation ဖြစ်တယ်</td></tr>
+<tr><td>Legacy ကို တိုက်ရိုက် ချိတ်ပြီး model တွေ ပျံ့နှံ့သွားတာ</td><td>ACL ကြားခံထားပြီး translation ကို တစ်နေရာတည်းမှာ လုပ်ပါ</td></tr></table>
+
+<h2>References — ကိုးကားလင့်ခ်များ</h2>
+<ul class="refs">
+<li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener">DevOps Fundamentals [Burmese] Playlist</a> — မူရင်း playlist အပြည့်အစုံ<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ</span></li>
+<li><a href="https://www.youtube.com/watch?v=GVagLyfqd50" target="_blank" rel="noopener">Day 54 မူရင်း video</a> — ဒီ chapter ရဲ့ မူရင်း video<br><span class="ref-url">youtube.com/watch?v=GVagLyfqd50</span></li>
+<li><a href="https://microservices.io/patterns/index.html" target="_blank" rel="noopener">Microservices.io — Pattern language</a> — Pattern တွေ အမျိုးအစားခွဲ စာရင်း<br><span class="ref-url">microservices.io/patterns/index.html</span></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/" target="_blank" rel="noopener">Microsoft — Cloud Design Patterns</a> — BFF, Bulkhead, Strangler Fig စတဲ့ pattern ရှင်းပြချက်တွေ<br><span class="ref-url">learn.microsoft.com/en-us/azure/architecture/patterns/</span></li>
+<li><a href="https://kubernetes.io/docs/concepts/workloads/pods/" target="_blank" rel="noopener">Kubernetes — Pods</a> — Sidecar container သဘောတရား<br><span class="ref-url">kubernetes.io/docs/concepts/workloads/pods/</span></li>
+</ul>
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card" href="day-53.html"><span class="pn-k">← အရင်အခန်း</span><span class="pn-t">Day 53 — Kubernetes for 12 factor Apps</span></a><a class="pn-card" href="day-55.html"><span class="pn-k">နောက်အခန်း →</span><span class="pn-t">Day 55 — Introduction to CI/CD</span></a></nav>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>

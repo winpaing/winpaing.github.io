@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 31 — Health Probes · DevOps Fundamentals မြန်မာ Notes</title>
+<meta name="description" content="Day 31 — Health Probes မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <h4>စတင်ရန်</h4>
+  <a href="day-1.html">Day 1 — Intro to DevOps</a>
+  <h4>Git</h4>
+  <a href="day-2.html">Day 2 — Git Basic</a>
+  <a href="day-3.html">Day 3 — GitLab</a>
+  <a href="day-4.html">Day 4 — Git Branching Models</a>
+  <h4>Containers / Podman</h4>
+  <a href="day-5.html">Day 5 — Linux Containers</a>
+  <a href="day-6.html">Day 6 — Podman Basic</a>
+  <a href="day-7.html">Day 7 — Podman Container Management</a>
+  <a href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
+  <a href="day-9.html">Day 9 — Container Networking</a>
+  <a href="day-10.html">Day 10 — Building Container Image</a>
+  <a href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
+  <a href="day-12.html">Day 12 — Image-building Best Practices</a>
+  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  <h4>Kubernetes</h4>
+  <a href="day-14.html">Day 14 — Kubernetes Distributions</a>
+  <a href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
+  <a href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
+  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
+  <a href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a href="day-21.html">Day 21 — Secrets</a>
+  <a href="day-22.html">Day 22 — Service</a>
+  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a href="day-24.html">Day 24 — Ingress</a>
+  <a href="day-25.html">Day 25 — Secure Ingress</a>
+  <a href="day-26.html">Day 26 — Gateway API</a>
+  <a href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a href="day-29.html">Day 29 — Resource Request and Limit</a>
+  <a href="day-30.html">Day 30 — Auto Scaling</a>
+  <a href="day-31.html" class="active">Day 31 — Health Probes</a>
+  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a href="day-33.html">Day 33 — Service Account</a>
+  <a href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
+  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a href="day-37.html">Day 37 — Storage</a>
+  <a href="day-38.html">Day 38 — NFS CSI</a>
+  <a href="day-39.html">Day 39 — HostPath and Local Volume</a>
+  <a href="day-40.html">Day 40 — Local Static Provisioner</a>
+  <a href="day-41.html">Day 41 — Network Policy</a>
+  <a href="day-42.html">Day 42 — Kube-DNS</a>
+  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  <h4>Helm / Kustomize</h4>
+  <a href="day-44.html">Day 44 — Helm</a>
+  <a href="day-45.html">Day 45 — Developing Helm Chart</a>
+  <a href="day-46.html">Day 46 — Helm Template Language</a>
+  <a href="day-47.html">Day 47 — Kustomization</a>
+  <a href="day-48.html">Day 48 — Kustomization (Cont.)</a>
+  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  <h4>Operators / Microservices</h4>
+  <a href="day-50.html">Day 50 — Operators</a>
+  <a href="day-51.html">Day 51 — OperatorSDK</a>
+  <a href="day-52.html">Day 52 — Operator Development Lab</a>
+  <a href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a href="day-54.html">Day 54 — Microservices Design Patterns</a>
+  <h4>CI/CD / GitLab CI</h4>
+  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a href="day-56.html">Day 56 — GitLab Runners and Executors</a>
+  <a href="day-57.html">Day 57 — Code Integration Process</a>
+  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a href="day-63.html">Day 63 — GitLab Agent</a>
+  <h4>GitOps / FluxCD</h4>
+  <a href="day-64.html">Day 64 — GitOps</a>
+  <a href="day-65.html">Day 65 — FluxCD</a>
+  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a href="day-68.html">Day 68 — Structuring GitOps Repos</a>
+</nav>
+<main>
+<p class="eyebrow">Day 31 · Health Probes</p>
+<h1>Health Probes — Pod အသက်ရှင်လား၊ အဆင်သင့်ဖြစ်ပြီလား</h1>
+<p class="lead">Container process run နေတိုင်း app က အလုပ်လုပ်နေတာ မဟုတ်ဘူး — deadlock ဖြစ်နေနိုင်တယ်၊ database ချိတ်လို့ မရသေးဘဲ startup မပြီးသေးတာလည်း ဖြစ်နိုင်တယ်။ Probe သုံးမျိုးက kubelet ကို “စတင်ပြီးပြီလား၊ traffic လက်ခံနိုင်ပြီလား၊ အသက်ရှင်သေးလား” ဆိုတဲ့ မေးခွန်း သုံးခုကို ဖြေပေးတယ်။</p>
+<a class="video-card" href="https://www.youtube.com/watch?v=V7PbRrqXbr0" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/V7PbRrqXbr0/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:05:21</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 31: Health Probes</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+<div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul>
+<li>Startup / Readiness / Liveness probe သုံးမျိုး ကွာခြားချက်</li>
+<li>Probe fail ရင် ဘာဖြစ်လဲ — restart လား၊ endpoint က ဖယ်တာလား</li>
+<li>Probe အမျိုးအစားများ — httpGet / tcpSocket / exec / gRPC</li>
+<li>initialDelaySeconds, periodSeconds, failureThreshold ညှိပုံ</li>
+<li>probe-lab နဲ့ endpoint ထဲ Pod ဝင်/ထွက်ပုံ လက်တွေ့</li>
+<li>Probe မှားရေးရင် ဖြစ်တတ်တဲ့ restart loop ပြဿနာ</li>
+</ul></div>
+
+<h2>1. ဘာကြောင့် Probe လိုတာလဲ <a class="ts" href="https://www.youtube.com/watch?v=V7PbRrqXbr0&amp;t=600s" target="_blank" rel="noopener">[video 0:10:00–0:25:00 ဝန်းကျင် ↗]</a></h2>
+<p>အခြေအနေ စဉ်းစားကြည့်ပါ — app က start ဖြစ်ဖို့ ၂ မိနစ် ကြာတယ် (Java app တွေ ထုံးစံ)။ Probe မရှိရင် Kubernetes က Pod ကို ချက်ချင်း Ready လို့ သတ်မှတ်ပြီး Service က traffic ပို့လိုက်တယ်၊ user က error ရတယ်။ နောက်တစ်မျိုး — app က run နေပေမဲ့ အတွင်းမှာ hang ဖြစ်နေတယ်၊ process က အသက်ရှင်နေတော့ Kubernetes က မသိဘူး၊ traffic က ဆက်ဝင်ပြီး အကုန် fail ဖြစ်နေတယ်။ Probe က ဒီနှစ်မျိုးလုံးကို ဖြေရှင်းတယ်။</p>
+<figure><svg viewBox="0 0 760 210" role="img" aria-label="Probe workflow — အစဉ်လိုက် စစ်ဆေးပုံ" style="width:100%;height:auto;background:#0f172a;border:1px solid #263449;border-radius:14px"><text x="24" y="34" fill="#4ade80" font-size="19" font-weight="700" font-family="sans-serif">Probe workflow — အစဉ်လိုက် စစ်ဆေးပုံ</text><rect x="20" y="70" width="154" height="86" rx="12" fill="#111827" stroke="#22d3ee" stroke-width="2"/><text x="97" y="102" fill="#e5edf7" font-size="15" font-weight="700" text-anchor="middle" font-family="sans-serif">Startup probe</text><text x="97" y="142" fill="#9fb0c3" font-size="11.5" text-anchor="middle" font-family="monospace">start ပြီးပြီလား</text><line x1="178" y1="113" x2="204" y2="113" stroke="#4ade80" stroke-width="3"/><polygon points="208,113 196,107 196,119" fill="#4ade80"/><rect x="208" y="70" width="154" height="86" rx="12" fill="#111827" stroke="#a78bfa" stroke-width="2"/><text x="285" y="102" fill="#e5edf7" font-size="15" font-weight="700" text-anchor="middle" font-family="sans-serif">Readiness probe</text><text x="285" y="142" fill="#9fb0c3" font-size="11.5" text-anchor="middle" font-family="monospace">traffic ရပြီလား</text><line x1="366" y1="113" x2="392" y2="113" stroke="#4ade80" stroke-width="3"/><polygon points="396,113 384,107 384,119" fill="#4ade80"/><rect x="396" y="70" width="154" height="86" rx="12" fill="#111827" stroke="#4ade80" stroke-width="2"/><text x="473" y="102" fill="#e5edf7" font-size="15" font-weight="700" text-anchor="middle" font-family="sans-serif">Service</text><text x="473" y="122" fill="#e5edf7" font-size="15" font-weight="700" text-anchor="middle" font-family="sans-serif">endpoints</text><text x="473" y="142" fill="#9fb0c3" font-size="11.5" text-anchor="middle" font-family="monospace">Ready Pod ပဲ ပါ</text><line x1="554" y1="113" x2="580" y2="113" stroke="#4ade80" stroke-width="3"/><polygon points="584,113 572,107 572,119" fill="#4ade80"/><rect x="584" y="70" width="154" height="86" rx="12" fill="#111827" stroke="#fbbf24" stroke-width="2"/><text x="661" y="102" fill="#e5edf7" font-size="15" font-weight="700" text-anchor="middle" font-family="sans-serif">Liveness probe</text><text x="661" y="142" fill="#9fb0c3" font-size="11.5" text-anchor="middle" font-family="monospace">အသက်ရှင်သေးလား</text></svg><figcaption>Workflow — Startup probe အောင်မှ readiness/liveness စတယ်၊ readiness အောင်တဲ့ Pod ပဲ Service endpoint ထဲ ဝင်တယ်၊ liveness fail ရင် container restart ဖြစ်တယ်။</figcaption></figure>
+<table><tr><th>Probe</th><th>မေးခွန်း</th><th>Fail ရင် ဘာဖြစ်လဲ</th></tr>
+<tr><td><strong>Startup</strong></td><td>App စတင် ပြီးပြီလား?</td><td>failureThreshold ကျော်ရင် container restart၊ အောင်တဲ့အထိ တခြား probe တွေ မစသေးဘူး</td></tr>
+<tr><td><strong>Readiness</strong></td><td>Traffic လက်ခံနိုင်ပြီလား?</td><td>Service endpoint ကနေ ဖယ်ထုတ်တယ် — <strong>restart မလုပ်ဘူး</strong></td></tr>
+<tr><td><strong>Liveness</strong></td><td>App အသက်ရှင်သေးလား (hang မဖြစ်ဘူးလား)?</td><td>Container ကို <strong>restart</strong> လုပ်တယ်</td></tr></table>
+<p>အလွယ်မှတ်နည်း — readiness က “တံခါး ဖွင့်/ပိတ်” (traffic ဝင်ခွင့်)၊ liveness က “နှလုံးခုန်သံ” (ရပ်သွားရင် ပြန်နှိုးတယ်)၊ startup က “နိုးလာပြီလား” (နိုးတဲ့အထိ တခြားဟာတွေ မနှောင့်ယှက်ဘူး) ဖြစ်တယ်။ Whiteboard မှာ timeline ဆွဲပြထားသလို startup က အရင်ဆုံး၊ ပြီးမှ readiness နဲ့ liveness က ဆက်တိုက် run နေတယ်။</p>
+
+<h2>2. Probe အမျိုးအစားများ <a class="ts" href="https://www.youtube.com/watch?v=V7PbRrqXbr0&amp;t=2280s" target="_blank" rel="noopener">[video 0:38:00–0:50:00 ဝန်းကျင် ↗]</a></h2>
+<table><tr><th>အမျိုးအစား</th><th>စစ်ပုံ</th><th>ဘယ်အချိန် သုံးလဲ</th></tr>
+<tr><td><code>httpGet</code></td><td>HTTP GET ပို့ပြီး status 200–399 ဆိုရင် အောင်တယ်</td><td>Web app — <code>/healthz</code> endpoint ရှိရင် အကောင်းဆုံး</td></tr>
+<tr><td><code>tcpSocket</code></td><td>Port ကို TCP ချိတ်လို့ ရလား စစ်တယ်</td><td>Database, Redis လို HTTP မဟုတ်တဲ့ service</td></tr>
+<tr><td><code>exec</code></td><td>Container ထဲမှာ command run ပြီး exit code 0 ဆိုရင် အောင်တယ်</td><td>File ရှိမရှိ စစ်တာ (<code>cat /tmp/ready</code>) လို custom check</td></tr>
+<tr><td><code>grpc</code></td><td>gRPC health checking protocol</td><td>gRPC service တွေ</td></tr></table>
+<p>Video ထဲမှာ exec probe နဲ့ စပြတယ် — <code>cat /tmp/ready</code> file မရှိသေးရင် probe fail ဖြစ်ပြီး Pod က Ready မဖြစ်ဘူး၊ <code>touch /tmp/ready</code> လုပ်လိုက်မှ Ready ဖြစ်သွားတယ်။ ဒါက readiness ရဲ့ သဘောကို အရှင်းဆုံး မြင်ရတဲ့ ဥပမာ ဖြစ်တယ်။</p>
+<div class="codeblock"><div class="head"><span>deployment.yaml — probe သုံးမျိုးလုံး ပါတဲ့ ဥပမာ</span></div><pre><code>ports:
+          - name: http
+            containerPort: 80
+        startupProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 30      # 5s x 30 = 150s အထိ စောင့်မယ်
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 5
+          failureThreshold: 3
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 10
+          failureThreshold: 3</code></pre></div>
+<p>Parameter တွေ — <code>initialDelaySeconds</code> က ပထမဆုံး စစ်ခါနီး စောင့်ချိန်၊ <code>periodSeconds</code> က ဘယ်နှစက္ကန့်တစ်ခါ စစ်မလဲ၊ <code>timeoutSeconds</code> က တစ်ခါစစ်တာ ဘယ်လောက် စောင့်မလဲ၊ <code>failureThreshold</code> က ဘယ်နှခါ ဆက်တိုက် fail မှ အရေးယူမလဲ ဆိုတာ ဖြစ်တယ်။ Startup probe ရှိရင် initialDelay ကို ကြီးကြီး ထားစရာ မလိုတော့ဘူး — startup က အောင်တဲ့အထိ liveness က မစလို့ နှေးတဲ့ app ကို liveness က သတ်ပစ်မှာ မစိုးရိမ်ရဘူး။</p>
+
+<h2>3. Endpoint ထဲ ဝင်/ထွက်ပုံ လက်တွေ့ <a class="ts" href="https://www.youtube.com/watch?v=V7PbRrqXbr0&amp;t=3480s" target="_blank" rel="noopener">[video 0:58:00–1:50:00 ဝန်းကျင် ↗]</a></h2>
+<p>Video ရဲ့ probe-lab မှာ nginx Deployment + Service ဆောက်ပြီး readiness probe ကို <code>/healthz</code> path ညွှန်းထားတယ် — file မရှိသေးလို့ 404 ပြန်ပြီး Pod က 0/1 Ready ဖြစ်နေတယ်၊ <code>kubectl get endpoints probe-lab</code> မှာ endpoint ဗလာ ဖြစ်နေတယ်၊ curl လုပ်ရင် connect မရဘူး။ <code>/healthz</code> file ဆောက်ပေးလိုက်မှ Pod က 1/1 Ready ဖြစ်ပြီး endpoint ထဲ IP ဝင်လာပြီး curl အောင်သွားတယ်။ ဒါက readiness ရဲ့ အနှစ်ပဲ — <strong>Ready မဖြစ်တဲ့ Pod ဆီ traffic လုံးဝ မရောက်ဘူး</strong>။ Rolling update မှာ Pod အသစ်က Ready ဖြစ်မှ Pod အဟောင်းကို ဖြုတ်တာကလည်း ဒီ mechanism ကြောင့်ပဲ downtime မရှိတာ ဖြစ်တယ်။</p>
+<div class="codeblock"><div class="head"><span>terminal — readiness ကို စောင့်ကြည့်မယ်</span></div><pre><code>kubectl get pods -l app=probe-lab -w
+kubectl get endpoints probe-lab -w     # Ready ဖြစ်မှ IP ပေါ်လာမယ်
+kubectl describe pod &lt;pod&gt;             # Events မှာ Unhealthy probe message တွေ့မယ်</code></pre></div>
+<div class="note"><strong>မှတ်ချက်:</strong> Liveness နဲ့ readiness ကို endpoint တစ်ခုတည်း (<code>/healthz</code>) သုံးတာ များပေမဲ့ အကောင်းဆုံးက ခွဲထားတာ ဖြစ်တယ်။ Database ပြတ်သွားရင် readiness က fail ဖြစ်ပြီး traffic ရပ်သင့်တယ်၊ ဒါပေမဲ့ liveness ပါ fail ဖြစ်ပြီး restart လုပ်နေရင် database ပြန်လာတဲ့အထိ restart loop ထဲ ဝင်နေမယ်။ Liveness က ကိုယ့် process အခြေအနေကိုပဲ စစ်ပြီး၊ readiness က dependency တွေကိုပါ စစ်တာ ကောင်းတယ်။</div>
+
+<h2>Lab — Probe သုံးမျိုး စမ်းမယ်</h2>
+<ol>
+<li>nginx Deployment မှာ readiness probe (httpGet <code>/healthz</code>) ထည့်ပြီး Service ဆောက်ပါ။ Pod 0/1 ဖြစ်နေပြီး endpoint ဗလာ ဖြစ်တာ စစ်ပါ။</li>
+<li>Pod ထဲ exec ဝင်ပြီး <code>mkdir -p /usr/share/nginx/html/healthz</code> မဟုတ်ဘဲ health file ကို မှန်တဲ့နေရာမှာ ဆောက်ပါ (သို့ probe path ကို <code>/</code> ပြောင်းပါ)။ Pod 1/1 ဖြစ်ပြီး endpoint ဝင်လာတာ ကြည့်ပါ။</li>
+<li>Liveness probe ကို fail ဖြစ်မယ့် path ညွှန်းပြီး RESTARTS တက်လာပုံ စောင့်ကြည့်ပါ။ <code>kubectl describe pod</code> ရဲ့ event ကို ဖတ်ပါ။</li>
+<li>Startup probe ထည့်ပြီး failureThreshold × periodSeconds က app startup အချိန်ထက် ရှည်အောင် ညှိပါ။</li>
+</ol>
+<h2>အမှားများ — သတိထားရန်</h2>
+<table><tr><th>အမှား</th><th>အမှန်</th></tr>
+<tr><td>Liveness probe ကို အရမ်းတင်းကျပ်အောင် ထားတာ</td><td>App ခဏနှေးတာနဲ့ restart ဖြစ်ပြီး restart loop ထဲ ဝင်သွားမယ် — failureThreshold/period ကို ချိန်ညှိပါ</td></tr>
+<tr><td>Readiness နဲ့ liveness ကို dependency စစ်တဲ့ endpoint တစ်ခုတည်း သုံးတာ</td><td>DB ပြတ်ရင် restart loop ဖြစ်မယ် — liveness က process ကိုပဲ စစ်ပါ</td></tr>
+<tr><td>Probe path/port မှားတာ</td><td>404/connection refused နဲ့ Pod က ဘယ်တော့မှ Ready မဖြစ်ဘူး — describe pod event ကို ဖတ်ပါ</td></tr>
+<tr><td>နှေးတဲ့ app ကို startup probe မပေးဘဲ liveness ပဲ ထားတာ</td><td>Start မပြီးခင် liveness က သတ်ပစ်လို့ ဘယ်တော့မှ မတက်ဘူး — startup probe သုံးပါ</td></tr>
+<tr><td>Probe လုံးဝ မထည့်တာ</td><td>Start မပြီးတဲ့ Pod ဆီ traffic ရောက်ပြီး user က error ရမယ်</td></tr>
+</table>
+<h2>Check Questions</h2>
+<details><summary>1. Readiness fail ရင် ဘာဖြစ်ပြီး liveness fail ရင် ဘာဖြစ်လဲ?</summary><p>Readiness fail ရင် Service endpoint ကနေ ဖယ်တယ်၊ restart မလုပ်ဘူး။ Liveness fail ရင် container ကို restart လုပ်တယ်။</p></details>
+<details><summary>2. Startup probe က ဘာအတွက် လိုတာလဲ?</summary><p>နှေးတဲ့ app ကို start ပြီးတဲ့အထိ ကာကွယ်ဖို့ — startup အောင်မှ readiness/liveness စတယ်၊ ဒါကြောင့် liveness က စောပြီး သတ်မပစ်ဘူး။</p></details>
+<details><summary>3. Pod က Running ဖြစ်ပေမဲ့ 0/1 Ready ဖြစ်နေရင် ဘာစစ်မလဲ?</summary><p>Readiness probe fail နေတာ ဖြစ်နိုင်တယ် — kubectl describe pod ရဲ့ Events မှာ Unhealthy message နဲ့ probe path/port ကို စစ်မယ်။</p></details>
+<details><summary>4. periodSeconds: 5, failureThreshold: 30 ဆိုရင် startup က ဘယ်လောက် စောင့်လဲ?</summary><p>5 × 30 = 150 စက္ကန့် အထိ စောင့်တယ်။ အဲဒီအတွင်း အောင်ရင် ဆက်သွားတယ်။</p></details>
+<details><summary>5. Database ပြတ်ရင် ဘယ် probe က fail ဖြစ်သင့်လဲ?</summary><p>Readiness ပဲ fail ဖြစ်သင့်တယ် — traffic ရပ်ထားပြီး DB ပြန်လာရင် ပြန်ဝင်မယ်။ Liveness ပါ fail ရင် restart loop ဖြစ်မယ်။</p></details>
+<h2>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>မူရင်း</h3>
+<ul class="refs">
+<li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener">DevOps Fundamentals [Burmese] Playlist</a> — မူရင်း playlist အပြည့်အစုံ<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ</span></li>
+<li><a href="https://www.youtube.com/watch?v=V7PbRrqXbr0" target="_blank" rel="noopener">Day 31: Health Probes</a> — ဒီ chapter ရဲ့ မူရင်း video<br><span class="ref-url">youtube.com/watch?v=V7PbRrqXbr0</span></li>
+</ul>
+<h3>Official</h3>
+<ul class="refs">
+<li><a href="https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/" target="_blank" rel="noopener">Kubernetes — Configure Liveness, Readiness and Startup Probes</a> — probe official docs<br><span class="ref-url">kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes</span></li>
+<li><a href="https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#container-probes" target="_blank" rel="noopener">Kubernetes — Container Probes</a> — Pod lifecycle ထဲက probe အပိုင်း<br><span class="ref-url">kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#container-probes</span></li>
+</ul>
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card" href="day-30.html"><span class="pn-k">← အရင်အခန်း</span><span class="pn-t">Day 30 — Auto Scaling</span></a><a class="pn-card" href="day-32.html"><span class="pn-k">နောက်အခန်း →</span><span class="pn-t">Day 32 — RBAC - Role and Role Binding</span></a></nav>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>

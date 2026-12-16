@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 12 — Image-building Best Practices · DevOps Fundamentals မြန်မာ Notes</title>
+<meta name="description" content="Day 12 — Image-building Best Practices မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <h4>စတင်ရန်</h4>
+  <a href="day-1.html">Day 1 — Intro to DevOps</a>
+  <h4>Git</h4>
+  <a href="day-2.html">Day 2 — Git Basic</a>
+  <a href="day-3.html">Day 3 — GitLab</a>
+  <a href="day-4.html">Day 4 — Git Branching Models</a>
+  <h4>Containers / Podman</h4>
+  <a href="day-5.html">Day 5 — Linux Containers</a>
+  <a href="day-6.html">Day 6 — Podman Basic</a>
+  <a href="day-7.html">Day 7 — Podman Container Management</a>
+  <a href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
+  <a href="day-9.html">Day 9 — Container Networking</a>
+  <a href="day-10.html">Day 10 — Building Container Image</a>
+  <a href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
+  <a href="day-12.html" class="active">Day 12 — Image-building Best Practices</a>
+  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  <h4>Kubernetes</h4>
+  <a href="day-14.html">Day 14 — Kubernetes Distributions</a>
+  <a href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
+  <a href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
+  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
+  <a href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a href="day-21.html">Day 21 — Secrets</a>
+  <a href="day-22.html">Day 22 — Service</a>
+  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a href="day-24.html">Day 24 — Ingress</a>
+  <a href="day-25.html">Day 25 — Secure Ingress</a>
+  <a href="day-26.html">Day 26 — Gateway API</a>
+  <a href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a href="day-29.html">Day 29 — Resource Request and Limit</a>
+  <a href="day-30.html">Day 30 — Auto Scaling</a>
+  <a href="day-31.html">Day 31 — Health Probes</a>
+  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a href="day-33.html">Day 33 — Service Account</a>
+  <a href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
+  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a href="day-37.html">Day 37 — Storage</a>
+  <a href="day-38.html">Day 38 — NFS CSI</a>
+  <a href="day-39.html">Day 39 — HostPath and Local Volume</a>
+  <a href="day-40.html">Day 40 — Local Static Provisioner</a>
+  <a href="day-41.html">Day 41 — Network Policy</a>
+  <a href="day-42.html">Day 42 — Kube-DNS</a>
+  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  <h4>Helm / Kustomize</h4>
+  <a href="day-44.html">Day 44 — Helm</a>
+  <a href="day-45.html">Day 45 — Developing Helm Chart</a>
+  <a href="day-46.html">Day 46 — Helm Template Language</a>
+  <a href="day-47.html">Day 47 — Kustomization</a>
+  <a href="day-48.html">Day 48 — Kustomization (Cont.)</a>
+  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  <h4>Operators / Microservices</h4>
+  <a href="day-50.html">Day 50 — Operators</a>
+  <a href="day-51.html">Day 51 — OperatorSDK</a>
+  <a href="day-52.html">Day 52 — Operator Development Lab</a>
+  <a href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a href="day-54.html">Day 54 — Microservices Design Patterns</a>
+  <h4>CI/CD / GitLab CI</h4>
+  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a href="day-56.html">Day 56 — GitLab Runners and Executors</a>
+  <a href="day-57.html">Day 57 — Code Integration Process</a>
+  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a href="day-63.html">Day 63 — GitLab Agent</a>
+  <h4>GitOps / FluxCD</h4>
+  <a href="day-64.html">Day 64 — GitOps</a>
+  <a href="day-65.html">Day 65 — FluxCD</a>
+  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a href="day-68.html">Day 68 — Structuring GitOps Repos</a>
+</nav>
+<main>
+<p class="eyebrow">Day 12 · Image-building Best Practices</p>
+<h1>Image Best Practices — သေးအောင်၊ လုံခြုံအောင်၊ ပြန်ဆောက်လို့ရအောင်</h1>
+<p class="lead">Image ဆောက်တတ်ရုံနဲ့ မပြီးဘူး။ Production ပို့မယ့် image က သေးရမယ်၊ root နဲ့ မ run ရဘူး၊ secret မပါရဘူး၊ ဘယ်အချိန် ပြန်ဆောက်ဆောက် အတူတူ ရရမယ်။ ဒီနေ့မှာ best practice စာရင်းတစ်ခုလုံးနဲ့ Scratch / Distroless / Slim ဆိုတဲ့ image အမျိုးအစားတွေ ဘယ်အချိန် ဘယ်ဟာ ရွေးမလဲ ဆိုတာ သင်မယ်။</p>
+<a class="video-card" href="https://www.youtube.com/watch?v=ivwlPOBNWcw" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/ivwlPOBNWcw/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">1:54:02</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 12: Image-building Best Practices</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+
+<div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul>
+<li>Best practice ၉ ခု — minimal base၊ layer နည်းနည်း၊ cleanup၊ non-root၊ .containerignore၊ LABEL၊ secret မထည့်ရ၊ version pin၊ multi-stage</li>
+<li>Instruction အစဉ် စီတတ်ခြင်း — dependency ကို code မတိုင်ခင် COPY လုပ်ရင် cache ဘာကြောင့် ထိရောက်လဲ</li>
+<li><code>ARG</code> vs <code>ENV</code>၊ <code>ENTRYPOINT</code> vs <code>CMD</code>၊ <code>COPY</code> vs <code>ADD</code> ကွာခြားချက်တွေ</li>
+<li>Scratch / Distroless / Slim — သုံးမျိုးရဲ့ pros/cons နဲ့ ဘယ်အချိန် ဘယ်ဟာ သုံးမလဲ</li>
+<li><code>--squash</code> နဲ့ layer တွေ ပေါင်းတာ</li>
+<li>Registry ကို push လုပ်ဖို့ ကြိုးစားရင်း တွေ့တဲ့ access denied error နဲ့ personal access token အကြောင်း (Day 13 အတွက် အစပျိုး)</li>
+</ul></div>
+
+<h2>1. Best Practices စာရင်း <a class="ts" href="https://www.youtube.com/watch?v=ivwlPOBNWcw&amp;t=120s" target="_blank" rel="noopener">[video 0:02:00–0:18:00 ဝန်းကျင် ↗]</a></h2>
+<p>Slide နှစ်ချပ်နဲ့ best practice တွေ စုပြထားတယ်။ တစ်ခုချင်းစီရဲ့ “ဘာကြောင့်” ကို နားလည်ထားရင် အလွတ်ကျက်စရာ မလိုဘူး။</p>
+<table><tr><th>Practice</th><th>ဘာကြောင့်လဲ</th></tr>
+<tr><td><strong>Minimal base image</strong> ကနေ စပါ (alpine / distroless / scratch)</td><td>Size သေးတယ်၊ attack surface နည်းတယ်။ Full OS image (ubuntu/centos) က မလိုအပ်ရင် မသုံးပါနဲ့</td></tr>
+<tr><td><strong>Layer နည်းအောင်</strong> လုပ်ပါ — ဆက်စပ် command တွေကို <code>RUN ... &amp;&amp; ...</code> တစ်ခုတည်း ပေါင်းပါ</td><td>RUN/COPY/ADD တစ်ခုချင်းစီက layer တစ်ခု ဖန်တီးတယ်။ Layer များရင် image ကြီးပြီး pull နှေးတယ်</td></tr>
+<tr><td><strong>Install ပြီးရင် ရှင်းပါ</strong> — temp file၊ cache၊ package list တွေ ဖျက်ပါ</td><td>တူညီတဲ့ RUN ထဲမှာပဲ ရှင်းမှ size တကယ် လျော့တယ် (Day 10/11 COW သင်ခန်းစာ)</td></tr>
+<tr><td><strong>Root နဲ့ မ run ပါနဲ့</strong> — non-root user ဆောက်ပြီး <code>USER</code> သတ်မှတ်ပါ</td><td>Container ဖောက်ခံရရင်တောင် အခွင့်အာဏာ အကန့်အသတ် ရှိတယ်</td></tr>
+<tr><td><strong>.dockerignore / .containerignore</strong> သုံးပါ</td><td><code>.git</code>၊ <code>node_modules</code>၊ docs စတဲ့ မလိုတာတွေ build context ထဲ မပါတော့ build မြန်တယ်၊ secret မှားပါသွားတာ ကာကွယ်တယ်</td></tr>
+<tr><td><strong>LABEL</strong> နဲ့ metadata ထည့်ပါ</td><td>Maintainer၊ version စတာတွေ ထည့်ထားရင် image audit နဲ့ automation လွယ်တယ်</td></tr>
+<tr><td><strong>Secret မထည့်ပါနဲ့</strong></td><td>Credential/token ကို image ထဲ hardcode မလုပ်ရ။ Runtime မှာ env/secret management/volume mount နဲ့ ပေးပါ။ Layer history ထဲမှာ ကျန်ခဲ့ပြီး ဖျက်လို့မရဘူး</td></tr>
+<tr><td><strong>Package version pin လုပ်ပါ</strong></td><td><code>apt-get install nginx=1.18.*</code> လို version သတ်မှတ်ထားရင် မမျှော်လင့်တဲ့ upgrade ကြောင့် build ပျက်တာ ကာကွယ်တယ်</td></tr>
+<tr><td><strong>Multi-stage build</strong> သုံးပါ</td><td>Build tool တွေကို final image ထဲ မပါစေဘူး (Day 10)</td></tr></table>
+<div class="codeblock"><div class="head"><span>Containerfile — best practice တွေ ပေါင်းထားတဲ့ ဥပမာ</span></div><pre><code>FROM docker.io/library/golang:1.22 AS builder
+WORKDIR /app
+COPY . .
+RUN CGO_ENABLED=0 go build -o fake-rest .
+
+FROM scratch
+LABEL maintainer="you@example.com" version="1.0"
+COPY --from=builder /app/fake-rest /fake-rest
+USER 1337
+EXPOSE 8080
+ENTRYPOINT ["/fake-rest"]</code></pre></div>
+
+<h2>2. Instruction အစဉ် — Cache ကို အကျိုးရှိအောင် စီမယ် <a class="ts" href="https://www.youtube.com/watch?v=ivwlPOBNWcw&amp;t=2880s" target="_blank" rel="noopener">[video 0:48:00–1:02:00 ဝန်းကျင် ↗]</a></h2>
+<p>Whiteboard မှာ Python app ဥပမာနဲ့ ရှင်းပြထားတယ်။ ဒီအစဉ်က မှားနေတဲ့ ပုံစံ —</p>
+<div class="codeblock"><div class="head"><span>မှားတဲ့ အစဉ် — code ပြောင်းတိုင်း pip install ပြန်လုပ်ရတယ်</span></div><pre><code>RUN apt-get update &amp;&amp; apt-get install -y pip3
+COPY src /opt
+RUN pip install -r /opt/requirements.txt</code></pre></div>
+<p>ပြဿနာက <code>src</code> ထဲက file တစ်ခု ပြောင်းလိုက်တာနဲ့ COPY layer က cache ပျက်ပြီး နောက်က <code>pip install</code> အဆင့်ပါ ပြန် run ရတယ်။ Dependency တွေက မပြောင်းပေမယ့် အချိန်ကုန်တယ်။ မှန်တဲ့ အစဉ်က dependency စာရင်းကိုပဲ အရင် COPY လုပ်တာ —</p>
+<div class="codeblock"><div class="head"><span>မှန်တဲ့ အစဉ် — requirements မပြောင်းရင် pip layer က cache သုံးတယ်</span></div><pre><code>COPY requirements.txt /opt/
+RUN pip install -r /opt/requirements.txt
+COPY src /opt/src</code></pre></div>
+<p>စည်းမျဉ်းက ရိုးရိုးလေး — <strong>မကြာခဏ မပြောင်းတာကို အပေါ်မှာ၊ မကြာခဏ ပြောင်းတာကို အောက်မှာ</strong>။ Base image → system package → dependency → app code ဆိုတဲ့ အစဉ်က ပုံမှန် ဖြစ်တယ်။</p>
+<p><code>.containerignore</code> ကလည်း ဒီနေရာမှာ အရေးပါတယ်။ Build context ဆိုတာ build လုပ်တဲ့အခါ daemon ဆီ ပို့ပေးရတဲ့ folder တစ်ခုလုံး ဖြစ်တယ်။ <code>.git</code> folder ကြီးကြီး၊ <code>node_modules</code>၊ <code>__pycache__</code>၊ <code>.env</code> file တွေ ပါသွားရင် build နှေးတဲ့အပြင် secret ပါ ပါသွားနိုင်တယ်။ <code>.gitignore</code> လိုပဲ တစ်ကြောင်းကို pattern တစ်ခု ရေးရတယ်။</p>
+<div class="codeblock"><div class="head"><span>.containerignore ဥပမာ</span></div><pre><code>.git
+node_modules
+__pycache__
+*.md
+.env
+*.tar</code></pre></div>
+
+<h2>3. ARG vs ENV, ENTRYPOINT vs CMD, COPY vs ADD <a class="ts" href="https://www.youtube.com/watch?v=ivwlPOBNWcw&amp;t=1080s" target="_blank" rel="noopener">[video 0:18:00–0:30:00 ဝန်းကျင် ↗]</a></h2>
+<p>Docker official docs ကို ဖွင့်ပြီး instruction တွေရဲ့ အသေးစိတ်ကို ကြည့်သွားတယ်။ အမှားအများဆုံး သုံးတွဲက ဒါတွေပဲ —</p>
+<table><tr><th>တွဲ</th><th>ကွာခြားချက်</th></tr>
+<tr><td><code>ARG</code> vs <code>ENV</code></td><td>ARG က <strong>build အချိန်</strong>မှာပဲ ရှိတယ် (<code>--build-arg</code> နဲ့ ပေးတယ်)၊ final image ထဲမှာ မကျန်ဘူး။ ENV က image ထဲမှာ ကျန်ပြီး <strong>run အချိန်</strong>မှာ process က မြင်ရတယ်။ သတိ — ARG နဲ့ secret ပေးရင်လည်း history ထဲ ကျန်နိုင်လို့ secret အတွက် မသုံးရဘူး</td></tr>
+<tr><td><code>ENTRYPOINT</code> vs <code>CMD</code></td><td>ENTRYPOINT က container ရဲ့ အဓိက command အသေ၊ CMD က default argument။ <code>podman run image arg1</code> လို့ ပေးရင် CMD ကို အစားထိုးတယ်၊ ENTRYPOINT ကိုတော့ မထိဘူး။ Exec form (JSON array) သုံးရင် signal တိုက်ရိုက် ရောက်တယ်</td></tr>
+<tr><td><code>COPY</code> vs <code>ADD</code></td><td>COPY က file/folder ကူးတာပဲ။ ADD က tar archive ကို အလိုအလျောက် ဖြည်ပေးတယ်၊ URL ကနေလည်း ဆွဲလို့ရတယ်။ အံ့အားသင့်စရာ behavior တွေ ရှိနိုင်လို့ ပုံမှန်အားဖြင့် COPY ကိုပဲ သုံးဖို့ အကြံပြုတယ်</td></tr></table>
+<p>နောက်တစ်ခု <code>HEALTHCHECK</code> — container ထဲက app တကယ် အလုပ်လုပ်နေလား စစ်တဲ့ command ကို image ထဲမှာ သတ်မှတ်ထားလို့ရတယ်။ Runtime က အဲဒါကို အချိန်မှန် run ပြီး healthy/unhealthy အဖြစ် မှတ်တယ်။ Kubernetes မှာတော့ ဒီအလုပ်ကို liveness/readiness probe က လုပ်ပေးလို့ HEALTHCHECK ကို သိပ်မသုံးကြဘူး — ဒါပေမယ့် သိထားသင့်တဲ့ instruction တစ်ခုပါ။</p>
+
+<h2>4. Image အမျိုးအစားတွေ — Scratch, Distroless, Slim <a class="ts" href="https://www.youtube.com/watch?v=ivwlPOBNWcw&amp;t=4200s" target="_blank" rel="noopener">[video 1:10:00–1:40:00 ဝန်းကျင် ↗]</a></h2>
+<figure><svg viewBox="0 0 860 170" xmlns="http://www.w3.org/2000/svg" role="img" style="width:100%;height:auto;background:#0f172a;border:1px solid #243044;border-radius:14px"><text x="24" y="34" fill="#4ade80" font-size="19" font-weight="bold" font-family="sans-serif">Base image: smaller  <-  ->  more convenient</text><rect x="20" y="55" width="179" height="86" rx="13" fill="#111827" stroke="#22d3ee" stroke-width="2"/><text x="109" y="87" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">Scratch</text><text x="109" y="129" fill="#9fb0c3" font-size="12.5" text-anchor="middle" font-family="monospace">static binary</text><line x1="202" y1="98" x2="230" y2="98" stroke="#4ade80" stroke-width="3"/><polygon points="234,98 222,92 222,104" fill="#4ade80"/><rect x="233" y="55" width="179" height="86" rx="13" fill="#111827" stroke="#4ade80" stroke-width="2"/><text x="322" y="87" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">Distroless</text><text x="322" y="129" fill="#9fb0c3" font-size="12.5" text-anchor="middle" font-family="monospace">dynamic lang</text><line x1="415" y1="98" x2="443" y2="98" stroke="#4ade80" stroke-width="3"/><polygon points="447,98 435,92 435,104" fill="#4ade80"/><rect x="446" y="55" width="179" height="86" rx="13" fill="#111827" stroke="#a78bfa" stroke-width="2"/><text x="535" y="87" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">Slim / Alpine</text><text x="535" y="129" fill="#9fb0c3" font-size="12.5" text-anchor="middle" font-family="monospace">shell + debug</text><line x1="628" y1="98" x2="656" y2="98" stroke="#4ade80" stroke-width="3"/><polygon points="660,98 648,92 648,104" fill="#4ade80"/><rect x="659" y="55" width="179" height="86" rx="13" fill="#111827" stroke="#fbbf24" stroke-width="2"/><text x="748" y="87" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">Full OS</text><text x="748" y="129" fill="#9fb0c3" font-size="12.5" text-anchor="middle" font-family="monospace">last resort</text></svg>
+<figcaption>ပုံ — Base image ရွေးချယ်မှု workflow: app အမျိုးအစားအလိုက် Scratch → Distroless → Slim → Full OS ဆိုပြီး size နဲ့ အဆင်ပြေမှု လဲလှယ်ရပုံ။</figcaption></figure>
+<h3>Scratch</h3>
+<p>အသေးဆုံး base image — တကယ်တော့ <strong>ဗလာ filesystem</strong> ပဲ ရှိတယ်၊ OS library တောင် မပါဘူး။ Static binary (Go, Rust) အတွက် သင့်တော်တယ်။ အားသာချက်က size အသေးဆုံးနဲ့ attack surface အနည်းဆုံး။ အားနည်းချက်က shell မပါ၊ package manager မပါ၊ debug tool လုံးဝ မရှိဘူး — ပြဿနာ ဖြစ်ရင် container ထဲ ဝင်ကြည့်လို့ မရဘူး။ Dynamic binary ဆိုရင် library မရှိလို့ လုံးဝ မ run ဘူး။</p>
+<h3>Distroless</h3>
+<p>App နဲ့ runtime dependency ပဲ ပါတဲ့ minimal image (Google ရဲ့ distroless project)။ Shell၊ package manager မပါဘူး၊ ဒါပေမယ့် glibc၊ CA certificate လို လိုအပ်တဲ့ library တွေ ပါတယ်။ Java, Python, Node.js လို dynamic language တွေအတွက် သင့်တော်ပြီး size က 20–50 MB ဝန်းကျင်။ Debug လုပ်ရခက်တာက အားနည်းချက် — debug variant ကို သီးသန့် သုံးရတယ်။</p>
+<h3>Slim</h3>
+<p>ပုံမှန် OS image ကို ချုံ့ထားတဲ့ version (debian-slim, alpine)။ Shell နဲ့ package manager ပါသေးလို့ debug လုပ်ရလွယ်တယ်၊ dependency ထပ်တပ်ရလည်း လွယ်တယ်။ Size က distroless/scratch ထက် ကြီးပေမယ့် full OS ထက် အများကြီး သေးတယ်။</p>
+<table><tr><th>ဘယ်အချိန် ဘယ်ဟာ</th><th>ရွေးချယ်မှု</th></tr>
+<tr><td>Static binary (Go/Rust) + အသေးဆုံး လိုချင်ရင်</td><td><strong>Scratch</strong></td></tr>
+<tr><td>Dynamic language + security အရေးကြီးရင်</td><td><strong>Distroless</strong></td></tr>
+<tr><td>Shell/package manager လိုရင်၊ debug လွယ်ချင်ရင်</td><td><strong>Slim / Alpine</strong></td></tr></table>
+<div class="note"><strong>မှတ်ချက်:</strong> သေးတာက အမြဲ ကောင်းတာ မဟုတ်ဘူး။ Debug လုပ်လို့မရတဲ့ image က production မှာ ပြဿနာဖြစ်ရင် အချိန်ပိုကုန်တယ်။ Team ရဲ့ ကျွမ်းကျင်မှုနဲ့ app ရဲ့ လိုအပ်ချက်အလိုက် ရွေးပါ။</div>
+
+<h2>5. Squash နဲ့ Registry Push အစပျိုး <a class="ts" href="https://www.youtube.com/watch?v=ivwlPOBNWcw&amp;t=3600s" target="_blank" rel="noopener">[video 1:00:00–1:10:00 နဲ့ 1:40:00–1:54:00 ဝန်းကျင် ↗]</a></h2>
+<p><code>podman build --squash</code> က layer အားလုံးကို တစ်ခုတည်း ပေါင်းပစ်တယ်။ Layer history ထဲမှာ မလိုချင်တဲ့ အရာတွေ (ဥပမာ အလယ်အဆင့်မှာ ပါသွားတဲ့ file) ကျန်နေရင် squash က ရှင်းပေးနိုင်တယ်။ ဒါပေမယ့် layer မျှသုံးတဲ့ အကျိုး (shared layer) ပျောက်သွားပြီး pull လုပ်တိုင်း အကုန် ပြန်ဆွဲရတယ် — ပုံမှန်အားဖြင့် မလိုအပ်ဘူး။</p>
+<p>Video အဆုံးမှာ image ကို Docker Hub ကို push လုပ်ဖို့ ကြိုးစားပြီး <strong>“requested access to the resource is denied”</strong> error တက်တာ ပြထားတယ်။ အကြောင်းရင်းက နှစ်ခု ဖြစ်နိုင်တယ် — login မလုပ်ထားတာ၊ ဒါမှမဟုတ် image နာမည်က ကိုယ့် namespace အောက်မှာ မရှိတာ။ Registry ကို push လုပ်ဖို့ဆိုရင် —</p>
+<ol>
+<li>Image ကို registry နာမည်နဲ့ tag တပ်ရတယ် — <code>docker.io/&lt;username&gt;/fake-rest:latest</code></li>
+<li><code>podman login docker.io</code> နဲ့ အရင် login လုပ်ရတယ် (password အစား personal access token သုံးတာ ပိုလုံခြုံတယ်)</li>
+<li>ပြီးမှ <code>podman push</code> လုပ်ရတယ်</li>
+</ol>
+<p>ဒါက Day 13 ရဲ့ အဓိက အကြောင်းအရာ ဖြစ်လာမယ် — registry ဆိုတာ ဘာလဲ၊ public/private ဘယ်လို ကွာလဲ၊ Quay.io နဲ့ ဘယ်လို push/pull လုပ်မလဲ ဆိုတာ ဆက်သင်မယ်။</p>
+
+<h2>Lab — Image တစ်ခုကို Best Practice အတိုင်း ပြင်ဆောက်မယ်</h2>
+<ol>
+<li>Day 10/11 က fake-rest (ဒါမှမဟုတ် ကိုယ့် app) Containerfile ကို ယူပြီး best practice စာရင်းနဲ့ တိုက်စစ်ပါ။ ဘယ်အချက်တွေ လွတ်နေလဲ မှတ်ထားပါ။</li>
+<li><code>.containerignore</code> file ဆောက်ပြီး <code>.git</code>၊ <code>*.md</code> ထည့်ပါ။ Build context size ပြောင်းသွားတာ သတိထားကြည့်ပါ။</li>
+<li>LABEL ထည့်ပြီး <code>podman image inspect</code> နဲ့ label ပေါ်တာ စစ်ပါ။</li>
+<li>Base image ကို alpine → scratch ပြောင်းပြီး build လုပ်ကြည့်ပါ။ <code>podman images</code> နဲ့ size ယှဉ်ပါ။ Shell ဝင်လို့ မရတော့တာ အတည်ပြုပါ။</li>
+<li>Python app ရှိရင် requirements-first အစဉ်နဲ့ ပြင်ရေးပြီး code တစ်ကြောင်း ပြင်ကာ rebuild လုပ်ပါ — pip layer က cache သုံးသွားတာ စစ်ပါ။</li>
+</ol>
+
+<h2>အမှားများ — သတိထားရန်</h2>
+<table><tr><th>အမှား</th><th>အမှန်</th></tr>
+<tr><td>Secret ကို ENV/ARG နဲ့ image ထဲ ထည့်တာ</td><td>Layer history မှာ အမြဲ ကျန်တယ်။ Runtime မှာ secret management နဲ့ ပေးပါ</td></tr>
+<tr><td><code>latest</code> tag ကိုပဲ အမြဲ သုံးတာ</td><td>ဘယ် version run နေလဲ မသိနိုင်ဘူး။ Version tag တိတိကျကျ သုံးပါ</td></tr>
+<tr><td>App code ကို dependency မတိုင်ခင် COPY လုပ်တာ</td><td>Code ပြောင်းတိုင်း dependency ပြန် install ရတယ်။ Requirements အရင် COPY ပါ</td></tr>
+<tr><td>.containerignore မရှိဘဲ <code>COPY . .</code> လုပ်တာ</td><td>.git၊ .env တွေ ပါသွားနိုင်တယ်</td></tr>
+<tr><td>Scratch က အကောင်းဆုံးလို့ အမြဲ ရွေးတာ</td><td>Debug လုပ်လို့မရဘူး။ App နဲ့ team အလိုက် ရွေးပါ</td></tr>
+<tr><td>ADD ကို COPY အစား အမြဲ သုံးတာ</td><td>Tar ဖြည်တာ၊ URL ဆွဲတာ စတဲ့ မမျှော်လင့်တဲ့ behavior ရှိနိုင်တယ်။ COPY ကို ဦးစားပေးပါ</td></tr></table>
+
+<h2>Check Questions</h2>
+<details><summary>1. Dependency ကို app code မတိုင်ခင် COPY လုပ်ရတဲ့ အကြောင်းရင်းက ဘာလဲ?</summary><p>Code ပြောင်းရင် COPY layer က cache ပျက်ပြီး နောက်အဆင့်တွေ ပြန် run ရတယ်။ Dependency စာရင်းကို အရင် COPY ပြီး install လုပ်ထားရင် code ပဲ ပြောင်းတဲ့အခါ install layer က cache သုံးပြီး build မြန်တယ်။</p></details>
+<details><summary>2. ARG နဲ့ ENV ဘာကွာလဲ၊ secret ကို ဘာကြောင့် နှစ်ခုလုံးနဲ့ မပေးရတာလဲ?</summary><p>ARG က build အချိန်ပဲ၊ ENV က run အချိန်အထိ image ထဲ ကျန်တယ်။ နှစ်ခုလုံးက layer history/inspect မှာ မြင်ရနိုင်လို့ secret အတွက် မလုံခြုံဘူး။</p></details>
+<details><summary>3. Scratch, Distroless, Slim ဘယ်အချိန် ဘယ်ဟာ ရွေးမလဲ?</summary><p>Static binary ဆို Scratch၊ dynamic language + security အရေးကြီးရင် Distroless၊ shell/debug လိုရင် Slim/Alpine။</p></details>
+<details><summary>4. .containerignore က ဘာအကျိုး ရှိလဲ?</summary><p>မလိုတဲ့ file တွေ build context ထဲ မပါတော့ build မြန်တယ်၊ image သေးတယ်၊ .env လို secret မှားပါသွားတာ ကာကွယ်တယ်။</p></details>
+<details><summary>5. Registry push လုပ်တာ access denied တက်ရင် ဘာတွေ စစ်မလဲ?</summary><p>Login လုပ်ထားလား၊ image နာမည်က ကိုယ့် namespace (docker.io/&lt;username&gt;/...) အောက်မှာ ရှိလား ဆိုတာ စစ်ရတယ်။</p></details>
+
+<h2>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>မူရင်း</h3>
+<ul class="refs">
+<li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener">DevOps Fundamentals [Burmese] Playlist</a> — မူရင်း playlist အပြည့်အစုံ<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ</span></li>
+<li><a href="https://www.youtube.com/watch?v=ivwlPOBNWcw" target="_blank" rel="noopener">Day 12: Image-building Best Practices</a> — ဒီ chapter ရဲ့ မူရင်း video<br><span class="ref-url">youtube.com/watch?v=ivwlPOBNWcw</span></li>
+</ul>
+<h3>Official</h3>
+<ul class="refs">
+<li><a href="https://docs.docker.com/build/building/best-practices/" target="_blank" rel="noopener">Dockerfile Best Practices</a> — official best practice လမ်းညွှန်<br><span class="ref-url">docs.docker.com/build/building/best-practices/</span></li>
+<li><a href="https://docs.docker.com/reference/dockerfile/" target="_blank" rel="noopener">Dockerfile Reference</a> — ARG/ENV/ENTRYPOINT/HEALTHCHECK အသေးစိတ်<br><span class="ref-url">docs.docker.com/reference/dockerfile/</span></li>
+<li><a href="https://github.com/GoogleContainerTools/distroless" target="_blank" rel="noopener">Distroless Images</a> — Google distroless project<br><span class="ref-url">github.com/GoogleContainerTools/distroless</span></li>
+<li><a href="https://docs.docker.com/build/concepts/context/" target="_blank" rel="noopener">Build Context</a> — .dockerignore ဘယ်လို အလုပ်လုပ်လဲ<br><span class="ref-url">docs.docker.com/build/concepts/context/</span></li>
+</ul>
+
+
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card" href="day-11.html"><span class="pn-k">← အရင်အခန်း</span><span class="pn-t">Day 11 — Building Container Image (Cont.)</span></a><a class="pn-card" href="day-13.html"><span class="pn-k">နောက်အခန်း →</span><span class="pn-t">Day 13 — Container Registries and Orchestration Platforms</span></a></nav>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>

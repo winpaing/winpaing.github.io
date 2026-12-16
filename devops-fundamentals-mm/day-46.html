@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 46 — Helm Template Language · DevOps Fundamentals မြန်မာ Notes</title>
+<meta name="description" content="Day 46 — Helm Template Language မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <h4>စတင်ရန်</h4>
+  <a href="day-1.html">Day 1 — Intro to DevOps</a>
+  <h4>Git</h4>
+  <a href="day-2.html">Day 2 — Git Basic</a>
+  <a href="day-3.html">Day 3 — GitLab</a>
+  <a href="day-4.html">Day 4 — Git Branching Models</a>
+  <h4>Containers / Podman</h4>
+  <a href="day-5.html">Day 5 — Linux Containers</a>
+  <a href="day-6.html">Day 6 — Podman Basic</a>
+  <a href="day-7.html">Day 7 — Podman Container Management</a>
+  <a href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
+  <a href="day-9.html">Day 9 — Container Networking</a>
+  <a href="day-10.html">Day 10 — Building Container Image</a>
+  <a href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
+  <a href="day-12.html">Day 12 — Image-building Best Practices</a>
+  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  <h4>Kubernetes</h4>
+  <a href="day-14.html">Day 14 — Kubernetes Distributions</a>
+  <a href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
+  <a href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
+  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
+  <a href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a href="day-21.html">Day 21 — Secrets</a>
+  <a href="day-22.html">Day 22 — Service</a>
+  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a href="day-24.html">Day 24 — Ingress</a>
+  <a href="day-25.html">Day 25 — Secure Ingress</a>
+  <a href="day-26.html">Day 26 — Gateway API</a>
+  <a href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a href="day-29.html">Day 29 — Resource Request and Limit</a>
+  <a href="day-30.html">Day 30 — Auto Scaling</a>
+  <a href="day-31.html">Day 31 — Health Probes</a>
+  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a href="day-33.html">Day 33 — Service Account</a>
+  <a href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
+  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a href="day-37.html">Day 37 — Storage</a>
+  <a href="day-38.html">Day 38 — NFS CSI</a>
+  <a href="day-39.html">Day 39 — HostPath and Local Volume</a>
+  <a href="day-40.html">Day 40 — Local Static Provisioner</a>
+  <a href="day-41.html">Day 41 — Network Policy</a>
+  <a href="day-42.html">Day 42 — Kube-DNS</a>
+  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  <h4>Helm / Kustomize</h4>
+  <a href="day-44.html">Day 44 — Helm</a>
+  <a href="day-45.html">Day 45 — Developing Helm Chart</a>
+  <a href="day-46.html" class="active">Day 46 — Helm Template Language</a>
+  <a href="day-47.html">Day 47 — Kustomization</a>
+  <a href="day-48.html">Day 48 — Kustomization (Cont.)</a>
+  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  <h4>Operators / Microservices</h4>
+  <a href="day-50.html">Day 50 — Operators</a>
+  <a href="day-51.html">Day 51 — OperatorSDK</a>
+  <a href="day-52.html">Day 52 — Operator Development Lab</a>
+  <a href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a href="day-54.html">Day 54 — Microservices Design Patterns</a>
+  <h4>CI/CD / GitLab CI</h4>
+  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a href="day-56.html">Day 56 — GitLab Runners and Executors</a>
+  <a href="day-57.html">Day 57 — Code Integration Process</a>
+  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a href="day-63.html">Day 63 — GitLab Agent</a>
+  <h4>GitOps / FluxCD</h4>
+  <a href="day-64.html">Day 64 — GitOps</a>
+  <a href="day-65.html">Day 65 — FluxCD</a>
+  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a href="day-68.html">Day 68 — Structuring GitOps Repos</a>
+</nav>
+<main>
+<p class="eyebrow">Day 46 · Helm Template Language</p>
+<h1>Helm Template Language — Go Template + Sprig</h1>
+<p class="lead">Helm template က YAML မဟုတ်ဘူး — YAML ထုတ်ပေးတဲ့ program သေးသေးလေး ဖြစ်တယ်။ Values ပေါ် မူတည်ပြီး အပိုင်းတွေ ဖွင့်/ပိတ်တာ၊ list ကို loop ပတ်တာ၊ နာမည်တွေ တည်ဆောက်တာတွေကို ဒီ language နဲ့ ရေးတယ်။ ဒီနေ့က အဲဒီ syntax ကို စနစ်တကျ လေ့လာတဲ့နေ့ ဖြစ်တယ်။</p>
+<a class="video-card" href="https://www.youtube.com/watch?v=QrUTT5uQOrA" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/QrUTT5uQOrA/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:00:51</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 46: Helm Template Language</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+<div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul>
+<li>Core syntax — expression, comment, pipe, indentation</li>
+<li>Built-in object တွေ — .Values, .Release, .Chart, .Capabilities, .Files</li>
+<li>if / else, range loop, with, variable</li>
+<li>Named template (define/include) နဲ့ helper ရေးနည်း</li>
+<li>Sprig function အသုံးများတာတွေ — default, quote, nindent, required, b64enc</li>
+<li>Whitespace trim dash (<code>{{-</code> / <code>-}</code>) ကို ဘယ်မှာ သုံးပြီး ဘယ်မှာ မသုံးရဘူးလဲ</li>
+<li>Hooks နဲ့ values merging rules</li></ul></div>
+
+<h2>1. Core Syntax <a class="ts" href="https://www.youtube.com/watch?v=QrUTT5uQOrA&amp;t=180s" target="_blank" rel="noopener">[video 0:03:00–0:09:00 ဝန်းကျင် ↗]</a></h2>
+<p>Helm က <strong>Go template</strong> ကို <strong>Sprig</strong> function library နဲ့ တွဲသုံးတယ်။ အခြေခံ ပုံစံတွေက —</p>
+<div class="codeblock"><div class="head"><span>yaml — core syntax</span></div><pre><code># expression — values ထဲက တန်ဖိုး ထုတ်တာ
+image: {{ .Values.image.repository }}
+
+# comment — render မှာ မပါဘူး
+{{/* ဒါက helm comment ဖြစ်တယ် */}}
+
+# pipe — output ကို နောက် function ဆီ ပို့တာ
+name: {{ .Chart.Name | upper }}
+
+# indentation — YAML အတွက် အရေးအကြီးဆုံး
+labels:
+  {{- toYaml .Values.labels | nindent 2 }}</code></pre></div>
+<table><tr><th>Object</th><th>ဘာပါလဲ</th><th>ဥပမာ</th></tr>
+<tr><td><code>.Values</code></td><td>values.yaml + override ပေါင်းထားတာ</td><td><code>{{ .Values.service.type }}</code></td></tr>
+<tr><td><code>.Release</code></td><td>Release metadata (နာမည်, namespace, revision)</td><td><code>{{ .Release.Name }}</code></td></tr>
+<tr><td><code>.Chart</code></td><td>Chart.yaml က metadata</td><td><code>{{ .Chart.Version }}</code>, <code>{{ .Chart.AppVersion }}</code></td></tr>
+<tr><td><code>.Capabilities</code></td><td>Cluster က support လုပ်တဲ့ API version တွေ</td><td><code>{{ .Capabilities.APIVersions.Has "networking.k8s.io/v1" }}</code></td></tr>
+<tr><td><code>.Files</code></td><td>Chart ထဲက template မဟုတ်တဲ့ ဖိုင်တွေ</td><td><code>{{ .Files.Get "config/app.conf" }}</code></td></tr>
+<tr><td><code>.Template</code></td><td>လက်ရှိ template အကြောင်း</td><td><code>{{ .Template.Name }}</code></td></tr></table>
+<p>Dot (<code>.</code>) က လက်ရှိ context ကို ညွှန်တယ်။ <code>range</code> / <code>with</code> ထဲ ဝင်သွားရင် dot က ပြောင်းသွားတတ်လို့ အပြင်က တန်ဖိုးကို လိုရင် <code>$</code> (root) ဒါမှမဟုတ် variable ထဲ အရင် သိမ်းထားရတယ် — ဒါက အမှား အများဆုံး ဖြစ်တဲ့နေရာပဲ။</p>
+
+<h2>2. Conditionals နဲ့ Loops <a class="ts" href="https://www.youtube.com/watch?v=QrUTT5uQOrA&amp;t=360s" target="_blank" rel="noopener">[video 0:06:00–0:15:00 ဝန်းကျင် ↗]</a></h2>
+<div class="codeblock"><div class="head"><span>yaml — if / range / with</span></div><pre><code># if / else — ingress ဖွင့်ထားမှ manifest ထုတ်မယ်
+{{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+# ...
+{{- else }}
+# disabled
+{{- end }}
+
+# key ရှိမရှိ စစ်တာ
+{{- if hasKey .Values &quot;env&quot; }}
+# env ရှိတယ်
+{{- end }}
+
+# range — map ကို loop ပတ်ပြီး env var ထုတ်တာ
+env:
+  {{- range $key, $value := .Values.env }}
+  - name: {{ $key }}
+    value: {{ $value | quote }}
+  {{- end }}
+
+# range — list ကို loop ပတ်တာ
+ports:
+  {{- range .Values.extraPorts }}
+  - name: {{ .name }}
+    port: {{ .port }}
+  {{- end }}
+
+# with — context ကို ချုံ့တာ (ရှိမှ ဝင်တယ်)
+{{- with .Values.podAnnotations }}
+annotations:
+  {{- toYaml . | nindent 2 }}
+{{- end }}</code></pre></div>
+<p>Truthy စည်းကမ်း — <code>false</code>, <code>0</code>, empty string, <code>nil</code>, empty list/map တွေက false လို့ ယူဆတယ်။ ကျန်တာအားလုံး true။ ဒါကြောင့် <code>replicaCount: 0</code> ထားပြီး <code>if .Values.replicaCount</code> နဲ့ စစ်ရင် မဝင်ဘူး — သတိထားရမယ့် အချက်ပဲ။</p>
+
+<h2>3. Named Templates နဲ့ Sprig Functions <a class="ts" href="https://www.youtube.com/watch?v=QrUTT5uQOrA&amp;t=720s" target="_blank" rel="noopener">[video 0:12:00–0:21:00 ဝန်းကျင် ↗]</a></h2>
+<div class="codeblock"><div class="head"><span>yaml — helper define လုပ်ပြီး ပြန်သုံးတာ</span></div><pre><code># _helpers.tpl ထဲမှာ
+{{- define &quot;mychart.fullname&quot; -}}
+{{- printf &quot;%s-%s&quot; .Release.Name .Chart.Name | trunc 63 | trimSuffix &quot;-&quot; -}}
+{{- end -}}
+
+# template ထဲမှာ သုံးတာ
+metadata:
+  name: {{ include &quot;mychart.fullname&quot; . }}
+  labels:
+    {{- include &quot;mychart.labels&quot; . | nindent 4 }}</code></pre></div>
+<table><tr><th>Function</th><th>အလုပ်</th><th>ဥပမာ</th></tr>
+<tr><td><code>default</code></td><td>တန်ဖိုး မရှိရင် default သုံး</td><td><code>{{ .Values.tag | default .Chart.AppVersion }}</code></td></tr>
+<tr><td><code>quote</code></td><td>String ကို quote ပတ်</td><td><code>value: {{ .Values.msg | quote }}</code></td></tr>
+<tr><td><code>upper</code> / <code>lower</code></td><td>အကြီး/အသေး ပြောင်း</td><td><code>{{ .Chart.Name | upper }}</code></td></tr>
+<tr><td><code>trunc 63</code></td><td>63 လုံး ကန့်သတ် (DNS နာမည် စည်းကမ်း)</td><td>fullname helper ထဲမှာ</td></tr>
+<tr><td><code>toYaml</code> + <code>nindent</code></td><td>Map/list ကို YAML ပြောင်းပြီး indent ချ</td><td><code>{{ toYaml .Values.resources | nindent 12 }}</code></td></tr>
+<tr><td><code>required</code></td><td>တန်ဖိုး မပေးရင် error နဲ့ ရပ်</td><td><code>{{ required "tag is required" .Values.image.tag }}</code></td></tr>
+<tr><td><code>b64enc</code></td><td>Base64 encode (Secret data အတွက်)</td><td><code>{{ .Values.password | b64enc | quote }}</code></td></tr>
+<tr><td><code>index</code></td><td>Key မှာ dash ပါရင် ဖတ်ဖို့</td><td><code>{{ index .Values "my-key" }}</code></td></tr></table>
+<p><code>indent</code> နဲ့ <code>nindent</code> ကွာခြားချက် — <code>indent</code> က space ပဲ ထည့်တယ်၊ <code>nindent</code> က newline အရင် ချပြီးမှ indent လုပ်တယ်။ Label/annotation block တွေမှာ <code>nindent</code> က အသုံးများတယ်။ <code>include</code> က <code>template</code> နဲ့ ကွာတာက output ကို pipe နဲ့ ဆက်ပို့လို့ရတာပဲ — ဒါကြောင့် Helm မှာ <code>include</code> ကိုပဲ သုံးကြတယ်။</p>
+<figure><svg viewBox="0 0 820 230" role="img" style="width:100%;height:auto;background:#0d1526;border:1px solid #243044;border-radius:16px" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="62" width="128" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="84.0" y="98" text-anchor="middle" fill="#e5edf7" font-family="sans-serif" font-size="16" font-weight="700">values.yaml</text><text x="84.0" y="122" text-anchor="middle" fill="#9fb0c3" font-family="monospace" font-size="11.5">input</text><line x1="151" y1="105" x2="180" y2="105" stroke="#34d399" stroke-width="3"/><polygon points="180,105 170,98 170,112" fill="#34d399"/><rect x="183" y="62" width="128" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="247.0" y="98" text-anchor="middle" fill="#e5edf7" font-family="sans-serif" font-size="16" font-weight="700">Go template</text><text x="247.0" y="122" text-anchor="middle" fill="#9fb0c3" font-family="monospace" font-size="11.5">if/range/pipe</text><line x1="314" y1="105" x2="343" y2="105" stroke="#34d399" stroke-width="3"/><polygon points="343,105 333,98 333,112" fill="#34d399"/><rect x="346" y="62" width="128" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="410.0" y="98" text-anchor="middle" fill="#e5edf7" font-family="sans-serif" font-size="16" font-weight="700">Sprig</text><text x="410.0" y="122" text-anchor="middle" fill="#9fb0c3" font-family="monospace" font-size="11.5">functions</text><line x1="477" y1="105" x2="506" y2="105" stroke="#34d399" stroke-width="3"/><polygon points="506,105 496,98 496,112" fill="#34d399"/><rect x="509" y="62" width="128" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="573.0" y="98" text-anchor="middle" fill="#e5edf7" font-family="sans-serif" font-size="16" font-weight="700">Rendered YAML</text><text x="573.0" y="122" text-anchor="middle" fill="#9fb0c3" font-family="monospace" font-size="11.5">output</text><line x1="640" y1="105" x2="669" y2="105" stroke="#34d399" stroke-width="3"/><polygon points="669,105 659,98 659,112" fill="#34d399"/><rect x="672" y="62" width="128" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="736.0" y="98" text-anchor="middle" fill="#e5edf7" font-family="sans-serif" font-size="16" font-weight="700">kubectl apply</text><text x="736.0" y="122" text-anchor="middle" fill="#9fb0c3" font-family="monospace" font-size="11.5">cluster</text><text x="410" y="192" text-anchor="middle" fill="#fbbf24" font-family="monospace" font-size="13.5">helm template demo ./chart --debug</text></svg><figcaption>ပုံ — Template render workflow: values ကို Go template + Sprig function တွေနဲ့ စီမံပြီး YAML အစစ် ထွက်လာတယ်။</figcaption></figure>
+
+<h2>4. Files, Dependencies, Hooks, Values Merging <a class="ts" href="https://www.youtube.com/watch?v=QrUTT5uQOrA&amp;t=1080s" target="_blank" rel="noopener">[video 0:18:00–0:27:00 ဝန်းကျင် ↗]</a></h2>
+<ul>
+<li><strong><code>.Files</code></strong> — chart ထဲက config ဖိုင်ကို ConfigMap ထဲ ထည့်ဖို့။ <code>{{ .Files.Get "config/app.conf" | indent 4 }}</code>၊ <code>.Files.Glob</code> နဲ့ ဖိုင်အများကြီး တစ်ခါတည်း ယူနိုင်တယ်။</li>
+<li><strong>Dependencies</strong> — Chart.yaml ထဲမှာ <code>dependencies:</code> ကြေညာပြီး <code>helm dependency update</code> run ရင် <code>charts/</code> ထဲ ဆွဲချပေးတယ်။ <code>condition: redis.enabled</code> လို ဖွင့်/ပိတ် ထိန်းနိုင်တယ်။</li>
+<li><strong>Hooks</strong> — install/upgrade မတိုင်ခင်/ပြီးရင် Job run ဖို့။ Annotation <code>"helm.sh/hook": pre-install</code> ထည့်ရတယ်။ Hook အမျိုးအစားတွေ — pre/post-install, pre/post-upgrade, pre/post-delete, pre/post-rollback, test။ <code>hook-weight</code> နဲ့ အစဉ် ထိန်းပြီး <code>hook-delete-policy</code> နဲ့ ပြီးရင် ရှင်းမလား ဆုံးဖြတ်တယ်။</li>
+<li><strong>Values merging</strong> — map တွေက deep merge ဖြစ်တယ်၊ list တွေကတော့ အစားထိုးခံရတယ် (ပေါင်းမသွားဘူး)။ ဒါက အံ့သြစရာ ဖြစ်တတ်တဲ့ အချက်ပဲ။</li>
+<li><strong><code>required</code></strong> — မဖြစ်မနေ လိုတဲ့ တန်ဖိုး မပေးရင် စောစော error ပြပြီး ရပ်တယ်။ နောက်မှ Pod crash ဖြစ်တာထက် အများကြီး ကောင်းတယ်။</li></ul>
+
+<h2>5. Whitespace Trim Dash <a class="ts" href="https://www.youtube.com/watch?v=QrUTT5uQOrA&amp;t=1980s" target="_blank" rel="noopener">[video 0:33:00–0:42:00 ဝန်းကျင် ↗]</a></h2>
+<p>Template tag ပတ်လည်က whitespace (space, tab, newline) ကို ဖြုတ်ဖို့ dash သုံးတယ် —</p>
+<table><tr><th>ပုံစံ</th><th>အဓိပ္ပာယ်</th></tr>
+<tr><td><code>{{ .Values.name }}</code></td><td>Trim မလုပ်ဘူး</td></tr>
+<tr><td><code>{{- .Values.name }}</code></td><td>ဘယ်ဘက် whitespace ဖြုတ်</td></tr>
+<tr><td><code>{{ .Values.name -}</code></td><td>ညာဘက် whitespace ဖြုတ်</td></tr>
+<tr><td><code>{{- .Values.name -}</code></td><td>နှစ်ဘက်လုံး ဖြုတ် (block တွေမှာ အသုံးအများ)</td></tr></table>
+<p>ဘာကြောင့် လိုလဲဆိုတော့ <code>if</code> / <code>range</code> block တွေက render ထွက်လာတဲ့အခါ ဗလာ line တွေ ကျန်ခဲ့တတ်လို့။ YAML က ဗလာ line ကို ခံနိုင်ပေမဲ့ ဖတ်ရခက်ပြီး တချို့နေရာမှာ indent ပျက်သွားနိုင်တယ်။ Lab ထဲမှာ secret template ကို ပြင်ပြီး dash ထည့်လိုက်/ဖြုတ်လိုက် render ကြည့်ပြီး ကွာခြားချက် မြင်ရတယ် <a class="ts" href="https://www.youtube.com/watch?v=QrUTT5uQOrA&amp;t=2520s" target="_blank" rel="noopener">[video 0:42:00–1:12:00 ဝန်းကျင် ↗]</a>။</p>
+<div class="note warn"><strong>Dash မသုံးသင့်တဲ့နေရာ:</strong> Inline value ထဲမှာ dash ထည့်ရင် space ပျောက်ပြီး YAML ကပ်သွားတယ်။ ဥပမာ <code>name: {{- .Values.name }}</code> ဆိုရင် <code>name:myapp</code> ဖြစ်သွားပြီး YAML အမှား ဖြစ်တယ်။ စည်းကမ်းက — block စတဲ့နေရာ (<code>if</code>, <code>range</code>, <code>with</code>, <code>define</code>) မှာ dash သုံး၊ inline value မှာ မသုံးနဲ့။</div>
+
+<h2>6. လက်တွေ့ Pattern များ <a class="ts" href="https://www.youtube.com/watch?v=QrUTT5uQOrA&amp;t=1620s" target="_blank" rel="noopener">[video 0:27:00–0:33:00 ဝန်းကျင် ↗]</a></h2>
+<div class="codeblock"><div class="head"><span>yaml — အသုံးအများဆုံး pattern ခြောက်ခု</span></div><pre><code># 1) နာမည်
+name: {{ include &quot;mychart.fullname&quot; . }}
+
+# 2) indent ချထားတဲ့ values
+resources:
+  {{- toYaml .Values.resources | nindent 2 }}
+
+# 3) conditional
+{{- if .Values.ingress.enabled }}
+# ingress manifest
+{{- end }}
+
+# 4) env map loop
+env:
+  {{- range $k, $v := .Values.env }}
+  - name: {{ $k }}
+    value: {{ $v | quote }}
+  {{- end }}
+
+# 5) capability စစ်တာ
+{{- if .Capabilities.APIVersions.Has &quot;policy/v1&quot; }}
+# PodDisruptionBudget အသစ် version သုံး
+{{- end }}
+
+# 6) required
+image: {{ required &quot;image.tag is required&quot; .Values.image.tag }}</code></pre></div>
+<p>Variable သုံးတဲ့ pattern လည်း အသုံးဝင်တယ် — <code>{{ $fullname := include "mychart.fullname" . }}</code> လို့ တစ်ခါ သတ်မှတ်ပြီး နေရာအများကြီးမှာ ပြန်သုံးတာ။ Quoting စည်းကမ်းက string ဆိုရင် <code>quote</code>၊ number ဆိုရင် <code>int</code> — YAML က <code>yes/no/on/off</code> ကို boolean လို့ ယူဆတတ်လို့ string တန်ဖိုးတွေကို quote ပတ်တာ လုံခြုံတယ်။</p>
+
+<h2>Lab — Template ကို ကိုယ်တိုင် စမ်းရေးမယ်</h2>
+<ol>
+<li>Day 45 chart ကို ယူပြီး values.yaml မှာ <code>env</code> map ထည့်ပါ၊ template မှာ range နဲ့ env var ထုတ်ပြီး <code>helm template</code> နဲ့ စစ်ပါ။</li>
+<li><code>ingress.enabled</code> လို flag တစ်ခု ထည့်ပြီး true/false ပြောင်းတိုင်း render ပြောင်းတာ ကြည့်ပါ။</li>
+<li>Dash တွေကို ဖြုတ်ပြီး render ကြည့်ပါ — ဗလာ line တွေ ပေါ်လာတာ မြင်ရမယ်။ ပြန်ထည့်ပြီး နှိုင်းယှဉ်ပါ။</li>
+<li><code>required</code> နဲ့ image tag ကို မဖြစ်မနေ လိုအောင် လုပ်ပြီး tag မပေးဘဲ render လုပ်ကြည့်ပါ — error message က ရှင်းရမယ်။</li>
+<li>Helper အသစ်တစ်ခု ရေးပါ (ဥပမာ common annotations) ပြီး template နှစ်နေရာမှာ ပြန်သုံးပါ။</li>
+<li><code>helm lint</code> နဲ့ <code>helm template --debug</code> နှစ်ခုလုံး run ကြည့်ပါ။</li></ol>
+<h2>အမှားများ — သတိထားရန်</h2><table><tr><th>အမှား / လက္ခဏာ</th><th>အကြောင်းရင်းနဲ့ အမှန်</th></tr><tr><td>Render ထွက်လာတဲ့ YAML indent ပျက်နေတယ်</td><td><code>nindent</code> နံပါတ် မှားတာ ဒါမှမဟုတ် dash ကြောင့် line ကပ်သွားတာ။ <code>helm template</code> output ကို မျက်စိနဲ့ စစ်ပါ။</td></tr><tr><td><code>nil pointer evaluating interface</code></td><td>Values key မရှိတာ။ Default ထည့်ပါ၊ <code>hasKey</code> / <code>if</code> နဲ့ ကာပါ။</td></tr><tr><td>Range ထဲမှာ <code>.Release.Name</code> မရဘူး</td><td>Dot က loop item ဖြစ်သွားလို့။ <code>$.Release.Name</code> လို့ root ကနေ ယူပါ။</td></tr><tr><td>List override လုပ်တာ ပေါင်းမသွားဘူး</td><td>Helm က list ကို merge မလုပ်ဘဲ အစားထိုးတယ်။ လိုချင်တဲ့ list အပြည့် ပေးရမယ်။</td></tr><tr><td>Hook Job က ကျန်နေပြီး နောက် upgrade မှာ ပြဿနာ တက်တယ်</td><td><code>hook-delete-policy: hook-succeeded</code> ထည့်ထားပါ။</td></tr></table>
+<h2>Check Questions</h2><details><summary>1. <code>include</code> နဲ့ <code>template</code> ဘာကွာလဲ?</summary><p><code>include</code> က output ကို pipe နဲ့ ဆက်ပို့လို့ရတယ် (ဥပမာ <code>nindent</code>)။ ဒါကြောင့် Helm မှာ include ကိုပဲ သုံးကြတယ်။</p></details><details><summary>2. <code>indent</code> နဲ့ <code>nindent</code> ဘာကွာလဲ?</summary><p><code>nindent</code> က newline အရင် ချပြီးမှ indent လုပ်တယ်။ Block တွေ ထည့်တဲ့နေရာမှာ nindent က သင့်တော်တယ်။</p></details><details><summary>3. Dash ကို ဘယ်မှာ မသုံးသင့်ဘူးလဲ?</summary><p>Inline value ထဲမှာ — space ပျောက်ပြီး <code>name:value</code> လို ကပ်သွားပြီး YAML ပျက်တယ်။</p></details><details><summary>4. Values merging မှာ map နဲ့ list ဘယ်လို ကွာလဲ?</summary><p>Map က deep merge ဖြစ်တယ်၊ list က အစားထိုးခံရတယ်။</p></details><details><summary>5. <code>required</code> function က ဘာအကျိုး ရှိလဲ?</summary><p>မဖြစ်မနေ လိုတဲ့ တန်ဖိုး မပေးရင် render အဆင့်မှာတင် ရှင်းလင်းတဲ့ error နဲ့ ရပ်တယ် — Pod crash ဖြစ်တာထက် စောစော သိရတယ်။</p></details>
+<h2>References — ကိုးကားလင့်ခ်များ</h2><h3>မူရင်း</h3><ul class="refs"><li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener">DevOps Fundamentals [Burmese] Playlist</a> — မူရင်း playlist အပြည့်အစုံ<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ</span></li><li><a href="https://www.youtube.com/watch?v=QrUTT5uQOrA" target="_blank" rel="noopener">Day 46: Helm Template Language</a> — ဒီ chapter ရဲ့ မူရင်း video<br><span class="ref-url">youtube.com/watch?v=QrUTT5uQOrA</span></li></ul><h3>Official</h3><ul class="refs"><li><a href="https://helm.sh/docs/chart_template_guide/" target="_blank" rel="noopener">Helm — Chart Template Guide</a> — Template syntax အပြည့်အစုံ<br><span class="ref-url">helm.sh/docs/chart_template_guide/</span></li><li><a href="https://helm.sh/docs/chart_template_guide/functions_and_pipelines/" target="_blank" rel="noopener">Helm — Template Functions and Pipelines</a> — Function နဲ့ pipe ရှင်းပြချက်<br><span class="ref-url">helm.sh/docs/chart_template_guide/functions_and_pipelines/</span></li><li><a href="https://masterminds.github.io/sprig/" target="_blank" rel="noopener">Sprig Function Documentation</a> — Sprig function စာရင်း အပြည့်အစုံ<br><span class="ref-url">masterminds.github.io/sprig/</span></li><li><a href="https://helm.sh/docs/topics/charts_hooks/" target="_blank" rel="noopener">Helm — Chart Hooks</a> — Hook အမျိုးအစားနဲ့ သုံးနည်း<br><span class="ref-url">helm.sh/docs/topics/charts_hooks/</span></li></ul>
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card" href="day-45.html"><span class="pn-k">← အရင်အခန်း</span><span class="pn-t">Day 45 — Developing Helm Chart</span></a><a class="pn-card" href="day-47.html"><span class="pn-k">နောက်အခန်း →</span><span class="pn-t">Day 47 — Kustomization</span></a></nav>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>

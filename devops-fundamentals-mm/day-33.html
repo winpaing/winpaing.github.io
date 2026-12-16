@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 33 — Service Account · DevOps Fundamentals မြန်မာ Notes</title>
+<meta name="description" content="Day 33 — Service Account မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <h4>စတင်ရန်</h4>
+  <a href="day-1.html">Day 1 — Intro to DevOps</a>
+  <h4>Git</h4>
+  <a href="day-2.html">Day 2 — Git Basic</a>
+  <a href="day-3.html">Day 3 — GitLab</a>
+  <a href="day-4.html">Day 4 — Git Branching Models</a>
+  <h4>Containers / Podman</h4>
+  <a href="day-5.html">Day 5 — Linux Containers</a>
+  <a href="day-6.html">Day 6 — Podman Basic</a>
+  <a href="day-7.html">Day 7 — Podman Container Management</a>
+  <a href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
+  <a href="day-9.html">Day 9 — Container Networking</a>
+  <a href="day-10.html">Day 10 — Building Container Image</a>
+  <a href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
+  <a href="day-12.html">Day 12 — Image-building Best Practices</a>
+  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  <h4>Kubernetes</h4>
+  <a href="day-14.html">Day 14 — Kubernetes Distributions</a>
+  <a href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
+  <a href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
+  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
+  <a href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a href="day-21.html">Day 21 — Secrets</a>
+  <a href="day-22.html">Day 22 — Service</a>
+  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a href="day-24.html">Day 24 — Ingress</a>
+  <a href="day-25.html">Day 25 — Secure Ingress</a>
+  <a href="day-26.html">Day 26 — Gateway API</a>
+  <a href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a href="day-29.html">Day 29 — Resource Request and Limit</a>
+  <a href="day-30.html">Day 30 — Auto Scaling</a>
+  <a href="day-31.html">Day 31 — Health Probes</a>
+  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a href="day-33.html" class="active">Day 33 — Service Account</a>
+  <a href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
+  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a href="day-37.html">Day 37 — Storage</a>
+  <a href="day-38.html">Day 38 — NFS CSI</a>
+  <a href="day-39.html">Day 39 — HostPath and Local Volume</a>
+  <a href="day-40.html">Day 40 — Local Static Provisioner</a>
+  <a href="day-41.html">Day 41 — Network Policy</a>
+  <a href="day-42.html">Day 42 — Kube-DNS</a>
+  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  <h4>Helm / Kustomize</h4>
+  <a href="day-44.html">Day 44 — Helm</a>
+  <a href="day-45.html">Day 45 — Developing Helm Chart</a>
+  <a href="day-46.html">Day 46 — Helm Template Language</a>
+  <a href="day-47.html">Day 47 — Kustomization</a>
+  <a href="day-48.html">Day 48 — Kustomization (Cont.)</a>
+  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  <h4>Operators / Microservices</h4>
+  <a href="day-50.html">Day 50 — Operators</a>
+  <a href="day-51.html">Day 51 — OperatorSDK</a>
+  <a href="day-52.html">Day 52 — Operator Development Lab</a>
+  <a href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a href="day-54.html">Day 54 — Microservices Design Patterns</a>
+  <h4>CI/CD / GitLab CI</h4>
+  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a href="day-56.html">Day 56 — GitLab Runners and Executors</a>
+  <a href="day-57.html">Day 57 — Code Integration Process</a>
+  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a href="day-63.html">Day 63 — GitLab Agent</a>
+  <h4>GitOps / FluxCD</h4>
+  <a href="day-64.html">Day 64 — GitOps</a>
+  <a href="day-65.html">Day 65 — FluxCD</a>
+  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a href="day-68.html">Day 68 — Structuring GitOps Repos</a>
+</nav>
+<main>
+<p class="eyebrow">Day 33 · Service Account</p>
+<h1>Service Account — Pod အတွက် အကောင့်</h1>
+<p class="lead">Day 32 က လူအတွက် အကောင့် (certificate user) ဖြစ်တယ်။ ဒီနေ့က Pod အတွက် အကောင့် ဖြစ်တယ် — app က Kubernetes API ကို ခေါ်ဖို့ လိုတဲ့အခါ (ဥပမာ Pod စာရင်း ကြည့်ဖို့၊ ConfigMap ဖတ်ဖို့) Service Account ရဲ့ token ကို သုံးပြီး ဘယ်သူလဲ သက်သေပြတယ်။</p>
+<a class="video-card" href="https://www.youtube.com/watch?v=tA-z4sZ_SSA" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/tA-z4sZ_SSA/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:10:37</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 33: Service Account</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+<div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul>
+<li>User account နဲ့ Service Account ကွာခြားချက်</li>
+<li>Group binding — cert ရဲ့ O field ကနေ group permission ပေးပုံ (Day 32 အဆက်)</li>
+<li>Service Account ဆောက်ပြီး Role/RoleBinding ချိတ်ပုံ</li>
+<li>Token အမျိုးအစား — projected (သက်တမ်းတို) နဲ့ Secret token (သက်တမ်းရှည်)</li>
+<li>Pod ထဲမှာ token ဘယ်နေရာမှာ ရှိပြီး API ကို ဘယ်လို ခေါ်လဲ</li>
+<li><code>automountServiceAccountToken: false</code> နဲ့ လုံခြုံရေး တင်းကျပ်ပုံ</li>
+</ul></div>
+
+<h2>1. အရင် Day 32 အဆက် — CSR နဲ့ Group Binding <a class="ts" href="https://www.youtube.com/watch?v=tA-z4sZ_SSA&amp;t=60s" target="_blank" rel="noopener">[video 0:01:00–0:58:00 ဝန်းကျင် ↗]</a></h2>
+<p>Video အစပိုင်းက Day 32 ရဲ့ အဆက် ဖြစ်တယ်။ CertificateSigningRequest API နဲ့ user cert ထုတ်ပုံ — CSR YAML တင်၊ admin က <code>kubectl certificate approve</code> နဲ့ အတည်ပြု၊ ပြီးမှ signed certificate ကို <code>status.certificate</code> ကနေ ပြန်ယူပြီး kubeconfig ဆောက်တာ ဖြစ်တယ်။ CA private key ကို တိုက်ရိုက် ကိုင်စရာ မလိုလို့ ဒီနည်းက ပိုလုံခြုံတယ်။</p>
+<p>နောက်တစ်ခုက <strong>Group binding</strong> — RoleBinding ရဲ့ subject ကို User တစ်ယောက်ချင်း မဟုတ်ဘဲ Group တစ်ခုလုံး ပေးလိုက်တာ ဖြစ်တယ်။ Certificate ရဲ့ O (Organization) field မှာ group နာမည် ပါတဲ့ user တိုင်း အဲဒီ permission ကို ရတယ်။ Team ထဲ လူအသစ် ဝင်လာရင် binding ပြင်စရာ မလိုဘဲ cert မှာ group ထည့်ပေးရုံပဲ ဖြစ်လို့ စီမံရ လွယ်တယ်။</p>
+<div class="codeblock"><div class="head"><span>rolebinding.yaml — group တစ်ခုလုံးကို ပေးမယ်</span></div><pre><code>apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: read-pods
+  namespace: default
+subjects:
+  - kind: Group
+    name: operators            # cert ရဲ့ O=operators နဲ့ ကိုက်ရမယ်
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: pod-readers
+  apiGroup: rbac.authorization.k8s.io</code></pre></div>
+
+<h2>2. ဘာကြောင့် Service Account လိုတာလဲ <a class="ts" href="https://www.youtube.com/watch?v=tA-z4sZ_SSA&amp;t=3480s" target="_blank" rel="noopener">[video 0:58:00–1:10:00 ဝန်းကျင် ↗]</a></h2>
+<p>Cluster ထဲမှာ လူမဟုတ်တဲ့ အရာတွေလည်း API ကို ခေါ်နေတယ် — controller တွေ၊ operator တွေ၊ monitoring agent (Prometheus) တွေ၊ CI/CD က deploy လုပ်တဲ့ Pod တွေ ဖြစ်တယ်။ သူတို့အတွက် လူ့ certificate ကို ပေးထားလို့ မသင့်ဘူး — သက်တမ်းရှည်တယ်၊ ဘယ်သူ သုံးနေလဲ ခွဲမရဘူး။ Service Account က namespace တစ်ခုအတွင်းမှာ ရှိတဲ့ resource ဖြစ်ပြီး Pod က သူ့ကို သုံးပြီး API ခေါ်တယ်။ Namespace တိုင်းမှာ <code>default</code> ဆိုတဲ့ SA တစ်ခု အလိုအလျောက် ရှိပြီး၊ Pod မှာ ဘာမှ မသတ်မှတ်ရင် အဲဒါကို သုံးတယ် — ဒါပေမဲ့ default SA ကို permission အများကြီး ပေးထားရင် အဲဒီ namespace က Pod တိုင်း အဲဒီ permission ရသွားလို့ အန္တရာယ် ရှိတယ်။ App တစ်ခုချင်းစီအတွက် SA သီးခြား ဆောက်ပြီး လိုတဲ့ permission ပဲ ပေးတာ ထုံးစံ ဖြစ်တယ်။</p>
+<figure><svg viewBox="0 0 760 210" role="img" aria-label="Service Account workflow — Pod က API ခေါ်ပုံ" style="width:100%;height:auto;background:#0f172a;border:1px solid #263449;border-radius:14px"><text x="24" y="34" fill="#4ade80" font-size="19" font-weight="700" font-family="sans-serif">Service Account workflow — Pod က API ခေါ်ပုံ</text><rect x="20" y="70" width="154" height="86" rx="12" fill="#111827" stroke="#22d3ee" stroke-width="2"/><text x="97" y="102" fill="#e5edf7" font-size="15" font-weight="700" text-anchor="middle" font-family="sans-serif">ServiceAccount</text><text x="97" y="142" fill="#9fb0c3" font-size="11.5" text-anchor="middle" font-family="monospace">namespace ထဲက resource</text><line x1="178" y1="113" x2="204" y2="113" stroke="#4ade80" stroke-width="3"/><polygon points="208,113 196,107 196,119" fill="#4ade80"/><rect x="208" y="70" width="154" height="86" rx="12" fill="#111827" stroke="#a78bfa" stroke-width="2"/><text x="285" y="102" fill="#e5edf7" font-size="15" font-weight="700" text-anchor="middle" font-family="sans-serif">RoleBinding</text><text x="285" y="142" fill="#9fb0c3" font-size="11.5" text-anchor="middle" font-family="monospace">permission ချိတ်</text><line x1="366" y1="113" x2="392" y2="113" stroke="#4ade80" stroke-width="3"/><polygon points="396,113 384,107 384,119" fill="#4ade80"/><rect x="396" y="70" width="154" height="86" rx="12" fill="#111827" stroke="#4ade80" stroke-width="2"/><text x="473" y="102" fill="#e5edf7" font-size="15" font-weight="700" text-anchor="middle" font-family="sans-serif">Pod</text><text x="473" y="142" fill="#9fb0c3" font-size="11.5" text-anchor="middle" font-family="monospace">serviceAccountName</text><line x1="554" y1="113" x2="580" y2="113" stroke="#4ade80" stroke-width="3"/><polygon points="584,113 572,107 572,119" fill="#4ade80"/><rect x="584" y="70" width="154" height="86" rx="12" fill="#111827" stroke="#fbbf24" stroke-width="2"/><text x="661" y="102" fill="#e5edf7" font-size="15" font-weight="700" text-anchor="middle" font-family="sans-serif">API server</text><text x="661" y="142" fill="#9fb0c3" font-size="11.5" text-anchor="middle" font-family="monospace">token စစ် + RBAC စစ်</text></svg><figcaption>Workflow — Service Account ဆောက်တယ်၊ RoleBinding နဲ့ permission ချိတ်တယ်၊ Pod က serviceAccountName နဲ့ သုံးတယ်၊ API server က token ကို စစ်ပြီး RBAC permission ကို စစ်တယ်။</figcaption></figure>
+<table><tr><th></th><th>User account</th><th>Service Account</th></tr>
+<tr><td>ဘယ်သူ့အတွက်လဲ</td><td>လူ (developer, admin)</td><td>Pod / process / controller</td></tr>
+<tr><td>ဘယ်မှာ ရှိလဲ</td><td>Cluster ပြင်ပ (certificate/OIDC)</td><td>Namespace ထဲက resource</td></tr>
+<tr><td>Authentication</td><td>Client certificate, OIDC token</td><td>Bearer token (JWT)</td></tr>
+<tr><td>နာမည် ပုံစံ</td><td>cert CN (ဥပမာ dev-user)</td><td><code>system:serviceaccount:&lt;namespace&gt;:&lt;name&gt;</code></td></tr></table>
+
+<h2>3. SA ဆောက်ပြီး Permission ချိတ်ခြင်း <a class="ts" href="https://www.youtube.com/watch?v=tA-z4sZ_SSA&amp;t=4200s" target="_blank" rel="noopener">[video 1:10:00–1:28:00 ဝန်းကျင် ↗]</a></h2>
+<div class="codeblock"><div class="head"><span>terminal — SA ဆောက်၊ Role/Binding ချိတ်၊ စစ်မယ်</span></div><pre><code>kubectl create serviceaccount sa-lab
+kubectl get serviceaccount
+kubectl describe serviceaccount sa-lab</code></pre></div>
+<div class="codeblock"><div class="head"><span>sa-rolebinding.yaml — SA ကို pod-readers Role ချိတ်မယ်</span></div><pre><code>apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: sa-read-pods
+  namespace: default
+subjects:
+  - kind: ServiceAccount
+    name: sa-lab
+    namespace: default
+roleRef:
+  kind: Role
+  name: pod-readers
+  apiGroup: rbac.authorization.k8s.io</code></pre></div>
+<p>Subject kind က <code>ServiceAccount</code> ဖြစ်ပြီး namespace ပါ ထည့်ရတာ သတိထားပါ — SA က namespace resource ဖြစ်လို့ ဖြစ်တယ်။ Permission စစ်ချင်ရင် <code>kubectl auth can-i list pods --as=system:serviceaccount:default:sa-lab</code> လို့ SA ရဲ့ အပြည့်အစုံ နာမည်နဲ့ မေးရတယ်။</p>
+
+<h2>4. Token — Projected နဲ့ Secret <a class="ts" href="https://www.youtube.com/watch?v=tA-z4sZ_SSA&amp;t=4800s" target="_blank" rel="noopener">[video 1:20:00–1:45:00 ဝန်းကျင် ↗]</a></h2>
+<p>SA ရဲ့ token က JWT ဖြစ်တယ် — video ထဲမှာ token ကို decode လုပ်ပြပြီး အထဲမှာ namespace, service account နာမည်, expiry တို့ ပါတာ ပြတယ်။ Token ရယူနည်း နှစ်မျိုး ရှိတယ်။</p>
+<table><tr><th>နည်းလမ်း</th><th>သက်တမ်း</th><th>မှတ်ချက်</th></tr>
+<tr><td><strong>Projected token</strong> (Pod ထဲ အလိုအလျောက် mount)</td><td>တိုတယ် (default ၁ နာရီ)၊ အလိုအလျောက် refresh ဖြစ်တယ်</td><td>အကောင်းဆုံး — ပေါက်သွားရင်တောင် ခဏပဲ သုံးလို့ရတယ်</td></tr>
+<tr><td><code>kubectl create token</code></td><td>သတ်မှတ်ထားတဲ့ အချိန် (ဥပမာ 1h)</td><td>Cluster ပြင်ပက သုံးဖို့ လိုရင် ထုတ်ယူတယ်</td></tr>
+<tr><td><strong>Secret token</strong> (annotation နဲ့ ဆောက်)</td><td>မကုန်ဘူး (long-lived)</td><td>အန္တရာယ် များတယ် — မဖြစ်မနေမှ သုံးပါ</td></tr></table>
+<div class="codeblock"><div class="head"><span>terminal — သက်တမ်းတို token ထုတ်မယ်</span></div><pre><code># ၁ နာရီ သက်တမ်းရှိတဲ့ token ထုတ်မယ် (value ကို လုံခြုံအောင် သိမ်းပါ)
+kubectl create token sa-lab --duration=1h</code></pre></div>
+<div class="note"><strong>မှတ်ချက်:</strong> Token က password လိုပဲ ဖြစ်တယ် — chat, Git, screenshot ထဲ မထည့်ရဘူး။ Video ထဲမှာ token ကို decode ပြတာက lab token ဖြစ်လို့ ဖြစ်တယ်၊ ကိုယ့် production token ကို အဲဒီလို မလုပ်ပါနဲ့။</div>
+
+<h2>5. Pod ထဲကနေ API ခေါ်ခြင်း <a class="ts" href="https://www.youtube.com/watch?v=tA-z4sZ_SSA&amp;t=6000s" target="_blank" rel="noopener">[video 1:40:00–2:10:00 ဝန်းကျင် ↗]</a></h2>
+<p>Pod မှာ <code>serviceAccountName: sa-lab</code> ရေးလိုက်ရင် kubelet က token ကို <code>/var/run/secrets/kubernetes.io/serviceaccount/token</code> မှာ mount ပေးတယ်၊ CA cert နဲ့ namespace file လည်း အတူ ပါတယ်။ App က အဲဒီ token ကို ဖတ်ပြီး <code>Authorization: Bearer &lt;token&gt;</code> header နဲ့ <code>https://kubernetes.default.svc</code> ကို ခေါ်တယ်။ Permission မရှိရင် 403 Forbidden၊ token မမှန်ရင် 401 Unauthorized ပြန်လာတယ် — ဒီနှစ်ခု ကွာတာက debug လုပ်ရာမှာ အရေးကြီးတယ် (401 = ဘယ်သူလဲ မသိဘူး၊ 403 = သိတယ် ဒါပေမဲ့ ခွင့်မရှိဘူး)။</p>
+<div class="codeblock"><div class="head"><span>pod.yaml — SA သုံးတဲ့ Pod</span></div><pre><code>apiVersion: v1
+kind: Pod
+metadata:
+  name: api-client
+spec:
+  serviceAccountName: sa-lab
+  containers:
+    - name: main
+      image: curlimages/curl
+      command: [&quot;sleep&quot;, &quot;3600&quot;]</code></pre></div>
+<div class="codeblock"><div class="head"><span>terminal — Pod ထဲကနေ API ခေါ်ကြည့်မယ်</span></div><pre><code>kubectl exec -it api-client -- sh
+TOKEN=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)
+curl -sk -H &quot;Authorization: Bearer $TOKEN&quot; \
+  https://kubernetes.default.svc/api/v1/namespaces/default/pods</code></pre></div>
+<p>API ကို ခေါ်ဖို့ မလိုတဲ့ Pod (web server လို) ဆိုရင် token ကို လုံးဝ မထည့်တာ အလုံခြုံဆုံး ဖြစ်တယ် — <code>automountServiceAccountToken: false</code> ရေးလိုက်ရင် token mount မလုပ်တော့ဘူး။ Pod ကို တစ်ယောက်ယောက် ဝင်စီးမိရင်တောင် API ခေါ်စရာ token မရှိတော့ဘူး။</p>
+<div class="codeblock"><div class="head"><span>deployment.yaml — token မထည့်တဲ့ Pod</span></div><pre><code>spec:
+  template:
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: web
+          image: nginx</code></pre></div>
+
+<h2>Lab — SA နဲ့ API ခေါ်ကြည့်မယ်</h2>
+<ol>
+<li><code>kubectl create serviceaccount sa-lab</code> ဆောက်ပြီး Day 32 က pod-readers Role နဲ့ RoleBinding ချိတ်ပါ။</li>
+<li><code>kubectl auth can-i list pods --as=system:serviceaccount:default:sa-lab</code> နဲ့ yes ဖြစ်လား၊ delete pods က no ဖြစ်လား စစ်ပါ။</li>
+<li>အပေါ်က api-client Pod ဆောက်ပြီး Pod ထဲကနေ token နဲ့ API ခေါ်ကြည့်ပါ — Pod စာရင်း ပြန်လာရမယ်။</li>
+<li>Token မပါဘဲ ခေါ်ကြည့်ပါ (401)၊ ပြီးတော့ secrets list ခေါ်ကြည့်ပါ (403) — ကွာခြားချက်ကို မှတ်ပါ။</li>
+<li>nginx Deployment မှာ <code>automountServiceAccountToken: false</code> ထည့်ပြီး Pod ထဲမှာ token file မရှိတော့တာ စစ်ပါ။</li>
+</ol>
+<h2>အမှားများ — သတိထားရန်</h2>
+<table><tr><th>အမှား</th><th>အမှန်</th></tr>
+<tr><td>Default SA ကို permission အများကြီး ပေးထားတာ</td><td>Namespace က Pod တိုင်း အဲဒီ permission ရသွားတယ် — app အလိုက် SA ခွဲဆောက်ပါ</td></tr>
+<tr><td>Long-lived Secret token သုံးတာ</td><td>ပေါက်သွားရင် အမြဲ သုံးလို့ရတယ် — projected token (သက်တမ်းတို) ကို သုံးပါ</td></tr>
+<tr><td>API မခေါ်တဲ့ Pod မှာ token ထည့်ထားတာ</td><td>မလိုရင် automountServiceAccountToken: false နဲ့ ပိတ်ထားပါ</td></tr>
+<tr><td>RoleBinding subject မှာ SA namespace မေ့တာ</td><td>kind: ServiceAccount ဆိုရင် namespace field လိုတယ်</td></tr>
+<tr><td>401 နဲ့ 403 ကို ရောထွေးတာ</td><td>401 = token မမှန်/မရှိ (authentication)၊ 403 = ခွင့်မရှိ (authorization/RBAC)</td></tr>
+<tr><td>Token ကို Git/chat ထဲ ထည့်တာ</td><td>Password လိုပဲ ဆက်ဆံပါ — ပေါက်ရင် SA အဖြစ် API ခေါ်လို့ ရသွားမယ်</td></tr>
+</table>
+<h2>Check Questions</h2>
+<details><summary>1. Service Account နဲ့ user account ဘာကွာလဲ?</summary><p>SA က namespace ထဲက resource ဖြစ်ပြီး Pod/process အတွက် token နဲ့ သုံးတယ်။ User က cluster ပြင်ပက လူဖြစ်ပြီး certificate/OIDC နဲ့ သုံးတယ်။</p></details>
+<details><summary>2. SA ရဲ့ အပြည့်အစုံ နာမည်က ဘယ်ပုံစံလဲ?</summary><p>system:serviceaccount:&lt;namespace&gt;:&lt;name&gt; ဖြစ်တယ်။ auth can-i မှာ ဒီနာမည်နဲ့ မေးရတယ်။</p></details>
+<details><summary>3. Projected token က Secret token ထက် ဘာကောင်းလဲ?</summary><p>သက်တမ်းတိုပြီး အလိုအလျောက် refresh ဖြစ်တယ် — ပေါက်သွားရင်တောင် ခဏပဲ အန္တရာယ် ရှိတယ်။ Secret token က သက်တမ်း မကုန်ဘူး။</p></details>
+<details><summary>4. Pod ထဲမှာ token ဘယ်နေရာမှာ ရှိလဲ?</summary><p>/var/run/secrets/kubernetes.io/serviceaccount/token မှာ mount ထားတယ်၊ ca.crt နဲ့ namespace file လည်း အတူ ပါတယ်။</p></details>
+<details><summary>5. Web Pod မှာ automountServiceAccountToken: false ဘာကြောင့် ထားသင့်လဲ?</summary><p>API ခေါ်ဖို့ မလိုတဲ့ Pod မှာ token ရှိရင် Pod ကို ဝင်စီးမိတဲ့သူက API ခေါ်လို့ ရသွားနိုင်တယ် — မလိုရင် ပိတ်ထားတာ အလုံခြုံဆုံး ဖြစ်တယ်။</p></details>
+<h2>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>မူရင်း</h3>
+<ul class="refs">
+<li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener">DevOps Fundamentals [Burmese] Playlist</a> — မူရင်း playlist အပြည့်အစုံ<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ</span></li>
+<li><a href="https://www.youtube.com/watch?v=tA-z4sZ_SSA" target="_blank" rel="noopener">Day 33: Service Account</a> — ဒီ chapter ရဲ့ မူရင်း video<br><span class="ref-url">youtube.com/watch?v=tA-z4sZ_SSA</span></li>
+</ul>
+<h3>Official</h3>
+<ul class="refs">
+<li><a href="https://kubernetes.io/docs/concepts/security/service-accounts/" target="_blank" rel="noopener">Kubernetes — Service Accounts</a> — SA official concept docs<br><span class="ref-url">kubernetes.io/docs/concepts/security/service-accounts</span></li>
+<li><a href="https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/" target="_blank" rel="noopener">Kubernetes — Configure Service Accounts for Pods</a> — Pod မှာ SA သုံးပုံ<br><span class="ref-url">kubernetes.io/docs/tasks/configure-pod-container/configure-service-account</span></li>
+<li><a href="https://kubernetes.io/docs/reference/access-authn-authz/rbac/" target="_blank" rel="noopener">Kubernetes — Using RBAC Authorization</a> — Role/RoleBinding အဆက်<br><span class="ref-url">kubernetes.io/docs/reference/access-authn-authz/rbac</span></li>
+</ul>
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card" href="day-32.html"><span class="pn-k">← အရင်အခန်း</span><span class="pn-t">Day 32 — RBAC - Role and Role Binding</span></a><a class="pn-card" href="day-34.html"><span class="pn-k">နောက်အခန်း →</span><span class="pn-t">Day 34 — RBAC - Cluster Role and Cluster Role Binding</span></a></nav>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 37 — Storage · DevOps Fundamentals မြန်မာ Notes</title>
+<meta name="description" content="Day 37 — Storage မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <h4>စတင်ရန်</h4>
+  <a href="day-1.html">Day 1 — Intro to DevOps</a>
+  <h4>Git</h4>
+  <a href="day-2.html">Day 2 — Git Basic</a>
+  <a href="day-3.html">Day 3 — GitLab</a>
+  <a href="day-4.html">Day 4 — Git Branching Models</a>
+  <h4>Containers / Podman</h4>
+  <a href="day-5.html">Day 5 — Linux Containers</a>
+  <a href="day-6.html">Day 6 — Podman Basic</a>
+  <a href="day-7.html">Day 7 — Podman Container Management</a>
+  <a href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
+  <a href="day-9.html">Day 9 — Container Networking</a>
+  <a href="day-10.html">Day 10 — Building Container Image</a>
+  <a href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
+  <a href="day-12.html">Day 12 — Image-building Best Practices</a>
+  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  <h4>Kubernetes</h4>
+  <a href="day-14.html">Day 14 — Kubernetes Distributions</a>
+  <a href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
+  <a href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
+  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
+  <a href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a href="day-21.html">Day 21 — Secrets</a>
+  <a href="day-22.html">Day 22 — Service</a>
+  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a href="day-24.html">Day 24 — Ingress</a>
+  <a href="day-25.html">Day 25 — Secure Ingress</a>
+  <a href="day-26.html">Day 26 — Gateway API</a>
+  <a href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a href="day-29.html">Day 29 — Resource Request and Limit</a>
+  <a href="day-30.html">Day 30 — Auto Scaling</a>
+  <a href="day-31.html">Day 31 — Health Probes</a>
+  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a href="day-33.html">Day 33 — Service Account</a>
+  <a href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
+  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a href="day-37.html" class="active">Day 37 — Storage</a>
+  <a href="day-38.html">Day 38 — NFS CSI</a>
+  <a href="day-39.html">Day 39 — HostPath and Local Volume</a>
+  <a href="day-40.html">Day 40 — Local Static Provisioner</a>
+  <a href="day-41.html">Day 41 — Network Policy</a>
+  <a href="day-42.html">Day 42 — Kube-DNS</a>
+  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  <h4>Helm / Kustomize</h4>
+  <a href="day-44.html">Day 44 — Helm</a>
+  <a href="day-45.html">Day 45 — Developing Helm Chart</a>
+  <a href="day-46.html">Day 46 — Helm Template Language</a>
+  <a href="day-47.html">Day 47 — Kustomization</a>
+  <a href="day-48.html">Day 48 — Kustomization (Cont.)</a>
+  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  <h4>Operators / Microservices</h4>
+  <a href="day-50.html">Day 50 — Operators</a>
+  <a href="day-51.html">Day 51 — OperatorSDK</a>
+  <a href="day-52.html">Day 52 — Operator Development Lab</a>
+  <a href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a href="day-54.html">Day 54 — Microservices Design Patterns</a>
+  <h4>CI/CD / GitLab CI</h4>
+  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a href="day-56.html">Day 56 — GitLab Runners and Executors</a>
+  <a href="day-57.html">Day 57 — Code Integration Process</a>
+  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a href="day-63.html">Day 63 — GitLab Agent</a>
+  <h4>GitOps / FluxCD</h4>
+  <a href="day-64.html">Day 64 — GitOps</a>
+  <a href="day-65.html">Day 65 — FluxCD</a>
+  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a href="day-68.html">Day 68 — Structuring GitOps Repos</a>
+</nav>
+<main>
+<p class="eyebrow">Day 37 · Storage</p>
+<h1>Kubernetes Storage အခြေခံ — PV, PVC, StorageClass</h1>
+<p class="lead">Pod က သေသွားရင် သူ့ filesystem လည်း ပါသွားတယ်။ Database data၊ upload file တွေလို ကျန်နေရမယ့် data အတွက် persistent storage လိုတယ်။ ဒီနေ့ StorageClass / PV / PVC သုံးခု ဘယ်လို ဆက်နွယ်လဲ၊ access mode နဲ့ reclaim policy ဆိုတာ ဘာလဲ ဆိုတာ အခြေခံကနေ ရှင်းမယ် — နောက်နေ့တွေရဲ့ NFS, Local volume တွေက ဒီအပေါ်မှာပဲ တည်တယ်။</p>
+<a class="video-card" href="https://www.youtube.com/watch?v=qQH7RWDSk6M" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/qQH7RWDSk6M/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">1:58:43</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 37: Storage</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+<div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul><li>Container filesystem ဘာကြောင့် ephemeral ဖြစ်တာလဲ</li><li>StorageClass / PV / PVC တစ်ခုချင်းရဲ့ အခန်းကဏ္ဍ</li><li>Static နဲ့ Dynamic provisioning ကွာခြားချက်</li><li>Access mode လေးမျိုး — RWO, ROX, RWX, RWOP</li><li>Reclaim policy — Retain, Delete, Recycle(deprecated)</li><li>Default StorageClass နဲ့ local-path provisioner</li></ul></div>
+<h2>1. Docker storage ကနေ စခြင်း <a class="ts" href="https://www.youtube.com/watch?v=qQH7RWDSk6M&amp;t=0s" target="_blank" rel="noopener">[video 0:00–0:10 ဝန်းကျင် ↗]</a></h2>
+<p>Container image က read-only layer တွေ ထပ်ထားတာ ဖြစ်ပြီး container run တဲ့အခါ အပေါ်မှာ writable layer တစ်ခု ထပ်တင်တယ်။ Container ဖျက်လိုက်ရင် writable layer လည်း ပျောက်သွားတယ် — ဒါကြောင့် container ထဲ တိုက်ရိုက် ရေးထားတဲ့ data က မကျန်ဘူး။ Docker မှာ volume နဲ့ bind mount က ဒီပြဿနာကို ဖြေရှင်းတယ်။ Kubernetes မှာတော့ ဒီအလုပ်ကို PV/PVC စနစ်က လုပ်တယ် — ပိုပြီး စနစ်ကျပြီး cluster အဆင့်မှာ စီမံလို့ရတယ်။</p>
+<h2>2. သုံးကောင် — StorageClass, PV, PVC <a class="ts" href="https://www.youtube.com/watch?v=qQH7RWDSk6M&amp;t=240s" target="_blank" rel="noopener">[video 0:04–0:22 ဝန်းကျင် ↗]</a></h2>
+<table><tr><th>အရာ</th><th>ဘာလဲ</th><th>ဘယ်သူ ဆောက်လဲ</th></tr>
+<tr><td><strong>StorageClass</strong></td><td>Storage အမျိုးအစား ချက်ပြုတ်နည်း — ဘယ် provisioner က၊ ဘယ် parameter (disk type, IOPS) နဲ့ ဆောက်ပေးရမလဲ</td><td>Cluster admin</td></tr>
+<tr><td><strong>PV</strong> (PersistentVolume)</td><td>Cluster ထဲက တကယ့် storage အပိုင်း။ Capacity, access mode, reclaim policy ပါတယ်။ Pod နဲ့ သီးခြား အသက်ရှင်တယ်</td><td>Admin (static) သို့ provisioner (dynamic)</td></tr>
+<tr><td><strong>PVC</strong> (PersistentVolumeClaim)</td><td>App ရဲ့ တောင်းဆိုချက် — “2Gi လိုတယ်၊ RWO နဲ့၊ ဒီ class က”</td><td>Developer / app</td></tr></table>
+<p>ဒီခွဲခြားမှုရဲ့ အကျိုးက — developer က storage အသေးစိတ် (NFS server IP ဘယ်လောက်၊ cloud disk type ဘာလဲ) သိစရာ မလိုဘူး။ PVC မှာ size နဲ့ class ပဲ ရေးလိုက်ရင် admin ပြင်ထားတဲ့ စနစ်က ကျန်တာ လုပ်ပေးတယ်။ Cloud ပြောင်းရင်လည်း PVC YAML က မပြောင်းဘူး၊ StorageClass ပဲ ပြောင်းတယ်။</p>
+<figure><svg viewBox="0 0 820 230" style="width:100%;height:auto;background:#0f172a;border:1px solid #243044;border-radius:14px" role="img" aria-label="ပုံ ၁ — Developer က PVC ပဲ ဆောက်တယ်။ StorageClass က PV ဆောက်ပေးပြီး Pod က PVC ကို mount လုပ်တယ်။"><rect x="20" y="70" width="168" height="84" rx="14" fill="#14532d" stroke="#34d399" stroke-width="2"/><text x="104.0" y="106" text-anchor="middle" fill="#e5edf7" font-size="17" font-weight="700" font-family="sans-serif">PVC</text><text x="104.0" y="130" text-anchor="middle" fill="#9fb0c3" font-size="13" font-family="monospace">request: 2Gi RWO</text><line x1="192" y1="112" x2="220" y2="112" stroke="#34d399" stroke-width="3"/><polygon points="224,112 212,105 212,119" fill="#34d399"/><rect x="224" y="70" width="168" height="84" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="308.0" y="106" text-anchor="middle" fill="#e5edf7" font-size="17" font-weight="700" font-family="sans-serif">StorageClass</text><text x="308.0" y="130" text-anchor="middle" fill="#9fb0c3" font-size="13" font-family="monospace">provisioner+params</text><line x1="396" y1="112" x2="424" y2="112" stroke="#34d399" stroke-width="3"/><polygon points="428,112 416,105 416,119" fill="#34d399"/><rect x="428" y="70" width="168" height="84" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="512.0" y="106" text-anchor="middle" fill="#e5edf7" font-size="17" font-weight="700" font-family="sans-serif">PV</text><text x="512.0" y="130" text-anchor="middle" fill="#9fb0c3" font-size="13" font-family="monospace">actual storage</text><line x1="600" y1="112" x2="628" y2="112" stroke="#34d399" stroke-width="3"/><polygon points="632,112 620,105 620,119" fill="#34d399"/><rect x="632" y="70" width="168" height="84" rx="14" fill="#14532d" stroke="#34d399" stroke-width="2"/><text x="716.0" y="106" text-anchor="middle" fill="#e5edf7" font-size="17" font-weight="700" font-family="sans-serif">Pod</text><text x="716.0" y="130" text-anchor="middle" fill="#9fb0c3" font-size="13" font-family="monospace">mounts PVC</text><text x="410.0" y="195" text-anchor="middle" fill="#fbbf24" font-size="14" font-family="monospace">developer only writes PVC</text></svg><figcaption>ပုံ ၁ — Developer က PVC ပဲ ဆောက်တယ်။ StorageClass က PV ဆောက်ပေးပြီး Pod က PVC ကို mount လုပ်တယ်။</figcaption></figure>
+<h2>3. Access Mode လေးမျိုး <a class="ts" href="https://www.youtube.com/watch?v=qQH7RWDSk6M&amp;t=960s" target="_blank" rel="noopener">[video 0:16–0:52 ဝန်းကျင် ↗]</a></h2>
+<table><tr><th>Mode</th><th>အဓိပ္ပာယ်</th><th>ဘယ်အချိန် သုံးလဲ</th></tr>
+<tr><td><code>ReadWriteOnce</code> (RWO)</td><td>Node တစ်ခုက ဖတ်ရေးနိုင်တယ် (အဲဒီ node ပေါ်က Pod အများကြီး ရတယ်)</td><td>Database တစ်လုံး၊ app server တစ်လုံး</td></tr>
+<tr><td><code>ReadOnlyMany</code> (ROX)</td><td>Node အများကြီးက ဖတ်ပဲ ရတယ်</td><td>Static content, config file မျှဝေဖို့</td></tr>
+<tr><td><code>ReadWriteMany</code> (RWX)</td><td>Node အများကြီးက တစ်ပြိုင်နက် ဖတ်ရေးနိုင်တယ်</td><td>Upload folder မျှသုံးဖို့ — NFS လို file storage လိုတယ်</td></tr>
+<tr><td><code>ReadWriteOncePod</code> (RWOP)</td><td>Pod တစ်ခုတည်းပဲ ဖတ်ရေးနိုင်တယ် (K8s 1.22+)</td><td>Data ပျက်စီးမှုကာကွယ်ဖို့ Pod တစ်ခုတည်းကိုပဲ ခွင့်ပြုချင်တဲ့အခါ</td></tr></table>
+<p>Whiteboard မှာ storage ကို <strong>NAS</strong> (NFS/SMB — file အဆင့်၊ RWX ရတယ်) နဲ့ <strong>SAN</strong> (Fibre Channel/iSCSI — block device၊ အများအားဖြင့် RWO) ဆိုပြီး ခွဲပြတယ်။ Access mode က ကိုယ် လိုချင်တိုင်း ရတာ မဟုတ်ဘူး — အောက်ခံ storage က ထောက်ပံ့နိုင်မှ ရတယ်။ Block storage မှာ RWX တောင်းရင် PVC က Pending ဖြစ်နေမှာပဲ ဖြစ်တယ်။</p>
+<h2>4. Reclaim Policy — PVC ဖျက်ရင် ဘာဖြစ်လဲ <a class="ts" href="https://www.youtube.com/watch?v=qQH7RWDSk6M&amp;t=3000s" target="_blank" rel="noopener">[video 0:50–1:04 ဝန်းကျင် ↗]</a></h2>
+<table><tr><th>Policy</th><th>PVC ဖျက်လိုက်ရင်</th><th>ဘယ်အချိန် သုံးလဲ</th></tr>
+<tr><td><code>Retain</code></td><td>PV နဲ့ data ကျန်နေတယ်၊ admin က လက်နဲ့ ရှင်းရတယ်</td><td>Data မပျောက်ချင်တဲ့အခါ — production DB</td></tr>
+<tr><td><code>Delete</code></td><td>PV ရော တကယ့် storage ပါ အလိုအလျောက် ပျက်တယ်</td><td>Dynamic provisioning ရဲ့ default၊ lab/test</td></tr>
+<tr><td><code>Recycle</code></td><td>Data ရှင်းပြီး ပြန်သုံးတယ်</td><td>Deprecated — မသုံးတော့နဲ့</td></tr></table>
+<div class="note warn"><strong>အရေးကြီးဆုံး သတိ:</strong> Reclaim policy <code>Delete</code> ဖြစ်နေတဲ့ PVC ကို ဖျက်မိရင် data ပါ တစ်ခါတည်း ပျက်တယ်။ Production data အတွက် <code>Retain</code> ထားတာ (သို့) backup ရှိတာ သေချာမှ ဖျက်ပါ။ Video ထဲမှာ PVC ဖျက်လိုက်တဲ့အခါ PV က <code>Released</code> status ဖြစ်သွားတာ ပြတယ် — အဲဒီ PV ကို တခြား PVC က တန်းပြီး ပြန်သုံးလို့ မရဘူး၊ admin က claimRef ရှင်းပေးမှ ရတယ်။</div>
+<h2>5. Lifecycle — Static vs Dynamic <a class="ts" href="https://www.youtube.com/watch?v=qQH7RWDSk6M&amp;t=4200s" target="_blank" rel="noopener">[video 1:10–1:24 ဝန်းကျင် ↗]</a></h2>
+<p><strong>Static provisioning</strong> မှာ admin က PV တွေ ကြိုဆောက်ထားပြီး PVC လာရင် ကိုက်ညီတဲ့ PV နဲ့ ချိတ်ပေးတယ်။ <strong>Dynamic provisioning</strong> မှာ ကိုက်ညီတဲ့ PV မရှိရင် StorageClass ရဲ့ provisioner က PV အသစ် ဆောက်ပေးတယ်။ ခေတ်သစ် cluster အများစုက dynamic ကို သုံးတယ် — developer က PVC ဆောက်လိုက်တာနဲ့ storage ရလာတယ်။</p>
+<p><strong>Default StorageClass</strong> က PVC မှာ class မရေးထားရင် သုံးတဲ့ class ဖြစ်တယ်။ Cluster တစ်ခုမှာ default တစ်ခု ပဲ ရှိသင့်တယ် — နှစ်ခု ဖြစ်နေရင် ဘယ်ဟာ သုံးမလဲ မသေချာတော့ဘူး။ Lab cluster (KinD) မှာ <code>standard</code> ဆိုတဲ့ class က default ဖြစ်ပြီး provisioner က <code>rancher.io/local-path</code> ဖြစ်တယ် — node disk ပေါ်မှာ folder ဆောက်ပေးတဲ့ local-path provisioner ဖြစ်တယ်။</p>
+<div class="codeblock"><div class="head"><span>terminal — cluster ရဲ့ storage ကို စစ်မယ်</span></div><pre><code>kubectl get storageclass
+kubectl get pv
+kubectl get pvc -A</code></pre></div>
+<h2>6. Lab — nginx Pod နဲ့ PVC <a class="ts" href="https://www.youtube.com/watch?v=qQH7RWDSk6M&amp;t=4800s" target="_blank" rel="noopener">[video 1:20–1:58 ဝန်းကျင် ↗]</a></h2>
+<p>Namespace <code>storage</code> ဆောက်ပြီး PVC တစ်ခု၊ အဲဒီ PVC ကို <code>/usr/share/nginx/html</code> မှာ mount လုပ်ထားတဲ့ nginx Pod တစ်ခု ဆောက်တယ်။ PVC က အရင် Pending ဖြစ်နေပြီး Pod ဆောက်မှ Bound ဖြစ်သွားတာ မြင်ရတယ် — local-path provisioner က <code>WaitForFirstConsumer</code> mode သုံးလို့ ဖြစ်တယ် (Pod ကျမယ့် node သိမှ အဲဒီ node ပေါ်မှာ folder ဆောက်တယ်)။</p>
+<div class="codeblock"><div class="head"><span>yaml — pvc-lab.yaml + pod-nginx.yaml (အကျဉ်း)</span></div><pre><code>apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: lab
+  namespace: storage
+spec:
+  accessModes: [&quot;ReadWriteOnce&quot;]
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: task-pv-pod
+  namespace: storage
+spec:
+  containers:
+  - name: nginx
+    image: nginx
+    volumeMounts:
+    - name: task-pv-storage
+      mountPath: /usr/share/nginx/html
+  volumes:
+  - name: task-pv-storage
+    persistentVolumeClaim:
+      claimName: lab</code></pre></div>
+<p>Pod ထဲမှာ index.html ရေးပြီး Pod ကို ဖျက်၊ ပြန်ဆောက်ကြည့်တဲ့အခါ file က ကျန်နေတယ်။ ဒါပေမဲ့ node ကို cordon လုပ်ပြီး Pod ကို တခြား node ပေါ် ပို့ကြည့်ရင် data မပါတော့ဘူး — local-path က data ကို node တစ်ခုတည်းပေါ်မှာ သိမ်းထားလို့ ဖြစ်တယ်။ ဒီပြဿနာက နောက်နေ့တွေ (NFS = မျှသုံးလို့ရတယ်၊ Local Volume = node ချိတ်ထားတယ်) ရဲ့ အဓိက အကြောင်းအရာ ဖြစ်လာတယ်။</p>
+<h2>Lab — လက်တွေ့ စမ်းကြည့်မယ်</h2><ol><li><code>kubectl get storageclass</code> နဲ့ ကိုယ့် cluster ရဲ့ default class နဲ့ provisioner ကို မှတ်ပါ။</li><li>PVC 1Gi (RWO) ဆောက်ပြီး status ကို ကြည့်ပါ။ Pending ဆိုရင် ဘာကြောင့်လဲ <code>kubectl describe pvc</code> မှာ ဖတ်ပါ။</li><li>nginx Pod မှာ PVC ကို mount ပြီး index.html ရေးပါ။ Pod ဖျက်ပြီး ပြန်ဆောက်ကာ file ကျန်တာ အတည်ပြုပါ။</li><li>PVC ကို ဖျက်ကြည့်ပြီး PV status ဘာဖြစ်သွားလဲ ကြည့်ပါ။ <em>Reclaim policy အလိုက် ကွာခြားချက် မြင်ရမယ်။</em></li></ol>
+<h2>အမှားများ — သတိထားရန်</h2><table><tr><th>အမှား / လက္ခဏာ</th><th>အမှန် / ပြင်နည်း</th></tr><tr><td>PVC Pending ဖြစ်နေတယ်</td><td>Default StorageClass မရှိတာ၊ provisioner မရှိတာ၊ (သို့) WaitForFirstConsumer ဖြစ်ပြီး Pod မဆောက်ရသေးတာ။ Events ကို ဖတ်ပါ။</td></tr><tr><td>RWX တောင်းတာ မရဘူး</td><td>အောက်ခံ storage က RWX မထောက်ပံ့ဘူး။ NFS လို file storage လိုတယ်။</td></tr><tr><td>PVC ဖျက်မိပြီး data ပျောက်သွားတယ်</td><td>Reclaim policy Delete ဖြစ်နေလို့။ Production မှာ Retain သုံးပါ။</td></tr><tr><td>PV Released ဖြစ်ပြီး ပြန်သုံးလို့ မရဘူး</td><td>claimRef ကျန်နေတယ်။ Data စစ်ပြီးမှ admin က ရှင်းပေးရတယ်။</td></tr></table>
+<h2>Check Questions</h2><details><summary>1. PVC နဲ့ PV ဘယ်သူက ဘာလဲ?</summary><p>PVC က တောင်းဆိုချက် (developer ဆောက်တယ်)၊ PV က တကယ့် storage (admin/provisioner ဆောက်တယ်)။</p></details><details><summary>2. Dynamic provisioning ဆိုတာ ဘာလဲ?</summary><p>ကိုက်ညီတဲ့ PV မရှိရင် StorageClass provisioner က PV အသစ် အလိုအလျောက် ဆောက်ပေးတာ ဖြစ်တယ်။</p></details><details><summary>3. RWO နဲ့ RWX ကွာခြားချက်က ဘာလဲ?</summary><p>RWO က node တစ်ခု ဖတ်ရေးနိုင်တယ်၊ RWX က node အများကြီး တစ်ပြိုင်နက် ဖတ်ရေးနိုင်တယ် (file storage လိုတယ်)။</p></details><details><summary>4. Reclaim policy Delete ရဲ့ အန္တရာယ်က ဘာလဲ?</summary><p>PVC ဖျက်တာနဲ့ data ပါ ပျက်တယ်။ Production data အတွက် Retain စဉ်းစားပါ။</p></details><details><summary>5. PVC Pending ဖြစ်နေရင် ပထမဆုံး ဘာစစ်ရမလဲ?</summary><p><code>kubectl describe pvc</code> ရဲ့ Events — StorageClass ရှိမရှိ၊ provisioner အလုပ်လုပ်မလုပ်၊ binding mode ကို စစ်ပါ။</p></details>
+<h2>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>မူရင်း</h3>
+<ul class="refs"><li><a href="https://www.youtube.com/watch?v=qQH7RWDSk6M" target="_blank" rel="noopener">Day 37: Storage</a> — ဒီ chapter ရဲ့ မူရင်း video<br><span class="ref-url">youtube.com/watch?v=qQH7RWDSk6M</span></li></ul>
+<h3>Official</h3>
+<ul class="refs"><li><a href="https://kubernetes.io/docs/concepts/storage/persistent-volumes/" target="_blank" rel="noopener">Kubernetes — Persistent Volumes</a> — PV/PVC/access mode/reclaim policy<br><span class="ref-url">kubernetes.io/docs/concepts/storage/persistent-volumes/</span></li><li><a href="https://kubernetes.io/docs/concepts/storage/storage-classes/" target="_blank" rel="noopener">Kubernetes — Storage Classes</a> — Provisioner နဲ့ default class<br><span class="ref-url">kubernetes.io/docs/concepts/storage/storage-classes/</span></li><li><a href="https://kubernetes.io/docs/concepts/storage/dynamic-provisioning/" target="_blank" rel="noopener">Kubernetes — Dynamic Volume Provisioning</a> — Dynamic provisioning အလုပ်လုပ်ပုံ<br><span class="ref-url">kubernetes.io/docs/concepts/storage/dynamic-provisioning/</span></li><li><a href="https://github.com/rancher/local-path-provisioner" target="_blank" rel="noopener">local-path-provisioner</a> — KinD ရဲ့ standard provisioner<br><span class="ref-url">github.com/rancher/local-path-provisioner</span></li></ul>
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card" href="day-36.html"><span class="pn-k">← အရင်အခန်း</span><span class="pn-t">Day 36 — RBAC with OIDC Lab (Cont.)</span></a><a class="pn-card" href="day-38.html"><span class="pn-k">နောက်အခန်း →</span><span class="pn-t">Day 38 — NFS CSI</span></a></nav>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>

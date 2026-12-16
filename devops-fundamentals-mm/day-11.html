@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 11 — Building Container Image (Cont.) · DevOps Fundamentals မြန်မာ Notes</title>
+<meta name="description" content="Day 11 — Building Container Image (Cont.) မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <h4>စတင်ရန်</h4>
+  <a href="day-1.html">Day 1 — Intro to DevOps</a>
+  <h4>Git</h4>
+  <a href="day-2.html">Day 2 — Git Basic</a>
+  <a href="day-3.html">Day 3 — GitLab</a>
+  <a href="day-4.html">Day 4 — Git Branching Models</a>
+  <h4>Containers / Podman</h4>
+  <a href="day-5.html">Day 5 — Linux Containers</a>
+  <a href="day-6.html">Day 6 — Podman Basic</a>
+  <a href="day-7.html">Day 7 — Podman Container Management</a>
+  <a href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
+  <a href="day-9.html">Day 9 — Container Networking</a>
+  <a href="day-10.html">Day 10 — Building Container Image</a>
+  <a href="day-11.html" class="active">Day 11 — Building Container Image (Cont.)</a>
+  <a href="day-12.html">Day 12 — Image-building Best Practices</a>
+  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  <h4>Kubernetes</h4>
+  <a href="day-14.html">Day 14 — Kubernetes Distributions</a>
+  <a href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
+  <a href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
+  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
+  <a href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a href="day-21.html">Day 21 — Secrets</a>
+  <a href="day-22.html">Day 22 — Service</a>
+  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a href="day-24.html">Day 24 — Ingress</a>
+  <a href="day-25.html">Day 25 — Secure Ingress</a>
+  <a href="day-26.html">Day 26 — Gateway API</a>
+  <a href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a href="day-29.html">Day 29 — Resource Request and Limit</a>
+  <a href="day-30.html">Day 30 — Auto Scaling</a>
+  <a href="day-31.html">Day 31 — Health Probes</a>
+  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a href="day-33.html">Day 33 — Service Account</a>
+  <a href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
+  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a href="day-37.html">Day 37 — Storage</a>
+  <a href="day-38.html">Day 38 — NFS CSI</a>
+  <a href="day-39.html">Day 39 — HostPath and Local Volume</a>
+  <a href="day-40.html">Day 40 — Local Static Provisioner</a>
+  <a href="day-41.html">Day 41 — Network Policy</a>
+  <a href="day-42.html">Day 42 — Kube-DNS</a>
+  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  <h4>Helm / Kustomize</h4>
+  <a href="day-44.html">Day 44 — Helm</a>
+  <a href="day-45.html">Day 45 — Developing Helm Chart</a>
+  <a href="day-46.html">Day 46 — Helm Template Language</a>
+  <a href="day-47.html">Day 47 — Kustomization</a>
+  <a href="day-48.html">Day 48 — Kustomization (Cont.)</a>
+  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  <h4>Operators / Microservices</h4>
+  <a href="day-50.html">Day 50 — Operators</a>
+  <a href="day-51.html">Day 51 — OperatorSDK</a>
+  <a href="day-52.html">Day 52 — Operator Development Lab</a>
+  <a href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a href="day-54.html">Day 54 — Microservices Design Patterns</a>
+  <h4>CI/CD / GitLab CI</h4>
+  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a href="day-56.html">Day 56 — GitLab Runners and Executors</a>
+  <a href="day-57.html">Day 57 — Code Integration Process</a>
+  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a href="day-63.html">Day 63 — GitLab Agent</a>
+  <h4>GitOps / FluxCD</h4>
+  <a href="day-64.html">Day 64 — GitOps</a>
+  <a href="day-65.html">Day 65 — FluxCD</a>
+  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a href="day-68.html">Day 68 — Structuring GitOps Repos</a>
+</nav>
+<main>
+<p class="eyebrow">Day 11 · Building Container Image (Cont.)</p>
+<h1>Layer အတွင်းပိုင်း — OverlayFS, Copy-on-Write နဲ့ Build Cache</h1>
+<p class="lead">Day 10 မှာ image ဆောက်တတ်သွားပြီ။ ဒီနေ့က အတွင်းပိုင်းကို ဖွင့်ကြည့်တဲ့နေ့ — layer တွေက disk ပေါ်မှာ ဘယ်လို သိမ်းထားလဲ၊ container ထဲမှာ file ပြင်လိုက်ရင် ဘာဖြစ်သွားလဲ (Copy-on-Write)၊ cache က ဘာကြောင့် build ကို မြန်စေလဲ၊ ပြီးတော့ non-root user နဲ့ run တဲ့အခါ တွေ့ရတဲ့ permission ပြဿနာတွေကို ဘယ်လို ရှင်းမလဲ။</p>
+<a class="video-card" href="https://www.youtube.com/watch?v=agLA4DKWnMw" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/agLA4DKWnMw/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:13:36</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 11: Building Container Image (Cont.)</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+
+<div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul>
+<li>Containerfile အမျိုးအစား သုံးခု ပြန်နွှေးခြင်း — single-stage၊ multi-stage၊ binary ပဲ COPY တဲ့ ပုံစံ</li>
+<li><code>podman exec</code> နဲ့ <code>podman run ... /bin/sh</code> ကွာခြားချက် — CMD ကို override လုပ်ပြီး image ထဲ ဝင်ကြည့်တာ</li>
+<li>OverlayFS နဲ့ Copy-on-Write (COW) — base layer ကို မထိဘဲ working layer ပေါ်မှာပဲ ရေးတာ</li>
+<li>Storage အတွင်းပိုင်း — <code>~/.local/share/containers/storage/overlay/</code> ထဲက diff / merged folder တွေ</li>
+<li><code>USER</code> သတ်မှတ်ထားတဲ့ image မှာ permission denied တွေ့ရင် ဘာကြောင့်လဲ၊ ဘယ်လို ပြင်မလဲ</li>
+<li><code>--layers=false</code>၊ <code>podman image history</code>၊ <code>podman image prune</code> နဲ့ dangling image ရှင်းတာ</li>
+<li>Build error ဖတ်နည်း — adduser error၊ go.mod error၊ network error တွေကနေ သင်ခန်းစာ</li>
+</ul></div>
+
+<h2>1. ပြန်နွှေးမယ် — Containerfile သုံးမျိုး <a class="ts" href="https://www.youtube.com/watch?v=agLA4DKWnMw&amp;t=0s" target="_blank" rel="noopener">[video 0:00–0:16:00 ဝန်းကျင် ↗]</a></h2>
+<p>Video အစမှာ Day 10 က fake-rest app ရဲ့ Containerfile တွေကို ပြန်ကြည့်တယ်။ သုံးမျိုး ရှိခဲ့တယ် —</p>
+<table><tr><th>ပုံစံ</th><th>ဘယ်လို ဆောက်လဲ</th><th>ရလဒ်</th></tr>
+<tr><td>Single-stage</td><td><code>FROM golang:latest</code> ပေါ်မှာ compile လုပ်ပြီး အဲဒီ image ကိုပဲ သုံးတယ်</td><td>~980 MB — compiler ပါ ပါသွားတယ်</td></tr>
+<tr><td>Multi-stage</td><td>Builder stage မှာ compile၊ alpine stage က binary ပဲ <code>COPY --from=builder</code></td><td>~17 MB</td></tr>
+<tr><td>Binary ပဲ COPY</td><td>Host မှာ ကြိုဆောက်ထားတဲ့ binary ကို alpine ပေါ် <code>COPY fake-rest /app/</code></td><td>သေးတယ်၊ ဒါပေမယ့် build က reproducible မဖြစ်ဘူး — binary က ဘယ်က လာလဲ မသိနိုင်ဘူး</td></tr></table>
+<p>တတိယပုံစံက သင်ခန်းစာ တစ်ခုပေးတယ် — image ဆောက်တာ မြန်ပေမယ့် “ဒီ binary က ဘယ် source ကနေ၊ ဘယ် version နဲ့ ဆောက်ထားတာလဲ” ဆိုတာ image ထဲမှာ မှတ်တမ်း မကျန်ဘူး။ Multi-stage က source ကနေ image အထိ တစ်ဆက်တည်း ဖြစ်လို့ ဘယ်စက်မှာ ဆောက်ဆောက် အတူတူ ရတယ်။ ဒါကို <strong>reproducible build</strong> လို့ ခေါ်တယ်။</p>
+
+<h2>2. Image ထဲ ဝင်ကြည့်မယ် — exec vs run + shell <a class="ts" href="https://www.youtube.com/watch?v=agLA4DKWnMw&amp;t=960s" target="_blank" rel="noopener">[video 0:16:00–0:26:00 ဝန်းကျင် ↗]</a></h2>
+<p>Image ထဲမှာ ဘာတွေ ပါလဲ စစ်ချင်ရင် နည်းနှစ်ခု ရှိတယ်။ Video ထဲမှာ <code>podman exec</code> ကို <code>--rm</code> flag နဲ့ မှားပေးမိလို့ error တက်တာ ပြထားတယ် — exec က run နေတဲ့ container ထဲ ဝင်တာမို့ <code>--rm</code> ဆိုတာ မရှိဘူး။</p>
+<div class="codeblock"><div class="head"><span>terminal — image/container ထဲ ဝင်ကြည့်နည်း</span></div><pre><code># run နေတဲ့ container ထဲ ဝင်တာ
+podman exec -it &lt;container&gt; /bin/sh
+
+# container အသစ် စပြီး CMD ကို /bin/sh နဲ့ override လုပ်တာ
+# (app မ run ဘဲ shell ပဲ ပွင့်လာမယ် — image စစ်ဖို့ အကောင်းဆုံးနည်း)
+podman run -it --rm fake-rest:dev /bin/sh
+
+# shell ထဲမှာ စစ်ကြည့်စရာတွေ
+id          # ဘယ် user အဖြစ် run နေလဲ
+env         # ENV တွေ မှန်လား
+ls -la /app # binary ရှိလား၊ permission မှန်လား</code></pre></div>
+<p>ဒီနည်းက debug လုပ်တဲ့အခါ အရမ်းအသုံးဝင်တယ်။ App က မ run ဘူးဆိုရင် image ထဲ shell နဲ့ ဝင်ပြီး file ရှိမရှိ၊ permission မှန်မမှန်၊ env မှန်မမှန် တိုက်ရိုက် စစ်နိုင်တယ်။ သတိထားရမှာက alpine လို သေးတဲ့ image မှာ <code>bash</code> မပါဘူး၊ <code>/bin/sh</code> ပဲ ရှိတယ်။ Scratch image ဆိုရင် shell ကိုယ်တိုင် မပါလို့ ဒီနည်း သုံးလို့မရဘူး — အဲဒါက Day 12 မှာ ဆက်ပြောမယ့် trade-off တစ်ခုပါ။</p>
+
+<h2>3. OverlayFS နဲ့ Copy-on-Write <a class="ts" href="https://www.youtube.com/watch?v=agLA4DKWnMw&amp;t=1560s" target="_blank" rel="noopener">[video 0:26:00–0:48:00 ဝန်းကျင် ↗]</a></h2>
+<p>နေ့ရဲ့ အဓိက သဘောတရားက ဒါပဲ။ Whiteboard မှာ file1၊ file2 ပါတဲ့ base layer ပေါ်မှာ working layer တင်ပြီး ရှင်းပြထားတယ်။</p>
+<p>Image layer တွေက <strong>read-only</strong> ဖြစ်တယ်။ Container run လိုက်တဲ့အခါ အပေါ်ဆုံးမှာ ရေးလို့ရတဲ့ <strong>writable layer</strong> (working layer) တစ်ခု ထပ်တင်ပေးတယ်။ Container ထဲက process က file တစ်ခု ပြင်ချင်ရင် —</p>
+<ol>
+<li>File က အပေါ် layer မှာ မရှိသေးရင် အောက် layer ကနေ အပေါ်ကို အရင် ကူးယူတယ် (<strong>Copy-on-Write</strong>)</li>
+<li>ကူးယူပြီးသား copy ကိုပဲ ပြင်တယ်</li>
+<li>အောက် layer က မူရင်း file က လုံးဝ မပြောင်းဘူး</li>
+</ol>
+<figure><svg viewBox="0 0 860 170" xmlns="http://www.w3.org/2000/svg" role="img" style="width:100%;height:auto;background:#0f172a;border:1px solid #243044;border-radius:14px"><text x="24" y="34" fill="#4ade80" font-size="19" font-weight="bold" font-family="sans-serif">OverlayFS - layer stack</text><rect x="20" y="55" width="179" height="86" rx="13" fill="#111827" stroke="#22d3ee" stroke-width="2"/><text x="109" y="87" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">Base layer</text><text x="109" y="107" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">read-only</text><text x="109" y="129" fill="#9fb0c3" font-size="12.5" text-anchor="middle" font-family="monospace">file1 file2</text><line x1="202" y1="98" x2="230" y2="98" stroke="#4ade80" stroke-width="3"/><polygon points="234,98 222,92 222,104" fill="#4ade80"/><rect x="233" y="55" width="179" height="86" rx="13" fill="#111827" stroke="#4ade80" stroke-width="2"/><text x="322" y="87" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">Image layers</text><text x="322" y="107" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">read-only</text><text x="322" y="129" fill="#9fb0c3" font-size="12.5" text-anchor="middle" font-family="monospace">COPY / RUN</text><line x1="415" y1="98" x2="443" y2="98" stroke="#4ade80" stroke-width="3"/><polygon points="447,98 435,92 435,104" fill="#4ade80"/><rect x="446" y="55" width="179" height="86" rx="13" fill="#111827" stroke="#a78bfa" stroke-width="2"/><text x="535" y="87" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">Working layer</text><text x="535" y="107" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">writable</text><text x="535" y="129" fill="#9fb0c3" font-size="12.5" text-anchor="middle" font-family="monospace">copy-on-write</text><line x1="628" y1="98" x2="656" y2="98" stroke="#4ade80" stroke-width="3"/><polygon points="660,98 648,92 648,104" fill="#4ade80"/><rect x="659" y="55" width="179" height="86" rx="13" fill="#111827" stroke="#fbbf24" stroke-width="2"/><text x="748" y="87" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">Container</text><text x="748" y="107" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">merged view</text><text x="748" y="129" fill="#9fb0c3" font-size="12.5" text-anchor="middle" font-family="monospace">overlayfs</text></svg>
+<figcaption>ပုံ — OverlayFS workflow: read-only base/image layer တွေပေါ်မှာ writable working layer တင်ထားပြီး၊ ပြင်သမျှက အပေါ်ဆုံးမှာပဲ ဖြစ်ပုံ။</figcaption></figure>
+<p>ဒီ design ကြောင့် အကျိုးသုံးခု ရတယ်။ ပထမ — container အများကြီးက image layer တူတူကို မျှသုံးနိုင်တယ်၊ disk မှာ တစ်ခါပဲ သိမ်းရတယ်။ ဒုတိယ — container စတာ မြန်တယ်၊ filesystem တစ်ခုလုံး ကူးစရာ မလိုဘူး။ တတိယ — container ဖျက်လိုက်ရင် writable layer ပဲ ပျောက်သွားပြီး image က မူလအတိုင်း ကျန်တယ်။ ဒါကြောင့်ပဲ container ထဲ လက်နဲ့ ပြင်ထားတာတွေ container ပျောက်ရင် ပျောက်သွားတာ ဖြစ်တယ်။</p>
+<p>Video မှာ storage folder အတွင်းပိုင်းကိုပါ ဖွင့်ပြတယ် — rootless Podman ဆိုရင် <code>~/.local/share/containers/storage/overlay/</code> အောက်မှာ layer တစ်ခုချင်းစီအတွက် folder တွေ ရှိပြီး၊ <code>diff/</code> က အဲဒီ layer ရဲ့ ပြောင်းလဲမှု၊ <code>merged/</code> က layer အားလုံး ပေါင်းမြင်ရတဲ့ view ဖြစ်တယ်။ <code>podman inspect</code> ထဲက GraphDriver အပိုင်းမှာ UpperDir၊ WorkDir ဆိုပြီး ဒီ path တွေကို မြင်ရတယ်။ လက်တွေ့မှာ ဒီ folder တွေကို လက်နဲ့ သွားမပြင်ရဘူး — ဒါပေမယ့် “layer ဆိုတာ disk ပေါ်မှာ တကယ်ရှိတဲ့ folder တွေ” ဆိုတာ သိထားရင် disk ပြည့်တဲ့ ပြဿနာတွေကို နားလည်ရ လွယ်သွားတယ်။</p>
+<div class="note"><strong>မှတ်ချက်:</strong> File ဖျက်တာကလည်း COW ပဲ — အောက် layer က file ကို တကယ် မဖျက်ဘဲ အပေါ် layer မှာ “ဖျက်ထားတယ်” ဆိုတဲ့ whiteout မှတ်တမ်း တင်လိုက်တာ။ ဒါကြောင့် နောက် layer မှာ file ဖျက်လည်း image size မလျော့တာ ဖြစ်တယ် (Day 10 က apt cache သင်ခန်းစာနဲ့ ဆက်စပ်တယ်)။</div>
+
+<h2>4. Non-root User နဲ့ Permission ပြဿနာ <a class="ts" href="https://www.youtube.com/watch?v=agLA4DKWnMw&amp;t=2520s" target="_blank" rel="noopener">[video 0:42:00–0:50:00 ဝန်းကျင် ↗]</a></h2>
+<p><code>USER 1001</code> သတ်မှတ်ထားတဲ့ image ထဲ shell ဝင်ပြီး <code>echo welcome &gt; /etc/motd</code> လုပ်ကြည့်တော့ <strong>Permission denied</strong> တက်တယ်။ <code>apk add curl</code> လည်း မရဘူး။ ဒါက bug မဟုတ်ဘူး — non-root user က system file တွေ ပြင်လို့မရတာ မှန်တဲ့ behavior ပဲ၊ security အတွက် ရည်ရွယ်ထားတာ ဖြစ်တယ်။</p>
+<p>ဒါပေမယ့် လက်တွေ့မှာ app က file ရေးဖို့ လိုတဲ့နေရာ ရှိနိုင်တယ် (upload folder၊ cache၊ log)။ ဖြေရှင်းနည်းက root ပြန်သုံးတာ မဟုတ်ဘူး — build အချိန်မှာ အဲဒီ folder ကို ဆောက်ပြီး ownership ကို app user ကို ပေးထားရတယ်။ Video နောက်ပိုင်းမှာ user ကို သေချာ ဆောက်တဲ့ ပုံစံ ပြတယ် —</p>
+<div class="codeblock"><div class="head"><span>Containerfile — app user ဆောက်ပြီး USER သတ်မှတ်မယ်</span></div><pre><code>FROM docker.io/library/alpine:latest
+WORKDIR /app
+COPY --from=builder /app/fake-rest .
+ENV DELAY_SECONDS=0 ERROR_PERCENTAGE=0 HTTP_STATUS_CODE=200 HTTP_RESPONSE_MESSAGE="Success"
+RUN apk add --no-cache curl bash &amp;&amp; adduser -D -s /bin/bash -u 1337 -h /app app
+EXPOSE 8080
+USER 1337
+CMD ["/app/fake-rest"]</code></pre></div>
+<ul>
+<li><code>adduser -D</code> — password မသတ်မှတ်ဘူး (ဒီ flag မပါရင် build က password မေးပြီး ရပ်သွားတယ် — video မှာ အဲဒီ error ကို တကယ် တွေ့ခဲ့ရတယ်)</li>
+<li><code>-u 1337</code> — UID ကို တိတိကျကျ သတ်မှတ်တာ။ Kubernetes မှာ <code>runAsUser</code> နဲ့ ကိုက်ညီအောင် လုပ်တဲ့အခါ အရေးကြီးတယ်</li>
+<li><code>-h /app</code> — home directory ကို app folder ထားတာ</li>
+<li><code>apk add --no-cache</code> — package index cache ကို layer ထဲ မကျန်စေဘူး</li>
+</ul>
+
+<h2>5. Build Cache၊ Layers=false နဲ့ Image History <a class="ts" href="https://www.youtube.com/watch?v=agLA4DKWnMw&amp;t=3000s" target="_blank" rel="noopener">[video 0:50:00–1:40:00 ဝန်းကျင် ↗]</a></h2>
+<p>Build ပြန်လုပ်တဲ့အခါ “Using cache” ဆိုပြီး အဆင့်တွေ ကျော်သွားတာ တွေ့ရမယ်။ Video မှာ <code>time podman build</code> နဲ့ အချိန်တိုင်းပြတယ် — cache ရှိရင် စက္ကန့်ပိုင်းနဲ့ ပြီးတယ်။ ဒါပေမယ့် cache ကြောင့် intermediate image တွေ (<code>&lt;none&gt;</code> tag နဲ့ dangling image တွေ) စုလာပြီး disk စားတယ်။</p>
+<div class="codeblock"><div class="head"><span>terminal — layer နဲ့ cache စီမံမယ်</span></div><pre><code># image ရဲ့ layer သမိုင်း ကြည့်မယ် (ဘယ် instruction က ဘယ်လောက် size လဲ)
+podman image history localhost/fake-rest:dev
+
+# intermediate image အားလုံး မြင်ချင်ရင်
+podman images --all
+
+# dangling image တွေ ရှင်းမယ်
+podman image prune
+
+# layer cache မသုံးဘဲ ဆောက်မယ် (intermediate image မကျန်ဘူး၊ ဒါပေမယ့် နောက် build နှေးမယ်)
+podman build --layers=false -t fake-rest:dev .</code></pre></div>
+<p><code>podman image history</code> က debug အတွက် ရွှေပဲ — ဘယ် layer က size အကြီးဆုံးလဲ၊ ဘယ် instruction ကြောင့်လဲ တစ်ချက်ကြည့်ရုံနဲ့ သိတယ်။ Image ကြီးနေတယ်ဆိုရင် အရင်ဆုံး ဒီ command ကို run ကြည့်ပါ။</p>
+<table><tr><th>ရွေးချယ်မှု</th><th>အကျိုး</th><th>အားနည်းချက်</th></tr>
+<tr><td>Cache သုံးတာ (default)</td><td>Rebuild မြန်တယ်</td><td>Intermediate/dangling image တွေ disk စားတယ်</td></tr>
+<tr><td><code>--layers=false</code></td><td>Disk သန့်တယ်</td><td>Build တိုင်း အစကနေ ပြန်လုပ်ရတယ်</td></tr>
+<tr><td><code>--no-cache</code></td><td>Cache အဟောင်း မသုံးဘဲ အသစ်ဆောက်တယ် (base image update စစ်ဖို့)</td><td>အချိန်ကြာတယ်</td></tr></table>
+
+<h2>6. Build Error တွေ ဖတ်နည်း <a class="ts" href="https://www.youtube.com/watch?v=agLA4DKWnMw&amp;t=6000s" target="_blank" rel="noopener">[video 1:40:00–2:13:00 ဝန်းကျင် ↗]</a></h2>
+<p>Video နောက်ပိုင်းမှာ build error သုံးမျိုး တကယ် ဖြစ်ပြတယ်။ ဒါတွေက လက်တွေ့မှာ အတွေ့ရဆုံး error တွေပဲ —</p>
+<table><tr><th>Error</th><th>အကြောင်းရင်း</th><th>ဖြေရှင်းနည်း</th></tr>
+<tr><td><code>adduser</code> က password မေးပြီး exit status 1</td><td>Build က non-interactive ဖြစ်လို့ password ရိုက်ပေးမယ့်သူ မရှိဘူး</td><td><code>adduser -D</code> (password မလို) သုံးပါ</td></tr>
+<tr><td><code>go build</code> — cannot find main module</td><td><code>go.mod</code> file ပျောက်နေတာ/နာမည်လွဲနေတာ</td><td><code>go mod init</code> + <code>go mod tidy</code> ကို build အဆင့်မှာ ထည့်ပါ၊ ဒါမှမဟုတ် go.mod ကို repo ထဲ သေချာ commit လုပ်ထားပါ</td></tr>
+<tr><td><code>apk add</code> — network error / unable to select packages</td><td>Build အချိန်မှာ internet မရတာ (firewall/DNS)</td><td>Network စစ်ပါ၊ retry လုပ်ပါ။ CI မှာဆိုရင် proxy setting စစ်ပါ</td></tr></table>
+<p>အရေးကြီးတဲ့ အလေ့အကျင့်က — error message ကို အဆုံးကနေ ဖတ်တာ။ <code>Error: building at STEP "RUN ..." : exit status 1</code> ဆိုရင် အဲဒီ RUN အဆင့်ထဲက command တစ်ခုခု fail ဖြစ်တာ။ အဲဒီ command ကို shell ထဲမှာ ကိုယ်တိုင် run ကြည့်ရင် အကြောင်းရင်း မြန်မြန် တွေ့တယ်။</p>
+
+<h2>Lab — Layer ကို ကိုယ်တိုင် စမ်းကြည့်မယ်</h2>
+<ol>
+<li>Day 10 က myweb image ကို <code>podman run -it --rm myweb:1.0 /bin/sh</code> နဲ့ ဝင်ပြီး <code>id</code>, <code>env</code>, <code>ls /opt/web</code> စစ်ကြည့်ပါ။</li>
+<li>Container ထဲမှာ <code>echo changed &gt; /opt/web/index.html</code> လုပ်ပြီး exit ထွက်ပါ။ Container အသစ် ပြန် run ပြီး index.html က မူလအတိုင်း ပြန်ဖြစ်နေတာ စစ်ပါ။ <em>ဘာဖြစ်သွားလဲ — writable layer ပျောက်သွားလို့ ပြင်ထားတာ ပျောက်သွားတယ်၊ image က မပြောင်းဘူး။</em></li>
+<li><code>podman image history myweb:1.0</code> နဲ့ layer တစ်ခုချင်းစီရဲ့ size ကြည့်ပါ။</li>
+<li>Containerfile မှာ <code>USER 1001</code> ထည့်ပြီး rebuild လုပ်ပါ။ Shell ဝင်ပြီး <code>touch /etc/test</code> လုပ်ကြည့်ပါ — permission denied ရတာ အတည်ပြုပါ။ ပြီးရင် <code>RUN mkdir -p /data &amp;&amp; chown 1001 /data</code> ထည့်ပြီး <code>touch /data/test</code> ရသွားတာ စစ်ပါ။</li>
+<li>Build ကို နှစ်ခါ ဆက်တိုက် run ပြီး “Using cache” ပေါ်တာ ကြည့်ပါ။ ပြီးရင် <code>podman images --all</code> နဲ့ dangling image တွေ စစ်ပြီး <code>podman image prune</code> နဲ့ ရှင်းပါ။</li>
+</ol>
+
+<h2>အမှားများ — သတိထားရန်</h2>
+<table><tr><th>အမှား</th><th>အမှန်</th></tr>
+<tr><td><code>podman exec --rm</code> လို့ ပေးတာ</td><td>exec က run နေတဲ့ container ထဲ ဝင်တာ၊ --rm မရှိဘူး။ Image စစ်ချင်ရင် <code>run -it --rm image /bin/sh</code></td></tr>
+<tr><td>Alpine image ထဲ <code>bash</code> နဲ့ ဝင်ဖို့ ကြိုးစားတာ</td><td>Alpine မှာ /bin/sh ပဲ ရှိတယ် (bash တပ်ထားမှသာ ရမယ်)</td></tr>
+<tr><td>Permission denied ရလို့ USER ကို ဖြုတ်ပြီး root ပြန်သုံးတာ</td><td>လိုတဲ့ folder ကို build မှာ ဆောက်ပြီး chown ပေးပါ</td></tr>
+<tr><td><code>adduser</code> ကို -D မပါဘဲ build ထဲ ထည့်တာ</td><td>Password မေးပြီး build ရပ်သွားမယ်။ <code>adduser -D</code> သုံးပါ</td></tr>
+<tr><td>Storage overlay folder တွေကို လက်နဲ့ ပြင်/ဖျက်တာ</td><td>Image ပျက်သွားနိုင်တယ်။ <code>podman image prune</code> / <code>podman system prune</code> ပဲ သုံးပါ</td></tr>
+<tr><td>Cache ကြောင့် base image အဟောင်းပဲ ဆက်သုံးနေတာ မသိတာ</td><td>တစ်ခါတလေ <code>podman pull</code> အသစ်ဆွဲပြီး <code>--no-cache</code> နဲ့ rebuild လုပ်ပါ</td></tr></table>
+
+<h2>Check Questions</h2>
+<details><summary>1. Copy-on-Write ဆိုတာ ဘာလဲ?</summary><p>Container က အောက် read-only layer က file ကို ပြင်ချင်ရင် အပေါ် writable layer ကို အရင် ကူးယူပြီး copy ကိုပဲ ပြင်တာ။ မူရင်း layer က မပြောင်းဘူး။</p></details>
+<details><summary>2. Container ထဲ လက်နဲ့ ပြင်ထားတာတွေ container ဖျက်ရင် ဘာကြောင့် ပျောက်သွားလဲ?</summary><p>ပြင်သမျှက writable layer ထဲမှာပဲ ရှိပြီး container ဖျက်ရင် အဲဒီ layer ပါ ပျောက်သွားလို့။ Image layer တွေက မပြောင်းဘဲ ကျန်တယ်။</p></details>
+<details><summary>3. Image ထဲ shell ဝင်စစ်ချင်ရင် ဘယ် command သုံးမလဲ?</summary><p><code>podman run -it --rm &lt;image&gt; /bin/sh</code> — CMD ကို override လုပ်ပြီး shell ပွင့်လာမယ်။ Run နေတဲ့ container ထဲ ဝင်တာကတော့ <code>podman exec -it &lt;container&gt; /bin/sh</code>။</p></details>
+<details><summary>4. <code>--layers=false</code> ရဲ့ trade-off က ဘာလဲ?</summary><p>Intermediate image တွေ မကျန်လို့ disk သန့်တယ်၊ ဒါပေမယ့် cache မရှိတော့ build တိုင်း အစကနေ ပြန်လုပ်ရပြီး နှေးတယ်။</p></details>
+<details><summary>5. Non-root user နဲ့ run တဲ့ app က folder တစ်ခုမှာ ရေးဖို့လိုရင် ဘယ်လို လုပ်မလဲ?</summary><p>Build အချိန်မှာ folder ဆောက်ပြီး <code>chown</code> နဲ့ app user ကို ownership ပေးထားရတယ်။ Root ပြန်သုံးတာ မဟုတ်ဘူး။</p></details>
+
+<h2>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>မူရင်း</h3>
+<ul class="refs">
+<li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener">DevOps Fundamentals [Burmese] Playlist</a> — မူရင်း playlist အပြည့်အစုံ<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ</span></li>
+<li><a href="https://www.youtube.com/watch?v=agLA4DKWnMw" target="_blank" rel="noopener">Day 11: Building Container Image (Cont.)</a> — ဒီ chapter ရဲ့ မူရင်း video<br><span class="ref-url">youtube.com/watch?v=agLA4DKWnMw</span></li>
+</ul>
+<h3>Official</h3>
+<ul class="refs">
+<li><a href="https://docs.kernel.org/filesystems/overlayfs.html" target="_blank" rel="noopener">OverlayFS — Linux Kernel Documentation</a> — COW အတွင်းပိုင်း အလုပ်လုပ်ပုံ<br><span class="ref-url">docs.kernel.org/filesystems/overlayfs.html</span></li>
+<li><a href="https://docs.podman.io/en/latest/markdown/podman-image-history.1.html" target="_blank" rel="noopener">podman image history</a> — layer သမိုင်း ကြည့်နည်း<br><span class="ref-url">docs.podman.io/en/latest/markdown/podman-image-history.1.html</span></li>
+<li><a href="https://docs.podman.io/en/latest/markdown/podman-image-prune.1.html" target="_blank" rel="noopener">podman image prune</a> — dangling image ရှင်းနည်း<br><span class="ref-url">docs.podman.io/en/latest/markdown/podman-image-prune.1.html</span></li>
+<li><a href="https://docs.docker.com/build/cache/" target="_blank" rel="noopener">Build Cache</a> — cache invalidation စည်းမျဉ်းတွေ<br><span class="ref-url">docs.docker.com/build/cache/</span></li>
+</ul>
+
+
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card" href="day-10.html"><span class="pn-k">← အရင်အခန်း</span><span class="pn-t">Day 10 — Building Container Image</span></a><a class="pn-card" href="day-12.html"><span class="pn-k">နောက်အခန်း →</span><span class="pn-t">Day 12 — Image-building Best Practices</span></a></nav>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>

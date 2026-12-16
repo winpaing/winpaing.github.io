@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 8 — Rootless vs Rootful Container · DevOps Fundamentals မြန်မာ Notes</title>
+<meta name="description" content="Day 8 — Rootless vs Rootful Container မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <h4>စတင်ရန်</h4>
+  <a href="day-1.html">Day 1 — Intro to DevOps</a>
+  <h4>Git</h4>
+  <a href="day-2.html">Day 2 — Git Basic</a>
+  <a href="day-3.html">Day 3 — GitLab</a>
+  <a href="day-4.html">Day 4 — Git Branching Models</a>
+  <h4>Containers / Podman</h4>
+  <a href="day-5.html">Day 5 — Linux Containers</a>
+  <a href="day-6.html">Day 6 — Podman Basic</a>
+  <a href="day-7.html">Day 7 — Podman Container Management</a>
+  <a href="day-8.html" class="active">Day 8 — Rootless vs Rootful Container</a>
+  <a href="day-9.html">Day 9 — Container Networking</a>
+  <a href="day-10.html">Day 10 — Building Container Image</a>
+  <a href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
+  <a href="day-12.html">Day 12 — Image-building Best Practices</a>
+  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  <h4>Kubernetes</h4>
+  <a href="day-14.html">Day 14 — Kubernetes Distributions</a>
+  <a href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
+  <a href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
+  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
+  <a href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a href="day-21.html">Day 21 — Secrets</a>
+  <a href="day-22.html">Day 22 — Service</a>
+  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a href="day-24.html">Day 24 — Ingress</a>
+  <a href="day-25.html">Day 25 — Secure Ingress</a>
+  <a href="day-26.html">Day 26 — Gateway API</a>
+  <a href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a href="day-29.html">Day 29 — Resource Request and Limit</a>
+  <a href="day-30.html">Day 30 — Auto Scaling</a>
+  <a href="day-31.html">Day 31 — Health Probes</a>
+  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a href="day-33.html">Day 33 — Service Account</a>
+  <a href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
+  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a href="day-37.html">Day 37 — Storage</a>
+  <a href="day-38.html">Day 38 — NFS CSI</a>
+  <a href="day-39.html">Day 39 — HostPath and Local Volume</a>
+  <a href="day-40.html">Day 40 — Local Static Provisioner</a>
+  <a href="day-41.html">Day 41 — Network Policy</a>
+  <a href="day-42.html">Day 42 — Kube-DNS</a>
+  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  <h4>Helm / Kustomize</h4>
+  <a href="day-44.html">Day 44 — Helm</a>
+  <a href="day-45.html">Day 45 — Developing Helm Chart</a>
+  <a href="day-46.html">Day 46 — Helm Template Language</a>
+  <a href="day-47.html">Day 47 — Kustomization</a>
+  <a href="day-48.html">Day 48 — Kustomization (Cont.)</a>
+  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  <h4>Operators / Microservices</h4>
+  <a href="day-50.html">Day 50 — Operators</a>
+  <a href="day-51.html">Day 51 — OperatorSDK</a>
+  <a href="day-52.html">Day 52 — Operator Development Lab</a>
+  <a href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a href="day-54.html">Day 54 — Microservices Design Patterns</a>
+  <h4>CI/CD / GitLab CI</h4>
+  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a href="day-56.html">Day 56 — GitLab Runners and Executors</a>
+  <a href="day-57.html">Day 57 — Code Integration Process</a>
+  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a href="day-63.html">Day 63 — GitLab Agent</a>
+  <h4>GitOps / FluxCD</h4>
+  <a href="day-64.html">Day 64 — GitOps</a>
+  <a href="day-65.html">Day 65 — FluxCD</a>
+  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a href="day-68.html">Day 68 — Structuring GitOps Repos</a>
+</nav>
+<main>
+<p class="eyebrow">Day 8 · Rootless vs Rootful Container</p>
+<h1>Rootless vs Rootful — Container ထဲက Root က တကယ် ဘယ်သူလဲ</h1>
+<p class="lead">Container ထဲမှာ ကိုယ်က root (UID 0) ဖြစ်နေပေမယ့် host ပေါ်မှာတော့ သာမန် user ပဲ ဖြစ်နေနိုင်တယ်။ ဒီနေ့မှာ user namespace mapping၊ <code>/etc/subuid</code> နဲ့ volume ownership ပြဿနာတွေကို လက်တွေ့ နားလည်ကြမယ် — Podman ရဲ့ အကြီးဆုံး အားသာချက်တစ်ခုကို နားလည်တဲ့နေ့ ဖြစ်တယ်။</p>
+<a class="video-card" href="https://www.youtube.com/watch?v=qL7ih02vg5k" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/qL7ih02vg5k/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">1:49:06</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 8: Rootless vs Rootful Container</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+
+<div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul>
+<li>Rootful (sudo podman / Docker daemon) နဲ့ rootless ကွာခြားချက်</li>
+<li>User namespace mapping — container UID 0 က host UID 1000 ဖြစ်ပုံ</li>
+<li><code>/etc/subuid</code> / <code>/etc/subgid</code> range တွေ ဖတ်ပုံ</li>
+<li>Volume file ownership ဘာကြောင့် ရှုပ်တာလဲ၊ permission denied ဖြေရှင်းပုံ</li>
+<li><code>--user</code> နဲ့ container user သတ်မှတ်ပုံ</li>
+</ul></div>
+
+<h2>1. Rootful ပုံစံ — Docker Daemon နဲ့ sudo Podman <a class="ts" href="https://www.youtube.com/watch?v=qL7ih02vg5k&amp;t=180s" target="_blank" rel="noopener">[video 0:03:00–0:22:30 ဝန်းကျင် ↗]</a></h2>
+<p>Whiteboard မှာ Docker architecture ကို ဆွဲပြတယ် — <code>docker</code> CLI က REST API ကနေ <code>dockerd</code> daemon ကို ဆက်သွယ်တယ်၊ daemon က root အဖြစ် run နေပြီး containerd/containerd-shim ကနေ container တွေ ဆောက်တယ်။ ပြဿနာက daemon က root ဖြစ်နေလို့ daemon ကို ထိန်းနိုင်သူက host တစ်ခုလုံးကို ထိန်းနိုင်သလို ဖြစ်သွားတယ်။ Docker group ထဲ ထည့်ပေးတာက လက်တွေ့မှာ root ပေးလိုက်သလိုပဲ ဆိုတဲ့ စကား ဒါကြောင့် ရှိတာ။</p>
+<p>Podman ကို <code>sudo podman</code> လို့ run ရင် rootful mode ဖြစ်တယ် — container ထဲက root (UID 0) က host ပေါ်မှာလည်း တကယ့် root (UID 0) ပဲ။ Container ကနေ ထွက်ပြေးနိုင်ရင် (container escape) host root ရသွားနိုင်လို့ အန္တရာယ် ပိုကြီးတယ်။</p>
+
+<h2>2. Rootless ပုံစံ — User Namespace Mapping <a class="ts" href="https://www.youtube.com/watch?v=qL7ih02vg5k&amp;t=1350s" target="_blank" rel="noopener">[video 0:22:30–0:52:30 ဝန်းကျင် ↗]</a></h2>
+<p>Rootless mode မှာ သာမန် user (ဥပမာ UID 1000) က container run တယ်။ User namespace က UID တွေကို မြေပုံဆွဲပေးတယ် —</p>
+<figure><svg viewBox="0 0 880 320" role="img" aria-label="Rootless UID mapping diagram" style="width:100%;height:auto;background:#0d1526;border:1px solid #26334d;border-radius:14px">
+<g font-family="monospace" font-size="15" fill="#e5edf7" text-anchor="middle">
+<text x="220" y="40" font-size="18" font-weight="bold" fill="#34d399">ROOTLESS (user 1000)</text>
+<text x="660" y="40" font-size="18" font-weight="bold" fill="#f87171">ROOTFUL (root 0)</text>
+<rect x="60" y="65" width="320" height="190" rx="14" fill="#111827" stroke="#34d399"/>
+<text x="220" y="105">Container ထဲမှာ</text><text x="220" y="140" fill="#22d3ee">root (0) → host 1000</text>
+<text x="220" y="175" fill="#22d3ee">user 1 → host 100000</text>
+<text x="220" y="210" fill="#22d3ee">user 1000 → host 100999</text>
+<text x="220" y="245" font-size="13" fill="#9fb0c3">ထွက်ပြေးရင်တောင် သာမန် user ပဲ</text>
+<rect x="500" y="65" width="320" height="190" rx="14" fill="#111827" stroke="#f87171"/>
+<text x="660" y="105">Container ထဲမှာ</text><text x="660" y="140" fill="#fbbf24">root (0) → host 0 (root အစစ်)</text>
+<text x="660" y="175" fill="#fbbf24">user 1000 → host 1000</text>
+<text x="660" y="210" font-size="13" fill="#9fb0c3">mapping မရှိ — တိုက်ရိုက် တူတယ်</text>
+<text x="660" y="245" font-size="13" fill="#9fb0c3">ထွက်ပြေးရင် host root ရနိုင်တယ်</text>
+<text x="440" y="300" font-size="14" fill="#9fb0c3">/etc/subuid က mapping range ကို သတ်မှတ်ပေးတယ်</text>
+</g></svg>
+<figcaption>ပုံ — Rootless မှာ container root က host ပေါ်က သာမန် user ပဲ ဖြစ်တယ်။ Rootful မှာ container root က host root အစစ် ဖြစ်တယ်။</figcaption></figure>
+<div class="codeblock"><div class="head"><span>terminal — mapping စစ်ကြည့်မယ်</span></div><pre><code>id                              # uid=1000(ubuntu) ...
+cat /etc/subuid                 # ubuntu:100000:65536
+cat /etc/subgid
+
+podman run -d --name deb01 -v ~/data:/mnt/data debian:latest sleep infinity
+podman exec -it deb01 bash
+id                              # uid=0(root) — container ထဲမှာ root
+echo hello &gt; /mnt/data/hello.txt
+exit
+ls -l ~/data                    # host မှာ ubuntu ပိုင်တာ မြင်ရမယ်</code></pre></div>
+<p><code>/etc/subuid</code> ထဲက <code>ubuntu:100000:65536</code> ဆိုတာ “ubuntu user က host UID 100000 ကနေ 65536 ခုကို container mapping အတွက် သုံးခွင့်ရှိတယ်” လို့ ဆိုလိုတယ်။ Container UID 0 က host UID 1000 (ကိုယ်တိုင်) နဲ့ map ဖြစ်ပြီး ကျန်တဲ့ container UID တွေက အဲဒီ range ထဲက ယူတယ်။ ဒါကြောင့် container ထဲ root အဖြစ် ရေးတဲ့ file က host မှာ ကိုယ့်ပိုင် file ဖြစ်နေတာ။</p>
+
+<h2>3. Volume Ownership ပြဿနာများ <a class="ts" href="https://www.youtube.com/watch?v=qL7ih02vg5k&amp;t=1710s" target="_blank" rel="noopener">[video 0:28:30–0:48:00 ဝန်းကျင် ↗]</a></h2>
+<p>Video ထဲမှာ permission denied အခြေအနေတွေ လက်တွေ့ ပြတယ် — rootful container က ရေးထားတဲ့ file ကို သာမန် user က ဖျက်မရတာ၊ container ထဲက <code>chown</code> လုပ်မရတာ (“Operation not permitted”) စတာတွေ။ အကြောင်းရင်းက mapping ကြောင့်ပဲ — container ထဲ မြင်ရတဲ့ owner နဲ့ host မှာ မြင်ရတဲ့ owner မတူဘူး။</p>
+<table><tr><th>အခြေအနေ</th><th>ဘာဖြစ်နေတာလဲ</th><th>ဖြေရှင်းနည်း</th></tr>
+<tr><td>Rootful container ရေးတဲ့ file ကို user ဖျက်မရ</td><td>File က host root ပိုင်နေတယ်</td><td><code>sudo chown</code> ပြန်ယူပါ၊ နောက်ဆို rootless သုံးပါ</td></tr>
+<tr><td>Container ထဲ <code>chown</code> မရ</td><td>Mapping range ပြင်ပ UID ကို ပြောင်းခွင့် မရှိဘူး</td><td>Range ထဲက UID သုံးပါ၊ <code>--user</code> နဲ့ သတ်မှတ်ပါ</td></tr>
+<tr><td>App က volume ထဲ ရေးမရ</td><td>App user UID နဲ့ folder owner မကိုက်ဘူး</td><td>Folder ownership ကို app UID နဲ့ ကိုက်အောင် ပြင်ပါ၊ <code>:U</code> volume option စမ်းပါ</td></tr></table>
+<div class="codeblock"><div class="head"><span>terminal — user သတ်မှတ်ပြီး run မယ်</span></div><pre><code>podman run -d --name deb02 --user 1001 -v ~/data:/mnt/data debian:latest sleep infinity
+podman exec -it deb02 bash
+id            # uid=1001
+ls -l /mnt/data</code></pre></div>
+
+<h2>4. User အသစ်နဲ့ စမ်းသပ်ခြင်းနဲ့ Linger <a class="ts" href="https://www.youtube.com/watch?v=qL7ih02vg5k&amp;t=3600s" target="_blank" rel="noopener">[video 1:00:00–1:30:00 ဝန်းကျင် ↗]</a></h2>
+<p>Video ထဲမှာ user အသစ် ဆောက်ပြီး သူ့အနေနဲ့ container run ကြည့်တယ်။ အဲဒီမှာ cgroup manager warning နဲ့ “no system user session available” ဆိုတဲ့ စာတွေ ပေါ်လာပြီး <code>loginctl enable-linger &lt;user&gt;</code> အကြောင်း ပါတယ်။ Linger ဖွင့်ထားရင် user login မဝင်ထားရင်တောင် သူ့ service/container တွေ ဆက် run နေနိုင်တယ် — server မှာ rootless container ကို service အဖြစ် run ချင်ရင် လိုအပ်တယ်။ User အသစ်တိုင်းအတွက် subuid range ရှိမရှိ <code>/etc/subuid</code> မှာ စစ်ရတယ်၊ မရှိရင် rootless container ဆောက်မရဘူး။</p>
+
+<h2>5. Rootful မှာ Normal User Mapping <a class="ts" href="https://www.youtube.com/watch?v=qL7ih02vg5k&amp;t=5400s" target="_blank" rel="noopener">[video 1:30:00–1:49:06 ဝန်းကျင် ↗]</a></h2>
+<p>နောက်ဆုံးပိုင်းမှာ rootful container ထဲ app user (UID 1000) နဲ့ run တဲ့အခါ host မှာလည်း UID 1000 ပဲ ဖြစ်ပြီး file ownership တိုက်ရိုက် ကိုက်တာ၊ ဒါပေမယ့် secret file လို permission ကန့်သတ်ထားတဲ့ file ကို ဖတ်မရတာ ပြတယ်။ အနှစ်ချုပ်က whiteboard ပေါ်က ဇယားပဲ —</p>
+<table><tr><th></th><th>Rootless (ubuntu UID 1000)</th><th>Rootful (root UID 0)</th></tr>
+<tr><td>Container root (0)</td><td>Host 1000</td><td>Host 0</td></tr>
+<tr><td>Container user 1000</td><td>Host 100999</td><td>Host 1000</td></tr>
+<tr><td>လုံခြုံရေး</td><td>ပိုကောင်းတယ် — daemon/root မလို</td><td>Daemon/root လိုတယ်၊ escape ရင် အန္တရာယ်ကြီးတယ်</td></tr>
+<tr><td>ကန့်သတ်ချက်</td><td>Privileged port, တချို့ network feature တွေ ကန့်သတ်ရှိတယ်</td><td>ကန့်သတ်ချက် နည်းတယ်</td></tr></table>
+<div class="note"><strong>မှတ်ချက်:</strong> အထူးအကြောင်း မရှိရင် rootless ကို default သုံးပါ။ Rootful လိုတဲ့ အခြေအနေ (ဥပမာ privileged port တိုက်ရိုက်၊ kernel feature အထူး) ရှိမှ sudo သုံးပါ။</div>
+
+<h2>Lab — ကိုယ်တိုင် လုပ်ကြည့်မယ်</h2>
+<ol>
+<li><code>id</code> နဲ့ <code>cat /etc/subuid</code> စစ်ပြီး ကိုယ့် mapping range ကို ဖတ်ကြည့်ပါ။</li>
+<li>Rootless container ထဲ root အဖြစ် volume ထဲ file ရေးပြီး host မှာ owner ဘယ်သူလဲ စစ်ပါ။</li>
+<li><code>sudo podman</code> နဲ့ အတူတူ လုပ်ကြည့်ပြီး owner ကွာခြားချက် မှတ်ပါ။ (ပြီးရင် file ကို sudo နဲ့ ရှင်းပါ)</li>
+<li><code>--user 1001</code> နဲ့ run ပြီး container ထဲ <code>id</code> စစ်ပါ။</li>
+<li>Host မှာ <code>ps aux | grep sleep</code> နဲ့ container process ရဲ့ owner က ဘယ်သူလဲ ကြည့်ပါ။</li>
+</ol>
+
+<h2>အမှားများ — သတိထားရန်</h2>
+<table><tr><th>အမှား</th><th>အမှန်</th></tr>
+<tr><td>Container ထဲ root ဆိုတာ host root ထင်ပြီး ကြောက်တာ/ပေါ့ဆတာ</td><td>Rootless ဆိုရင် host သာမန် user ပဲ — mapping ကို နားလည်ပါ</td></tr>
+<tr><td>အဆင်ပြေအောင် <code>chmod 777</code> လုပ်ပစ်တာ</td><td>Ownership ကို မှန်အောင် ပြင်ပါ၊ 777 က လုံခြုံရေး ပြဿနာ</td></tr>
+<tr><td>Rootful နဲ့ ရေးထားတဲ့ file တွေ user ဖျက်မရတာ</td><td>Root ပိုင်နေလို့ — chown ပြန်ယူပြီး rootless ပြောင်းသုံးပါ</td></tr>
+<tr><td>User အသစ်မှာ rootless container မရတာ</td><td><code>/etc/subuid</code> range ရှိမရှိနဲ့ linger စစ်ပါ</td></tr></table>
+
+<h2>Check Questions</h2>
+<details><summary>1. Rootless container ထဲက root (UID 0) က host မှာ ဘယ်သူလဲ?</summary><p>Container run တဲ့ သာမန် user ကိုယ်တိုင် (ဥပမာ UID 1000)။</p></details>
+<details><summary>2. <code>/etc/subuid</code> ထဲက <code>ubuntu:100000:65536</code> ဘာအဓိပ္ပာယ်လဲ?</summary><p>Ubuntu user က host UID 100000 ကနေ စပြီး 65536 ခုကို container UID mapping အတွက် သုံးခွင့်ရှိတယ်။</p></details>
+<details><summary>3. Docker daemon က ဘာကြောင့် လုံခြုံရေး စိုးရိမ်စရာလဲ?</summary><p>Root အဖြစ် အမြဲ run နေပြီး daemon ကို ထိန်းနိုင်သူက host ကို ထိန်းနိုင်သလို ဖြစ်လို့။</p></details>
+<details><summary>4. Volume file ownership ရှုပ်ရတဲ့ အကြောင်းက ဘာလဲ?</summary><p>Container UID နဲ့ host UID mapping ကြောင့် မြင်ရတဲ့ owner မတူလို့။</p></details>
+<details><summary>5. Linger ဘာအတွက်လဲ?</summary><p>User login မဝင်ထားရင်တောင် rootless service/container တွေ ဆက် run နေနိုင်ဖို့။</p></details>
+
+<h2>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>Official</h3>
+<ul class="refs">
+<li><a href="https://docs.podman.io/en/latest/markdown/podman.1.html" target="_blank" rel="noopener">Podman — Rootless</a> — rootless mode အသေးစိတ်<br><span class="ref-url">docs.podman.io/en/latest/markdown/podman.1.html</span></li>
+<li><a href="https://www.redhat.com/en/blog/understanding-rootless-podmans-user-namespace-modes" target="_blank" rel="noopener">Red Hat — Rootless Podman User Namespace Modes</a> — mapping ရှင်းပြချက်<br><span class="ref-url">redhat.com/en/blog/understanding-rootless-podmans-user-namespace-modes</span></li>
+<li><a href="https://man7.org/linux/man-pages/man5/subuid.5.html" target="_blank" rel="noopener">subuid(5) man page</a> — subuid range format<br><span class="ref-url">man7.org/linux/man-pages/man5/subuid.5.html</span></li>
+</ul>
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card" href="day-7.html"><span class="pn-k">← အရင်အခန်း</span><span class="pn-t">Day 7 — Podman Container Management</span></a><a class="pn-card" href="day-9.html"><span class="pn-k">နောက်အခန်း →</span><span class="pn-t">Day 9 — Container Networking</span></a></nav>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>

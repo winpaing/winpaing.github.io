@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 5 — Linux Containers · DevOps Fundamentals မြန်မာ Notes</title>
+<meta name="description" content="Day 5 — Linux Containers မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <h4>စတင်ရန်</h4>
+  <a href="day-1.html">Day 1 — Intro to DevOps</a>
+  <h4>Git</h4>
+  <a href="day-2.html">Day 2 — Git Basic</a>
+  <a href="day-3.html">Day 3 — GitLab</a>
+  <a href="day-4.html">Day 4 — Git Branching Models</a>
+  <h4>Containers / Podman</h4>
+  <a href="day-5.html" class="active">Day 5 — Linux Containers</a>
+  <a href="day-6.html">Day 6 — Podman Basic</a>
+  <a href="day-7.html">Day 7 — Podman Container Management</a>
+  <a href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
+  <a href="day-9.html">Day 9 — Container Networking</a>
+  <a href="day-10.html">Day 10 — Building Container Image</a>
+  <a href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
+  <a href="day-12.html">Day 12 — Image-building Best Practices</a>
+  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  <h4>Kubernetes</h4>
+  <a href="day-14.html">Day 14 — Kubernetes Distributions</a>
+  <a href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
+  <a href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
+  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
+  <a href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a href="day-21.html">Day 21 — Secrets</a>
+  <a href="day-22.html">Day 22 — Service</a>
+  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a href="day-24.html">Day 24 — Ingress</a>
+  <a href="day-25.html">Day 25 — Secure Ingress</a>
+  <a href="day-26.html">Day 26 — Gateway API</a>
+  <a href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a href="day-29.html">Day 29 — Resource Request and Limit</a>
+  <a href="day-30.html">Day 30 — Auto Scaling</a>
+  <a href="day-31.html">Day 31 — Health Probes</a>
+  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a href="day-33.html">Day 33 — Service Account</a>
+  <a href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
+  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a href="day-37.html">Day 37 — Storage</a>
+  <a href="day-38.html">Day 38 — NFS CSI</a>
+  <a href="day-39.html">Day 39 — HostPath and Local Volume</a>
+  <a href="day-40.html">Day 40 — Local Static Provisioner</a>
+  <a href="day-41.html">Day 41 — Network Policy</a>
+  <a href="day-42.html">Day 42 — Kube-DNS</a>
+  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  <h4>Helm / Kustomize</h4>
+  <a href="day-44.html">Day 44 — Helm</a>
+  <a href="day-45.html">Day 45 — Developing Helm Chart</a>
+  <a href="day-46.html">Day 46 — Helm Template Language</a>
+  <a href="day-47.html">Day 47 — Kustomization</a>
+  <a href="day-48.html">Day 48 — Kustomization (Cont.)</a>
+  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  <h4>Operators / Microservices</h4>
+  <a href="day-50.html">Day 50 — Operators</a>
+  <a href="day-51.html">Day 51 — OperatorSDK</a>
+  <a href="day-52.html">Day 52 — Operator Development Lab</a>
+  <a href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a href="day-54.html">Day 54 — Microservices Design Patterns</a>
+  <h4>CI/CD / GitLab CI</h4>
+  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a href="day-56.html">Day 56 — GitLab Runners and Executors</a>
+  <a href="day-57.html">Day 57 — Code Integration Process</a>
+  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a href="day-63.html">Day 63 — GitLab Agent</a>
+  <h4>GitOps / FluxCD</h4>
+  <a href="day-64.html">Day 64 — GitOps</a>
+  <a href="day-65.html">Day 65 — FluxCD</a>
+  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a href="day-68.html">Day 68 — Structuring GitOps Repos</a>
+</nav>
+<main>
+<p class="eyebrow">Day 5 · Linux Containers</p>
+<h1>Linux Containers — VM နဲ့ ဘာကွာလဲ၊ အတွင်းမှာ ဘယ်လို အလုပ်လုပ်လဲ</h1>
+<p class="lead">Container က app ကို သူ့ရဲ့ library, runtime, config တွေနဲ့အတူ ထုပ်ပိုးထားတဲ့ ပုံစံ ဖြစ်ပြီး ဘယ်စက်မှာမဆို အတူတူ run နိုင်တယ်။ ဒီနေ့မှာ VM နဲ့ container ကွာခြားချက်၊ namespace/cgroup ဆိုတဲ့ Linux kernel နည်းပညာတွေ၊ Docker/Podman/Kubernetes/OCI ဆက်စပ်ပုံကို နားလည်ကြမယ် — command တွေ နောက် Day က စမယ်။</p>
+<a class="video-card" href="https://www.youtube.com/watch?v=9MWnSn5CpNQ" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/9MWnSn5CpNQ/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:09:22</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 5: Linux Containers</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+
+<div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul>
+<li>VM နဲ့ Container တည်ဆောက်ပုံ ကွာခြားချက် (hypervisor + guest OS vs shared kernel)</li>
+<li>Container image ထဲမှာ ဘာတွေ ပါလဲ</li>
+<li>Namespace (ခွဲခြားမြင်ရမှု) နဲ့ Cgroup (resource ကန့်သတ်မှု)</li>
+<li>Docker, Docker Desktop, Podman — ဘာတွေ ကွာလဲ</li>
+<li>Container orchestration, Kubernetes, dockershim သမိုင်း</li>
+<li>OCI (Open Container Initiative) နဲ့ runtime တွေ (containerd, CRI-O, runc/crun)</li>
+</ul></div>
+
+<h2>1. VM vs Container <a class="ts" href="https://www.youtube.com/watch?v=9MWnSn5CpNQ&amp;t=180s" target="_blank" rel="noopener">[video 0:03:00–0:51:00 ဝန်းကျင် ↗]</a></h2>
+<p>Video ရဲ့ ပထမပိုင်းအများစုက ဒီ diagram တစ်ခုတည်းကို သေချာ ရှင်းပြတာ ဖြစ်တယ်။ <strong>Virtual Machine</strong> မှာ hypervisor အပေါ်မှာ VM တစ်ခုချင်းစီက guest OS အပြည့်အစုံ (kernel အပါအဝင်) run တယ်။ <strong>Container</strong> မှာတော့ host OS ရဲ့ kernel ကို အားလုံး မျှဝေသုံးပြီး app + supporting files/runtime ပဲ သီးခြား ထုပ်ထားတယ်။</p>
+<figure><svg viewBox="0 0 880 340" role="img" aria-label="VM vs Container diagram" style="width:100%;height:auto;background:#0d1526;border:1px solid #26334d;border-radius:14px">
+<g font-family="monospace" font-size="15" fill="#e5edf7" text-anchor="middle">
+<text x="220" y="38" font-size="18" font-weight="bold" fill="#22d3ee">VIRTUALIZATION (VM)</text>
+<text x="660" y="38" font-size="18" font-weight="bold" fill="#34d399">CONTAINERS</text>
+<g><rect x="60" y="60" width="95" height="42" rx="8" fill="#134e4a" stroke="#2dd4bf"/><text x="107" y="87">App</text>
+<rect x="172" y="60" width="95" height="42" rx="8" fill="#134e4a" stroke="#2dd4bf"/><text x="220" y="87">App</text>
+<rect x="285" y="60" width="95" height="42" rx="8" fill="#134e4a" stroke="#2dd4bf"/><text x="332" y="87">App</text>
+<rect x="60" y="108" width="95" height="42" rx="8" fill="#111827" stroke="#334155"/><text x="107" y="135" font-size="13">Guest OS</text>
+<rect x="172" y="108" width="95" height="42" rx="8" fill="#111827" stroke="#334155"/><text x="220" y="135" font-size="13">Guest OS</text>
+<rect x="285" y="108" width="95" height="42" rx="8" fill="#111827" stroke="#334155"/><text x="332" y="135" font-size="13">Guest OS</text>
+<rect x="60" y="162" width="320" height="40" rx="8" fill="#1e293b" stroke="#475569"/><text x="220" y="188">Hypervisor</text>
+<rect x="60" y="214" width="320" height="44" rx="8" fill="#020617" stroke="#334155"/><text x="220" y="242" font-size="13">Host Operating System + Hardware</text></g>
+<g><rect x="505" y="60" width="70" height="42" rx="8" fill="#134e4a" stroke="#2dd4bf"/><text x="540" y="87">App</text>
+<rect x="585" y="60" width="70" height="42" rx="8" fill="#134e4a" stroke="#2dd4bf"/><text x="620" y="87">App</text>
+<rect x="665" y="60" width="70" height="42" rx="8" fill="#134e4a" stroke="#2dd4bf"/><text x="700" y="87">App</text>
+<rect x="745" y="60" width="70" height="42" rx="8" fill="#134e4a" stroke="#2dd4bf"/><text x="780" y="87">App</text>
+<rect x="505" y="108" width="150" height="42" rx="8" fill="#111827" stroke="#334155"/><text x="580" y="135" font-size="12">Files + Runtime</text>
+<rect x="665" y="108" width="150" height="42" rx="8" fill="#111827" stroke="#334155"/><text x="740" y="135" font-size="12">Files + Runtime</text>
+<rect x="505" y="162" width="310" height="40" rx="8" fill="#063c2c" stroke="#34d399"/><text x="660" y="188" font-size="13">Container Engine (Podman/Docker)</text>
+<rect x="505" y="214" width="310" height="44" rx="8" fill="#020617" stroke="#334155"/><text x="660" y="242" font-size="13">Host Operating System (shared kernel)</text></g>
+<text x="440" y="305" font-size="14" fill="#9fb0c3">VM = OS အပြည့် တစ်ခုချင်း · Container = kernel မျှဝေ၊ app ပဲ ထုပ်ထားတယ်</text>
+</g></svg>
+<figcaption>ပုံ — VM တစ်ခုချင်းမှာ guest OS ပါလို့ လေးပြီး စတင်ချိန် ကြာတယ်။ Container က host kernel ကို မျှဝေလို့ ပေါ့ပြီး စက္ကန့်ပိုင်းအတွင်း စတယ်၊ စက်တစ်လုံးမှာ အများကြီး run နိုင်တယ်။</figcaption></figure>
+<table><tr><th></th><th>VM</th><th>Container</th></tr>
+<tr><td>အရွယ်အစား</td><td>GB အဆင့် (OS အပြည့်)</td><td>MB အဆင့် (app + library ပဲ)</td></tr>
+<tr><td>စတင်ချိန်</td><td>မိနစ်ပိုင်း (OS boot)</td><td>စက္ကန့်ပိုင်း (process စရုံပဲ)</td></tr>
+<tr><td>Isolation</td><td>အပြည့်အစုံ — kernel သီးခြား</td><td>Process အဆင့် — kernel မျှဝေ</td></tr>
+<tr><td>OS မတူတာ run လို့ရလား</td><td>ရတယ် (Linux host မှာ Windows VM)</td><td>မရဘူး — Linux container က Linux kernel လိုတယ်</td></tr>
+<tr><td>သုံးသင့်တဲ့နေရာ</td><td>OS အဆင့် ခွဲခြားမှု လိုရင်၊ မတူတဲ့ OS လိုရင်</td><td>App deploy, microservice, CI/CD</td></tr></table>
+<p>အရေးကြီးတဲ့ အချက်က container က “စက်အသေးလေး” မဟုတ်ဘူး — <strong>ခွဲခြားထားတဲ့ process တစ်ခု</strong> ဖြစ်တယ်။ ဒါကြောင့် container ထဲက app ရပ်သွားရင် container လည်း ရပ်သွားတယ်။ နောက် Day တွေမှာ <code>ps</code> နဲ့ ကြည့်တဲ့အခါ container process ကို host ပေါ်မှာ တကယ် မြင်ရတာ တွေ့လိမ့်မယ်။</p>
+
+<h2>2. Container Image ထဲမှာ ဘာပါလဲ <a class="ts" href="https://www.youtube.com/watch?v=9MWnSn5CpNQ&amp;t=3060s" target="_blank" rel="noopener">[video 0:51:00–1:12:00 ဝန်းကျင် ↗]</a></h2>
+<p>Whiteboard မှာ container image တစ်ခုရဲ့ အစိတ်အပိုင်းတွေ ဆွဲပြတယ် — base OS files (ဥပမာ Ubuntu 24.04 LTS ရဲ့ file တွေ), package manager, application, runtime, supporting files တို့ ပါတယ်။ ဒါပေမယ့် <strong>kernel မပါဘူး</strong> — kernel က host က ပေးတာ။ Image က read-only template ဖြစ်ပြီး run လိုက်မှ writable layer တစ်ခုနဲ့ container ဖြစ်လာတယ်။ Image တစ်ခုကနေ container အများကြီး ဆောက်လို့ရတယ် — class ကနေ object ဆောက်သလိုပဲ။</p>
+<div class="grid">
+<div class="card"><h3>Image</h3><p>Read-only template။ Layer တွေ ထပ်ထားတဲ့ filesystem + config (entrypoint, cmd, env)။ Registry (Docker Hub, Quay) မှာ သိမ်းပြီး မျှဝေတယ်။</p></div>
+<div class="card"><h3>Container</h3><p>Image ကို run လိုက်တဲ့ အခြေအနေ။ Writable layer + namespace/cgroup ခွဲခြားမှုနဲ့ process တစ်ခု run နေတယ်။</p></div>
+<div class="card"><h3>Registry</h3><p>Image တွေ သိမ်းတဲ့နေရာ။ <code>podman pull</code> နဲ့ ဆွဲယူ၊ <code>podman push</code> နဲ့ တင်တယ်။</p></div>
+</div>
+
+<h2>3. Namespace နဲ့ Cgroup — အတွင်းပိုင်း လျှို့ဝှက်ချက်</h2>
+<p>Container isolation က Linux kernel ရဲ့ feature နှစ်ခုပေါ် တည်တယ် —</p>
+<table><tr><th>Feature</th><th>ဘာလုပ်ပေးလဲ</th><th>ဥပမာ</th></tr>
+<tr><td><strong>Namespace</strong></td><td>Process က မြင်ရတာကို ကန့်သတ်တယ် — “ငါ့လောကပဲ ရှိတယ်” လို့ ထင်စေတယ်</td><td>PID namespace: container ထဲမှာ app က PID 1။ Network namespace: ကိုယ်ပိုင် IP/port။ Mount namespace: ကိုယ်ပိုင် filesystem မြင်ကွင်း။ User namespace: root mapping (Day 8)</td></tr>
+<tr><td><strong>Cgroup</strong></td><td>Resource သုံးစွဲမှုကို ကန့်သတ်�/တိုင်းတာတယ်</td><td>CPU/memory limit — container တစ်ခုက စက်တစ်ခုလုံး resource ကုန်အောင် မသုံးနိုင်ဘူး</td></tr></table>
+<p>ဒီနှစ်ခု ပေါင်းလိုက်ရင် process တစ်ခုက သီးခြား စက်လေးလို ခံစားရတယ်။ VM လို hardware virtualization မလိုလို့ ပေါ့တာ ဖြစ်တယ်။ အားနည်းချက်က kernel မျှဝေထားလို့ kernel vulnerability ရှိရင် container အားလုံး ထိနိုင်တယ် — ဒါကြောင့် မယုံကြည်ရတဲ့ code အတွက် VM isolation က ပိုခိုင်တယ်။</p>
+
+<h2>4. Docker, Podman နဲ့ Orchestration <a class="ts" href="https://www.youtube.com/watch?v=9MWnSn5CpNQ&amp;t=3960s" target="_blank" rel="noopener">[video 1:06:00–1:36:00 ဝန်းကျင် ↗]</a></h2>
+<p>Container နည်းပညာကို လူသိများအောင် လုပ်ခဲ့တာက <strong>Docker</strong> ဖြစ်တယ်။ Docker မှာ daemon (<code>dockerd</code>) က root အဖြစ် အမြဲ run နေပြီး CLI က API ကနေ ဆက်သွယ်တယ်။ Mac/Windows မှာ Linux kernel မရှိလို့ <strong>Docker Desktop</strong> က နောက်ကွယ်မှာ Linux VM တစ်လုံး run ပေးတယ် — ဒါကြောင့် Docker Desktop က လေးတာ ဖြစ်တယ်။</p>
+<p>Container တစ်လုံး၊ နှစ်လုံး ဆိုရင် လက်နဲ့ စီမံလို့ ရပေမယ့် ရာချီ ဖြစ်လာရင် <strong>orchestration</strong> လိုတယ် — ဘယ် container ကို ဘယ်စက်မှာ run မလဲ၊ ပျက်ရင် ပြန်စမလား၊ scale လုပ်မလား ဆိုတာတွေ အလိုအလျောက် စီမံပေးတာ။ Docker Swarm နဲ့ <strong>Kubernetes</strong> က အဓိက နှစ်ခု ဖြစ်ပြီး Kubernetes က စံ ဖြစ်လာတယ်။ ဒီ course နောက်ပိုင်းမှာ Kubernetes ကို အဓိက သင်သွားမယ်။</p>
+
+<h2>5. OCI, Runtime တွေနဲ့ Podman ရွေးရတဲ့ အကြောင်း <a class="ts" href="https://www.youtube.com/watch?v=9MWnSn5CpNQ&amp;t=5220s" target="_blank" rel="noopener">[video 1:27:00–2:09:42 ဝန်းကျင် ↗]</a></h2>
+<p>အရင်က Kubernetes က Docker ကို <code>dockershim</code> ဆိုတဲ့ အလွှာခံပြီး သုံးခဲ့တယ်။ နောက်ပိုင်း Kubernetes က <strong>CRI (Container Runtime Interface)</strong> စံကို သုံးပြီး dockershim ကို ဖယ်လိုက်တယ် — Docker နဲ့ ဆောက်ထားတဲ့ image တွေ ဆက်သုံးလို့ ရပေမယ့် runtime အနေနဲ့ containerd / CRI-O ကို တိုက်ရိုက် သုံးတယ်။</p>
+<table><tr><th>အလွှာ</th><th>ဥပမာ</th><th>အလုပ်</th></tr>
+<tr><td>High-level runtime / engine</td><td>Docker, Podman, containerd, CRI-O</td><td>Image pull, network, storage စီမံတာ</td></tr>
+<tr><td>Low-level runtime</td><td>runc, crun</td><td>Namespace/cgroup ဆောက်ပြီး process တကယ် စတာ (OCI spec လိုက်နာတယ်)</td></tr>
+<tr><td>Standard</td><td>OCI image + runtime spec</td><td>Image ကို ဘယ် engine မှာမဆို run လို့ရအောင် စံသတ်မှတ်တာ</td></tr></table>
+<p><strong>Podman</strong> က ဒီ course မှာ သုံးမယ့် engine ဖြစ်တယ်။ Docker နဲ့ command တွေ အတော်များများ တူတယ် (<code>podman run</code> ≈ <code>docker run</code>) ဒါပေမယ့် daemon မရှိဘူး (daemonless), root မလိုဘဲ run လို့ရတယ် (rootless), Kubernetes pod သဘောတရားနဲ့ ကိုက်တယ်။ Podman Desktop, Rancher Desktop, KinD (Kubernetes in Docker), Talos Linux (Kubernetes အတွက် သီးသန့် OS) တို့ကိုလည်း video အဆုံးမှာ မိတ်ဆက်ပြတယ်။</p>
+<div class="note"><strong>မှတ်ချက်:</strong> OCI စံကြောင့် Docker နဲ့ ဆောက်တဲ့ image ကို Podman နဲ့ run လို့ရတယ်၊ Podman နဲ့ ဆောက်တာကို Kubernetes မှာ run လို့ရတယ်။ Tool ပြောင်းရင် image ပြန်ဆောက်စရာ မလိုဘူး။</div>
+
+<h2>Lab — စဉ်းစားကြည့်မယ် (command နောက် Day)</h2>
+<ol>
+<li>ကိုယ့် laptop မှာ VM တစ်လုံးနဲ့ container တစ်ခု စတင်ချိန်/အရွယ်အစား ခန့်မှန်းကြည့်ပါ။ ဘာကြောင့် ကွာတာလဲ ရှင်းပြကြည့်ပါ။</li>
+<li>“Container ထဲမှာ Ubuntu run နေတယ်” ဆိုတဲ့ စကားက ဘာကြောင့် တိတိကျကျ မမှန်တာလဲ စဉ်းစားပါ။ (Hint: kernel)</li>
+<li>App တစ်ခုကို container ထုပ်ဖို့ ဘာတွေ ပါရမလဲ စာရင်းလုပ်ပါ — code, runtime, library, config, data ကို ခွဲပါ။ Data ကို image ထဲ ထည့်သင့်လား?</li>
+</ol>
+
+<h2>အမှားများ — သတိထားရန်</h2>
+<table><tr><th>အမှား</th><th>အမှန်</th></tr>
+<tr><td>Container က VM အသေးလေး ထင်တာ</td><td>Container က ခွဲခြားထားတဲ့ process — kernel မျှဝေတယ်၊ OS အပြည့် မပါဘူး</td></tr>
+<tr><td>Linux container ကို Windows kernel ပေါ် တိုက်ရိုက် run လို့ရမယ် ထင်တာ</td><td>Linux kernel လိုတယ် — Docker Desktop က နောက်ကွယ် VM ခံပေးတာ</td></tr>
+<tr><td>Image နဲ့ container အတူတူ ထင်တာ</td><td>Image က template, container က run နေတဲ့ instance</td></tr>
+<tr><td>Docker မရှိရင် Kubernetes မရဘူး ထင်တာ</td><td>Kubernetes က containerd/CRI-O runtime သုံးတယ်၊ OCI image ဆိုရင် ရတယ်</td></tr></table>
+
+<h2>Check Questions</h2>
+<details><summary>1. Container က VM ထက် ဘာကြောင့် ပေါ့တာလဲ?</summary><p>Guest OS/kernel မပါဘဲ host kernel ကို မျှဝေသုံးလို့။ App + library ပဲ ထုပ်ထားတယ်။</p></details>
+<details><summary>2. Namespace နဲ့ cgroup ဘာကွာလဲ?</summary><p>Namespace က မြင်ရတာကို ခွဲခြားတယ် (PID, network, mount...)။ Cgroup က CPU/memory သုံးစွဲမှုကို ကန့်သတ်တယ်။</p></details>
+<details><summary>3. Docker Desktop က Mac မှာ ဘာကြောင့် လေးတာလဲ?</summary><p>Linux kernel မရှိလို့ နောက်ကွယ်မှာ Linux VM တစ်လုံး run ပေးရလို့။</p></details>
+<details><summary>4. OCI ဆိုတာ ဘာလဲ၊ ဘာအကျိုးရှိလဲ?</summary><p>Open Container Initiative — image/runtime စံ။ Image ကို engine မရွေး run လို့ရတယ်။</p></details>
+<details><summary>5. Podman က Docker နဲ့ အဓိက ဘာကွာလဲ?</summary><p>Daemon မရှိဘူး၊ rootless run လို့ရတယ်၊ command တွေက Docker နဲ့ ဆင်တယ်။</p></details>
+
+<h2>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>Official</h3>
+<ul class="refs">
+<li><a href="https://docs.podman.io/" target="_blank" rel="noopener">Podman Documentation</a> — Podman official docs<br><span class="ref-url">docs.podman.io</span></li>
+<li><a href="https://opencontainers.org/" target="_blank" rel="noopener">Open Container Initiative</a> — OCI စံသတ်မှတ်ချက်<br><span class="ref-url">opencontainers.org</span></li>
+<li><a href="https://kubernetes.io/docs/concepts/containers/" target="_blank" rel="noopener">Kubernetes — Containers</a> — container သဘောတရား<br><span class="ref-url">kubernetes.io/docs/concepts/containers</span></li>
+<li><a href="https://docs.docker.com/get-started/docker-overview/" target="_blank" rel="noopener">Docker Overview</a> — Docker architecture<br><span class="ref-url">docs.docker.com/get-started/docker-overview</span></li>
+</ul>
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card" href="day-4.html"><span class="pn-k">← အရင်အခန်း</span><span class="pn-t">Day 4 — Git Branching Models</span></a><a class="pn-card" href="day-6.html"><span class="pn-k">နောက်အခန်း →</span><span class="pn-t">Day 6 — Podman Basic</span></a></nav>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>

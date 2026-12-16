@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 15 — Creating a Cluster with kubeadm · DevOps Fundamentals မြန်မာ Notes</title>
+<meta name="description" content="Day 15 — Creating a Cluster with kubeadm မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <h4>စတင်ရန်</h4>
+  <a href="day-1.html">Day 1 — Intro to DevOps</a>
+  <h4>Git</h4>
+  <a href="day-2.html">Day 2 — Git Basic</a>
+  <a href="day-3.html">Day 3 — GitLab</a>
+  <a href="day-4.html">Day 4 — Git Branching Models</a>
+  <h4>Containers / Podman</h4>
+  <a href="day-5.html">Day 5 — Linux Containers</a>
+  <a href="day-6.html">Day 6 — Podman Basic</a>
+  <a href="day-7.html">Day 7 — Podman Container Management</a>
+  <a href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
+  <a href="day-9.html">Day 9 — Container Networking</a>
+  <a href="day-10.html">Day 10 — Building Container Image</a>
+  <a href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
+  <a href="day-12.html">Day 12 — Image-building Best Practices</a>
+  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  <h4>Kubernetes</h4>
+  <a href="day-14.html">Day 14 — Kubernetes Distributions</a>
+  <a href="day-15.html" class="active">Day 15 — Creating a Cluster with kubeadm</a>
+  <a href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
+  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
+  <a href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a href="day-21.html">Day 21 — Secrets</a>
+  <a href="day-22.html">Day 22 — Service</a>
+  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a href="day-24.html">Day 24 — Ingress</a>
+  <a href="day-25.html">Day 25 — Secure Ingress</a>
+  <a href="day-26.html">Day 26 — Gateway API</a>
+  <a href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a href="day-29.html">Day 29 — Resource Request and Limit</a>
+  <a href="day-30.html">Day 30 — Auto Scaling</a>
+  <a href="day-31.html">Day 31 — Health Probes</a>
+  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a href="day-33.html">Day 33 — Service Account</a>
+  <a href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
+  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a href="day-37.html">Day 37 — Storage</a>
+  <a href="day-38.html">Day 38 — NFS CSI</a>
+  <a href="day-39.html">Day 39 — HostPath and Local Volume</a>
+  <a href="day-40.html">Day 40 — Local Static Provisioner</a>
+  <a href="day-41.html">Day 41 — Network Policy</a>
+  <a href="day-42.html">Day 42 — Kube-DNS</a>
+  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  <h4>Helm / Kustomize</h4>
+  <a href="day-44.html">Day 44 — Helm</a>
+  <a href="day-45.html">Day 45 — Developing Helm Chart</a>
+  <a href="day-46.html">Day 46 — Helm Template Language</a>
+  <a href="day-47.html">Day 47 — Kustomization</a>
+  <a href="day-48.html">Day 48 — Kustomization (Cont.)</a>
+  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  <h4>Operators / Microservices</h4>
+  <a href="day-50.html">Day 50 — Operators</a>
+  <a href="day-51.html">Day 51 — OperatorSDK</a>
+  <a href="day-52.html">Day 52 — Operator Development Lab</a>
+  <a href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a href="day-54.html">Day 54 — Microservices Design Patterns</a>
+  <h4>CI/CD / GitLab CI</h4>
+  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a href="day-56.html">Day 56 — GitLab Runners and Executors</a>
+  <a href="day-57.html">Day 57 — Code Integration Process</a>
+  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a href="day-63.html">Day 63 — GitLab Agent</a>
+  <h4>GitOps / FluxCD</h4>
+  <a href="day-64.html">Day 64 — GitOps</a>
+  <a href="day-65.html">Day 65 — FluxCD</a>
+  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a href="day-68.html">Day 68 — Structuring GitOps Repos</a>
+</nav>
+<main>
+<p class="eyebrow">Day 15 · Creating a Cluster with kubeadm</p>
+<h1>kubeadm နဲ့ Cluster ဆောက်မယ် — VM သုံးလုံးကနေ Ready Node တွေအထိ</h1>
+<p class="lead">KinD က အလိုအလျောက် လုပ်ပေးခဲ့တဲ့ အဆင့်တွေကို ဒီနေ့ လက်နဲ့ တစ်ခုချင်း လုပ်မယ် — Multipass VM သုံးလုံး ဆောက်၊ containerd တပ်၊ cgroup driver ညှိ၊ kubeadm init လုပ်၊ worker တွေ join လုပ်၊ Calico CNI တပ်ပြီး node အားလုံး Ready ဖြစ်တဲ့အထိ။ ဒီအဆင့်တွေကို နားလည်ထားရင် cluster ပြဿနာ ဖြစ်တဲ့အခါ ဘယ်နေရာ စစ်ရမလဲ သိသွားမယ်။</p>
+<a class="video-card" href="https://www.youtube.com/watch?v=Piw59ktd1_0" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/Piw59ktd1_0/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">1:59:18</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 15: Creating a Cluster with kubeadm</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+
+<div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul>
+<li>Cluster ဆောက်ဖို့ လိုအပ်ချက်တွေ — CPU/RAM၊ unique hostname/MAC/machine-id၊ network</li>
+<li>Kubernetes The Hard Way နဲ့ kubeadm ကွာခြားချက် — ဘာကြောင့် kubeadm ကို သုံးတာလဲ</li>
+<li>Container runtime တပ်ဆင်ခြင်း — containerd + <code>SystemdCgroup = true</code> ဘာကြောင့် အရေးကြီးလဲ</li>
+<li>IPv4 packet forwarding ဖွင့်နည်း — preflight error ကနေ သင်ခန်းစာ</li>
+<li>kubelet/kubeadm/kubectl တပ်ပြီး <code>apt-mark hold</code> လုပ်ရတဲ့ အကြောင်းရင်း</li>
+<li><code>kubeadm init</code> က ဘာတွေ လုပ်ပေးလဲ၊ join token က ဘာလဲ</li>
+<li>CNI plugin (Calico) မတပ်ရင် node တွေ ဘာကြောင့် NotReady ဖြစ်နေလဲ၊ CoreDNS ဘာကြောင့် Pending ဖြစ်နေလဲ</li>
+<li><code>/etc/kubernetes/manifests/</code> ထဲက static pod တွေနဲ့ PKI folder</li>
+</ul></div>
+
+<h2>1. VM သုံးလုံး ပြင်မယ် <a class="ts" href="https://www.youtube.com/watch?v=Piw59ktd1_0&amp;t=0s" target="_blank" rel="noopener">[video 0:00–0:16:00 ဝန်းကျင် ↗]</a></h2>
+<p>Video မှာ Multipass နဲ့ Ubuntu VM သုံးလုံး ဆောက်တယ် — master တစ်လုံး၊ worker နှစ်လုံး၊ တစ်လုံးကို 4 CPU / 8 GB RAM / 50 GB disk ပေးထားတယ်။ Official docs ရဲ့ အနည်းဆုံး လိုအပ်ချက်က node တစ်လုံးကို 2 CPU / 2 GB RAM ဖြစ်ပြီး control-plane အတွက် ပိုပေးထားတာ ကောင်းတယ်။</p>
+<div class="codeblock"><div class="head"><span>terminal — Multipass VM တွေ ဆောက်မယ်</span></div><pre><code>multipass launch --cpus 4 --memory 8G --disk 50G --name k8s-master lts
+multipass launch --cpus 4 --memory 8G --disk 50G --name k8s-worker01 lts
+multipass launch --cpus 4 --memory 8G --disk 50G --name k8s-worker02 lts
+
+multipass list
+multipass exec k8s-master bash</code></pre></div>
+<p>အရေးကြီးတဲ့ လိုအပ်ချက်တစ်ခုက node တိုင်းမှာ <strong>hostname၊ MAC address၊ machine-id က တစ်ခုနဲ့တစ်ခု မတူရဘူး</strong>။ VM ကို clone လုပ်ပြီး ဆောက်ရင် machine-id တူနေတတ်ပြီး kubelet က node တွေကို ခွဲမရတော့ဘူး။ <code>cat /etc/machine-id</code> နဲ့ စစ်နိုင်တယ်။</p>
+<p>Video မှာ <strong>Kubernetes The Hard Way</strong> ကိုလည်း မိတ်ဆက်ပြတယ် — certificate တွေ ကိုယ်တိုင် ထုတ်၊ component တစ်ခုချင်းစီကို လက်နဲ့ configure လုပ်ပြီး cluster ဆောက်တဲ့ သင်ယူနည်း ဖြစ်တယ်။ အတွင်းပိုင်း နားလည်ဖို့ အကောင်းဆုံးပေမယ့် အချိန်အများကြီး ကုန်တယ်။ <strong>kubeadm</strong> က အဲဒီအဆင့်တွေကို အလိုအလျောက် လုပ်ပေးတဲ့ official tool ဖြစ်ပြီး production cluster တွေမှာလည်း သုံးကြတယ်။ ဒီ course က kubeadm နည်းနဲ့ သွားတယ်။</p>
+
+<h2>2. Container Runtime — containerd နဲ့ cgroup Driver <a class="ts" href="https://www.youtube.com/watch?v=Piw59ktd1_0&amp;t=960s" target="_blank" rel="noopener">[video 0:16:00–0:46:00 ဝန်းကျင် ↗]</a></h2>
+<p>Node တိုင်းမှာ CRI ကို လိုက်နာတဲ့ runtime တစ်ခု လိုတယ်။ ဒီနေ့မှာ <strong>containerd</strong> ကို သုံးတယ်။ တပ်ပြီးရင် config ထုတ်ပြီး အရေးကြီးဆုံး setting တစ်ခုကို ပြင်ရတယ် —</p>
+<div class="codeblock"><div class="head"><span>terminal — node တိုင်းမှာ containerd တပ်ပြီး configure လုပ်မယ်</span></div><pre><code>sudo apt-get update
+sudo apt-get install -y containerd
+
+# default config ထုတ်မယ်
+sudo mkdir -p /etc/containerd
+containerd config default | sudo tee /etc/containerd/config.toml
+
+# /etc/containerd/config.toml ထဲမှာ ဒီတန်ဖိုး ပြောင်းပါ:
+#   SystemdCgroup = true
+
+sudo systemctl restart containerd
+sudo systemctl enable containerd</code></pre></div>
+<p><strong>cgroup driver</strong> ဆိုတာ container တွေရဲ့ CPU/memory ကန့်သတ်ချက်ကို စီမံတဲ့ နည်းလမ်း ဖြစ်တယ်။ Linux မှာ systemd က cgroup တွေကို စီမံနေတာမို့ kubelet ရော runtime ရော <strong>systemd driver</strong> ကို တူတူ သုံးရတယ်။ မတူရင် node က resource pressure အောက်မှာ မတည်ငြိမ်ဖြစ်ပြီး kubelet က fail ဖြစ်နိုင်တယ်။ ဒါက cluster ဆောက်တဲ့အခါ အတွေ့ရဆုံး ပြဿနာတွေထဲက တစ်ခုပဲ။</p>
+<h3>IPv4 Forwarding</h3>
+<p>Pod တွေကြား traffic က node ကနေ ဖြတ်သွားရတာမို့ kernel ရဲ့ packet forwarding ကို ဖွင့်ထားရတယ်။ Video မှာ worker join လုပ်တဲ့အခါ ဒီ preflight error ကို တကယ် တွေ့ခဲ့ရတယ် —</p>
+<div class="codeblock"><div class="head"><span>terminal — IPv4 forwarding ဖွင့်မယ် (node တိုင်း)</span></div><pre><code>cat &lt;&lt;EOF | sudo tee /etc/sysctl.d/k8s.conf
+net.ipv4.ip_forward = 1
+EOF
+sudo sysctl --system
+
+# စစ်ကြည့်မယ် — 1 ထွက်ရမယ်
+sysctl net.ipv4.ip_forward</code></pre></div>
+<div class="note"><strong>သင်ခန်းစာ:</strong> kubeadm preflight check တွေက အလကား မဟုတ်ဘူး။ Error တက်ရင် <code>--ignore-preflight-errors</code> နဲ့ ကျော်ဖို့ မကြိုးစားဘဲ အကြောင်းရင်းကို အရင် ပြင်ပါ။</div>
+
+<h2>3. kubelet / kubeadm / kubectl တပ်မယ် <a class="ts" href="https://www.youtube.com/watch?v=Piw59ktd1_0&amp;t=2760s" target="_blank" rel="noopener">[video 0:46:00–0:56:00 ဝန်းကျင် ↗]</a></h2>
+<div class="codeblock"><div class="head"><span>terminal — Kubernetes apt repo ထည့်ပြီး တပ်မယ် (node တိုင်း)</span></div><pre><code>sudo apt-get update
+sudo apt-get install -y apt-transport-https ca-certificates curl gpg
+
+# Kubernetes package repo ရဲ့ signing key
+curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.32/deb/Release.key | \
+  sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.32/deb/ /' | \
+  sudo tee /etc/apt/sources.list.d/kubernetes.list
+
+sudo apt-get update
+sudo apt-get install -y kubelet kubeadm kubectl
+
+# မမျှော်လင့်ဘဲ upgrade မဖြစ်အောင် hold လုပ်ထားမယ်
+sudo apt-mark hold kubelet kubeadm kubectl</code></pre></div>
+<p>Version နံပါတ် (v1.32) ကို ကိုယ်တပ်ချင်တဲ့ minor version အလိုက် ပြောင်းရတယ် — repo က version တစ်ခုချင်းစီအတွက် သီးသန့် ရှိတယ်။ <code>apt-mark hold</code> က အရေးကြီးတယ် — Kubernetes upgrade က အစဉ်လိုက် လုပ်ရတဲ့ အလုပ်ဖြစ်ပြီး <code>apt upgrade</code> နဲ့ မတော်တဆ တက်သွားရင် cluster ပျက်နိုင်တယ်။</p>
+<p>Video မှာ ဒီအဆင့်ပြီးတော့ VM တွေကို <strong>snapshot</strong> ယူထားတယ်။ Cluster ဆောက်တာ မှားသွားရင် snapshot ကနေ ပြန်စလို့ရအောင် ဖြစ်တယ်။ Lab လုပ်တဲ့အခါ ဒီအလေ့အကျင့်က အချိန် အများကြီး သက်သာစေတယ်။</p>
+
+<h2>4. kubeadm init — Control Plane စမယ် <a class="ts" href="https://www.youtube.com/watch?v=Piw59ktd1_0&amp;t=3240s" target="_blank" rel="noopener">[video 0:54:00–1:12:00 ဝန်းကျင် ↗]</a></h2>
+<figure><svg viewBox="0 0 860 170" xmlns="http://www.w3.org/2000/svg" role="img" style="width:100%;height:auto;background:#0f172a;border:1px solid #243044;border-radius:14px"><text x="24" y="34" fill="#4ade80" font-size="19" font-weight="bold" font-family="sans-serif">kubeadm cluster workflow</text><rect x="20" y="55" width="136" height="86" rx="13" fill="#111827" stroke="#22d3ee" stroke-width="2"/><text x="88" y="87" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">VMs x3</text><text x="88" y="129" fill="#9fb0c3" font-size="12.5" text-anchor="middle" font-family="monospace">multipass</text><line x1="159" y1="98" x2="187" y2="98" stroke="#4ade80" stroke-width="3"/><polygon points="191,98 179,92 179,104" fill="#4ade80"/><rect x="190" y="55" width="136" height="86" rx="13" fill="#111827" stroke="#4ade80" stroke-width="2"/><text x="258" y="87" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">containerd</text><text x="258" y="129" fill="#9fb0c3" font-size="12.5" text-anchor="middle" font-family="monospace">systemd cgroup</text><line x1="329" y1="98" x2="357" y2="98" stroke="#4ade80" stroke-width="3"/><polygon points="361,98 349,92 349,104" fill="#4ade80"/><rect x="360" y="55" width="136" height="86" rx="13" fill="#111827" stroke="#a78bfa" stroke-width="2"/><text x="428" y="87" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">kubeadm init</text><text x="428" y="129" fill="#9fb0c3" font-size="12.5" text-anchor="middle" font-family="monospace">control plane</text><line x1="499" y1="98" x2="527" y2="98" stroke="#4ade80" stroke-width="3"/><polygon points="531,98 519,92 519,104" fill="#4ade80"/><rect x="530" y="55" width="136" height="86" rx="13" fill="#111827" stroke="#fbbf24" stroke-width="2"/><text x="598" y="87" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">kubeadm join</text><text x="598" y="129" fill="#9fb0c3" font-size="12.5" text-anchor="middle" font-family="monospace">workers</text><line x1="669" y1="98" x2="697" y2="98" stroke="#4ade80" stroke-width="3"/><polygon points="701,98 689,92 689,104" fill="#4ade80"/><rect x="700" y="55" width="136" height="86" rx="13" fill="#111827" stroke="#f472b6" stroke-width="2"/><text x="768" y="87" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">Calico CNI</text><text x="768" y="129" fill="#9fb0c3" font-size="12.5" text-anchor="middle" font-family="monospace">nodes Ready</text></svg>
+<figcaption>ပုံ — kubeadm workflow: VM ပြင် → runtime တပ် → kubeadm init → worker join → CNI တပ် → node Ready ဆိုတဲ့ အဆင့်တွေ။</figcaption></figure>
+<div class="codeblock"><div class="head"><span>terminal — master node မှာ</span></div><pre><code>sudo kubeadm init --pod-network-cidr=192.168.0.0/16
+
+# ပြီးရင် kubeconfig ကို ကိုယ့် user အတွက် ကူးထားမယ်
+mkdir -p $HOME/.kube
+sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
+sudo chown $(id -u):$(id -g) $HOME/.kube/config
+
+kubectl get nodes
+kubectl get pods -A</code></pre></div>
+<p><code>kubeadm init</code> က နောက်ကွယ်မှာ အလုပ်အများကြီး လုပ်ပေးတယ် — certificate တွေ ထုတ်တာ၊ etcd စတာ၊ control plane component တွေရဲ့ manifest ရေးတာ၊ bootstrap token ဖန်တီးတာ စတာတွေ ဖြစ်တယ်။ Output အဆုံးမှာ worker join လုပ်ဖို့ command တစ်ခု ပေးတယ် —</p>
+<div class="codeblock"><div class="head"><span>join command ပုံစံ (token ကို ကိုယ့် output ကနေ ကူးပါ)</span></div><pre><code>kubeadm join &lt;master-ip&gt;:6443 --token &lt;token&gt; \
+  --discovery-token-ca-cert-hash sha256:&lt;hash&gt;</code></pre></div>
+<div class="note warn"><strong>သတိ:</strong> Join token က cluster ထဲ node ထည့်နိုင်တဲ့ လျှို့ဝှက်ချက် ဖြစ်တယ်။ Screenshot တွေ၊ Git ထဲမှာ မတင်ပါနဲ့။ Token က သက်တမ်း ကုန်တတ်ပြီး ကုန်သွားရင် <code>kubeadm token create --print-join-command</code> နဲ့ အသစ် ထုတ်နိုင်တယ်။</div>
+<p>Init ပြီးပြီးချင်း <code>kubectl get nodes</code> ကြည့်ရင် master က <strong>NotReady</strong> ဖြစ်နေမယ်၊ CoreDNS pod တွေက <strong>Pending</strong> ဖြစ်နေမယ်။ ဒါက ပုံမှန်ပဲ — pod network (CNI) မတပ်ရသေးလို့ ဖြစ်တယ်။</p>
+
+<h2>5. Worker Join နဲ့ CNI (Calico) တပ်မယ် <a class="ts" href="https://www.youtube.com/watch?v=Piw59ktd1_0&amp;t=4200s" target="_blank" rel="noopener">[video 1:10:00–1:58:00 ဝန်းကျင် ↗]</a></h2>
+<p>Worker node တွေမှာ join command ကို run တယ်။ Video မှာ ပထမအကြိမ် ip_forward preflight error တက်ပြီး ပြင်ပြီးမှ join အောင်သွားတယ်။ ပြီးတော့ CNI plugin ရွေးတဲ့ အပိုင်းလာတယ် — Calico၊ Cilium (eBPF အခြေခံ) စတဲ့ ရွေးချယ်မှုတွေ ရှိပြီး ဒီနေ့မှာ <strong>Calico</strong> ကို သုံးတယ်။</p>
+<div class="codeblock"><div class="head"><span>terminal — Calico တပ်မယ်</span></div><pre><code># Calico manifest ဆွဲပြီး pod CIDR ကိုက်မကိုက် စစ်ပါ
+# (kubeadm init မှာ 192.168.0.0/16 သုံးခဲ့ရင် Calico default နဲ့ ကိုက်တယ်)
+kubectl apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.29.1/manifests/calico.yaml
+
+# စောင့်ကြည့်မယ်
+kubectl get pods -A -w
+kubectl get nodes</code></pre></div>
+<p>CNI က pod တွေအတွက် IP address ပေးပြီး node အချင်းချင်း pod traffic သွားလို့ရအောင် လုပ်ပေးတယ်။ CNI မရှိရင် kubelet က node ကို Ready လို့ မသတ်မှတ်ဘူး၊ pod တွေလည်း network မရလို့ Pending ဖြစ်နေတယ်။ Calico pod တွေ (calico-node က node တိုင်းမှာ တစ်ခု၊ calico-kube-controllers) Running ဖြစ်သွားရင် node အားလုံး Ready ဖြစ်လာပြီး CoreDNS လည်း Running ဖြစ်သွားတယ်။</p>
+<div class="note"><strong>Pod CIDR ကိုက်ညီမှု:</strong> <code>kubeadm init --pod-network-cidr</code> နဲ့ CNI manifest ထဲက <code>CALICO_IPV4POOL_CIDR</code> က တူရမယ်။ မတူရင် pod network အလုပ်မလုပ်ဘူး။ Calico default က 192.168.0.0/16 ဖြစ်လို့ init မှာ အဲဒါပဲ သုံးတာ အလွယ်ဆုံးပဲ။</div>
+<h3>အတွင်းပိုင်း ဖိုင်တွေ</h3>
+<p>Video မှာ <code>/etc/kubernetes/</code> folder ကို ဖွင့်ပြတယ် —</p>
+<ul>
+<li><code>manifests/</code> — etcd၊ kube-apiserver၊ kube-controller-manager၊ kube-scheduler တို့ရဲ့ static pod manifest တွေ။ Kubelet က ဒီ folder ကို စောင့်ကြည့်ပြီး pod တွေကို run ပေးတယ်</li>
+<li><code>pki/</code> — cluster certificate နဲ့ key တွေ (CA အပါအဝင်)။ ဒါတွေ ပျောက်ရင် cluster ပြန်ဆောက်ရခက်တယ် — backup ယူထားသင့်တယ်</li>
+<li><code>admin.conf</code> — admin kubeconfig</li>
+<li><code>kubelet.conf</code> — kubelet က apiserver နဲ့ ဆက်သွယ်ဖို့ သုံးတဲ့ config</li>
+</ul>
+<p>နောက်ဆုံးမှာ nginx deployment တစ်ခု စမ်းတင်ပြီး pod က ContainerCreating ကနေ Running ဖြစ်သွားတာ၊ ပြီးရင် delete လုပ်တာ ပြထားတယ်။ Cluster အလုပ်လုပ်ပြီဆိုတဲ့ အတည်ပြုချက်ပဲ။</p>
+
+<h2>Lab — ကိုယ်ပိုင် kubeadm Cluster ဆောက်မယ်</h2>
+<ol>
+<li>VM သုံးလုံး (ဒါမှမဟုတ် စက်သုံးလုံး) ပြင်ပါ — hostname မတူတာ၊ machine-id မတူတာ စစ်ပါ။</li>
+<li>Node တိုင်းမှာ containerd တပ်ပြီး <code>SystemdCgroup = true</code> ပြင်ကာ restart လုပ်ပါ။ IPv4 forwarding ဖွင့်ပါ။</li>
+<li>kubelet/kubeadm/kubectl တပ်ပြီး <code>apt-mark hold</code> လုပ်ပါ။ Snapshot ယူနိုင်ရင် ယူထားပါ။</li>
+<li>Master မှာ <code>kubeadm init --pod-network-cidr=192.168.0.0/16</code> run ပြီး kubeconfig ကူးပါ။ Node က NotReady ဖြစ်နေတာ အတည်ပြုပါ။</li>
+<li>Worker တွေမှာ join command run ပါ။ Preflight error တက်ရင် အကြောင်းရင်း ပြင်ပြီးမှ ပြန် run ပါ။</li>
+<li>Calico တပ်ပြီး <code>kubectl get pods -A -w</code> နဲ့ စောင့်ကြည့်ပါ။ Node အားလုံး Ready၊ CoreDNS Running ဖြစ်တာ စစ်ပါ။</li>
+<li><code>kubectl create deployment nginx --image=nginx</code> နဲ့ စမ်းပြီး pod Running ဖြစ်တာ ကြည့်ပါ။ ပြီးရင် delete လုပ်ပါ။</li>
+</ol>
+
+<h2>အမှားများ — သတိထားရန်</h2>
+<table><tr><th>အမှား</th><th>အမှန်</th></tr>
+<tr><td>Node တွေ NotReady ဖြစ်နေတာကို cluster ပျက်ပြီ ထင်တာ</td><td>CNI မတပ်ရသေးရင် ပုံမှန်ပဲ။ Calico စတဲ့ CNI တပ်ပြီးမှ Ready ဖြစ်တယ်</td></tr>
+<tr><td>cgroup driver မညှိတာ</td><td>containerd config မှာ SystemdCgroup=true ထားပြီး kubelet နဲ့ တူအောင် လုပ်ပါ</td></tr>
+<tr><td>ip_forward မဖွင့်ဘဲ join လုပ်တာ</td><td>Preflight error တက်မယ်။ sysctl နဲ့ ဖွင့်ပြီး ပြန် run ပါ</td></tr>
+<tr><td>Pod CIDR နဲ့ CNI CIDR မကိုက်တာ</td><td>init မှာ သုံးတဲ့ CIDR နဲ့ Calico pool CIDR တူရမယ်</td></tr>
+<tr><td>Join token ကို မျှဝေတာ/Git တင်တာ</td><td>Cluster ထဲ node ထည့်နိုင်တဲ့ secret ဖြစ်တယ်။ လျှို့ဝှက်ထားပါ</td></tr>
+<tr><td>VM clone လုပ်ပြီး machine-id တူနေတာ</td><td>Node ခွဲမရတော့ဘူး။ Clone ပြီးရင် machine-id အသစ် ထုတ်ပါ</td></tr>
+<tr><td>apt-mark hold မလုပ်တာ</td><td>apt upgrade နဲ့ Kubernetes version မတော်တဆ တက်ပြီး cluster ပျက်နိုင်တယ်</td></tr></table>
+
+<h2>Check Questions</h2>
+<details><summary>1. kubeadm init ပြီးပြီးချင်း node က ဘာကြောင့် NotReady ဖြစ်နေတာလဲ?</summary><p>Pod network (CNI plugin) မတပ်ရသေးလို့။ CNI တပ်ပြီး calico-node pod တွေ Running ဖြစ်မှ node က Ready ဖြစ်တယ်၊ CoreDNS လည်း အဲဒီအခါမှ Running ဖြစ်တယ်။</p></details>
+<details><summary>2. SystemdCgroup = true က ဘာကြောင့် လိုတာလဲ?</summary><p>Kubelet နဲ့ container runtime က cgroup driver တူတူ သုံးရတယ်။ systemd က cgroup စီမံနေတဲ့ system မှာ နှစ်ခုလုံး systemd driver သုံးမှ node တည်ငြိမ်တယ်။</p></details>
+<details><summary>3. Join token သက်တမ်းကုန်သွားရင် ဘာလုပ်မလဲ?</summary><p>Master မှာ <code>kubeadm token create --print-join-command</code> နဲ့ join command အသစ် ထုတ်နိုင်တယ်။</p></details>
+<details><summary>4. /etc/kubernetes/manifests/ ထဲက file တွေက ဘာတွေလဲ?</summary><p>etcd၊ apiserver၊ controller-manager၊ scheduler တို့ရဲ့ static pod manifest တွေ။ Kubelet က ဒီ folder ကို စောင့်ကြည့်ပြီး အဲဒီ pod တွေကို run ပေးတယ်။</p></details>
+<details><summary>5. apt-mark hold က ဘာကြောင့် လုပ်ရတာလဲ?</summary><p>Kubernetes upgrade က အစဉ်လိုက် လုပ်ရတဲ့ အလုပ်ဖြစ်ပြီး apt upgrade နဲ့ မတော်တဆ version တက်သွားရင် cluster ပျက်နိုင်လို့ package တွေကို hold လုပ်ထားရတယ်။</p></details>
+
+<h2>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>မူရင်း</h3>
+<ul class="refs">
+<li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener">DevOps Fundamentals [Burmese] Playlist</a> — မူရင်း playlist အပြည့်အစုံ<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ</span></li>
+<li><a href="https://www.youtube.com/watch?v=Piw59ktd1_0" target="_blank" rel="noopener">Day 15: Creating a Cluster with kubeadm</a> — ဒီ chapter ရဲ့ မူရင်း video<br><span class="ref-url">youtube.com/watch?v=Piw59ktd1_0</span></li>
+</ul>
+<h3>Official</h3>
+<ul class="refs">
+<li><a href="https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/" target="_blank" rel="noopener">Creating a Cluster with kubeadm</a> — official လမ်းညွှန် အပြည့်အစုံ<br><span class="ref-url">kubernetes.io/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/</span></li>
+<li><a href="https://kubernetes.io/docs/setup/production-environment/container-runtimes/" target="_blank" rel="noopener">Container Runtimes</a> — containerd/CRI-O configure လုပ်နည်း၊ cgroup driver<br><span class="ref-url">kubernetes.io/docs/setup/production-environment/container-runtimes/</span></li>
+<li><a href="https://docs.tigera.io/calico/latest/getting-started/kubernetes/quickstart" target="_blank" rel="noopener">Calico Quickstart</a> — Calico CNI တပ်နည်း<br><span class="ref-url">docs.tigera.io/calico/latest/getting-started/kubernetes/quickstart</span></li>
+<li><a href="https://github.com/kelseyhightower/kubernetes-the-hard-way" target="_blank" rel="noopener">Kubernetes The Hard Way</a> — လက်နဲ့ အစကနေ ဆောက်ပြီး သင်ယူနည်း<br><span class="ref-url">github.com/kelseyhightower/kubernetes-the-hard-way</span></li>
+</ul>
+
+
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card" href="day-14.html"><span class="pn-k">← အရင်အခန်း</span><span class="pn-t">Day 14 — Kubernetes Distributions</span></a><a class="pn-card" href="day-16.html"><span class="pn-k">နောက်အခန်း →</span><span class="pn-t">Day 16 — Kubernetes Architecture Overview</span></a></nav>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>

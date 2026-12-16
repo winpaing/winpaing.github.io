@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 48 — Kustomization (Cont.) · DevOps Fundamentals မြန်မာ Notes</title>
+<meta name="description" content="Day 48 — Kustomization (Cont.) မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <h4>စတင်ရန်</h4>
+  <a href="day-1.html">Day 1 — Intro to DevOps</a>
+  <h4>Git</h4>
+  <a href="day-2.html">Day 2 — Git Basic</a>
+  <a href="day-3.html">Day 3 — GitLab</a>
+  <a href="day-4.html">Day 4 — Git Branching Models</a>
+  <h4>Containers / Podman</h4>
+  <a href="day-5.html">Day 5 — Linux Containers</a>
+  <a href="day-6.html">Day 6 — Podman Basic</a>
+  <a href="day-7.html">Day 7 — Podman Container Management</a>
+  <a href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
+  <a href="day-9.html">Day 9 — Container Networking</a>
+  <a href="day-10.html">Day 10 — Building Container Image</a>
+  <a href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
+  <a href="day-12.html">Day 12 — Image-building Best Practices</a>
+  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  <h4>Kubernetes</h4>
+  <a href="day-14.html">Day 14 — Kubernetes Distributions</a>
+  <a href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
+  <a href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
+  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
+  <a href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a href="day-21.html">Day 21 — Secrets</a>
+  <a href="day-22.html">Day 22 — Service</a>
+  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a href="day-24.html">Day 24 — Ingress</a>
+  <a href="day-25.html">Day 25 — Secure Ingress</a>
+  <a href="day-26.html">Day 26 — Gateway API</a>
+  <a href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a href="day-29.html">Day 29 — Resource Request and Limit</a>
+  <a href="day-30.html">Day 30 — Auto Scaling</a>
+  <a href="day-31.html">Day 31 — Health Probes</a>
+  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a href="day-33.html">Day 33 — Service Account</a>
+  <a href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
+  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a href="day-37.html">Day 37 — Storage</a>
+  <a href="day-38.html">Day 38 — NFS CSI</a>
+  <a href="day-39.html">Day 39 — HostPath and Local Volume</a>
+  <a href="day-40.html">Day 40 — Local Static Provisioner</a>
+  <a href="day-41.html">Day 41 — Network Policy</a>
+  <a href="day-42.html">Day 42 — Kube-DNS</a>
+  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  <h4>Helm / Kustomize</h4>
+  <a href="day-44.html">Day 44 — Helm</a>
+  <a href="day-45.html">Day 45 — Developing Helm Chart</a>
+  <a href="day-46.html">Day 46 — Helm Template Language</a>
+  <a href="day-47.html">Day 47 — Kustomization</a>
+  <a href="day-48.html" class="active">Day 48 — Kustomization (Cont.)</a>
+  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  <h4>Operators / Microservices</h4>
+  <a href="day-50.html">Day 50 — Operators</a>
+  <a href="day-51.html">Day 51 — OperatorSDK</a>
+  <a href="day-52.html">Day 52 — Operator Development Lab</a>
+  <a href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a href="day-54.html">Day 54 — Microservices Design Patterns</a>
+  <h4>CI/CD / GitLab CI</h4>
+  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a href="day-56.html">Day 56 — GitLab Runners and Executors</a>
+  <a href="day-57.html">Day 57 — Code Integration Process</a>
+  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a href="day-63.html">Day 63 — GitLab Agent</a>
+  <h4>GitOps / FluxCD</h4>
+  <a href="day-64.html">Day 64 — GitOps</a>
+  <a href="day-65.html">Day 65 — FluxCD</a>
+  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a href="day-68.html">Day 68 — Structuring GitOps Repos</a>
+</nav>
+<main>
+<p class="eyebrow">Day 48 · Kustomization (Cont.)</p>
+<h1>Generators, Patches နဲ့ Components</h1>
+<p class="lead">Day 47 က base/overlay အခြေခံ ဖြစ်တယ်။ ဒီနေ့က ပိုနက်တဲ့ အပိုင်းတွေ — ConfigMap/Secret ကို ဖိုင်ကနေ ထုတ်တဲ့ generator တွေ၊ manifest ကို အသေးစိတ် ပြင်တဲ့ patch တွေ၊ feature တွေကို အစုအဝေးအဖြစ် ပြန်သုံးတဲ့ component တွေ ဖြစ်တယ်။</p>
+<a class="video-card" href="https://www.youtube.com/watch?v=diafvoRF8Mc" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/diafvoRF8Mc/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:20:04</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 48: Kustomization (Cont.)</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+<div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul>
+<li><code>configMapGenerator</code> / <code>secretGenerator</code> နဲ့ hash suffix</li>
+<li>Generator behavior — create / merge / replace ကွာခြားချက်</li>
+<li>Strategic merge patch နဲ့ JSON 6902 patch ရွေးနည်း</li>
+<li>Component ဆိုတာ ဘာလဲ၊ overlay နဲ့ ဘာကွာလဲ</li>
+<li>External DB / LDAP လို feature ကို component အဖြစ် ထုပ်ပိုးနည်း</li>
+<li>Multibase — overlay အပေါ် overlay ထပ်တင်နည်း</li></ul></div>
+
+<h2>1. Generators — ဖိုင်ကနေ ConfigMap/Secret ထုတ်ခြင်း <a class="ts" href="https://www.youtube.com/watch?v=diafvoRF8Mc&amp;t=360s" target="_blank" rel="noopener">[video 0:06:00–0:18:00 ဝန်းကျင် ↗]</a></h2>
+<p>ConfigMap YAML ကို လက်နဲ့ ရေးမယ့်အစား ရှိပြီးသား ဖိုင် (ဥပမာ <code>index.html</code>, <code>application.properties</code>) ကနေ တိုက်ရိုက် ထုတ်လို့ရတယ်။</p>
+<div class="codeblock"><div class="head"><span>yaml — configMapGenerator နဲ့ secretGenerator</span></div><pre><code>apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - deployment.yaml
+  - service.yaml
+configMapGenerator:
+  - name: webserver
+    files:
+      - index.html
+  - name: envvars
+    literals:
+      - ENV=nonprod
+      - LOG_LEVEL=info
+secretGenerator:
+  - name: credentials
+    envs:
+      - creds.env
+generatorOptions:
+  labels:
+    generated: &quot;true&quot;</code></pre></div>
+<ul>
+<li><code>files:</code> — ဖိုင်တစ်ခုလုံးကို key တစ်ခုအဖြစ် ထည့်တယ်။</li>
+<li><code>literals:</code> — <code>KEY=value</code> တိုက်ရိုက် ရေးတယ်။</li>
+<li><code>envs:</code> — <code>.env</code> ပုံစံ ဖိုင်ကနေ key-value တွေ ဖတ်တယ်။</li>
+<li><code>generatorOptions</code> — generated resource အားလုံးအတွက် label/annotation နဲ့ hash ပိတ်မလား သတ်မှတ်တယ်။</li></ul>
+<p><strong>Hash suffix:</strong> Generated ConfigMap နာမည်နောက်မှာ content hash ပါလာတယ် — ဥပမာ <code>webserver-g55b28kgtn</code>။ Content ပြောင်းရင် hash ပြောင်းပြီး နာမည်အသစ် ဖြစ်သွားတယ်။ ဒါက အရမ်း အသုံးဝင်တဲ့ အပြုအမူပဲ — Deployment က ConfigMap နာမည်အသစ်ကို ကိုးကားမိသွားလို့ Pod တွေ အလိုအလျောက် rolling restart ဖြစ်ပြီး config အသစ် ရသွားတယ်။ Hash မလိုချင်ရင် <code>generatorOptions: disableNameSuffixHash: true</code> ထားနိုင်ပေမဲ့ အဲဒီအခါ config ပြောင်းတိုင်း ကိုယ်တိုင် restart လုပ်ရမယ်။</p>
+<figure><svg viewBox="0 0 820 230" role="img" style="width:100%;height:auto;background:#0d1526;border:1px solid #243044;border-radius:16px" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="62" width="128" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="84.0" y="98" text-anchor="middle" fill="#e5edf7" font-family="sans-serif" font-size="16" font-weight="700">index.html</text><text x="84.0" y="122" text-anchor="middle" fill="#9fb0c3" font-family="monospace" font-size="11.5">file</text><line x1="151" y1="105" x2="180" y2="105" stroke="#34d399" stroke-width="3"/><polygon points="180,105 170,98 170,112" fill="#34d399"/><rect x="183" y="62" width="128" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="247.0" y="98" text-anchor="middle" fill="#e5edf7" font-family="sans-serif" font-size="16" font-weight="700">configMapGenerator</text><text x="247.0" y="122" text-anchor="middle" fill="#9fb0c3" font-family="monospace" font-size="11.5">hash suffix</text><line x1="314" y1="105" x2="343" y2="105" stroke="#34d399" stroke-width="3"/><polygon points="343,105 333,98 333,112" fill="#34d399"/><rect x="346" y="62" width="128" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="410.0" y="98" text-anchor="middle" fill="#e5edf7" font-family="sans-serif" font-size="16" font-weight="700">ConfigMap</text><text x="410.0" y="122" text-anchor="middle" fill="#9fb0c3" font-family="monospace" font-size="11.5">webserver-abc12</text><line x1="477" y1="105" x2="506" y2="105" stroke="#34d399" stroke-width="3"/><polygon points="506,105 496,98 496,112" fill="#34d399"/><rect x="509" y="62" width="128" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="573.0" y="98" text-anchor="middle" fill="#e5edf7" font-family="sans-serif" font-size="16" font-weight="700">Deployment</text><text x="573.0" y="122" text-anchor="middle" fill="#9fb0c3" font-family="monospace" font-size="11.5">volume mount</text><line x1="640" y1="105" x2="669" y2="105" stroke="#34d399" stroke-width="3"/><polygon points="669,105 659,98 659,112" fill="#34d399"/><rect x="672" y="62" width="128" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="736.0" y="98" text-anchor="middle" fill="#e5edf7" font-family="sans-serif" font-size="16" font-weight="700">Pod restart</text><text x="736.0" y="122" text-anchor="middle" fill="#9fb0c3" font-family="monospace" font-size="11.5">on change</text><text x="410" y="192" text-anchor="middle" fill="#fbbf24" font-family="monospace" font-size="13.5">disableNameSuffixHash: false (default)</text></svg><figcaption>ပုံ — Generator workflow: ဖိုင် ပြောင်းရင် hash ပြောင်းတယ် → ConfigMap နာမည်အသစ် → Deployment update → Pod အသစ် config နဲ့ ပြန်စတယ်။</figcaption></figure>
+
+<h2>2. Generator Behavior — Create / Merge / Replace <a class="ts" href="https://www.youtube.com/watch?v=diafvoRF8Mc&amp;t=1800s" target="_blank" rel="noopener">[video 0:30:00–1:06:00 ဝန်းကျင် ↗]</a></h2>
+<p>Overlay က base ရဲ့ ConfigMap ကို ပြင်ချင်ရင် generator ကို ထပ်ရေးပြီး <code>behavior</code> သတ်မှတ်ရတယ် —</p>
+<table><tr><th>Behavior</th><th>အပြုအမူ</th><th>ဘယ်အချိန် သုံးလဲ</th></tr>
+<tr><td><code>create</code> (default)</td><td>အသစ် ဆောက်တယ်။ နာမည်တူ ရှိပြီးသားဆိုရင် error</td><td>Overlay ကိုယ်ပိုင် ConfigMap အသစ်</td></tr>
+<tr><td><code>merge</code></td><td>Base က key တွေပေါ် အသစ် ထပ်/အစားထိုး</td><td>Key အနည်းငယ်ပဲ ပြောင်းချင်တဲ့အခါ</td></tr>
+<tr><td><code>replace</code></td><td>Base ConfigMap တစ်ခုလုံးကို အစားထိုး</td><td>Content တစ်ခုလုံး ကွာတဲ့အခါ</td></tr></table>
+<p>Lab ထဲမှာ ကြုံရတဲ့ error က <code>merging from generator ... id ... does not exist; cannot merge or replace</code> ဖြစ်တယ်။ အကြောင်းက merge/replace လုပ်မယ့် ConfigMap ရဲ့ <strong>နာမည်နဲ့ namespace က base က ဟာနဲ့ အတိအကျ ကိုက်ရမယ်</strong> ဆိုတဲ့ စည်းကမ်းကြောင့်။ Namespace transformer က generator ပြီးမှ အလုပ်လုပ်တာမို့ overlay မှာ namespace သတ်မှတ်ထားရင် generator ထဲမှာ namespace ကို ထပ်မရေးသင့်ဘူး — ဒီအသေးစိတ်က အချိန်ကုန်စေတဲ့ အမှား ဖြစ်တတ်တယ်။</p>
+<div class="codeblock"><div class="head"><span>yaml — overlay က base ConfigMap ကို merge လုပ်တာ</span></div><pre><code># overlays/dev/kustomization.yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+namespace: nonprod
+configMapGenerator:
+  - name: envvars        # base က နာမည်နဲ့ အတိအကျ တူရမယ်
+    behavior: merge
+    literals:
+      - ENV=dev          # ဒီ key ပဲ အစားထိုးမယ်၊ ကျန်တာ base အတိုင်း</code></pre></div>
+
+<h2>3. Patches — Strategic Merge နဲ့ JSON 6902 <a class="ts" href="https://www.youtube.com/watch?v=diafvoRF8Mc&amp;t=4860s" target="_blank" rel="noopener">[video 1:21:00–1:54:00 ဝန်းကျင် ↗]</a></h2>
+<table><tr><th></th><th>Strategic Merge Patch</th><th>JSON 6902 Patch</th></tr>
+<tr><td>ပုံစံ</td><td>Partial YAML — ပြင်ချင်တဲ့ အပိုင်းပဲ ရေးတယ်</td><td>Operation စာရင်း — add / replace / remove</td></tr>
+<tr><td>Target ရွေးပုံ</td><td>Patch ထဲက apiVersion/kind/name နဲ့ တိုက်</td><td><code>target:</code> selector နဲ့ အတိအကျ ရွေး</td></tr>
+<tr><td>List ပြင်တာ</td><td>Merge key (ဥပမာ container name) နဲ့ ပေါင်း</td><td>Index / path နဲ့ အတိအကျ ညွှန်</td></tr>
+<tr><td>ဖျက်တာ</td><td><code>$patch: delete</code> directive လို</td><td><code>op: remove</code> ရှင်းတယ်</td></tr>
+<tr><td>သင့်တော်တာ</td><td>ဖတ်ရလွယ်တဲ့ ပြင်ဆင်မှု အများစု</td><td>CRD, list element အတိအကျ ပြင်တာ၊ ဖျက်တာ</td></tr></table>
+<div class="codeblock"><div class="head"><span>yaml — patch နှစ်မျိုး</span></div><pre><code># kustomization.yaml
+patches:
+  # strategic merge — ဖိုင်နဲ့
+  - path: increase-replicas.yaml
+  # JSON 6902 — inline
+  - target:
+      kind: Deployment
+      name: webserver
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/image
+        value: httpd:2.4.65
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: FEATURE_FLAG
+          value: &quot;on&quot;
+---
+# increase-replicas.yaml (strategic merge)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: webserver
+spec:
+  replicas: 3</code></pre></div>
+<p>အကြံပြုချက်က patch တစ်ခုကို အလုပ်တစ်မျိုးပဲ လုပ်ခိုင်းတာ — replicas တိုးတဲ့ patch၊ memory ပြင်တဲ့ patch ဆိုပြီး ခွဲထားရင် overlay တွေမှာ လိုသလို ပေါင်းသုံးလို့ရပြီး ဖတ်ရလည်း ရှင်းတယ်။</p>
+
+<h2>4. Components — Feature ကို အစုအဝေး ထုပ်ပိုးခြင်း <a class="ts" href="https://www.youtube.com/watch?v=diafvoRF8Mc&amp;t=4500s" target="_blank" rel="noopener">[video 1:15:00–1:57:00 ဝန်းကျင် ↗]</a></h2>
+<p>Overlay က environment တစ်ခုလုံးကို ကိုယ်စားပြုတယ်။ <strong>Component</strong> ကတော့ feature တစ်ခုကို ကိုယ်စားပြုတယ် — ဥပမာ “external database သုံးမယ်” ဆိုတဲ့ feature မှာ Secret တစ်ခု၊ ConfigMap entry တစ်ခု၊ Deployment patch တစ်ခု ပါဝင်ပြီး အဲဒါတွေကို အစုအဝေးတစ်ခုအဖြစ် ထုပ်ထားတယ်။ Overlay က လိုတဲ့ component တွေကို ရွေးထည့်ရုံပဲ။</p>
+<div class="codeblock"><div class="head"><span>yaml — external_db component နဲ့ သုံးပုံ</span></div><pre><code># components/external_db/kustomization.yaml
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+secretGenerator:
+  - name: dbpass
+    files:
+      - dbpass.txt
+patches:
+  - path: deployment.yaml
+    target:
+      kind: Deployment
+      name: example
+---
+# overlays/community/kustomization.yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+components:
+  - ../../components/external_db</code></pre></div>
+<table><tr><th>Edition</th><th>External DB</th><th>LDAP</th><th>reCAPTCHA</th></tr>
+<tr><td>Community</td><td>✓</td><td></td><td></td></tr>
+<tr><td>Enterprise</td><td>✓</td><td>✓</td><td></td></tr>
+<tr><td>Dev</td><td>✓</td><td>✓</td><td>✓</td></tr></table>
+<p>ဒီလို feature matrix ရှိရင် overlay တစ်ခုချင်းမှာ patch တွေ ထပ်ခါထပ်ခါ ရေးမယ့်အစား component ခွဲထားပြီး overlay က ရွေးထည့်တာက ထိန်းသိမ်းရ အများကြီး လွယ်တယ်။ Component ထဲမှာ generator, patch, label, image transformer စတာတွေ အားလုံး ပါနိုင်တယ်။</p>
+<p><strong>Multibase</strong> ဆိုတာ overlay ကို နောက် overlay ရဲ့ base အဖြစ် သုံးတာ — ဥပမာ dev/staging/prod အားလုံးအတွက် common label ထည့်ချင်ရင် အလယ်မှာ kustomization တစ်ခု ခံပြီး အဲဒီကနေ ခွဲထွက်တာ <a class="ts" href="https://www.youtube.com/watch?v=diafvoRF8Mc&amp;t=7020s" target="_blank" rel="noopener">[video 1:57:00–2:03:00 ဝန်းကျင် ↗]</a>။ Base က ကိုယ်ပိုင် မဟုတ်တဲ့ အခါ (သူများပေးထားတာ) ဒီနည်းက အသုံးဝင်တယ်။</p>
+
+<h2>Lab — Generator နဲ့ Patch စမ်းကြည့်မယ်</h2>
+<ol>
+<li>Day 47 base မှာ <code>configMapGenerator</code> နဲ့ <code>index.html</code> ကနေ ConfigMap ထုတ်ပြီး Deployment volume mount လုပ်ပါ။</li>
+<li><code>kubectl kustomize overlays/dev | grep -A2 ConfigMap</code> နဲ့ hash suffix ပါလာတာ စစ်ပါ။</li>
+<li><code>index.html</code> ကို ပြင်ပြီး build ပြန်လုပ်ပါ — hash ပြောင်းသွားတာ မြင်ရမယ်။ <em>ဘာဖြစ်သွားလဲ — ဒါက Pod restart အလိုအလျောက် ဖြစ်စေတဲ့ ယန္တရားပဲ။</em></li>
+<li>Overlay မှာ <code>behavior: merge</code> နဲ့ env var တစ်ခု ပြောင်းကြည့်ပါ။ နာမည် မှားရေးပြီး error message ကို ဖတ်ကြည့်ပါ။</li>
+<li>Strategic merge patch နဲ့ replicas တိုးပြီး JSON6902 patch နဲ့ image ပြောင်းကြည့်ပါ။</li>
+<li>Feature တစ်ခုကို component အဖြစ် ခွဲထုတ်ပြီး overlay နှစ်ခုမှာ ပြန်သုံးကြည့်ပါ။</li></ol>
+<h2>အမှားများ — သတိထားရန်</h2><table><tr><th>အမှား / လက္ခဏာ</th><th>အကြောင်းရင်းနဲ့ အမှန်</th></tr><tr><td><code>cannot merge or replace; id does not exist</code></td><td>Generator နာမည်/namespace က base က ဟာနဲ့ မကိုက်တာ။ Namespace ကို generator ထဲ ထပ်မရေးပါနဲ့။</td></tr><tr><td>ConfigMap ပြောင်းပေမဲ့ Pod မ restart ဘူး</td><td><code>disableNameSuffixHash: true</code> ထားမိတာ ဒါမှမဟုတ် subPath mount သုံးထားတာ။</td></tr><tr><td>Patch က target ကို မတွေ့ဘူး</td><td>Name/kind မှားတာ၊ ဒါမှမဟုတ် namePrefix ပြောင်းပြီးသား နာမည်ကို ရေးမိတာ။ Patch target က မူရင်း နာမည်ကို သုံးရတယ်။</td></tr><tr><td>JSON6902 path မှားတယ်</td><td>List index က 0 က စတယ်၊ <code>-</code> က အဆုံးမှာ ထည့်တာကို ဆိုလိုတယ်။ Render output နဲ့ တိုက်စစ်ပါ။</td></tr><tr><td>Secret generator ဖိုင်ကို Git ထဲ commit မိသွားတယ်</td><td>Secret ဖိုင်ကို <code>.gitignore</code> ထည့်၊ history က ရှင်းပြီး credential ကို rotate လုပ်ပါ။</td></tr></table>
+<h2>Check Questions</h2><details><summary>1. Hash suffix က ဘာအကျိုး ရှိလဲ?</summary><p>Config ပြောင်းရင် ConfigMap နာမည်အသစ် ဖြစ်ပြီး Deployment update ဖြစ်လို့ Pod တွေ အလိုအလျောက် restart ပြီး config အသစ် ရတယ်။</p></details><details><summary>2. Merge နဲ့ replace behavior ဘာကွာလဲ?</summary><p>Merge က base key တွေပေါ် ထပ်/အစားထိုးတယ်၊ replace က ConfigMap တစ်ခုလုံးကို အစားထိုးတယ်။</p></details><details><summary>3. JSON6902 ကို ဘယ်အချိန် ရွေးသင့်လဲ?</summary><p>CRD ပြင်တာ၊ list element အတိအကျ ညွှန်တာ၊ field ဖျက်တာ လိုတဲ့အခါ။</p></details><details><summary>4. Component နဲ့ Overlay ဘာကွာလဲ?</summary><p>Overlay က environment တစ်ခု၊ Component က ပြန်သုံးလို့ရတဲ့ feature အစုအဝေး။ Overlay က component တွေကို ရွေးထည့်တယ်။</p></details><details><summary>5. Patch တစ်ခုကို အလုပ်တစ်မျိုးပဲ လုပ်ခိုင်းသင့်တဲ့ အကြောင်းက ဘာလဲ?</summary><p>Overlay တွေမှာ လိုသလို ပေါင်းသုံးလို့ရပြီး ဖတ်ရ/ပြင်ရ ရှင်းလို့။</p></details>
+<h2>References — ကိုးကားလင့်ခ်များ</h2><h3>မူရင်း</h3><ul class="refs"><li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener">DevOps Fundamentals [Burmese] Playlist</a> — မူရင်း playlist အပြည့်အစုံ<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ</span></li><li><a href="https://www.youtube.com/watch?v=diafvoRF8Mc" target="_blank" rel="noopener">Day 48: Kustomization (Cont.)</a> — ဒီ chapter ရဲ့ မူရင်း video<br><span class="ref-url">youtube.com/watch?v=diafvoRF8Mc</span></li></ul><h3>Official</h3><ul class="refs"><li><a href="https://kubectl.docs.kubernetes.io/references/kustomize/kustomization/configmapgenerator/" target="_blank" rel="noopener">Kustomize — Generators</a> — configMapGenerator reference<br><span class="ref-url">kubectl.docs.kubernetes.io/references/kustomize/kustomization/configmapgenerator/</span></li><li><a href="https://kubectl.docs.kubernetes.io/references/kustomize/kustomization/patches/" target="_blank" rel="noopener">Kustomize — Patches</a> — Patch field reference<br><span class="ref-url">kubectl.docs.kubernetes.io/references/kustomize/kustomization/patches/</span></li><li><a href="https://kubectl.docs.kubernetes.io/guides/config_management/components/" target="_blank" rel="noopener">Kustomize — Components</a> — Component guide<br><span class="ref-url">kubectl.docs.kubernetes.io/guides/config_management/components/</span></li><li><a href="https://kubernetes.io/docs/concepts/configuration/configmap/" target="_blank" rel="noopener">Kubernetes — ConfigMaps</a> — ConfigMap အကြောင်း official<br><span class="ref-url">kubernetes.io/docs/concepts/configuration/configmap/</span></li></ul>
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card" href="day-47.html"><span class="pn-k">← အရင်အခန်း</span><span class="pn-t">Day 47 — Kustomization</span></a><a class="pn-card" href="day-49.html"><span class="pn-k">နောက်အခန်း →</span><span class="pn-t">Day 49 — Kustomization (Cont.)</span></a></nav>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>

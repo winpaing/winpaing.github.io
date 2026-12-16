@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 68 — Structuring GitOps Repos · DevOps Fundamentals မြန်မာ Notes</title>
+<meta name="description" content="Day 68 — Structuring GitOps Repos မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <h4>စတင်ရန်</h4>
+  <a href="day-1.html">Day 1 — Intro to DevOps</a>
+  <h4>Git</h4>
+  <a href="day-2.html">Day 2 — Git Basic</a>
+  <a href="day-3.html">Day 3 — GitLab</a>
+  <a href="day-4.html">Day 4 — Git Branching Models</a>
+  <h4>Containers / Podman</h4>
+  <a href="day-5.html">Day 5 — Linux Containers</a>
+  <a href="day-6.html">Day 6 — Podman Basic</a>
+  <a href="day-7.html">Day 7 — Podman Container Management</a>
+  <a href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
+  <a href="day-9.html">Day 9 — Container Networking</a>
+  <a href="day-10.html">Day 10 — Building Container Image</a>
+  <a href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
+  <a href="day-12.html">Day 12 — Image-building Best Practices</a>
+  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  <h4>Kubernetes</h4>
+  <a href="day-14.html">Day 14 — Kubernetes Distributions</a>
+  <a href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
+  <a href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
+  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
+  <a href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a href="day-21.html">Day 21 — Secrets</a>
+  <a href="day-22.html">Day 22 — Service</a>
+  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a href="day-24.html">Day 24 — Ingress</a>
+  <a href="day-25.html">Day 25 — Secure Ingress</a>
+  <a href="day-26.html">Day 26 — Gateway API</a>
+  <a href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a href="day-29.html">Day 29 — Resource Request and Limit</a>
+  <a href="day-30.html">Day 30 — Auto Scaling</a>
+  <a href="day-31.html">Day 31 — Health Probes</a>
+  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a href="day-33.html">Day 33 — Service Account</a>
+  <a href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
+  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a href="day-37.html">Day 37 — Storage</a>
+  <a href="day-38.html">Day 38 — NFS CSI</a>
+  <a href="day-39.html">Day 39 — HostPath and Local Volume</a>
+  <a href="day-40.html">Day 40 — Local Static Provisioner</a>
+  <a href="day-41.html">Day 41 — Network Policy</a>
+  <a href="day-42.html">Day 42 — Kube-DNS</a>
+  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  <h4>Helm / Kustomize</h4>
+  <a href="day-44.html">Day 44 — Helm</a>
+  <a href="day-45.html">Day 45 — Developing Helm Chart</a>
+  <a href="day-46.html">Day 46 — Helm Template Language</a>
+  <a href="day-47.html">Day 47 — Kustomization</a>
+  <a href="day-48.html">Day 48 — Kustomization (Cont.)</a>
+  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  <h4>Operators / Microservices</h4>
+  <a href="day-50.html">Day 50 — Operators</a>
+  <a href="day-51.html">Day 51 — OperatorSDK</a>
+  <a href="day-52.html">Day 52 — Operator Development Lab</a>
+  <a href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a href="day-54.html">Day 54 — Microservices Design Patterns</a>
+  <h4>CI/CD / GitLab CI</h4>
+  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a href="day-56.html">Day 56 — GitLab Runners and Executors</a>
+  <a href="day-57.html">Day 57 — Code Integration Process</a>
+  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a href="day-63.html">Day 63 — GitLab Agent</a>
+  <h4>GitOps / FluxCD</h4>
+  <a href="day-64.html">Day 64 — GitOps</a>
+  <a href="day-65.html">Day 65 — FluxCD</a>
+  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a href="day-68.html" class="active">Day 68 — Structuring GitOps Repos</a>
+</nav>
+<main>
+<p class="eyebrow">Day 68 · Structuring GitOps Repos</p>
+<h1>GitOps Repo ဖွဲ့စည်းပုံ — Monorepo, Environment, Team, App အလိုက် ခွဲခြင်း</h1>
+<p class="lead">Series ရဲ့ နောက်ဆုံးနေ့။ Tool တွေ သိပြီးပြီ — အခု မေးခွန်းက <strong>repo တွေကို ဘယ်လို ဖွဲ့စည်းမလဲ</strong> ဆိုတာပဲ။ ဒါက နည်းပညာ မေးခွန်း သက်သက် မဟုတ်ဘူး — ဘယ်သူက ဘာကို ပြင်ခွင့်ရှိလဲ၊ production ကို ဘယ်လို ကာကွယ်မလဲ၊ အဖွဲ့ကြီးလာရင် ဘယ်လို scale လုပ်မလဲ ဆိုတဲ့ အဖွဲ့အစည်း မေးခွန်း ဖြစ်တယ်။ ပုံစံ ၄ မျိုး ရှိပြီး တစ်ခုမှ အမြဲ အမှန် မဟုတ်ဘူး။</p>
+<a class="video-card" href="https://www.youtube.com/watch?v=FYG0BysK3DA" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/FYG0BysK3DA/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">1:50:26</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 68: Structuring GitOps Repos</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+<div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul>
+<li>Monorepo ဖွဲ့စည်းပုံ — apps / infrastructure / clusters သုံးပိုင်း ခွဲပုံ</li>
+<li>Repo per environment, per team, per app — တစ်ခုချင်းရဲ့ အားသာချက်/အားနည်းချက်</li>
+<li>Delivery management — staging ကနေ production ကို promote လုပ်ပုံ</li>
+<li>Platform team နဲ့ dev team တာဝန် ခွဲပုံ၊ tenant onboarding</li>
+<li>Series တစ်ခုလုံး ပြန်ချုပ်ပြီး နောက်ဆက်လေ့လာရမယ့် လမ်းကြောင်း</li>
+</ul></div>
+
+<h2>1. ပြန်ဆက်ခြင်း — SOPS Age နဲ့ Helm Values Secret <a class="ts" href="https://www.youtube.com/watch?v=FYG0BysK3DA&amp;t=0s" target="_blank" rel="noopener">[video 0:00:00–0:24:00 ဝန်းကျင် ↗]</a></h2>
+<p>Video အစမှာ Day 67 ရဲ့ SOPS ကို age key နဲ့ ပြန်ပြတယ် — <code>age-keygen</code> နဲ့ key ထုတ်၊ private key ကို <code>sops-age</code> Secret အဖြစ် cluster ထဲ ထည့် (entry နာမည်က <code>.agekey</code> နဲ့ ဆုံးရမယ်)၊ public key နဲ့ encrypt လုပ်တယ်။ GPG ထက် ရိုးရှင်းလို့ အသစ်စရင် age ကို ရွေးသင့်တယ်။</p>
+<p>နောက်တစ်ခုက HelmRelease ရဲ့ values ကို SOPS encrypt လုပ်ထားတဲ့ Secret ကနေ ယူတဲ့ ပုံစံ — database password လို တန်ဖိုးတွေကို values.yaml ထဲ plain text မထားဘဲ Secret ထဲ ဝှက်ထားပြီး HelmRelease က <code>valuesFrom</code> နဲ့ ညွှန်းတယ်။ Secret ပြောင်းရင် Helm upgrade အလိုအလျောက် ဖြစ်အောင် watch label တပ်ထားလို့လည်း ရတယ်။ အဓိက သဘောက — <strong>secret တန်ဖိုးက ဘယ်နေရာမှာမှ plain text မရှိဘူး</strong> ဆိုတာပဲ။</p>
+
+<h2>2. Monorepo — အကုန်လုံး Repo တစ်ခုတည်းမှာ <a class="ts" href="https://www.youtube.com/watch?v=FYG0BysK3DA&amp;t=1440s" target="_blank" rel="noopener">[video 0:24:00–0:57:00 ဝန်းကျင် ↗]</a></h2>
+<p>Flux docs ရဲ့ “Ways of structuring your repositories” က ပထမဆုံး ပြတာက monorepo — Kubernetes manifest အားလုံး repo တစ်ခုတည်း၊ branch တစ်ခုတည်း (main) မှာ ထားပြီး environment ကွာခြားချက်ကို folder နဲ့ ခွဲတယ်။</p>
+<div class="codeblock"><div class="head"><span>monorepo structure — Kustomize overlays ပုံစံ</span></div><pre><code>├── apps/
+│   ├── base/            # app တွေရဲ့ ဘုံ manifest
+│   ├── production/      # production overlay
+│   └── staging/         # staging overlay
+├── infrastructure/
+│   ├── base/            # controller တွေ (cert-manager, ingress, ...)
+│   ├── production/
+│   └── staging/
+└── clusters/
+    ├── production/      # ဒီ cluster က ဘာတွေ run မလဲ ဆိုတဲ့ entry point
+    └── staging/</code></pre></div>
+<figure><svg viewBox="0 0 820 320" role="img" aria-label="GitOps repo structure workflow" style="width:100%;height:auto;background:#0f172a;border:1px solid #243044;border-radius:14px"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#4ade80"/></marker></defs><text x="30" y="42" fill="#4ade80" font-size="24" font-weight="700" font-family="sans-serif">GitOps repo structure workflow</text><path d="M274 118 H294" stroke="#4ade80" stroke-width="4" marker-end="url(#ah)"/><path d="M542 118 H562" stroke="#4ade80" stroke-width="4" marker-end="url(#ah)"/><path d="M688 158 V178" stroke="#4ade80" stroke-width="4" marker-end="url(#ah)"/><path d="M566 222 H546" stroke="#4ade80" stroke-width="4" marker-end="url(#ah)"/><path d="M298 222 H278" stroke="#4ade80" stroke-width="4" marker-end="url(#ah)"/><rect x="30" y="78" width="244" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="152" y="112" text-anchor="middle" fill="#e5edf7" font-size="19" font-weight="700" font-family="sans-serif">apps/base</text><text x="152" y="138" text-anchor="middle" fill="#9fb0c3" font-size="14" font-family="monospace">shared manifests</text><rect x="298" y="78" width="244" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="420" y="112" text-anchor="middle" fill="#e5edf7" font-size="19" font-weight="700" font-family="sans-serif">apps/production</text><text x="420" y="138" text-anchor="middle" fill="#9fb0c3" font-size="14" font-family="monospace">overlay</text><rect x="566" y="78" width="244" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="688" y="112" text-anchor="middle" fill="#e5edf7" font-size="19" font-weight="700" font-family="sans-serif">infrastructure</text><text x="688" y="138" text-anchor="middle" fill="#9fb0c3" font-size="14" font-family="monospace">controllers first</text><rect x="566" y="182" width="244" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="688" y="216" text-anchor="middle" fill="#e5edf7" font-size="19" font-weight="700" font-family="sans-serif">clusters/production</text><text x="688" y="242" text-anchor="middle" fill="#9fb0c3" font-size="14" font-family="monospace">entry point</text><rect x="298" y="182" width="244" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="420" y="216" text-anchor="middle" fill="#e5edf7" font-size="19" font-weight="700" font-family="sans-serif">Flux Kustomization</text><text x="420" y="242" text-anchor="middle" fill="#9fb0c3" font-size="14" font-family="monospace">dependsOn order</text><rect x="30" y="182" width="244" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="152" y="216" text-anchor="middle" fill="#e5edf7" font-size="19" font-weight="700" font-family="sans-serif">Cluster</text><text x="152" y="242" text-anchor="middle" fill="#9fb0c3" font-size="14" font-family="monospace">apps after infra</text></svg><figcaption>ပုံ — Repo structure workflow: base ကနေ overlay၊ infrastructure အရင်၊ clusters entry point ကနေ Flux က အစဉ်လိုက် reconcile လုပ်တယ်။</figcaption></figure>
+<p>အပိုင်းသုံးပိုင်း ခွဲထားတဲ့ အကြောင်းက —</p>
+<ul>
+<li><strong>apps/</strong> — ကိုယ့် application တွေ။ Base မှာ ဘုံပုံစံ၊ overlay မှာ environment အလိုက် ကွာတာ (replica, resource, hostname) ပဲ ရေးတယ်။</li>
+<li><strong>infrastructure/</strong> — cluster add-on တွေ (ingress controller, cert-manager, monitoring)။ App တွေက ဒါတွေပေါ် မှီခိုနေလို့ <strong>အရင်</strong> reconcile ဖြစ်ရမယ်။</li>
+<li><strong>clusters/</strong> — cluster တစ်ခုချင်းရဲ့ entry point။ ဒီ folder ထဲမှာ infrastructure Kustomization နဲ့ apps Kustomization ကို <code>dependsOn</code> နဲ့ အစဉ်ချိတ်ထားတယ်။</li>
+</ul>
+<div class="codeblock"><div class="head"><span>clusters/production/apps.yaml — dependsOn နဲ့ အစဉ်ချိတ်ပုံ</span></div><pre><code>apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: apps
+  namespace: flux-system
+spec:
+  interval: 10m
+  path: ./apps/production
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  dependsOn:
+    - name: infrastructure   # infra အောင်မှ apps စမယ်</code></pre></div>
+<p>Video မှာ Flux ရဲ့ တရားဝင် example repo (flux2-kustomize-helm-example) ကို ဖွင့်ကြည့်တယ် — cert-manager လို infrastructure controller တွေ၊ podinfo app ရဲ့ base/staging/production overlay တွေ၊ clusters အောက်က infrastructure.yaml တွေ အကုန် ဒီပုံစံအတိုင်းပဲ။ ကိုယ့် repo ဆောက်တဲ့အခါ ဒီ example ကို အခြေခံပြီး စတာ အမြန်ဆုံးပဲ။</p>
+<h3>Delivery management — staging ကနေ production ကို</h3>
+<p>Monorepo မှာ promotion ဆိုတာ branch ပြောင်းတာ မဟုတ်ဘူး — <strong>overlay ပြောင်းတာ</strong>။ Trunk-based ပုံစံနဲ့ အသုတ်သေးသေး commit တွေကို main ထဲ merge လုပ်တယ်။ Staging က image update automation နဲ့ အလိုအလျောက် တက်တယ်၊ production ကတော့ pull request review နဲ့ လူက approve လုပ်ပြီးမှ တက်တယ်။ Infrastructure ပြောင်းလဲမှုဆိုရင် staging မှာ အရင် စမ်း၊ အောင်မှ production ကို promote လုပ်တယ် — cluster ပျက်နိုင်တဲ့ ပြောင်းလဲမှုကို တိုက်ရိုက် production မတင်ဘူး။</p>
+<div class="warn note"><strong>Monorepo အားနည်းချက်:</strong> Git က repo အတွင်း folder အလိုက် permission ခွဲလို့ မရဘူး — repo ဖတ်ခွင့်ရှိသူ အားလုံးက production config ကိုပါ ဖတ်နိုင်တယ်။ အဖွဲ့သေးရင် ပြဿနာ မဟုတ်ပေမဲ့ လုံခြုံရေး တင်းကျပ်တဲ့ အဖွဲ့အစည်းမှာ ဒါက အတားအဆီး ဖြစ်လာတယ်။</div>
+
+<h2>3. Repo per Environment — Production ကို သီးသန့် ကာကွယ်ခြင်း <a class="ts" href="https://www.youtube.com/watch?v=FYG0BysK3DA&amp;t=3420s" target="_blank" rel="noopener">[video 0:57:00–1:06:00 ဝန်းကျင် ↗]</a></h2>
+<p>Environment တစ်ခုချင်းအတွက် repo သီးသန့် ခွဲတဲ့ ပုံစံ။ Production repo ကို လူနည်းနည်းပဲ ဖတ်/ပြင်ခွင့် ပေးထားပြီး staging repo ကို အဖွဲ့သား အားလုံး သုံးနိုင်တယ်။</p>
+<table><tr><th>အားသာချက်</th><th>အားနည်းချက်</th></tr>
+<tr><td>Production config ကို access control နဲ့ တင်းတင်းကျပ်ကျပ် ကာကွယ်နိုင်တယ်</td><td>Environment တစ်ခုကနေ နောက်တစ်ခုကို promote လုပ်တာ အချိန်ပိုကြာတယ် — repo ကြား copy/review လုပ်ရတယ်</td></tr>
+<tr><td>Production ပြောင်းလဲမှုက သီးသန့် repo မှာ ဖြစ်လို့ review scope ကျဉ်းပြီး ရှင်းတယ်</td><td>Automation နဲ့ မလုပ်နိုင်တဲ့ infrastructure ပြောင်းလဲမှုတွေ လက်နဲ့ လိုက်လုပ်ရတယ်</td></tr>
+<tr><td>မရည်ရွယ်ဘဲ production ထိမိတာ နည်းတယ်</td><td>Repo အရေအတွက် တိုးလာပြီး စီမံရတာ ရှုပ်လာတယ်</td></tr></table>
+<p>ဘယ်အခါ ရွေးမလဲ — compliance လိုအပ်ချက် ရှိရင်၊ production config ကို လူအများကြီး မမြင်စေချင်ရင်။ မဟုတ်ရင် monorepo ရဲ့ ရိုးရှင်းမှုက ပိုတန်တယ်။</p>
+
+<h2>4. Repo per Team — Platform Team နဲ့ Dev Team ခွဲခြင်း <a class="ts" href="https://www.youtube.com/watch?v=FYG0BysK3DA&amp;t=3600s" target="_blank" rel="noopener">[video 1:00:00–1:21:00 ဝန်းကျင် ↗]</a></h2>
+<p>အဖွဲ့အစည်း ကြီးလာရင် platform admin team က Kubernetes ကို service အဖြစ် ပေးပြီး dev team တွေက ကိုယ့် app ကိုယ်စီ စီမံတဲ့ ပုံစံ ဖြစ်လာတယ်။ Repo ကလည်း အဲဒီအတိုင်း ကွဲသွားတယ် —</p>
+<table><tr><th>Platform team တာဝန်</th><th>Dev team တာဝန်</th></tr>
+<tr><td>Staging/production cluster တွေ ဆောက်ပြီး လည်ပတ်တာ</td><td>ကိုယ့် app ရဲ့ manifest / HelmRelease ရေးတာ</td></tr>
+<tr><td>Cluster add-on တွေ (ingress, cert-manager, policy) စီမံတာ</td><td>Environment အလိုက် overlay/values ပြင်တာ</td></tr>
+<tr><td>Dev team repo တွေကို GitRepository/Kustomization နဲ့ onboard လုပ်ပေးတာ</td><td>Image automation နဲ့ promotion စီမံတာ</td></tr>
+<tr><td>Namespace, RBAC, tenant isolation သတ်မှတ်တာ</td><td>ကိုယ့် namespace အတွင်းမှာ ကိုယ့်တာဝန် ယူတာ</td></tr></table>
+<p>Video whiteboard မှာ ဥပမာ ဆွဲပြတယ် — Mobile App, Web Portal, Common/Middleware ဆိုတဲ့ app အုပ်စုတွေ၊ Infra/Platform Admin က clusters (prod/staging) ကိုင်ထားတယ်။ Repo per team မှာ OpsTeam က infra_repo (clusters/prod, clusters/staging)၊ DevTeam က app တစ်ခုချင်းစီအတွက် repo ခွဲထားတယ်။</p>
+<p>Tenant onboarding အတွက် Flux CLI က အကူအညီ ပေးတယ် — <code>flux create tenant</code> က namespace, service account, role binding တွေ ထုတ်ပေးပြီး team repo ကို ချိတ်တဲ့ GitRepository/Kustomization manifest ပါ generate လုပ်ပေးတယ်။ အဓိကက dev team က ကိုယ့် namespace အပြင် ထွက်လို့ မရအောင် RBAC နဲ့ ပိတ်ထားတာ — multi-tenancy ရဲ့ အနှစ်ပဲ။</p>
+
+<h2>5. Repo per App — Code နဲ့ Manifest တစ်နေရာတည်း <a class="ts" href="https://www.youtube.com/watch?v=FYG0BysK3DA&amp;t=4500s" target="_blank" rel="noopener">[video 1:15:00–1:30:00 ဝန်းကျင် ↗]</a></h2>
+<p>App တစ်ခုချင်းရဲ့ repo ထဲမှာ source code ရော deployment manifest ရော ထားတဲ့ ပုံစံ။ Developer က code ပြင်ရင်း manifest ကိုပါ တစ်နေရာတည်းမှာ ပြင်နိုင်တယ်။</p>
+<div class="codeblock"><div class="head"><span>app repo structure</span></div><pre><code>├── src/                 # application source code
+└── deploy/
+    ├── base/            # Kustomize base
+    ├── staging/
+    └── production/</code></pre></div>
+<p>ဒါပေမဲ့ cluster config repo ကတော့ သီးသန့် ရှိနေသေးတယ် — အဲဒီထဲမှာ app repo ကို ညွှန်းတဲ့ GitRepository နဲ့ ဘယ် overlay ကို ဘယ် cluster မှာ run မလဲ ဆိုတဲ့ Kustomization ပဲ ထားတယ်။ Manifest ကို နှစ်နေရာ copy မလုပ်ဘဲ pointer ပဲ ထားတာ။ အခြားနည်းက app manifest ကို Helm chart အဖြစ် ထုပ်ပြီး chart repository မှာ publish လုပ်တာ — config repo က HelmRelease နဲ့ ညွှန်းရုံပဲ။</p>
+<div class="codeblock"><div class="head"><span>config repo ထဲက pointer — app repo ကို ညွှန်းပုံ</span></div><pre><code>apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: my-app
+  namespace: flux-system
+spec:
+  interval: 5m
+  url: https://gitlab.example.com/&lt;owner&gt;/my-app.git
+  ref:
+    branch: main
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: my-app-production
+  namespace: flux-system
+spec:
+  interval: 10m
+  path: ./deploy/production
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: my-app</code></pre></div>
+
+<h2>6. ဘယ်ပုံစံ ရွေးမလဲ — ဆုံးဖြတ်ချက် လမ်းညွှန်</h2>
+<table><tr><th>အခြေအနေ</th><th>အကြံပြုပုံစံ</th><th>အကြောင်း</th></tr>
+<tr><td>တစ်ယောက်တည်း / အဖွဲ့သေး၊ cluster နည်းနည်း</td><td><strong>Monorepo</strong></td><td>အရိုးရှင်းဆုံး၊ အကုန် တစ်နေရာတည်း မြင်ရတယ်</td></tr>
+<tr><td>Production config ကို တင်းကျပ်စွာ ကာကွယ်ရမယ်</td><td><strong>Repo per environment</strong></td><td>Access control ကို repo အဆင့်မှာ ခွဲနိုင်တယ်</td></tr>
+<tr><td>Platform team ရှိပြီး dev team အများကြီး</td><td><strong>Repo per team</strong></td><td>တာဝန် ရှင်းတယ်၊ tenant isolation ရတယ်</td></tr>
+<tr><td>App အများကြီး၊ team တစ်ခုချင်း ကိုယ့် app ကိုယ် ပိုင်တယ်</td><td><strong>Repo per app</strong> + config repo</td><td>Code နဲ့ manifest နီးနီးကပ်ကပ်၊ config repo က pointer ပဲ</td></tr></table>
+<p>လက်တွေ့မှာ အများစုက ပေါင်းစပ်ပုံစံ သုံးကြတယ် — platform အတွက် monorepo တစ်ခု၊ app တွေအတွက် repo per app၊ production အတွက် protection rule တွေ။ အရေးကြီးတာက ပုံစံနာမည် မဟုတ်ဘူး — <strong>ဘယ်သူက ဘာကို ပြင်ခွင့်ရှိလဲ၊ production ပြောင်းလဲမှုက ဘယ်လို review ခံရလဲ</strong> ဆိုတာ ရှင်းနေဖို့ပဲ။</p>
+
+<h2>Lab — ကိုယ်တိုင် လုပ်ကြည့်မယ်</h2>
+<ol>
+<li>Monorepo တစ်ခု ဆောက်ပါ — <code>apps/base</code>, <code>apps/staging</code>, <code>apps/production</code>, <code>infrastructure/base</code>, <code>clusters/staging</code> ဖွဲ့စည်းပုံနဲ့။</li>
+<li>App တစ်ခုကို base + overlay နှစ်ခုနဲ့ ရေးပြီး <code>kubectl kustomize apps/production</code> နဲ့ render စစ်ပါ။</li>
+<li>Infrastructure Kustomization နဲ့ apps Kustomization ကို <code>dependsOn</code> နဲ့ ချိတ်ပြီး အစဉ် မှန်မမှန် စစ်ပါ။</li>
+<li>Staging overlay မှာ image tag အသစ် တင်ပြီး production က မပြောင်းတာ သတိထားကြည့်ပါ — promotion က သီးသန့် commit ဖြစ်ရမယ်။</li>
+<li>ကိုယ့် အခြေအနေကို စာရွက်ပေါ် ဆွဲကြည့်ပါ — အဖွဲ့ အရွယ်အစား၊ cluster အရေအတွက်၊ production ကာကွယ်မှု လိုအပ်ချက် — ပြီးရင် ပုံစံ ၄ မျိုးထဲက တစ်ခုကို အကြောင်းပြချက်နဲ့ ရွေးပါ။</li>
+</ol>
+
+<h2>Series ပြန်ချုပ်ခြင်း — Day 1 ကနေ Day 68 အထိ</h2>
+<p>ဒီ series တစ်ခုလုံးက ခရီးတစ်ခုပဲ —</p>
+<table><tr><th>အပိုင်း</th><th>ဘာရခဲ့လဲ</th></tr>
+<tr><td>Intro + Git</td><td>DevOps culture/lifecycle နဲ့ code စီမံမှု အခြေခံ</td></tr>
+<tr><td>Linux Containers</td><td>App ကို container ထဲ ထုပ်ပိုးပြီး ဘယ်မှာမဆို run နိုင်တာ</td></tr>
+<tr><td>Kubernetes</td><td>Container အများကြီးကို စီမံ၊ scale၊ ပြင်ဆင်၊ network/storage ချိတ်တာ</td></tr>
+<tr><td>Helm + Kustomize</td><td>YAML အများကြီးကို package လုပ်ပြီး environment အလိုက် ပြင်တာ</td></tr>
+<tr><td>Microservices Patterns</td><td>App ကို အပိုင်းသေးသေး ခွဲဆောက်တဲ့ ပုံစံတွေ</td></tr>
+<tr><td>CI/CD + GitLab CI</td><td>Code ပြောင်းတိုင်း build/test/deploy အလိုအလျောက် လုပ်တာ</td></tr>
+<tr><td>GitOps + FluxCD</td><td>Git ကို source of truth ထားပြီး cluster က ကိုယ်တိုင် လိုက်ညှိတာ၊ image automation၊ secret encryption၊ repo ဖွဲ့စည်းပုံ</td></tr></table>
+<p>အဆုံးမှာ ရလာတဲ့ ပုံက ဒီလိုပါ — developer က code commit လုပ်တယ်၊ CI က image ဆောက်ပြီး registry တင်တယ်၊ Flux image automation က tag အသစ်ကို Git ထဲ commit လုပ်တယ်၊ Flux က cluster ကို ညှိတယ်၊ secret တွေက encrypt လုပ်ထားတဲ့ ပုံစံနဲ့ Git ထဲမှာ ရှိတယ်၊ repo ဖွဲ့စည်းပုံက အဖွဲ့ရဲ့ တာဝန်ခွဲပုံနဲ့ ကိုက်ညီတယ်။ <strong>လူက cluster ကို လက်နဲ့ မထိတော့ဘူး — Git ကိုပဲ ပြင်တယ်။</strong></p>
+<h3>နောက်ဆက်လေ့လာရန်</h3>
+<ul>
+<li><strong>Progressive delivery</strong> — Flagger နဲ့ canary/blue-green deployment၊ metric ကြည့်ပြီး အလိုအလျောက် rollback</li>
+<li><strong>Policy</strong> — Kyverno / OPA Gatekeeper နဲ့ manifest စည်းမျဉ်း စစ်ဆေးတာ (image tag မပါရင် reject စသဖြင့်)</li>
+<li><strong>Observability</strong> — Prometheus + Grafana + Loki နဲ့ metric/log/trace စုပြီး alert ထုတ်တာ</li>
+<li><strong>Supply chain security</strong> — image signing (cosign), SBOM, vulnerability scanning ကို pipeline ထဲ ထည့်တာ</li>
+<li><strong>Backup &amp; DR</strong> — Velero နဲ့ cluster backup၊ Git ကနေ cluster အသစ် ပြန်ဆောက်တဲ့ လေ့ကျင့်ခန်း</li>
+<li><strong>Multi-cluster</strong> — cluster အများကြီးကို repo တစ်ခုတည်းက စီမံတာ၊ hub-spoke ပုံစံ</li>
+<li><strong>Argo CD နှိုင်းယှဉ်ခြင်း</strong> — GitOps tool နောက်တစ်ခုကို သိထားရင် အလုပ်မှာ ရွေးချယ်စရာ ပိုများတယ်</li>
+</ul>
+<p>အကြံပြုချက်က — အသစ်တွေ လိုက်သင်တာထက် ဒီနေ့အထိ သင်ခဲ့တာတွေကို <strong>ကိုယ့် lab မှာ အစကနေ အဆုံး တစ်ခါ ပြန်ဆောက်</strong>ကြည့်ပါ။ Git repo ကနေ စပြီး Flux bootstrap၊ app deploy၊ image automation၊ sealed secret အထိ လက်နဲ့ လုပ်နိုင်ရင် ဒီ series က တကယ် ရသွားပြီ။</p>
+
+<h2>Check Questions</h2>
+<details><summary>1. Monorepo မှာ apps, infrastructure, clusters သုံးပိုင်း ဘာကြောင့် ခွဲတာလဲ?</summary><p>App နဲ့ infrastructure ကို ခွဲမှ reconcile အစဉ် သတ်မှတ်နိုင်တယ် (infra အရင်၊ apps နောက်)၊ clusters folder က cluster တစ်ခုချင်းရဲ့ entry point ဖြစ်တယ်။</p></details>
+<details><summary>2. Monorepo ရဲ့ အဓိက အားနည်းချက်က ဘာလဲ?</summary><p>Repo အတွင်း folder အလိုက် permission ခွဲလို့ မရဘူး — repo ဖတ်ခွင့်ရှိသူ အားလုံး production config ကို မြင်နိုင်တယ်။</p></details>
+<details><summary>3. Promotion ဆိုတာ monorepo မှာ ဘာကို ဆိုလိုတာလဲ?</summary><p>Branch ပြောင်းတာ မဟုတ်ဘူး — staging overlay မှာ စမ်းပြီးသား ပြောင်းလဲမှုကို production overlay ထဲ commit/PR နဲ့ တင်တာကို ဆိုလိုတယ်။</p></details>
+<details><summary>4. Repo per team မှာ platform team ရဲ့ အဓိက တာဝန်က ဘာလဲ?</summary><p>Cluster နဲ့ add-on တွေ လည်ပတ်တာ၊ dev team repo တွေကို onboard လုပ်တာ၊ namespace/RBAC isolation သတ်မှတ်တာ။</p></details>
+<details><summary>5. Repo per app မှာ config repo က ဘာလုပ်တာလဲ?</summary><p>Manifest copy မထားဘဲ app repo ကို ညွှန်းတဲ့ GitRepository/Kustomization pointer ပဲ ထားတယ် — ဘယ် overlay ကို ဘယ် cluster မှာ run မလဲ ဆုံးဖြတ်တယ်။</p></details>
+
+<h2>အမှားများ — သတိထားရန်</h2>
+<table><tr><th>အမှား</th><th>အမှန်</th></tr>
+<tr><td>Environment တစ်ခုချင်းအတွက် branch ခွဲသုံးတာ</td><td>Folder/overlay နဲ့ ခွဲပါ — branch က merge conflict နဲ့ drift ဖြစ်စေတယ်</td></tr>
+<tr><td>Infrastructure နဲ့ apps ကို အစဉ်မခွဲဘဲ တစ်ပြိုင်တည်း apply လုပ်တာ</td><td><code>dependsOn</code> နဲ့ infra အရင် အောင်မှ apps စပါ</td></tr>
+<tr><td>Production ကို တိုက်ရိုက် commit လုပ်တာ</td><td>Staging မှာ စမ်းပြီး PR review နဲ့ promote လုပ်ပါ</td></tr>
+<tr><td>Manifest ကို repo နှစ်နေရာ copy ထားတာ</td><td>Pointer (GitRepository/Kustomization) ပဲ ထားပါ — source of truth တစ်နေရာတည်း</td></tr>
+<tr><td>အဖွဲ့သေးသေးနဲ့ repo အများကြီး ခွဲပစ်တာ</td><td>Monorepo ကနေ စပြီး တကယ်လိုလာမှ ခွဲပါ — ရိုးရှင်းမှုက တန်ဖိုးရှိတယ်</td></tr></table>
+
+<h2>References — ကိုးကားလင့်ခ်များ</h2>
+<ul class="refs">
+<li><a href="https://fluxcd.io/flux/guides/repository-structure/" target="_blank" rel="noopener">Flux — Ways of structuring your repositories</a> — ပုံစံ ၄ မျိုး မူရင်း guide<br><span class="ref-url">fluxcd.io/flux/guides/repository-structure/</span></li>
+<li><a href="https://fluxcd.io/flux/guides/mozilla-sops/" target="_blank" rel="noopener">Flux — Manage Kubernetes secrets with SOPS</a> — age/GPG/KMS decryption<br><span class="ref-url">fluxcd.io/flux/guides/mozilla-sops/</span></li>
+<li><a href="https://opengitops.dev/" target="_blank" rel="noopener">OpenGitOps</a> — GitOps မူဝါဒ ၄ ခု<br><span class="ref-url">opengitops.dev</span></li>
+<li><a href="https://fluxcd.io/flux/flux-e2e/" target="_blank" rel="noopener">Flux from End-to-End</a> — commit တစ်ခုရဲ့ ခရီး အပြည့်အစုံ<br><span class="ref-url">fluxcd.io/flux/flux-e2e/</span></li>
+</ul>
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card" href="day-67.html"><span class="pn-k">← အရင်အခန်း</span><span class="pn-t">Day 67 — SealedSecret and Mozilla SOPS</span></a><a class="pn-card" href="./"><span class="pn-k">ပြီးပါပြီ ✓</span><span class="pn-t">Roadmap သို့ ပြန်သွားမယ်</span></a></nav>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>

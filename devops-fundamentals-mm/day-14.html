@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 14 — Kubernetes Distributions · DevOps Fundamentals မြန်မာ Notes</title>
+<meta name="description" content="Day 14 — Kubernetes Distributions မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <h4>စတင်ရန်</h4>
+  <a href="day-1.html">Day 1 — Intro to DevOps</a>
+  <h4>Git</h4>
+  <a href="day-2.html">Day 2 — Git Basic</a>
+  <a href="day-3.html">Day 3 — GitLab</a>
+  <a href="day-4.html">Day 4 — Git Branching Models</a>
+  <h4>Containers / Podman</h4>
+  <a href="day-5.html">Day 5 — Linux Containers</a>
+  <a href="day-6.html">Day 6 — Podman Basic</a>
+  <a href="day-7.html">Day 7 — Podman Container Management</a>
+  <a href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
+  <a href="day-9.html">Day 9 — Container Networking</a>
+  <a href="day-10.html">Day 10 — Building Container Image</a>
+  <a href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
+  <a href="day-12.html">Day 12 — Image-building Best Practices</a>
+  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  <h4>Kubernetes</h4>
+  <a href="day-14.html" class="active">Day 14 — Kubernetes Distributions</a>
+  <a href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
+  <a href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
+  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
+  <a href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a href="day-21.html">Day 21 — Secrets</a>
+  <a href="day-22.html">Day 22 — Service</a>
+  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a href="day-24.html">Day 24 — Ingress</a>
+  <a href="day-25.html">Day 25 — Secure Ingress</a>
+  <a href="day-26.html">Day 26 — Gateway API</a>
+  <a href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a href="day-29.html">Day 29 — Resource Request and Limit</a>
+  <a href="day-30.html">Day 30 — Auto Scaling</a>
+  <a href="day-31.html">Day 31 — Health Probes</a>
+  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a href="day-33.html">Day 33 — Service Account</a>
+  <a href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
+  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a href="day-37.html">Day 37 — Storage</a>
+  <a href="day-38.html">Day 38 — NFS CSI</a>
+  <a href="day-39.html">Day 39 — HostPath and Local Volume</a>
+  <a href="day-40.html">Day 40 — Local Static Provisioner</a>
+  <a href="day-41.html">Day 41 — Network Policy</a>
+  <a href="day-42.html">Day 42 — Kube-DNS</a>
+  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  <h4>Helm / Kustomize</h4>
+  <a href="day-44.html">Day 44 — Helm</a>
+  <a href="day-45.html">Day 45 — Developing Helm Chart</a>
+  <a href="day-46.html">Day 46 — Helm Template Language</a>
+  <a href="day-47.html">Day 47 — Kustomization</a>
+  <a href="day-48.html">Day 48 — Kustomization (Cont.)</a>
+  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  <h4>Operators / Microservices</h4>
+  <a href="day-50.html">Day 50 — Operators</a>
+  <a href="day-51.html">Day 51 — OperatorSDK</a>
+  <a href="day-52.html">Day 52 — Operator Development Lab</a>
+  <a href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a href="day-54.html">Day 54 — Microservices Design Patterns</a>
+  <h4>CI/CD / GitLab CI</h4>
+  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a href="day-56.html">Day 56 — GitLab Runners and Executors</a>
+  <a href="day-57.html">Day 57 — Code Integration Process</a>
+  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a href="day-63.html">Day 63 — GitLab Agent</a>
+  <h4>GitOps / FluxCD</h4>
+  <a href="day-64.html">Day 64 — GitOps</a>
+  <a href="day-65.html">Day 65 — FluxCD</a>
+  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a href="day-68.html">Day 68 — Structuring GitOps Repos</a>
+</nav>
+<main>
+<p class="eyebrow">Day 14 · Kubernetes Distributions</p>
+<h1>Kubernetes Distribution တွေ — Vanilla ကနေ KinD အထိ</h1>
+<p class="lead">Kubernetes ကို install လုပ်ဖို့ နည်းလမ်း တစ်ခုတည်း မရှိဘူး။ ကိုယ်တိုင် အစကနေ ဆောက်တဲ့ vanilla၊ company တွေက ထုပ်ပိုးပေးတဲ့ distribution တွေ၊ cloud provider ရဲ့ managed service တွေ၊ ပြီးတော့ သင်ယူဖို့အတွက် KinD လို local cluster တွေ ရှိတယ်။ ဒီနေ့မှာ မြေပုံတစ်ခုလုံးကို ကြည့်ပြီး KinD နဲ့ cluster တစ်ခု တကယ် ဆောက်ကြည့်မယ်။</p>
+<a class="video-card" href="https://www.youtube.com/watch?v=r_9k2qxalKE" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/r_9k2qxalKE/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">1:59:47</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 14: Kubernetes Distributions</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+
+<div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul>
+<li>Vanilla Kubernetes vs Distribution — ဘာကွာလဲ၊ ဘာကြောင့် distribution တွေ ရှိလာတာလဲ</li>
+<li>အဓိက distribution တွေ — OpenShift (IPI/UPI, CoreOS), Rancher/RKE2, Talos, k3s, MicroK8s, k0s, Kubespray, kURL</li>
+<li>CNCF Landscape မှာ certified distribution တွေ ရှာကြည့်နည်း</li>
+<li>Managed Kubernetes (EKS/GKE/AKS) က ဘာတွေ တာဝန်ယူပေးလဲ</li>
+<li>KinD (Kubernetes in Docker/Podman) နဲ့ local cluster ဆောက်နည်း — control-plane ၁ + worker ၃</li>
+<li>kubectl တပ်ဆင်နည်း၊ kubeconfig၊ completion နဲ့ alias</li>
+<li>Cluster ရဲ့ system pod တွေ (etcd, apiserver, scheduler, coredns...) ပထမဆုံး ကြည့်ရှုနည်း</li>
+</ul></div>
+
+<h2>1. Vanilla vs Distribution <a class="ts" href="https://www.youtube.com/watch?v=r_9k2qxalKE&amp;t=0s" target="_blank" rel="noopener">[video 0:00–0:24:00 ဝန်းကျင် ↗]</a></h2>
+<p><strong>Vanilla Kubernetes</strong> ဆိုတာ upstream Kubernetes ကို ကိုယ်တိုင် install လုပ်တာ — ဥပမာ kubeadm နဲ့ ဆောက်တာ (Day 15 မှာ လုပ်မယ်)။ အစိတ်အပိုင်းအားလုံးကို ကိုယ်တိုင် ရွေး၊ ကိုယ်တိုင် configure လုပ်၊ ကိုယ်တိုင် upgrade လုပ်ရတယ်။ လွတ်လပ်မှု အပြည့်ရှိပေမယ့် တာဝန်လည်း အပြည့်ရှိတယ်။</p>
+<p><strong>Distribution</strong> ဆိုတာ Kubernetes ကို installer၊ networking၊ storage၊ monitoring၊ UI စတာတွေနဲ့ ပေါင်းပြီး ထုပ်ပိုးပေးထားတဲ့ product ဖြစ်တယ်။ Linux မှာ kernel တစ်ခုတည်းရှိပေမယ့် Ubuntu/RHEL/Rocky ဆိုပြီး distribution တွေ ရှိသလိုပဲ — Kubernetes core က တူပေမယ့် အပေါ်က အလွှာတွေ ကွာတယ်။</p>
+<table><tr><th>Distribution</th><th>ထူးခြားချက်</th></tr>
+<tr><td><strong>Red Hat OpenShift</strong></td><td>Enterprise platform အပြည့်အစုံ — developer console၊ CI/CD၊ security policy ပါပြီးသား။ IPI (installer က infrastructure ပါ ဆောက်ပေးတယ်) နဲ့ UPI (ကိုယ်တိုင် infrastructure ပြင်ပေးရတယ်) ဆိုပြီး install နည်း နှစ်မျိုး ရှိတယ်။ Node OS အဖြစ် Fedora CoreOS/RHCOS သုံးတယ်</td></tr>
+<tr><td><strong>SUSE Rancher / RKE2</strong></td><td>Rancher က cluster အများကြီးကို တစ်နေရာတည်းက စီမံတဲ့ management platform၊ RKE2 က security ကို ဦးစားပေးတဲ့ distribution</td></tr>
+<tr><td><strong>Talos Linux</strong></td><td>Node OS ကိုယ်တိုင်က Kubernetes အတွက်ပဲ ရည်ရွယ်တဲ့ immutable OS — SSH တောင် မရှိဘူး၊ API နဲ့ပဲ စီမံတယ်</td></tr>
+<tr><td><strong>k3s</strong></td><td>Lightweight distribution — binary တစ်ခုတည်း၊ edge/IoT/small server အတွက်။ etcd အစား SQLite သုံးနိုင်တယ် (kine ဆိုတဲ့ shim က etcd API ကို တခြား DB ကို ဘာသာပြန်ပေးတယ်)</td></tr>
+<tr><td><strong>MicroK8s</strong></td><td>Canonical ရဲ့ local/edge အတွက် snap package နဲ့ တပ်ရလွယ်တဲ့ distribution</td></tr>
+<tr><td><strong>k0s</strong></td><td>Binary တစ်ခုတည်းနဲ့ အကုန်ပါတဲ့ “zero friction” distribution</td></tr>
+<tr><td><strong>Kubespray</strong></td><td>Ansible playbook တွေနဲ့ vanilla cluster ဆောက်ပေးတဲ့ installer — distribution မဟုတ်ဘဲ ဆောက်နည်းတစ်ခု</td></tr>
+<tr><td><strong>kURL</strong></td><td>Add-on တွေ (networking၊ storage၊ monitoring) ရွေးပြီး installer YAML ထုတ်ပေးတဲ့ tool — air-gapped environment အတွက် အသုံးဝင်တယ်</td></tr></table>
+<p>Video မှာ <strong>CNCF Landscape</strong> ကို ဖွင့်ပြီး Certified Kubernetes Distribution စာရင်းကို လှည့်ကြည့်ပြတယ်။ Distribution တွေ ဆယ်ဂဏန်းချီ ရှိတာကို တွေ့ရမယ်။ Certified ဆိုတာက upstream Kubernetes API နဲ့ ကိုက်ညီမှု စမ်းသပ်အောင်ထားတယ်လို့ ဆိုလိုတယ် — workload တွေကို distribution တစ်ခုကနေ နောက်တစ်ခုကို ရွှေ့လို့ရမယ်လို့ အာမခံချက် တစ်ခုပါ။</p>
+<figure><svg viewBox="0 0 860 170" xmlns="http://www.w3.org/2000/svg" role="img" style="width:100%;height:auto;background:#0f172a;border:1px solid #243044;border-radius:14px"><text x="24" y="34" fill="#4ade80" font-size="19" font-weight="bold" font-family="sans-serif">Choosing Kubernetes</text><rect x="20" y="55" width="179" height="86" rx="13" fill="#111827" stroke="#22d3ee" stroke-width="2"/><text x="109" y="87" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">Learn</text><text x="109" y="129" fill="#9fb0c3" font-size="12.5" text-anchor="middle" font-family="monospace">KinD / minikube</text><line x1="202" y1="98" x2="230" y2="98" stroke="#4ade80" stroke-width="3"/><polygon points="234,98 222,92 222,104" fill="#4ade80"/><rect x="233" y="55" width="179" height="86" rx="13" fill="#111827" stroke="#4ade80" stroke-width="2"/><text x="322" y="87" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">Self-managed</text><text x="322" y="129" fill="#9fb0c3" font-size="12.5" text-anchor="middle" font-family="monospace">kubeadm / distro</text><line x1="415" y1="98" x2="443" y2="98" stroke="#4ade80" stroke-width="3"/><polygon points="447,98 435,92 435,104" fill="#4ade80"/><rect x="446" y="55" width="179" height="86" rx="13" fill="#111827" stroke="#a78bfa" stroke-width="2"/><text x="535" y="87" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">Enterprise</text><text x="535" y="129" fill="#9fb0c3" font-size="12.5" text-anchor="middle" font-family="monospace">OpenShift / Rancher</text><line x1="628" y1="98" x2="656" y2="98" stroke="#4ade80" stroke-width="3"/><polygon points="660,98 648,92 648,104" fill="#4ade80"/><rect x="659" y="55" width="179" height="86" rx="13" fill="#111827" stroke="#fbbf24" stroke-width="2"/><text x="748" y="87" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">Cloud</text><text x="748" y="129" fill="#9fb0c3" font-size="12.5" text-anchor="middle" font-family="monospace">EKS / GKE / AKS</text></svg>
+<figcaption>ပုံ — Kubernetes ရွေးချယ်မှု workflow: သင်ယူဖို့ KinD/minikube၊ ကိုယ်တိုင်စီမံရင် vanilla/kubeadm ဒါမှမဟုတ် distribution၊ cloud ဆိုရင် managed service ဆိုပြီး ခွဲရွေးပုံ။</figcaption></figure>
+
+<h2>2. Managed Kubernetes</h2>
+<p>Cloud provider တွေရဲ့ managed service (AWS EKS၊ Google GKE၊ Azure AKS) က control plane ကို သူတို့ တာဝန်ယူပေးတယ် — etcd backup၊ apiserver availability၊ upgrade ရဲ့ အစိတ်အပိုင်းတွေ ကိုယ်တိုင် လုပ်စရာ မလိုဘူး။ ကိုယ်က worker node နဲ့ workload ကိုပဲ စီမံရတယ်။ Trade-off က ကုန်ကျစရိတ်နဲ့ provider အပေါ် မှီခိုမှု ဖြစ်တယ်။</p>
+<div class="note"><strong>ရွေးချယ်မှု လမ်းညွှန်:</strong> သင်ယူနေတုန်းဆိုရင် KinD/minikube။ Production ကို ကိုယ်တိုင် စီမံမယ်ဆိုရင် distribution ဒါမှမဟုတ် managed။ Vanilla kubeadm က အတွင်းပိုင်း နားလည်ဖို့ အကောင်းဆုံးဖြစ်ပြီး ဒီ course က အဲဒီနည်းနဲ့ သွားမယ် — Day 15 မှာ kubeadm နဲ့ တကယ် ဆောက်မယ်။</div>
+
+<h2>3. KinD နဲ့ Local Cluster ဆောက်မယ် <a class="ts" href="https://www.youtube.com/watch?v=r_9k2qxalKE&amp;t=3600s" target="_blank" rel="noopener">[video 1:00:00–1:24:00 ဝန်းကျင် ↗]</a></h2>
+<p><strong>KinD</strong> (Kubernetes in Docker) က node တွေကို container အဖြစ် run ပေးတယ်။ VM တွေ သီးသန့် မလိုဘဲ စက္ကန့်ပိုင်းနဲ့ multi-node cluster ရတယ်။ ဒီ course မှာတော့ Multipass VM (4 core, 16 GB) ထဲမှာ Podman provider နဲ့ KinD ကို run ပြတယ်။</p>
+<div class="codeblock"><div class="head"><span>cluster.yaml — control-plane ၁ + worker ၃</span></div><pre><code>kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+  - role: worker
+  - role: worker
+  - role: worker</code></pre></div>
+<div class="codeblock"><div class="head"><span>terminal — cluster ဆောက်မယ်</span></div><pre><code># KinD binary တပ်ပြီးသားဆိုရင်
+kind create cluster --config cluster.yaml --name kyldo
+# Podman သုံးရင်: KIND_EXPERIMENTAL_PROVIDER=podman kind create cluster ...
+
+# node တွေ စစ်မယ်
+kubectl get nodes</code></pre></div>
+<p>Build output မှာ အဆင့်တွေ တွေ့ရမယ် — node image ဆွဲတာ၊ node တွေ ပြင်ဆင်တာ၊ control-plane စတာ၊ CNI တပ်တာ၊ worker တွေ join လုပ်တာ။ ဒီအဆင့်တွေက Day 15 kubeadm မှာ လက်နဲ့ တစ်ခုချင်း လုပ်ရမယ့် အဆင့်တွေနဲ့ အတူတူပဲ — KinD က အလိုအလျောက် လုပ်ပေးလိုက်တာ ဖြစ်တယ်။</p>
+
+<h2>4. kubectl နဲ့ kubeconfig <a class="ts" href="https://www.youtube.com/watch?v=r_9k2qxalKE&amp;t=5040s" target="_blank" rel="noopener">[video 1:24:00–1:36:00 ဝန်းကျင် ↗]</a></h2>
+<p><code>kubectl</code> က cluster ကို command ပေးတဲ့ CLI tool ဖြစ်တယ်။ Official docs ကနေ binary ဆွဲပြီး တပ်တယ်။ Cluster ကို ဆက်သွယ်ဖို့ လိုတဲ့ အချက်အလက် (API server address၊ certificate၊ user) က <strong>kubeconfig</strong> file ထဲမှာ ရှိတယ် — ပုံမှန်အားဖြင့် <code>~/.kube/config</code> ဖြစ်တယ်။</p>
+<div class="codeblock"><div class="head"><span>terminal — kubectl တပ်ပြီး အဆင်ပြေအောင် ပြင်မယ်</span></div><pre><code># kubectl binary ဆွဲမယ် (version ကို docs အတိုင်း စစ်ပါ)
+curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+
+# kubeconfig ကို ပုံမှန်နေရာမှာ ထားမယ်
+mkdir -p ~/.kube
+cp kubeconfig ~/.kube/config
+
+# shell completion + alias (အချိန်အများကြီး သက်သာတယ်)
+echo 'source &lt;(kubectl completion bash)' &gt;&gt; ~/.bashrc
+echo 'alias k=kubectl' &gt;&gt; ~/.bashrc
+echo 'complete -o default -F __start_kubectl k' &gt;&gt; ~/.bashrc</code></pre></div>
+<div class="note warn"><strong>သတိ:</strong> kubeconfig ထဲမှာ cluster ကို admin အဖြစ် ဝင်နိုင်တဲ့ certificate/key တွေ ပါတယ်။ Password လိုပဲ သဘောထားပြီး တခြားသူကို မပေးပါနဲ့၊ Git ထဲ မတင်ပါနဲ့။</div>
+<p>Video မှာ cluster ဖျက်ပြီး (<code>kind delete cluster</code>) kubectl run လုပ်တော့ “connection refused” error တက်တာ ပြထားတယ်။ ဒါက kubeconfig က ညွှန်းတဲ့ API server မရှိတော့လို့ ဖြစ်တယ် — cluster မရှိတာ၊ kubeconfig မှားတာ၊ network မရောက်တာ သုံးမျိုးလုံးက ဒီ error ပုံစံ ပေးနိုင်တယ်။ Debug လုပ်ရင် အရင်ဆုံး <code>kubectl config current-context</code> နဲ့ ဘယ် cluster ကို ညွှန်းနေလဲ စစ်ပါ။</p>
+
+<h2>5. System Pod တွေ ပထမဆုံး ကြည့်မယ် <a class="ts" href="https://www.youtube.com/watch?v=r_9k2qxalKE&amp;t=5520s" target="_blank" rel="noopener">[video 1:32:00–1:44:00 ဝန်းကျင် ↗]</a></h2>
+<div class="codeblock"><div class="head"><span>terminal — cluster အတွင်းပိုင်း ကြည့်မယ်</span></div><pre><code>kubectl get nodes
+kubectl get pods -A        # namespace အားလုံးက pod တွေ
+kubectl describe node &lt;worker-node&gt;</code></pre></div>
+<p><code>kube-system</code> namespace ထဲမှာ control plane အစိတ်အပိုင်းတွေ pod အဖြစ် run နေတာ တွေ့ရမယ် — etcd၊ kube-apiserver၊ kube-controller-manager၊ kube-scheduler၊ kube-proxy (node တိုင်းမှာ တစ်ခု)၊ CoreDNS၊ CNI plugin (kindnet) စတာတွေ ဖြစ်တယ်။ Day 16 မှာ ဒီအစိတ်အပိုင်းတစ်ခုချင်းစီက ဘာလုပ်လဲ အသေးစိတ် သင်မယ်။ အခုအဆင့်မှာ “Kubernetes ကိုယ်တိုင်က pod တွေအဖြစ် run နေတယ်” ဆိုတာ မြင်ထားရင် ရပြီ။</p>
+<p>Video အဆုံးမှာ MetalLB လို add-on တွေ (bare-metal မှာ LoadBalancer service အတွက်) နဲ့ course PDF ရဲ့ workload အခန်းကို မိတ်ဆက်ပြတယ် — Day 17 မှာ Pod/Deployment/ReplicaSet ကို လက်တွေ့ လုပ်မယ်။</p>
+
+<h2>Lab — KinD Cluster ဆောက်ကြည့်မယ်</h2>
+<ol>
+<li>Docker ဒါမှမဟုတ် Podman ရှိတဲ့ စက်မှာ KinD တပ်ပါ (official docs ကနေ binary ဆွဲပါ)။</li>
+<li><code>cluster.yaml</code> ရေးပြီး control-plane ၁ + worker ၂ နဲ့ cluster ဆောက်ပါ။</li>
+<li><code>kubectl get nodes</code> နဲ့ node အားလုံး Ready ဖြစ်တာ စစ်ပါ။</li>
+<li><code>kubectl get pods -A</code> နဲ့ system pod တွေ စာရင်း ကြည့်ပြီး ဘယ် pod က ဘယ် node ပေါ်မှာ run နေလဲ <code>-o wide</code> နဲ့ စစ်ပါ။</li>
+<li>kubectl completion နဲ့ <code>k</code> alias ထည့်ပြီး <code>k get po -A</code> လို အတိုကောက် သုံးကြည့်ပါ။</li>
+<li>ပြီးရင် <code>kind delete cluster --name kyldo</code> နဲ့ ဖျက်ပြီး <code>kubectl get nodes</code> က error တက်တာ အတည်ပြုပါ။ ပြီးရင် cluster ပြန်ဆောက်ထားပါ — နောက် chapter တွေမှာ လိုမယ်။</li>
+</ol>
+
+<h2>အမှားများ — သတိထားရန်</h2>
+<table><tr><th>အမှား</th><th>အမှန်</th></tr>
+<tr><td>Distribution နဲ့ vanilla က လုံးဝ မတူတဲ့ Kubernetes လို့ ထင်တာ</td><td>Core က တူတယ်၊ အပေါ်က installer/add-on/UI အလွှာပဲ ကွာတယ်။ Certified ဆိုရင် API ကိုက်ညီမှု အာမခံတယ်</td></tr>
+<tr><td>KinD cluster ကို production သုံးဖို့ စဉ်းစားတာ</td><td>KinD က သင်ယူ/စမ်းသပ်ဖို့ပဲ။ Node တွေက container ဖြစ်လို့ တကယ့် failure ပုံစံတွေ မတူဘူး</td></tr>
+<tr><td>kubeconfig ကို Git ထဲ တင်တာ/မျှဝေတာ</td><td>Admin credential ပါတယ်။ Secret လို သဘောထားပါ</td></tr>
+<tr><td>Connection refused ရရင် cluster ပျက်ပြီလို့ ထင်တာ</td><td>kubeconfig မှားတာ/context မှားတာလည်း ဖြစ်နိုင်တယ်။ <code>kubectl config current-context</code> အရင် စစ်ပါ</td></tr>
+<tr><td>Managed service သုံးရင် Kubernetes သိစရာ မလိုဘူး ထင်တာ</td><td>Control plane ကိုပဲ တာဝန်ယူပေးတာ။ Workload၊ networking၊ troubleshooting က ကိုယ့်တာဝန် ဆက်ရှိတယ်</td></tr></table>
+
+<h2>Check Questions</h2>
+<details><summary>1. Vanilla Kubernetes နဲ့ distribution ဘာကွာလဲ?</summary><p>Vanilla က upstream ကို ကိုယ်တိုင် install/configure/upgrade လုပ်ရတာ။ Distribution က installer၊ networking၊ UI စတာတွေနဲ့ ထုပ်ပိုးပေးထားတဲ့ product — core က တူတယ်။</p></details>
+<details><summary>2. OpenShift IPI နဲ့ UPI ဘာကွာလဲ?</summary><p>IPI မှာ installer က infrastructure (VM/network) ပါ ဆောက်ပေးတယ်။ UPI မှာ infrastructure ကို ကိုယ်တိုင် ပြင်ပေးရပြီး installer က Kubernetes ပဲ တပ်ပေးတယ်။</p></details>
+<details><summary>3. k3s က ဘာကြောင့် lightweight ဖြစ်တာလဲ?</summary><p>Binary တစ်ခုတည်းနဲ့ အကုန်ပါပြီး etcd အစား SQLite သုံးနိုင်လို့ (kine shim ကနေတစ်ဆင့်) resource နည်းနည်းနဲ့ run လို့ရတယ် — edge/small server အတွက် သင့်တော်တယ်။</p></details>
+<details><summary>4. KinD က node တွေကို ဘယ်လို run ပေးလဲ?</summary><p>Node တစ်ခုချင်းစီကို container တစ်ခုအဖြစ် run ပေးတယ်။ VM မလိုဘဲ multi-node cluster ကို စက္ကန့်ပိုင်းနဲ့ ရတယ် — သင်ယူ/စမ်းသပ်ဖို့အတွက်ပဲ သင့်တော်တယ်။</p></details>
+<details><summary>5. kubeconfig ထဲမှာ ဘာတွေ ပါပြီး ဘာကြောင့် secret လို သဘောထားရတာလဲ?</summary><p>API server address၊ CA certificate၊ user certificate/key တွေ ပါတယ်။ ဒီ file ရှိရင် cluster ကို admin အဖြစ် ဝင်နိုင်လို့ password လို ကာကွယ်ရတယ်။</p></details>
+
+<h2>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>မူရင်း</h3>
+<ul class="refs">
+<li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener">DevOps Fundamentals [Burmese] Playlist</a> — မူရင်း playlist အပြည့်အစုံ<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ</span></li>
+<li><a href="https://www.youtube.com/watch?v=r_9k2qxalKE" target="_blank" rel="noopener">Day 14: Kubernetes Distributions</a> — ဒီ chapter ရဲ့ မူရင်း video<br><span class="ref-url">youtube.com/watch?v=r_9k2qxalKE</span></li>
+</ul>
+<h3>Official</h3>
+<ul class="refs">
+<li><a href="https://landscape.cncf.io/" target="_blank" rel="noopener">CNCF Landscape</a> — certified distribution စာရင်း အပြည့်အစုံ<br><span class="ref-url">landscape.cncf.io</span></li>
+<li><a href="https://kind.sigs.k8s.io/" target="_blank" rel="noopener">KinD</a> — Kubernetes in Docker official site<br><span class="ref-url">kind.sigs.k8s.io</span></li>
+<li><a href="https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/" target="_blank" rel="noopener">Install kubectl on Linux</a> — kubectl တပ်နည်း official<br><span class="ref-url">kubernetes.io/docs/tasks/tools/install-kubectl-linux/</span></li>
+<li><a href="https://docs.k3s.io/" target="_blank" rel="noopener">k3s Documentation</a> — lightweight Kubernetes<br><span class="ref-url">docs.k3s.io</span></li>
+<li><a href="https://www.talos.dev/" target="_blank" rel="noopener">Talos Linux</a> — Kubernetes အတွက် immutable OS<br><span class="ref-url">talos.dev</span></li>
+</ul>
+
+
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card" href="day-13.html"><span class="pn-k">← အရင်အခန်း</span><span class="pn-t">Day 13 — Container Registries and Orchestration Platforms</span></a><a class="pn-card" href="day-15.html"><span class="pn-k">နောက်အခန်း →</span><span class="pn-t">Day 15 — Creating a Cluster with kubeadm</span></a></nav>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>

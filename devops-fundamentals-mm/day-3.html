@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 3 — GitLab · DevOps Fundamentals မြန်မာ Notes</title>
+<meta name="description" content="Day 3 — GitLab မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <h4>စတင်ရန်</h4>
+  <a href="day-1.html">Day 1 — Intro to DevOps</a>
+  <h4>Git</h4>
+  <a href="day-2.html">Day 2 — Git Basic</a>
+  <a href="day-3.html" class="active">Day 3 — GitLab</a>
+  <a href="day-4.html">Day 4 — Git Branching Models</a>
+  <h4>Containers / Podman</h4>
+  <a href="day-5.html">Day 5 — Linux Containers</a>
+  <a href="day-6.html">Day 6 — Podman Basic</a>
+  <a href="day-7.html">Day 7 — Podman Container Management</a>
+  <a href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
+  <a href="day-9.html">Day 9 — Container Networking</a>
+  <a href="day-10.html">Day 10 — Building Container Image</a>
+  <a href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
+  <a href="day-12.html">Day 12 — Image-building Best Practices</a>
+  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  <h4>Kubernetes</h4>
+  <a href="day-14.html">Day 14 — Kubernetes Distributions</a>
+  <a href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
+  <a href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
+  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
+  <a href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a href="day-21.html">Day 21 — Secrets</a>
+  <a href="day-22.html">Day 22 — Service</a>
+  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a href="day-24.html">Day 24 — Ingress</a>
+  <a href="day-25.html">Day 25 — Secure Ingress</a>
+  <a href="day-26.html">Day 26 — Gateway API</a>
+  <a href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a href="day-29.html">Day 29 — Resource Request and Limit</a>
+  <a href="day-30.html">Day 30 — Auto Scaling</a>
+  <a href="day-31.html">Day 31 — Health Probes</a>
+  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a href="day-33.html">Day 33 — Service Account</a>
+  <a href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
+  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a href="day-37.html">Day 37 — Storage</a>
+  <a href="day-38.html">Day 38 — NFS CSI</a>
+  <a href="day-39.html">Day 39 — HostPath and Local Volume</a>
+  <a href="day-40.html">Day 40 — Local Static Provisioner</a>
+  <a href="day-41.html">Day 41 — Network Policy</a>
+  <a href="day-42.html">Day 42 — Kube-DNS</a>
+  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  <h4>Helm / Kustomize</h4>
+  <a href="day-44.html">Day 44 — Helm</a>
+  <a href="day-45.html">Day 45 — Developing Helm Chart</a>
+  <a href="day-46.html">Day 46 — Helm Template Language</a>
+  <a href="day-47.html">Day 47 — Kustomization</a>
+  <a href="day-48.html">Day 48 — Kustomization (Cont.)</a>
+  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  <h4>Operators / Microservices</h4>
+  <a href="day-50.html">Day 50 — Operators</a>
+  <a href="day-51.html">Day 51 — OperatorSDK</a>
+  <a href="day-52.html">Day 52 — Operator Development Lab</a>
+  <a href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a href="day-54.html">Day 54 — Microservices Design Patterns</a>
+  <h4>CI/CD / GitLab CI</h4>
+  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a href="day-56.html">Day 56 — GitLab Runners and Executors</a>
+  <a href="day-57.html">Day 57 — Code Integration Process</a>
+  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a href="day-63.html">Day 63 — GitLab Agent</a>
+  <h4>GitOps / FluxCD</h4>
+  <a href="day-64.html">Day 64 — GitOps</a>
+  <a href="day-65.html">Day 65 — FluxCD</a>
+  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a href="day-68.html">Day 68 — Structuring GitOps Repos</a>
+</nav>
+<main>
+<p class="eyebrow">Day 3 · GitLab</p>
+<h1>GitLab — Project, Member, Protected Branch နဲ့ SSH Key</h1>
+<p class="lead">GitLab က Git repository host လုပ်ရုံတင် မဟုတ်ဘူး — issue, merge request, CI/CD pipeline, container registry အထိ DevOps lifecycle တစ်ခုလုံး ပါတဲ့ platform ဖြစ်တယ်။ ဒီနေ့မှာ project ဆောက်တာ၊ member role တွေ၊ protected branch၊ access token နဲ့ SSH key authentication ကို လက်တွေ့ လုပ်ကြမယ်။</p>
+<a class="video-card" href="https://www.youtube.com/watch?v=08POHnNjdJk" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/08POHnNjdJk/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:02:58</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 3: GitLab</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+
+<div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul>
+<li>Group / Subgroup / Project အဆင့်ဆင့် တည်ဆောက်ပုံနဲ့ visibility (Private/Internal/Public)</li>
+<li>Project အသစ် ဆောက်ပြီး clone / commit / push လုပ်ပုံ</li>
+<li>Member role တွေ (Guest, Reporter, Developer, Maintainer, Owner) နဲ့ push ခွင့်</li>
+<li>Protected branch — main ကို တိုက်ရိုက် push မရအောင် ကာကွယ်ပုံ</li>
+<li>HTTPS + access token နဲ့ SSH key — authentication နှစ်နည်း</li>
+<li>Merge Request နဲ့ branch ပေါင်းပုံ အခြေခံ</li>
+</ul></div>
+
+<h2>1. GitLab ဆိုတာ ဘာလဲ — Group နဲ့ Project <a class="ts" href="https://www.youtube.com/watch?v=08POHnNjdJk&amp;t=0s" target="_blank" rel="noopener">[video 0:00–0:18:00 ဝန်းကျင် ↗]</a></h2>
+<p>GitLab မှာ အလုပ်တွေကို <strong>Group</strong> အောက်မှာ စုထားတယ်။ Group ထဲမှာ subgroup နဲ့ project တွေ ထားနိုင်ပြီး member permission ကို group အဆင့်မှာ ပေးလိုက်ရင် အောက်က project အားလုံးကို သက်ရောက်တယ်။ Company တစ်ခုမှာ team အလိုက် group ခွဲထားတာ ဒါကြောင့်ပဲ။ Video ထဲမှာ group page, project1, project access tokens စာမျက်နှာတွေ လှည့်ကြည့်ပြတယ်။</p>
+<table><tr><th>Visibility</th><th>ဘယ်သူ မြင်နိုင်လဲ</th></tr>
+<tr><td><strong>Private</strong></td><td>Member အဖြစ် ထည့်ထားသူပဲ</td></tr>
+<tr><td><strong>Internal</strong></td><td>Login ဝင်ထားတဲ့ user အားလုံး (self-hosted မှာ အဓိက သုံးတယ်)</td></tr>
+<tr><td><strong>Public</strong></td><td>Internet ပေါ်က လူတိုင်း</td></tr></table>
+<p>Project ဆောက်တဲ့အခါ blank project ကနေ စတာ အရှင်းဆုံးပဲ — project name, URL slug, visibility ရွေးပြီး README နဲ့ initialize လုပ်မလား ဆုံးဖြတ်တယ်။ ဆောက်ပြီးရင် “Getting started” စာမျက်နှာမှာ clone URL နဲ့ push command တွေ ပြပေးတယ်။</p>
+
+<h2>2. Clone → Commit → Push လက်တွေ့ <a class="ts" href="https://www.youtube.com/watch?v=08POHnNjdJk&amp;t=990s" target="_blank" rel="noopener">[video 0:16:30–0:28:30 ဝန်းကျင် ↗]</a></h2>
+<div class="codeblock"><div class="head"><span>terminal — git-demo project နဲ့ အလုပ်လုပ်မယ်</span></div><pre><code>git clone https://gitlab.com/&lt;username&gt;/git-demo.git
+cd git-demo
+ls
+echo "About this project" &gt; About.md
+git status
+git add About.md
+git commit -m "add About.md"
+git status        # Your branch is ahead of 'origin/main' by 1 commit
+git push origin main</code></pre></div>
+<p>“Ahead by 1 commit” ဆိုတာ local မှာ commit တစ်ခု ပိုနေပြီး remote ကို မပို့ရသေးဘူးလို့ ဆိုလိုတယ်။ Push လုပ်တဲ့အခါ HTTPS ဆိုရင် username နဲ့ password/token မေးတယ်။ GitLab မှာ account password ကို တိုက်ရိုက် သုံးလို့ မရတော့ဘူး — <strong>personal/project access token</strong> ထုတ်ပြီး password နေရာမှာ ထည့်ရတယ်။ Token ထုတ်တဲ့အခါ scope (ဥပမာ <code>read_repository</code>, <code>write_repository</code>, <code>api</code>) နဲ့ expiration date သတ်မှတ်ရတယ်။ Scope ကို လိုသလောက်ပဲ ပေးပါ — push အတွက်ဆို <code>write_repository</code> လောက်ဆို ရတယ်။</p>
+<figure><svg viewBox="0 0 880 300" role="img" aria-label="GitLab collaboration diagram" style="width:100%;height:auto;background:#0d1526;border:1px solid #26334d;border-radius:14px">
+<defs><marker id="ah3" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="#34d399"/></marker></defs>
+<g font-family="monospace" font-size="15" fill="#e5edf7" text-anchor="middle">
+<text x="440" y="42" font-size="19" font-weight="bold" fill="#34d399">GitLab — local ကနေ team အထိ</text>
+<rect x="30" y="95" width="180" height="90" rx="14" fill="#111827" stroke="#334155"/><text x="120" y="135">Developer</text><text x="120" y="160" font-size="13" fill="#22d3ee">local repo</text>
+<rect x="300" y="95" width="220" height="90" rx="14" fill="#063c2c" stroke="#34d399"/><text x="410" y="135">GitLab Project</text><text x="410" y="160" font-size="13" fill="#22d3ee">repo + MR + CI/CD</text>
+<rect x="620" y="95" width="220" height="90" rx="14" fill="#111827" stroke="#334155"/><text x="730" y="135">Team</text><text x="730" y="160" font-size="13" fill="#22d3ee">review / approve</text>
+<line x1="212" y1="125" x2="295" y2="125" stroke="#34d399" stroke-width="3" marker-end="url(#ah3)"/><text x="253" y="112" font-size="13" fill="#fbbf24">push branch</text>
+<line x1="522" y1="125" x2="615" y2="125" stroke="#34d399" stroke-width="3" marker-end="url(#ah3)"/><text x="568" y="112" font-size="13" fill="#fbbf24">MR review</text>
+<line x1="615" y1="165" x2="215" y2="165" stroke="#22d3ee" stroke-width="3" marker-end="url(#ah3)"/><text x="420" y="210" font-size="13" fill="#22d3ee">merge ပြီးရင် အားလုံး pull လုပ်ပြီး sync ဖြစ်တယ်</text>
+<text x="440" y="260" font-size="14" fill="#9fb0c3">Protected main + MR + CI = main အမြဲ တည်ငြိမ်တယ်</text>
+</g></svg>
+<figcaption>ပုံ — Developer က branch push လုပ်၊ GitLab မှာ Merge Request ဖွင့်၊ team က review လုပ်ပြီး merge လုပ်ပုံ။ Main ကို တိုက်ရိုက် မထိတာကြောင့် တည်ငြိမ်မှု ထိန်းနိုင်တယ်။</figcaption></figure>
+
+<h2>3. Member Role တွေနဲ့ Push ခွင့် <a class="ts" href="https://www.youtube.com/watch?v=08POHnNjdJk&amp;t=1710s" target="_blank" rel="noopener">[video 0:28:30–0:42:00 ဝန်းကျင် ↗]</a></h2>
+<p>Video ထဲမှာ တခြား account နဲ့ push လုပ်ကြည့်တဲ့အခါ <code>403 Forbidden</code> နဲ့ “You are not allowed to push code to this project” ဆိုတဲ့ error ပေါ်လာတာ ပြတယ်။ အကြောင်းက အဲဒီ account က project member မဟုတ်တာ၊ ဒါမှမဟုတ် role နိမ့်နေတာ ဖြစ်တယ်။ GitLab role တွေ အဆင့်ဆင့် —</p>
+<table><tr><th>Role</th><th>လုပ်နိုင်တာ အဓိက</th></tr>
+<tr><td><strong>Guest</strong></td><td>Issue ကြည့်/ရေး၊ code push မရ</td></tr>
+<tr><td><strong>Reporter</strong></td><td>Code ဖတ်လို့ရ၊ clone လို့ရ၊ push မရ</td></tr>
+<tr><td><strong>Developer</strong></td><td>Branch push, MR ဖွင့် — နေ့စဉ် အလုပ်အတွက် အဓိက role</td></tr>
+<tr><td><strong>Maintainer</strong></td><td>Protected branch merge, project settings ပြင်</td></tr>
+<tr><td><strong>Owner</strong></td><td>အကုန်၊ project ဖျက်တာအပါအဝင်</td></tr></table>
+<p>Member ထည့်တဲ့အခါ role နဲ့ access expiration date သတ်မှတ်နိုင်တယ်။ အခြေခံမူက <strong>least privilege</strong> — လိုသလောက် အနိမ့်ဆုံး role ပဲ ပေးပါ။ လူတိုင်းကို Maintainer ပေးထားရင် protected branch ကာကွယ်မှုက အဓိပ္ပာယ် မရှိတော့ဘူး။</p>
+
+<h2>4. Protected Branch နဲ့ Merge Request <a class="ts" href="https://www.youtube.com/watch?v=08POHnNjdJk&amp;t=2250s" target="_blank" rel="noopener">[video 0:37:30–1:22:30 ဝန်းကျင် ↗]</a></h2>
+<p>Main branch ကို <strong>protected</strong> လုပ်ထားရင် Developer က တိုက်ရိုက် push လုပ်လို့ မရဘူး — video ထဲမှာ “You are not allowed to push code to protected branches” / pre-receive hook declined ဆိုပြီး ငြင်းခံရတာ ပြတယ်။ ဒါက bug မဟုတ်ဘူး၊ တမင် ကာကွယ်ထားတာ ဖြစ်တယ်။ မှန်တဲ့ လမ်းကြောင်းက —</p>
+<div class="codeblock"><div class="head"><span>terminal — draft branch ကနေ MR ဖွင့်မယ်</span></div><pre><code>git checkout -b draft
+# ... ပြင်ဆင်မယ် ...
+git commit -am "update About.md"
+git push -u origin draft
+# remote က MR ဖွင့်ဖို့ URL ပြပေးမယ်:
+# https://gitlab.com/&lt;user&gt;/git-demo/-/merge_requests/new?merge_request%5Bsource_branch%5D=draft</code></pre></div>
+<p>MR စာမျက်နှာမှာ diff, commit စာရင်း, pipeline အခြေအနေ ကြည့်ပြီး Maintainer က merge လုပ်တယ်။ Merge ပြီးရင် local မှာ <code>git checkout main &amp;&amp; git pull</code> လုပ်ရင် fast-forward နဲ့ အသစ်တွေ ရောက်လာတယ်။ Protected branch settings မှာ “Allowed to merge” နဲ့ “Allowed to push and merge” ကို role အလိုက် သတ်မှတ်နိုင်ပြီး protected tags, deploy tokens, deploy keys တွေလည်း အဲဒီနေရာမှာပဲ စီမံတယ်။</p>
+<div class="note"><strong>မှတ်ချက်:</strong> Commit author နာမည်/email (<code>git config user.email</code>) က GitLab account နဲ့ မတူရင် commit က account နဲ့ မချိတ်မိဘဲ avatar မပေါ်တာ ဖြစ်တတ်တယ်။ Video ထဲမှာ email ပြောင်းပြီး စမ်းပြထားတယ် — ကိုယ့် GitLab email နဲ့ တူအောင် သတ်မှတ်ပါ။</div>
+
+<h2>5. SSH Key Authentication <a class="ts" href="https://www.youtube.com/watch?v=08POHnNjdJk&amp;t=5040s" target="_blank" rel="noopener">[video 1:24:00–1:46:30 ဝန်းကျင် ↗]</a></h2>
+<p>HTTPS + token က အလုပ်ဖြစ်ပေမယ့် push တိုင်း token ထည့်နေရတာ အဆင်မပြေဘူး။ SSH key သုံးရင် password မေးစရာ မလိုဘဲ လုံခြုံတယ်။</p>
+<div class="codeblock"><div class="head"><span>terminal — SSH key ဆောက်ပြီး GitLab မှာ ထည့်မယ်</span></div><pre><code>ssh-keygen -t ed25519 -C "you@example.com"
+# ~/.ssh/id_ed25519 (private — လျှို့ဝှက်ထား) 
+# ~/.ssh/id_ed25519.pub (public — GitLab မှာ ထည့်မယ့်ဟာ)
+cat ~/.ssh/id_ed25519.pub
+# GitLab: Profile → SSH Keys → Add new key မှာ public key ကို paste လုပ်ပါ
+
+git clone git@gitlab.com:&lt;username&gt;/git-demo.git
+cd git-demo
+# ပြင်၊ commit လုပ်ပြီး
+git push origin main     # password မမေးတော့ဘူး</code></pre></div>
+<p>Private key ကို ဘယ်သူ့ကိုမှ မပေးရဘူး၊ repo ထဲ မထည့်ရဘူး။ Public key ပဲ GitLab မှာ ထည့်ရတယ်။ စက်တစ်လုံးစီအတွက် key တစ်ခု သီးခြား ဆောက်တာ အကောင်းဆုံးပဲ — စက် ပျောက်သွားရင် အဲဒီ key ကိုပဲ revoke လုပ်လို့ ရတယ်။</p>
+
+<h2>6. Settings တွေ လှည့်ကြည့်ခြင်း <a class="ts" href="https://www.youtube.com/watch?v=08POHnNjdJk&amp;t=6120s" target="_blank" rel="noopener">[video 1:42:00–2:02:58 ဝန်းကျင် ↗]</a></h2>
+<p>နောက်ပိုင်းမှာ project members, access tokens, CI/CD general pipelines settings, protected branches/tags, group ဆောက်ပြီး member invite လုပ်တာတွေ ပြတယ်။ CI/CD settings မှာ pipeline ဘယ်လို run မလဲ (ဥပမာ MR pipeline, auto-cancel redundant pipelines) သတ်မှတ်နိုင်တယ် — ဒါက နောက် CI/CD Day တွေမှာ အသေးစိတ် လာမယ်။ အခုအဆင့်မှာ settings တွေ ဘယ်နေရာမှာ ရှိလဲ သိထားရင် လုံလောက်တယ်။</p>
+
+<h2>Lab — ကိုယ်တိုင် လုပ်ကြည့်မယ်</h2>
+<ol>
+<li>GitLab မှာ private blank project အသစ် ဆောက်ပါ။ HTTPS နဲ့ clone လုပ်ပြီး file တစ်ခု commit/push လုပ်ပါ — token လိုလာရင် scope အနည်းဆုံးနဲ့ ထုတ်သုံးပါ။</li>
+<li>SSH key ဆောက်ပြီး GitLab profile မှာ public key ထည့်ပါ။ SSH URL နဲ့ clone အသစ် လုပ်ပြီး push စမ်းပါ။</li>
+<li>Main branch ကို protected လုပ်ပြီး တိုက်ရိုက် push စမ်းကြည့်ပါ — ငြင်းခံရတာ မြင်ရမယ်။ ပြီးရင် feature branch + MR နဲ့ merge လုပ်ပါ။</li>
+<li>Project members စာမျက်နှာမှာ role တွေ ကြည့်ပြီး Developer နဲ့ Maintainer ကွာခြားချက် မှတ်ပါ။</li>
+</ol>
+
+<h2>အမှားများ — သတိထားရန်</h2>
+<table><tr><th>အမှား</th><th>အမှန်</th></tr>
+<tr><td>Push လုပ်တိုင်း 403 ရတာ</td><td>Member role နိမ့်နေတာ / token scope မပါတာ / protected branch ကို တိုက်ရိုက် push တာ ဖြစ်နိုင်တယ် — error စာသား အပြည့်ဖတ်ပါ</td></tr>
+<tr><td>Account password နဲ့ push လုပ်ဖို့ ကြိုးစားတာ</td><td>Access token ဒါမှမဟုတ် SSH key သုံးပါ</td></tr>
+<tr><td>Private SSH key ကို မျှဝေတာ / commit လုပ်မိတာ</td><td>Public key (.pub) ပဲ မျှဝေရတယ်။ Private ပေါက်ရင် key အသစ် လဲပါ</td></tr>
+<tr><td>Token ကို scope အကုန်ဖွင့်ပြီး သက်တမ်း မထားတာ</td><td>လိုတဲ့ scope ပဲ၊ expiration ထားပါ</td></tr>
+<tr><td>လူတိုင်းကို Maintainer ပေးတာ</td><td>Least privilege — Developer က စပါ</td></tr></table>
+
+<h2>Check Questions</h2>
+<details><summary>1. Group နဲ့ Project ဘာကွာလဲ?</summary><p>Group က project တွေနဲ့ member တွေကို စုထားတဲ့ အပေါ်အဆင့်။ Permission ကို group မှာ ပေးရင် အောက်က project အားလုံး ရတယ်။</p></details>
+<details><summary>2. Developer role က main ကို တိုက်ရိုက် push လုပ်လို့ ရလား?</summary><p>Main က protected ဖြစ်နေရင် မရဘူး။ Feature branch push ပြီး MR ကနေ merge ရတယ်။</p></details>
+<details><summary>3. HTTPS push မှာ password နေရာ ဘာထည့်ရလဲ?</summary><p>Access token (personal/project) — scope နဲ့ expiration ပါတဲ့ token ဖြစ်တယ်။</p></details>
+<details><summary>4. SSH key မှာ ဘယ်ဟာကို GitLab မှာ ထည့်ရလဲ?</summary><p>Public key (<code>id_ed25519.pub</code>) ပဲ။ Private key က ကိုယ့်စက်မှာပဲ လျှို့ဝှက်ထားရတယ်။</p></details>
+<details><summary>5. Commit avatar မပေါ်ရင် ဘာစစ်မလဲ?</summary><p><code>git config user.email</code> က GitLab account email နဲ့ တူမတူ စစ်ပါ။</p></details>
+
+<h2>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>Official</h3>
+<ul class="refs">
+<li><a href="https://docs.gitlab.com/ee/user/project/" target="_blank" rel="noopener">GitLab — Projects</a> — project ဆောက်/စီမံပုံ<br><span class="ref-url">docs.gitlab.com/ee/user/project</span></li>
+<li><a href="https://docs.gitlab.com/ee/user/permissions.html" target="_blank" rel="noopener">GitLab — Permissions and Roles</a> — role အလိုက် လုပ်နိုင်တာတွေ<br><span class="ref-url">docs.gitlab.com/ee/user/permissions.html</span></li>
+<li><a href="https://docs.gitlab.com/ee/user/project/repository/branches/protected.html" target="_blank" rel="noopener">GitLab — Protected Branches</a> — branch ကာကွယ်ပုံ<br><span class="ref-url">docs.gitlab.com/ee/user/project/repository/branches/protected.html</span></li>
+<li><a href="https://docs.gitlab.com/ee/user/ssh.html" target="_blank" rel="noopener">GitLab — SSH Keys</a> — SSH key ဆောက်/ထည့်ပုံ<br><span class="ref-url">docs.gitlab.com/ee/user/ssh.html</span></li>
+</ul>
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card" href="day-2.html"><span class="pn-k">← အရင်အခန်း</span><span class="pn-t">Day 2 — Git Basic</span></a><a class="pn-card" href="day-4.html"><span class="pn-k">နောက်အခန်း →</span><span class="pn-t">Day 4 — Git Branching Models</span></a></nav>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>

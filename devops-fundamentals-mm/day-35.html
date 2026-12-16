@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 35 — RBAC with OIDC Lab · DevOps Fundamentals မြန်မာ Notes</title>
+<meta name="description" content="Day 35 — RBAC with OIDC Lab မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <h4>စတင်ရန်</h4>
+  <a href="day-1.html">Day 1 — Intro to DevOps</a>
+  <h4>Git</h4>
+  <a href="day-2.html">Day 2 — Git Basic</a>
+  <a href="day-3.html">Day 3 — GitLab</a>
+  <a href="day-4.html">Day 4 — Git Branching Models</a>
+  <h4>Containers / Podman</h4>
+  <a href="day-5.html">Day 5 — Linux Containers</a>
+  <a href="day-6.html">Day 6 — Podman Basic</a>
+  <a href="day-7.html">Day 7 — Podman Container Management</a>
+  <a href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
+  <a href="day-9.html">Day 9 — Container Networking</a>
+  <a href="day-10.html">Day 10 — Building Container Image</a>
+  <a href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
+  <a href="day-12.html">Day 12 — Image-building Best Practices</a>
+  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  <h4>Kubernetes</h4>
+  <a href="day-14.html">Day 14 — Kubernetes Distributions</a>
+  <a href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
+  <a href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
+  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
+  <a href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a href="day-21.html">Day 21 — Secrets</a>
+  <a href="day-22.html">Day 22 — Service</a>
+  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a href="day-24.html">Day 24 — Ingress</a>
+  <a href="day-25.html">Day 25 — Secure Ingress</a>
+  <a href="day-26.html">Day 26 — Gateway API</a>
+  <a href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a href="day-29.html">Day 29 — Resource Request and Limit</a>
+  <a href="day-30.html">Day 30 — Auto Scaling</a>
+  <a href="day-31.html">Day 31 — Health Probes</a>
+  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a href="day-33.html">Day 33 — Service Account</a>
+  <a href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a href="day-35.html" class="active">Day 35 — RBAC with OIDC Lab</a>
+  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a href="day-37.html">Day 37 — Storage</a>
+  <a href="day-38.html">Day 38 — NFS CSI</a>
+  <a href="day-39.html">Day 39 — HostPath and Local Volume</a>
+  <a href="day-40.html">Day 40 — Local Static Provisioner</a>
+  <a href="day-41.html">Day 41 — Network Policy</a>
+  <a href="day-42.html">Day 42 — Kube-DNS</a>
+  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  <h4>Helm / Kustomize</h4>
+  <a href="day-44.html">Day 44 — Helm</a>
+  <a href="day-45.html">Day 45 — Developing Helm Chart</a>
+  <a href="day-46.html">Day 46 — Helm Template Language</a>
+  <a href="day-47.html">Day 47 — Kustomization</a>
+  <a href="day-48.html">Day 48 — Kustomization (Cont.)</a>
+  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  <h4>Operators / Microservices</h4>
+  <a href="day-50.html">Day 50 — Operators</a>
+  <a href="day-51.html">Day 51 — OperatorSDK</a>
+  <a href="day-52.html">Day 52 — Operator Development Lab</a>
+  <a href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a href="day-54.html">Day 54 — Microservices Design Patterns</a>
+  <h4>CI/CD / GitLab CI</h4>
+  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a href="day-56.html">Day 56 — GitLab Runners and Executors</a>
+  <a href="day-57.html">Day 57 — Code Integration Process</a>
+  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a href="day-63.html">Day 63 — GitLab Agent</a>
+  <h4>GitOps / FluxCD</h4>
+  <a href="day-64.html">Day 64 — GitOps</a>
+  <a href="day-65.html">Day 65 — FluxCD</a>
+  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a href="day-68.html">Day 68 — Structuring GitOps Repos</a>
+</nav>
+<main>
+<p class="eyebrow">Day 35 · RBAC with OIDC Lab</p>
+<h1>OIDC Lab — Keycloak နဲ့ Kubernetes Login ကို ချိတ်ခြင်း (အပိုင်း ၁)</h1>
+<p class="lead">Certificate user တွေကို တစ်ယောက်ချင်း လက်နဲ့ ဆောက်နေရတာ လူများလာရင် မနိုင်ဘူး။ OIDC (OpenID Connect) သုံးရင် Keycloak လို Identity Provider တစ်ခုက user တွေကို စီမံပြီး Kubernetes က token ကိုပဲ စစ်တယ်။ ဒီနေ့ Keycloak ကို cluster ထဲ တင်ပြီး realm / client / user / groups claim ပြင်ဆင်တဲ့ အပိုင်းကို လုပ်မယ်။</p>
+<a class="video-card" href="https://www.youtube.com/watch?v=bHlvUYmGw2o" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/bHlvUYmGw2o/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:15:18</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 35: RBAC with OIDC Lab</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+<div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul><li>OIDC ဆိုတာ ဘာလဲ၊ Kubernetes မှာ user object မရှိတာ ဘာကြောင့်လဲ</li><li>Keycloak ရဲ့ realm / client / user / group သဘောတရား</li><li>Keycloak ကို PostgreSQL နဲ့အတူ cluster ထဲ တင်ပုံ</li><li>Ingress + hostname + TLS နဲ့ Keycloak ကို ဖွင့်ပုံ</li><li>Groups claim ကို token ထဲ ထည့်ဖို့ client scope + mapper ပြင်ပုံ</li><li>API server ကို OIDC issuer ကို ယုံကြည်အောင် flag တွေ ထည့်ပုံ</li></ul></div>
+<h2>1. ဘာကြောင့် OIDC လဲ <a class="ts" href="https://www.youtube.com/watch?v=bHlvUYmGw2o&amp;t=0s" target="_blank" rel="noopener">[video 0:00–0:08 ဝန်းကျင် ↗]</a></h2>
+<p>Kubernetes မှာ <strong>User object ဆိုတာ မရှိဘူး</strong>။ API server က “ဒီ request က ဘယ်သူလဲ” ဆိုတာကို အပြင်က authentication နည်းလမ်းတွေနဲ့ စစ်တယ် — client certificate၊ ServiceAccount token၊ ဒါမှမဟုတ် OIDC token။ လူ ၅ ယောက်ဆိုရင် certificate တစ်ယောက်ချင်း ထုတ်ပေးလို့ ရပေမဲ့ လူ ၁၀၀ ဆိုရင် password ပြောင်းတာ၊ လူထွက်သွားရင် ပြန်ပိတ်တာတွေ လက်နဲ့ လိုက်လုပ်နေရမယ်။</p>
+<p>OIDC မှာ Keycloak က user တွေ၊ password တွေ၊ group တွေကို တစ်နေရာတည်းမှာ စီမံတယ်။ User login ဝင်ရင် Keycloak က လက်မှတ်ထိုးထားတဲ့ JWT (ID token) ထုတ်ပေးတယ်။ API server က အဲဒီ လက်မှတ်ကို စစ်ပြီး token ထဲက username claim နဲ့ groups claim ကို ယူကာ RBAC binding တွေနဲ့ တိုက်စစ်တယ်။ လူထွက်သွားရင် Keycloak မှာ ပိတ်လိုက်ရုံပဲ — cluster ထဲမှာ ဘာမှ ပြင်စရာ မလိုဘူး။ ဒါက SSO (Single Sign-On) ရဲ့ အနှစ်ပဲ ဖြစ်တယ်။</p>
+<figure><svg viewBox="0 0 820 230" style="width:100%;height:auto;background:#0f172a;border:1px solid #243044;border-radius:14px" role="img" aria-label="ပုံ ၁ — OIDC flow။ Keycloak က “ဘယ်သူလဲ” ကို ဖြေပြီး RBAC က “ဘာလုပ်နိုင်လဲ” ကို ဆုံးဖြတ်တယ်။"><rect x="20" y="70" width="168" height="84" rx="14" fill="#14532d" stroke="#34d399" stroke-width="2"/><text x="104.0" y="106" text-anchor="middle" fill="#e5edf7" font-size="17" font-weight="700" font-family="sans-serif">User</text><text x="104.0" y="130" text-anchor="middle" fill="#9fb0c3" font-size="13" font-family="monospace">kubectl / browser</text><line x1="192" y1="112" x2="220" y2="112" stroke="#34d399" stroke-width="3"/><polygon points="224,112 212,105 212,119" fill="#34d399"/><rect x="224" y="70" width="168" height="84" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="308.0" y="106" text-anchor="middle" fill="#e5edf7" font-size="17" font-weight="700" font-family="sans-serif">Keycloak</text><text x="308.0" y="130" text-anchor="middle" fill="#9fb0c3" font-size="13" font-family="monospace">login + JWT</text><line x1="396" y1="112" x2="424" y2="112" stroke="#34d399" stroke-width="3"/><polygon points="428,112 416,105 416,119" fill="#34d399"/><rect x="428" y="70" width="168" height="84" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="512.0" y="106" text-anchor="middle" fill="#e5edf7" font-size="17" font-weight="700" font-family="sans-serif">API Server</text><text x="512.0" y="130" text-anchor="middle" fill="#9fb0c3" font-size="13" font-family="monospace">verify token</text><line x1="600" y1="112" x2="628" y2="112" stroke="#34d399" stroke-width="3"/><polygon points="632,112 620,105 620,119" fill="#34d399"/><rect x="632" y="70" width="168" height="84" rx="14" fill="#14532d" stroke="#34d399" stroke-width="2"/><text x="716.0" y="106" text-anchor="middle" fill="#e5edf7" font-size="17" font-weight="700" font-family="sans-serif">RBAC</text><text x="716.0" y="130" text-anchor="middle" fill="#9fb0c3" font-size="13" font-family="monospace">group -&gt; role</text><text x="410.0" y="195" text-anchor="middle" fill="#fbbf24" font-size="14" font-family="monospace">authentication != authorization</text></svg><figcaption>ပုံ ၁ — OIDC flow။ Keycloak က “ဘယ်သူလဲ” ကို ဖြေပြီး RBAC က “ဘာလုပ်နိုင်လဲ” ကို ဆုံးဖြတ်တယ်။</figcaption></figure>
+<h2>2. Lab environment — k0s cluster <a class="ts" href="https://www.youtube.com/watch?v=bHlvUYmGw2o&amp;t=240s" target="_blank" rel="noopener">[video 0:04–0:18 ဝန်းကျင် ↗]</a></h2>
+<p>Video ထဲက lab က Multipass VM တွေပေါ်မှာ k0s cluster (master + worker) run ထားပြီး Cilium (CNI) နဲ့ MetalLB (LoadBalancer IP ပေးဖို့) ပါတဲ့ environment ဖြစ်တယ်။ ကိုယ့် lab က KinD ဖြစ်ဖြစ်၊ kubeadm ဖြစ်ဖြစ် သဘောတရားက အတူတူပဲ — အရေးကြီးတာက (၁) Keycloak ကို hostname တစ်ခုနဲ့ HTTPS ဖွင့်နိုင်ဖို့၊ (၂) API server က အဲဒီ hostname ကို resolve လုပ်ပြီး ရောက်နိုင်ဖို့ ဖြစ်တယ်။ နောက်ပိုင်းမှာ ဒီ ဒုတိယအချက်ကြောင့် ပြဿနာ တက်တာကို မြင်ရမယ်။</p>
+<h2>3. Keycloak ကို cluster ထဲ တင်ခြင်း <a class="ts" href="https://www.youtube.com/watch?v=bHlvUYmGw2o&amp;t=1080s" target="_blank" rel="noopener">[video 0:18–0:34 ဝန်းကျင် ↗]</a></h2>
+<p>Keycloak က stateful app ဖြစ်လို့ database လိုတယ်။ Lab မှာ PostgreSQL ကို အတူ တင်ပြီး Keycloak ကို environment variable တွေနဲ့ ချိတ်တယ်။</p>
+<table><tr><th>Env var</th><th>အဓိပ္ပာယ်</th></tr>
+<tr><td><code>KC_DB</code> / <code>KC_DB_URL_HOST</code></td><td>Database အမျိုးအစားနဲ့ host (postgres service)</td></tr>
+<tr><td><code>KC_DB_USERNAME</code> / <code>KC_DB_PASSWORD</code></td><td>DB login — production မှာ Secret ကနေ ယူရမယ်</td></tr>
+<tr><td><code>KC_HOSTNAME</code></td><td>Keycloak က ကိုယ့်ကိုယ်ကို ခေါ်တဲ့ hostname — token ထဲက issuer URL က ဒါနဲ့ ဆောက်တယ်</td></tr>
+<tr><td><code>KC_PROXY_HEADERS</code></td><td>Ingress နောက်မှာ ရှိရင် proxy header ကို ယုံဖို့</td></tr>
+<tr><td><code>KC_HTTP_ENABLED</code></td><td>Lab အတွက် HTTP ဖွင့်တာ (production မှာ HTTPS ပဲ သုံးသင့်တယ်)</td></tr></table>
+<div class="note warn"><strong>သတိထားရန်:</strong> <code>KC_HOSTNAME</code> က အရေးအကြီးဆုံး ဖြစ်တယ်။ Token ထဲက <code>iss</code> (issuer) claim က ဒီ hostname နဲ့ ဆောက်တာဖြစ်လို့ API server မှာ သတ်မှတ်ထားတဲ့ issuer URL နဲ့ တစ်လုံးမကျန် တူရမယ်။ Hostname လွဲရင် login အောင်ပေမဲ့ kubectl က token ကို လက်မခံဘူး။</div>
+<h2>4. Ingress နဲ့ hostname ပြဿနာ <a class="ts" href="https://www.youtube.com/watch?v=bHlvUYmGw2o&amp;t=2040s" target="_blank" rel="noopener">[video 0:34–1:12 ဝန်းကျင် ↗]</a></h2>
+<p>Keycloak ကို <code>sso.example.local</code> လို hostname နဲ့ Ingress ကနေ ဖွင့်ဖို့ ကြိုးစားတဲ့အခါ video ထဲမှာ “Unable to connect” ပြဿနာ တက်တယ်။ အကြောင်းက hostname ကို IP အဖြစ် ပြောင်းပေးမယ့် DNS မရှိလို့ ဖြစ်တယ်။ Lab မှာ <code>/etc/hosts</code> ထဲ လက်နဲ့ ထည့်ပြီး ဖြေရှင်းတယ်။</p>
+<div class="codeblock"><div class="head"><span>terminal — hostname စစ်နည်း</span></div><pre><code>kubectl get ingress -A
+kubectl get svc -n ingress-nginx
+
+# hostname က Ingress IP ကို ညွှန်းနေလား စစ်မယ်
+ping sso.example.local
+curl -k https://sso.example.local
+
+# lab အတွက် /etc/hosts ထဲ ထည့်မယ် (IP က ကိုယ့် Ingress IP)
+# 10.0.0.200  sso.example.local</code></pre></div>
+<p>ဒီအပိုင်းမှာ cluster ကိုယ်တိုင် ပြဿနာ တက်လို့ k0s ကို reset လုပ်ပြီး ပြန်တင်ရတဲ့ အထိ ဖြစ်သွားတယ်။ သင်ခန်းစာက — <strong>OIDC လို အဆင့်များတဲ့ lab မစခင် cluster အခြေခံ (CNI, Ingress, DNS) အရင် ကျန်းမာနေလား စစ်ပါ</strong>။ အောက်ခံ မကောင်းရင် အပေါ်က အလွှာတွေ debug လုပ်ရတာ အချိန် အရမ်း ကုန်တယ်။ VM snapshot ယူထားတာကလည်း ဒီလို အချိန်မှာ ကယ်တင်ပေးတယ်။</p>
+<h2>5. Realm, Client, User ဆောက်ခြင်း <a class="ts" href="https://www.youtube.com/watch?v=bHlvUYmGw2o&amp;t=4200s" target="_blank" rel="noopener">[video 1:10–1:38 ဝန်းကျင် ↗]</a></h2>
+<p>Keycloak admin console ထဲ ဝင်ပြီး အဆင့်ဆင့် ဆောက်တယ်။ စကားလုံးတွေကို အရင် ရှင်းရအောင် —</p>
+<table><tr><th>အရာ</th><th>အဓိပ္ပာယ်</th><th>Lab ဥပမာ</th></tr>
+<tr><td>Realm</td><td>User/client တွေ သီးခြား ခွဲထားတဲ့ နေရာ (tenant)</td><td><code>k8s-lab</code></td></tr>
+<tr><td>Client</td><td>Login တောင်းတဲ့ app</td><td><code>k8s-cluster</code> (OpenID Connect)</td></tr>
+<tr><td>User</td><td>လူ တစ်ယောက်</td><td>ops admin user တစ်ယောက်</td></tr>
+<tr><td>Group</td><td>User အစုအဖွဲ့ — RBAC နဲ့ ချိတ်မယ့်အရာ</td><td><code>developers</code>, <code>operators</code></td></tr></table>
+<p>Client ဆောက်တဲ့အခါ <strong>Client authentication</strong> ကို ဖွင့်ပြီး (confidential client) <strong>Direct access grants</strong> ကို lab အတွက် ဖွင့်တယ် — ဒါမှ curl နဲ့ username/password ပေးပြီး token တိုက်ရိုက် တောင်းစမ်းလို့ရတယ်။ Production မှာတော့ browser redirect flow (authorization code) ကို သုံးပြီး kubelogin လို plugin နဲ့ login ဝင်တာ ပိုလုံခြုံတယ်။ Client secret ကို မှတ်ထားရမယ် — ဒါလည်း password လိုပဲ ဖြစ်လို့ မျှဝေလို့ မရဘူး။</p>
+<h2>6. Groups claim — အရေးအကြီးဆုံး အပိုင်း <a class="ts" href="https://www.youtube.com/watch?v=bHlvUYmGw2o&amp;t=4800s" target="_blank" rel="noopener">[video 1:20–1:52 ဝန်းကျင် ↗]</a></h2>
+<p>RBAC binding က group နာမည်နဲ့ ချိတ်မှာ ဖြစ်လို့ token ထဲမှာ group စာရင်း ပါလာဖို့ လိုတယ်။ Default token ထဲမှာ groups မပါဘူး။ ဒါကြောင့် <strong>client scope</strong> တစ်ခု ဆောက်ပြီး <strong>Group Membership mapper</strong> ထည့်ရတယ် — mapper က “user ရဲ့ group တွေကို <code>groups</code> ဆိုတဲ့ claim နာမည်နဲ့ token ထဲ ထည့်ပေး” လို့ ပြောတာ ဖြစ်တယ်။ ပြီးရင် အဲဒီ scope ကို client မှာ default အဖြစ် တွဲရတယ်။</p>
+<div class="codeblock"><div class="head"><span>terminal — token တောင်းစမ်းခြင်း (တန်ဖိုးတွေကို placeholder ထားတယ်)</span></div><pre><code>curl -k -X POST \
+  https://sso.example.local/realms/k8s-lab/protocol/openid-connect/token \
+  -d grant_type=password \
+  -d scope=openid \
+  -d client_id=k8s-cluster \
+  -d client_secret=&lt;CLIENT_SECRET&gt; \
+  -d username=&lt;USER&gt; \
+  -d password=&lt;PASSWORD&gt;
+# ပြန်လာတဲ့ id_token ကို decode လုပ်ပြီး
+# iss / sub / email / groups claim တွေ ပါမပါ စစ်မယ်
+# token ကို screenshot/chat မှာ ဘယ်တော့မှ မထည့်ပါနဲ့</code></pre></div>
+<p>Video ထဲမှာ “Account is not fully set up” ဆိုတဲ့ error တက်တယ် — user အသစ်မှာ required action (password သတ်မှတ်ဖို့) ကျန်နေလို့ ဖြစ်တယ်။ User ရဲ့ Credentials မှာ password ကို temporary မဟုတ်ဘဲ သတ်မှတ်ပေးလိုက်ရင် ရှင်းသွားတယ်။ ဒီလို error တွေက OIDC lab မှာ အဖြစ်များတယ် — error စာသားကို သေချာ ဖတ်ရင် အဖြေ ပါပြီးသား ဖြစ်တတ်တယ်။</p>
+<h2>7. API server ကို OIDC ချိတ်ခြင်း <a class="ts" href="https://www.youtube.com/watch?v=bHlvUYmGw2o&amp;t=6000s" target="_blank" rel="noopener">[video 1:40–2:15 ဝန်းကျင် ↗]</a></h2>
+<p>နောက်ဆုံး အဆင့်က API server ကို “ဒီ issuer က ထုတ်တဲ့ token ကို ယုံပါ” လို့ ပြောတာ ဖြစ်တယ်။ kubeadm cluster ဆိုရင် <code>/etc/kubernetes/manifests/kube-apiserver.yaml</code> ထဲ flag တွေ ထည့်တယ်၊ k0s ဆိုရင် k0s config ရဲ့ <code>extraArgs</code> ထဲ ထည့်တယ်။</p>
+<div class="codeblock"><div class="head"><span>yaml — kube-apiserver OIDC flag များ</span></div><pre><code>- --oidc-issuer-url=https://sso.example.local/realms/k8s-lab
+- --oidc-client-id=k8s-cluster
+- --oidc-username-claim=email
+- --oidc-groups-claim=groups
+- --oidc-ca-file=/etc/kubernetes/pki/keycloak-ca.crt</code></pre></div>
+<table><tr><th>Flag</th><th>ဘာကြောင့် လိုတာလဲ</th></tr>
+<tr><td><code>oidc-issuer-url</code></td><td>Token ရဲ့ <code>iss</code> claim နဲ့ တိုက်စစ်ဖို့။ တစ်လုံး လွဲရင် လက်မခံဘူး</td></tr>
+<tr><td><code>oidc-client-id</code></td><td>Token ရဲ့ <code>aud</code> claim စစ်ဖို့</td></tr>
+<tr><td><code>oidc-username-claim</code></td><td>Token ထဲက ဘယ် claim ကို username အဖြစ် ယူမလဲ (email / preferred_username)</td></tr>
+<tr><td><code>oidc-groups-claim</code></td><td>Group စာရင်း ပါတဲ့ claim နာမည် — mapper မှာ သတ်မှတ်ခဲ့တာနဲ့ တူရမယ်</td></tr>
+<tr><td><code>oidc-ca-file</code></td><td>Self-signed TLS ဆိုရင် Keycloak ရဲ့ CA ကို API server က ယုံအောင်</td></tr></table>
+<p>Flag ထည့်ပြီးရင် API server restart ဖြစ်ပြီး kubeconfig ထဲမှာ OIDC user အဖြစ် token ထည့်ကာ <code>kubectl get pods</code> စမ်းတယ်။ ဒီနေ့ အဆုံးမှာ token ရပြီး kubeconfig ပြင်ဆင်တဲ့ အထိ ရောက်တယ် — RBAC binding နဲ့ တကယ် ခွင့်ပြုချက် ရမရ စစ်တာက Day 36 မှာ ဆက်တယ်။</p>
+<h2>Lab — လက်တွေ့ စမ်းကြည့်မယ်</h2><ol><li>Keycloak + PostgreSQL ကို namespace တစ်ခုထဲ တင်ပါ။ Pod တွေ Running ဖြစ်ပြီး log မှာ error မရှိတာ စစ်ပါ။</li><li>Ingress hostname တစ်ခု သတ်မှတ်ပြီး <code>/etc/hosts</code> ထဲ ထည့်ပါ။ Browser ကနေ admin console ဖွင့်လို့ရတာ အတည်ပြုပါ။</li><li>Realm အသစ်၊ client <code>k8s-cluster</code>၊ user တစ်ယောက်၊ group တစ်ခု ဆောက်ပြီး user ကို group ထဲ ထည့်ပါ။</li><li>Groups client scope + Group Membership mapper ဆောက်ပြီး client မှာ default တွဲပါ။</li><li>curl နဲ့ token တောင်းပြီး decode လုပ်ကာ <code>groups</code> claim ပါလာတာ စစ်ပါ။ <em>မပါရင် mapper/scope တွဲတာ လွဲနေတယ်။</em></li></ol>
+<h2>အမှားများ — သတိထားရန်</h2><table><tr><th>အမှား / လက္ခဏာ</th><th>အမှန် / ပြင်နည်း</th></tr><tr><td>Browser မှာ Unable to connect</td><td>Hostname resolve မဖြစ်တာ (သို့) Ingress IP မှားတာ။ <code>ping</code> နဲ့ <code>kubectl get ingress</code> အရင် စစ်ပါ။</td></tr><tr><td>invalid_grant: Account is not fully set up</td><td>User မှာ required action ကျန်နေတယ်။ Password ကို non-temporary သတ်မှတ်ပေးပါ။</td></tr><tr><td>Token ရပေမဲ့ groups claim မပါဘူး</td><td>Client scope ကို client မှာ default အဖြစ် မတွဲထားတာ (သို့) mapper ရဲ့ claim နာမည် လွဲနေတာ။</td></tr><tr><td>kubectl က token ကို လက်မခံဘူး (Unauthorized)</td><td>Issuer URL / client-id / CA file သုံးခုထဲက တစ်ခု လွဲနေတာ များတယ်။ Token ထဲက <code>iss</code> နဲ့ flag ကို တိုက်စစ်ပါ။</td></tr></table>
+<h2>Check Questions</h2><details><summary>1. Kubernetes မှာ User object ဘာကြောင့် မရှိတာလဲ?</summary><p>Authentication ကို အပြင်စနစ် (certificate, OIDC provider) တွေဆီ လွှဲထားလို့ ဖြစ်တယ်။ API server က identity ကိုပဲ လက်ခံပြီး RBAC နဲ့ ခွင့်ပြုချက် ဆုံးဖြတ်တယ်။</p></details><details><summary>2. Realm နဲ့ Client ကွာခြားချက်က ဘာလဲ?</summary><p>Realm က user/client တွေ ခွဲထားတဲ့ tenant၊ Client က login တောင်းတဲ့ app (ဒီ lab မှာ Kubernetes) ဖြစ်တယ်။</p></details><details><summary>3. <code>KC_HOSTNAME</code> ဘာကြောင့် အရေးကြီးတာလဲ?</summary><p>Token ရဲ့ issuer URL က ဒီ hostname နဲ့ ဆောက်တာဖြစ်လို့ API server flag နဲ့ အတိအကျ တူရမယ်။</p></details><details><summary>4. Groups claim ပါလာအောင် ဘာတွေ လုပ်ရလဲ?</summary><p>Client scope ဆောက်၊ Group Membership mapper ထည့်၊ scope ကို client မှာ default တွဲရတယ်။</p></details><details><summary>5. <code>--oidc-username-claim=email</code> ဆိုရင် RBAC subject နာမည်က ဘာဖြစ်မလဲ?</summary><p>Token ထဲက email တန်ဖိုး ဖြစ်တယ်။ Binding မှာ အဲဒီ email ကိုပဲ ထည့်ရမယ် (prefix သတ်မှတ်ထားရင် prefix ပါ ပါတယ်)။</p></details>
+<h2>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>မူရင်း</h3>
+<ul class="refs"><li><a href="https://www.youtube.com/watch?v=bHlvUYmGw2o" target="_blank" rel="noopener">Day 35: RBAC with OIDC Lab</a> — ဒီ chapter ရဲ့ မူရင်း video<br><span class="ref-url">youtube.com/watch?v=bHlvUYmGw2o</span></li></ul>
+<h3>Official</h3>
+<ul class="refs"><li><a href="https://kubernetes.io/docs/reference/access-authn-authz/authentication/#openid-connect-tokens" target="_blank" rel="noopener">Kubernetes — Authenticating (OIDC)</a> — OIDC token authentication official docs<br><span class="ref-url">kubernetes.io/docs/reference/access-authn-authz/authentication/#openid-connect-tokens</span></li><li><a href="https://www.keycloak.org/getting-started" target="_blank" rel="noopener">Keycloak — Getting Started</a> — Realm/client/user စတင်နည်း<br><span class="ref-url">www.keycloak.org/getting-started</span></li><li><a href="https://www.keycloak.org/docs/latest/server_admin/" target="_blank" rel="noopener">Keycloak — Server Administration</a> — Client scope နဲ့ mapper အသေးစိတ်<br><span class="ref-url">www.keycloak.org/docs/latest/server_admin/</span></li><li><a href="https://github.com/int128/kubelogin" target="_blank" rel="noopener">kubelogin</a> — kubectl OIDC login plugin<br><span class="ref-url">github.com/int128/kubelogin</span></li></ul>
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card" href="day-34.html"><span class="pn-k">← အရင်အခန်း</span><span class="pn-t">Day 34 — RBAC - Cluster Role and Cluster Role Binding</span></a><a class="pn-card" href="day-36.html"><span class="pn-k">နောက်အခန်း →</span><span class="pn-t">Day 36 — RBAC with OIDC Lab (Cont.)</span></a></nav>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>

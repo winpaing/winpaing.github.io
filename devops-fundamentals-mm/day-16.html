@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 16 — Kubernetes Architecture Overview · DevOps Fundamentals မြန်မာ Notes</title>
+<meta name="description" content="Day 16 — Kubernetes Architecture Overview မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <h4>စတင်ရန်</h4>
+  <a href="day-1.html">Day 1 — Intro to DevOps</a>
+  <h4>Git</h4>
+  <a href="day-2.html">Day 2 — Git Basic</a>
+  <a href="day-3.html">Day 3 — GitLab</a>
+  <a href="day-4.html">Day 4 — Git Branching Models</a>
+  <h4>Containers / Podman</h4>
+  <a href="day-5.html">Day 5 — Linux Containers</a>
+  <a href="day-6.html">Day 6 — Podman Basic</a>
+  <a href="day-7.html">Day 7 — Podman Container Management</a>
+  <a href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
+  <a href="day-9.html">Day 9 — Container Networking</a>
+  <a href="day-10.html">Day 10 — Building Container Image</a>
+  <a href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
+  <a href="day-12.html">Day 12 — Image-building Best Practices</a>
+  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  <h4>Kubernetes</h4>
+  <a href="day-14.html">Day 14 — Kubernetes Distributions</a>
+  <a href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
+  <a href="day-16.html" class="active">Day 16 — Kubernetes Architecture Overview</a>
+  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
+  <a href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a href="day-21.html">Day 21 — Secrets</a>
+  <a href="day-22.html">Day 22 — Service</a>
+  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a href="day-24.html">Day 24 — Ingress</a>
+  <a href="day-25.html">Day 25 — Secure Ingress</a>
+  <a href="day-26.html">Day 26 — Gateway API</a>
+  <a href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a href="day-29.html">Day 29 — Resource Request and Limit</a>
+  <a href="day-30.html">Day 30 — Auto Scaling</a>
+  <a href="day-31.html">Day 31 — Health Probes</a>
+  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a href="day-33.html">Day 33 — Service Account</a>
+  <a href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
+  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a href="day-37.html">Day 37 — Storage</a>
+  <a href="day-38.html">Day 38 — NFS CSI</a>
+  <a href="day-39.html">Day 39 — HostPath and Local Volume</a>
+  <a href="day-40.html">Day 40 — Local Static Provisioner</a>
+  <a href="day-41.html">Day 41 — Network Policy</a>
+  <a href="day-42.html">Day 42 — Kube-DNS</a>
+  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  <h4>Helm / Kustomize</h4>
+  <a href="day-44.html">Day 44 — Helm</a>
+  <a href="day-45.html">Day 45 — Developing Helm Chart</a>
+  <a href="day-46.html">Day 46 — Helm Template Language</a>
+  <a href="day-47.html">Day 47 — Kustomization</a>
+  <a href="day-48.html">Day 48 — Kustomization (Cont.)</a>
+  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  <h4>Operators / Microservices</h4>
+  <a href="day-50.html">Day 50 — Operators</a>
+  <a href="day-51.html">Day 51 — OperatorSDK</a>
+  <a href="day-52.html">Day 52 — Operator Development Lab</a>
+  <a href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a href="day-54.html">Day 54 — Microservices Design Patterns</a>
+  <h4>CI/CD / GitLab CI</h4>
+  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a href="day-56.html">Day 56 — GitLab Runners and Executors</a>
+  <a href="day-57.html">Day 57 — Code Integration Process</a>
+  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a href="day-63.html">Day 63 — GitLab Agent</a>
+  <h4>GitOps / FluxCD</h4>
+  <a href="day-64.html">Day 64 — GitOps</a>
+  <a href="day-65.html">Day 65 — FluxCD</a>
+  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a href="day-68.html">Day 68 — Structuring GitOps Repos</a>
+</nav>
+<main>
+<p class="eyebrow">Day 16 · Kubernetes Architecture Overview</p>
+<h1>Kubernetes Architecture — Control Plane နဲ့ Worker Node အတွင်းပိုင်း</h1>
+<p class="lead">Cluster ဆောက်ပြီးပြီ၊ ဒါပေမယ့် အထဲမှာ ဘာတွေ ဖြစ်နေလဲ။ <code>kubectl run nginx</code> လို့ ရိုက်လိုက်ရင် ဘယ်အစိတ်အပိုင်းတွေက ဘာအလုပ်တွေ လုပ်သွားလဲ။ ဒီနေ့မှာ control plane (apiserver, etcd, scheduler, controller-manager) နဲ့ worker node (kubelet, kube-proxy, runtime) တစ်ခုချင်းစီရဲ့ အလုပ်ကို နားလည်အောင် လုပ်မယ် — ဒါက troubleshooting ရဲ့ အခြေခံပဲ။</p>
+<a class="video-card" href="https://www.youtube.com/watch?v=034SkpEnzhY" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/034SkpEnzhY/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:09:39</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 16: Kubernetes Architecture Overview</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+
+<div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul>
+<li>Control plane vs worker node — “ဦးနှောက်” နဲ့ “လက်တွေ” ခွဲခြားပုံ</li>
+<li>kube-apiserver — အားလုံးက သူ့ကနေတစ်ဆင့်ပဲ စကားပြောရတဲ့ အကြောင်းရင်း</li>
+<li>etcd — cluster state အားလုံး သိမ်းထားတဲ့ တစ်ခုတည်းသော database</li>
+<li>kube-scheduler — pod ကို ဘယ် node ပေါ် တင်မလဲ filtering/scoring နဲ့ ရွေးပုံ</li>
+<li>kube-controller-manager — desired state နဲ့ actual state ကို ဆက်တိုက် ညှိနေတဲ့ reconciliation loop</li>
+<li>kubelet နဲ့ kube-proxy (iptables/IPVS mode) ရဲ့ အလုပ်</li>
+<li>Pod တစ်ခု ဖန်တီးတဲ့ workflow အဆင့်ဆင့်</li>
+<li>Imperative vs declarative — <code>kubectl run</code> နဲ့ YAML apply ကွာခြားချက်၊ <code>--dry-run=client -o yaml</code> အသုံးချနည်း</li>
+</ul></div>
+
+<h2>1. Control Plane vs Worker Node <a class="ts" href="https://www.youtube.com/watch?v=034SkpEnzhY&amp;t=600s" target="_blank" rel="noopener">[video 0:10:00–0:14:00 ဝန်းကျင် ↗]</a></h2>
+<p>Cluster ကို နှစ်ပိုင်း ခွဲမြင်ရတယ်။ <strong>Control plane</strong> (master node) က cluster ရဲ့ ဦးနှောက် — ဆုံးဖြတ်ချက်ချတယ်၊ state ကို သိမ်းတယ်။ <strong>Worker node</strong> တွေက တကယ့် workload (pod) တွေ run တဲ့ လက်တွေ ဖြစ်တယ်။ KinD cluster မှာတော့ control-plane node ပေါ်မှာပါ pod တွေ run လို့ရအောင် လုပ်ထားပေမယ့် production မှာတော့ control plane ကို သီးသန့် ထားလေ့ရှိတယ်။</p>
+<figure><svg viewBox="0 0 860 170" xmlns="http://www.w3.org/2000/svg" role="img" style="width:100%;height:auto;background:#0f172a;border:1px solid #243044;border-radius:14px"><text x="24" y="34" fill="#4ade80" font-size="19" font-weight="bold" font-family="sans-serif">Pod creation workflow</text><rect x="20" y="55" width="136" height="86" rx="13" fill="#111827" stroke="#22d3ee" stroke-width="2"/><text x="88" y="87" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">kubectl</text><text x="88" y="129" fill="#9fb0c3" font-size="12.5" text-anchor="middle" font-family="monospace">user</text><line x1="159" y1="98" x2="187" y2="98" stroke="#4ade80" stroke-width="3"/><polygon points="191,98 179,92 179,104" fill="#4ade80"/><rect x="190" y="55" width="136" height="86" rx="13" fill="#111827" stroke="#4ade80" stroke-width="2"/><text x="258" y="87" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">API Server</text><text x="258" y="129" fill="#9fb0c3" font-size="12.5" text-anchor="middle" font-family="monospace">front door</text><line x1="329" y1="98" x2="357" y2="98" stroke="#4ade80" stroke-width="3"/><polygon points="361,98 349,92 349,104" fill="#4ade80"/><rect x="360" y="55" width="136" height="86" rx="13" fill="#111827" stroke="#a78bfa" stroke-width="2"/><text x="428" y="87" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">etcd</text><text x="428" y="129" fill="#9fb0c3" font-size="12.5" text-anchor="middle" font-family="monospace">state</text><line x1="499" y1="98" x2="527" y2="98" stroke="#4ade80" stroke-width="3"/><polygon points="531,98 519,92 519,104" fill="#4ade80"/><rect x="530" y="55" width="136" height="86" rx="13" fill="#111827" stroke="#fbbf24" stroke-width="2"/><text x="598" y="87" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">Scheduler +</text><text x="598" y="107" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">Controllers</text><text x="598" y="129" fill="#9fb0c3" font-size="12.5" text-anchor="middle" font-family="monospace">decide</text><line x1="669" y1="98" x2="697" y2="98" stroke="#4ade80" stroke-width="3"/><polygon points="701,98 689,92 689,104" fill="#4ade80"/><rect x="700" y="55" width="136" height="86" rx="13" fill="#111827" stroke="#f472b6" stroke-width="2"/><text x="768" y="87" fill="#e5edf7" font-size="16" font-weight="bold" text-anchor="middle" font-family="sans-serif">kubelet</text><text x="768" y="129" fill="#9fb0c3" font-size="12.5" text-anchor="middle" font-family="monospace">run pods</text></svg>
+<figcaption>ပုံ — Architecture workflow: kubectl → apiserver → etcd/scheduler/controller → kubelet → container ဆိုပြီး pod တစ်ခု ဖြစ်လာပုံ အဆင့်ဆင့်။</figcaption></figure>
+
+<h2>2. Control Plane အစိတ်အပိုင်းတွေ <a class="ts" href="https://www.youtube.com/watch?v=034SkpEnzhY&amp;t=840s" target="_blank" rel="noopener">[video 0:14:00–0:36:00 ဝန်းကျင် ↗]</a></h2>
+<h3>kube-apiserver</h3>
+<p>Cluster ရဲ့ ဝင်ပေါက် တစ်ခုတည်း ဖြစ်တယ်။ kubectl၊ controller၊ scheduler၊ kubelet — အားလုံးက apiserver ကနေတစ်ဆင့်ပဲ ဆက်သွယ်တယ်၊ အချင်းချင်း တိုက်ရိုက် မပြောဘူး။ Request တိုင်းကို authentication (ဘယ်သူလဲ)၊ authorization (လုပ်ခွင့်ရှိလား)၊ admission (စည်းမျဉ်း ကိုက်လား) စစ်ပြီးမှ လက်ခံတယ်။ ဒီ design ကြောင့် security ကို တစ်နေရာတည်းမှာ စီမံနိုင်ပြီး အစိတ်အပိုင်းတစ်ခုချင်းစီကို သီးသန့် အစားထိုး/တိုးချဲ့နိုင်တယ်။</p>
+<h3>etcd</h3>
+<p>Cluster state အားလုံး — pod၊ service၊ config၊ secret အကုန် — သိမ်းထားတဲ့ distributed key-value database ဖြစ်တယ်။ Apiserver ကပဲ etcd နဲ့ တိုက်ရိုက် ဆက်သွယ်တယ်။ Etcd ပျောက်ရင် cluster state ပျောက်တာမို့ <strong>etcd backup က Kubernetes admin ရဲ့ အရေးအကြီးဆုံး အလုပ်</strong> တစ်ခုပဲ။ Production မှာ etcd ကို အနည်းဆုံး သုံးလုံး (odd number) ထားပြီး Raft consensus နဲ့ data တူညီအောင် ထိန်းတယ်။</p>
+<h3>kube-scheduler</h3>
+<p>Node မသတ်မှတ်ရသေးတဲ့ pod အသစ်တွေကို စောင့်ကြည့်ပြီး ဘယ် node ပေါ် တင်မလဲ ရွေးပေးတယ်။ အဆင့်နှစ်ဆင့် ရှိတယ် — <strong>filtering</strong> (resource လုံလောက်လား၊ taint/toleration ကိုက်လား စတဲ့ စည်းမျဉ်းနဲ့ မကိုက်တဲ့ node တွေ ဖယ်တာ) နဲ့ <strong>scoring</strong> (ကျန်တဲ့ node တွေထဲက အသင့်တော်ဆုံးကို အမှတ်ပေးရွေးတာ)။ Scheduler က pod ကို node နဲ့ ချိတ်ပေးရုံပဲ (binding)၊ တကယ် run တာက kubelet ရဲ့ အလုပ် ဖြစ်တယ်။</p>
+<h3>kube-controller-manager</h3>
+<p>Controller အများကြီးကို တစ်စုတည်း run ပေးတဲ့ အစိတ်အပိုင်း ဖြစ်တယ် — ReplicaSet controller၊ Deployment controller၊ Node controller၊ Namespace controller စတာတွေ ပါတယ်။ Controller တိုင်းက <strong>reconciliation loop</strong> နဲ့ အလုပ်လုပ်တယ် — desired state (user က လိုချင်တာ) နဲ့ actual state (တကယ်ရှိနေတာ) ကို ဆက်တိုက် နှိုင်းယှဉ်ပြီး ကွာနေရင် ပြင်ပေးတယ်။ Pod သေသွားရင် အသစ် ပြန်ဖန်တီးပေးတာ ဒီ loop ကြောင့်ပဲ — Kubernetes ရဲ့ self-healing က ဒီနေရာက လာတာ။</p>
+<h3>cloud-controller-manager (optional)</h3>
+<p>Cloud provider နဲ့ ဆက်သွယ်တဲ့ အပိုင်း — node lifecycle၊ LoadBalancer ဖန်တီးတာ၊ volume ချိတ်တာ၊ route သတ်မှတ်တာ စတာတွေကို cloud API ကနေတစ်ဆင့် လုပ်ပေးတယ်။ Bare-metal cluster မှာ မလိုဘူး။</p>
+
+<h2>3. Worker Node အစိတ်အပိုင်းတွေ <a class="ts" href="https://www.youtube.com/watch?v=034SkpEnzhY&amp;t=2160s" target="_blank" rel="noopener">[video 0:36:00–0:52:00 ဝန်းကျင် ↗]</a></h2>
+<h3>kubelet</h3>
+<p>Node တိုင်းမှာ run နေတဲ့ agent ဖြစ်တယ်။ Apiserver ကနေ “ဒီ node ပေါ်မှာ ဒီ pod တွေ run ရမယ်” ဆိုတဲ့ အမိန့်ကို ယူပြီး CRI ကနေတစ်ဆင့် container runtime ကို ခိုင်းတယ်။ Pod ကျန်းမာရေး စစ်တယ် (probe)၊ node status ကို apiserver ဆီ ပြန်ပို့တယ်၊ volume mount လုပ်ပေးတယ်။ Kubelet ရပ်သွားရင် အဲဒီ node က NotReady ဖြစ်ပြီး pod တွေကို တခြား node တွေ ရွှေ့ပေးတယ်။</p>
+<h3>kube-proxy</h3>
+<p>Service ရဲ့ virtual IP ကနေ တကယ့် pod တွေဆီ traffic ပို့ပေးတဲ့ network rule တွေကို node တိုင်းမှာ ထိန်းပေးတယ်။ Mode သုံးမျိုး ရှိတယ် —</p>
+<table><tr><th>Mode</th><th>ဘယ်လို အလုပ်လုပ်လဲ</th></tr>
+<tr><td>userspace</td><td>အဟောင်းဆုံး နည်း၊ နှေးလို့ အခုမသုံးတော့ဘူး</td></tr>
+<tr><td>iptables (default)</td><td>Kernel iptables rule တွေနဲ့ traffic ကို pod ဆီ လွှဲပေးတယ်</td></tr>
+<tr><td>IPVS</td><td>Service အများကြီးရှိတဲ့ cluster ကြီးတွေမှာ ပိုမြန်ပြီး load balancing algorithm ရွေးလို့ရတယ်</td></tr></table>
+<p>မှတ်ထားရမှာက kube-proxy ကိုယ်တိုင်က traffic ကို မသယ်ဘူး — kernel rule တွေ သတ်မှတ်ပေးရုံပဲ၊ traffic က kernel ကနေတစ်ဆင့် တိုက်ရိုက် သွားတယ်။ တချို့ CNI (Cilium လို eBPF အခြေခံ) က kube-proxy ကို အစားထိုးနိုင်တယ်။</p>
+<h3>Container runtime နဲ့ CNI</h3>
+<p>Runtime (containerd/CRI-O) က container တွေကို တကယ် run ပေးပြီး CNI plugin (Calico/kindnet) က pod network ကို ဖန်တီးပေးတယ်။ Pod တစ်ခုချင်းစီက ကိုယ်ပိုင် IP ရပြီး node မတူတဲ့ pod အချင်းချင်း အဲဒီ IP နဲ့ တိုက်ရိုက် ဆက်သွယ်နိုင်တယ် — ဒါက Kubernetes network model ရဲ့ အခြေခံ စည်းမျဉ်းပဲ။</p>
+
+<h2>4. Pod တစ်ခု ဖန်တီးတဲ့ Workflow <a class="ts" href="https://www.youtube.com/watch?v=034SkpEnzhY&amp;t=3480s" target="_blank" rel="noopener">[video 0:58:00–1:30:00 ဝန်းကျင် ↗]</a></h2>
+<p>Diagram တွေနဲ့ အဆင့်ဆင့် ပြထားတာကို စုစည်းလိုက်ရင် ဒီလိုဖြစ်တယ် —</p>
+<ol>
+<li>User က <code>kubectl run nginx --image=nginx</code> လို့ ပေးတယ်</li>
+<li>kubectl က apiserver ဆီ API request ပို့တယ် — auth စစ်ပြီး pod object ကို etcd ထဲ သိမ်းတယ် (node မသတ်မှတ်ရသေးဘူး)</li>
+<li>Scheduler က node မရှိသေးတဲ့ pod ကို တွေ့ပြီး filtering/scoring လုပ်ကာ node တစ်လုံး ရွေးပြီး binding ကို apiserver ကနေတစ်ဆင့် etcd ထဲ ပြန်ရေးတယ်</li>
+<li>အဲဒီ node ရဲ့ kubelet က “ငါ့ node အတွက် pod အသစ် ရှိတယ်” ဆိုတာ watch ကနေတစ်ဆင့် သိပြီး runtime ကို image pull လုပ်ကာ container စခိုင်းတယ်</li>
+<li>Kubelet က pod status (Running၊ IP စတာ) ကို apiserver ဆီ ပြန်ပို့တယ်</li>
+</ol>
+<p>သတိထားစရာက အစိတ်အပိုင်းတိုင်းက apiserver ကနေတစ်ဆင့်ပဲ ဆက်သွယ်ပြီး <strong>watch</strong> ဆိုတဲ့ နည်းနဲ့ ပြောင်းလဲမှုတွေကို စောင့်ကြည့်နေတာ ဖြစ်တယ်။ ဘယ်သူကမှ ဘယ်သူ့ကို တိုက်ရိုက် အမိန့်မပေးဘူး — state ကို etcd ထဲ ရေးလိုက်ရင် သက်ဆိုင်ရာ controller က သူ့အလုပ် သူ လုပ်သွားတယ်။ ဒီ loosely-coupled design ကြောင့် အစိတ်အပိုင်းတစ်ခု ခဏ ရပ်သွားရင်တောင် cluster တစ်ခုလုံး မပျက်ဘူး။</p>
+<div class="note"><strong>Troubleshooting အတွက်:</strong> Pod က Pending ဖြစ်နေရင် scheduler အဆင့် (resource မလောက်၊ taint) ကို စစ်ပါ။ ContainerCreating မှာ ကြာနေရင် kubelet/runtime အဆင့် (image pull၊ volume) ကို စစ်ပါ။ <code>kubectl describe pod</code> ရဲ့ Events အပိုင်းက ဘယ်အဆင့်မှာ ရပ်နေလဲ ပြောပြတယ်။</div>
+
+<h2>5. Workload အမျိုးအစားများ မိတ်ဆက်နဲ့ Imperative vs Declarative <a class="ts" href="https://www.youtube.com/watch?v=034SkpEnzhY&amp;t=5400s" target="_blank" rel="noopener">[video 1:30:00–2:09:00 ဝန်းကျင် ↗]</a></h2>
+<p>Video နောက်ပိုင်းမှာ workload အမျိုးအစားတွေကို မိတ်ဆက်ပြီး လက်တွေ့ စမ်းပြတယ် — Pod၊ Static Pod၊ ReplicaSet၊ Deployment၊ StatefulSet၊ DaemonSet၊ Job၊ CronJob စတာတွေ ဖြစ်တယ်။ Day 17 မှာ Pod/Deployment/ReplicaSet ကို အသေးစိတ် လုပ်မယ်။</p>
+<div class="codeblock"><div class="head"><span>terminal — pod စမ်းတင်ပြီး စစ်ကြည့်မယ်</span></div><pre><code>kubectl run nginx --image=nginx
+kubectl get pods
+kubectl get pods -o wide          # IP နဲ့ node မြင်ရတယ်
+kubectl describe pod nginx        # Events အပိုင်းကို အထူးကြည့်ပါ
+kubectl get pod nginx -o yaml     # object အပြည့်အစုံ
+kubectl delete pod nginx</code></pre></div>
+<h3>Imperative vs Declarative</h3>
+<table><tr><th>နည်းလမ်း</th><th>ဥပမာ</th><th>ဘယ်အချိန် သုံးလဲ</th></tr>
+<tr><td><strong>Imperative</strong></td><td><code>kubectl run nginx --image=nginx</code></td><td>မြန်မြန် စမ်းဖို့၊ တစ်ခါသုံး အလုပ်တွေ</td></tr>
+<tr><td><strong>Declarative</strong></td><td><code>kubectl apply -f web01.yaml</code></td><td>Production — YAML ကို Git ထဲ သိမ်းထားပြီး desired state ကို မှတ်တမ်းတင်ထားနိုင်တယ်၊ ပြန်လုပ်ရင် အတူတူ ရတယ်</td></tr></table>
+<p>အသုံးဝင်တဲ့ trick တစ်ခုက imperative command ကနေ YAML ထုတ်ယူတာ ဖြစ်တယ် —</p>
+<div class="codeblock"><div class="head"><span>terminal — command ကနေ YAML ထုတ်မယ်</span></div><pre><code>kubectl run web01 --image=nginx --dry-run=client -o yaml &gt; web01.yaml
+kubectl create deployment webserver --image=nginx --dry-run=client -o yaml &gt; deploy.yaml
+# YAML ကို ပြင်ပြီး apply လုပ်မယ်
+kubectl apply -f web01.yaml</code></pre></div>
+<p>YAML အစကနေ အလွတ်ရေးစရာ မလိုဘူး — dry-run နဲ့ အခြေခံထုတ်ပြီး လိုတာ ပြင်ထည့်တာ အမြန်ဆုံးနည်း ဖြစ်တယ်။</p>
+
+<h2>Lab — Architecture ကို ကိုယ်တိုင် စစ်ကြည့်မယ်</h2>
+<ol>
+<li>KinD/kubeadm cluster မှာ <code>kubectl get pods -n kube-system -o wide</code> run ပြီး control plane pod တွေ ဘယ် node ပေါ်မှာ ရှိလဲ မှတ်ထားပါ။</li>
+<li><code>kubectl run nginx --image=nginx</code> လုပ်ပြီး <code>kubectl describe pod nginx</code> ရဲ့ Events မှာ Scheduled → Pulling → Pulled → Created → Started အစဉ် ပေါ်တာ စစ်ပါ။</li>
+<li><code>kubectl get pod nginx -o yaml</code> မှာ spec နဲ့ status အပိုင်း ခွဲကြည့်ပါ — spec က desired၊ status က actual ဖြစ်တယ်။</li>
+<li><code>kubectl run web01 --image=nginx --dry-run=client -o yaml &gt; web01.yaml</code> ထုတ်ပြီး ဖိုင်ကို ဖွင့်ကြည့်ပါ။ ပြီးရင် apply လုပ်ပါ။</li>
+<li>Pod နှစ်ခုလုံး delete လုပ်ပါ။ Deployment နဲ့ တင်ထားတာ မဟုတ်လို့ ပြန်မပေါ်လာတာ အတည်ပြုပါ — ဒါက Day 17 ရဲ့ အဓိက သင်ခန်းစာ ဖြစ်လာမယ်။</li>
+</ol>
+
+<h2>အမှားများ — သတိထားရန်</h2>
+<table><tr><th>အမှား</th><th>အမှန်</th></tr>
+<tr><td>Scheduler က pod ကို run ပေးတယ်လို့ ထင်တာ</td><td>Scheduler က node ရွေးပေးရုံပဲ။ တကယ် run တာ kubelet + runtime</td></tr>
+<tr><td>etcd ကို apiserver မဟုတ်တဲ့ တခြားအစိတ်အပိုင်းက တိုက်ရိုက် ဖတ်တယ်လို့ ထင်တာ</td><td>Apiserver ကပဲ etcd နဲ့ ဆက်သွယ်တယ်။ ကျန်တာအားလုံး apiserver ကနေတစ်ဆင့် သွားတယ်</td></tr>
+<tr><td>Pod Pending ဆိုရင် image ပြဿနာလို့ ထင်တာ</td><td>Pending က scheduling အဆင့်။ Image ပြဿနာက ImagePullBackOff အဖြစ် ပေါ်တယ်</td></tr>
+<tr><td>Production မှာ imperative command တွေပဲ သုံးတာ</td><td>Declarative YAML + Git က မှတ်တမ်းကျန်ပြီး ပြန်လုပ်လို့ရတယ်</td></tr>
+<tr><td>etcd backup မယူထားတာ</td><td>Etcd ပျောက်ရင် cluster state ပျောက်တယ်။ Snapshot backup ပုံမှန် ယူပါ</td></tr></table>
+
+<h2>Check Questions</h2>
+<details><summary>1. အစိတ်အပိုင်းအားလုံး apiserver ကနေတစ်ဆင့်ပဲ ဆက်သွယ်ရတဲ့ အကြောင်းရင်းက ဘာလဲ?</summary><p>Authentication/authorization ကို တစ်နေရာတည်းမှာ စီမံနိုင်ပြီး အစိတ်အပိုင်းတွေကို သီးသန့် အစားထိုး/တိုးချဲ့နိုင်လို့။ State က etcd ထဲမှာ တစ်နေရာတည်း ရှိတယ်။</p></details>
+<details><summary>2. Scheduler ရဲ့ filtering နဲ့ scoring ဘာကွာလဲ?</summary><p>Filtering က စည်းမျဉ်း (resource၊ taint စတာ) နဲ့ မကိုက်တဲ့ node တွေ ဖယ်တာ၊ scoring က ကျန်တဲ့ node တွေထဲက အသင့်တော်ဆုံးကို အမှတ်ပေးရွေးတာ။</p></details>
+<details><summary>3. Reconciliation loop ဆိုတာ ဘာလဲ?</summary><p>Controller က desired state နဲ့ actual state ကို ဆက်တိုက် နှိုင်းပြီး ကွာနေရင် ပြင်ပေးတဲ့ စက်ဝန်း။ Self-healing က ဒီကနေ လာတယ်။</p></details>
+<details><summary>4. kube-proxy က traffic ကို ကိုယ်တိုင် သယ်တာလား?</summary><p>မဟုတ်ဘူး။ Kernel iptables/IPVS rule တွေ သတ်မှတ်ပေးရုံပဲ၊ traffic က kernel ကနေတစ်ဆင့် တိုက်ရိုက် သွားတယ်။</p></details>
+<details><summary>5. Pod တစ်ခု Pending မှာ ကြာနေရင် ဘယ်အဆင့်ကို စစ်မလဲ?</summary><p>Scheduling အဆင့် — node resource လုံလောက်လား၊ taint/toleration ကိုက်လား၊ nodeSelector မှန်လား ဆိုတာ <code>kubectl describe pod</code> Events မှာ ကြည့်ရတယ်။</p></details>
+
+<h2>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>မူရင်း</h3>
+<ul class="refs">
+<li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener">DevOps Fundamentals [Burmese] Playlist</a> — မူရင်း playlist အပြည့်အစုံ<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ</span></li>
+<li><a href="https://www.youtube.com/watch?v=034SkpEnzhY" target="_blank" rel="noopener">Day 16: Kubernetes Architecture Overview</a> — ဒီ chapter ရဲ့ မူရင်း video<br><span class="ref-url">youtube.com/watch?v=034SkpEnzhY</span></li>
+</ul>
+<h3>Official</h3>
+<ul class="refs">
+<li><a href="https://kubernetes.io/docs/concepts/overview/components/" target="_blank" rel="noopener">Kubernetes Components</a> — control plane/worker အစိတ်အပိုင်းများ official<br><span class="ref-url">kubernetes.io/docs/concepts/overview/components/</span></li>
+<li><a href="https://kubernetes.io/docs/concepts/architecture/" target="_blank" rel="noopener">Kubernetes Architecture</a> — architecture အပြည့်အစုံ<br><span class="ref-url">kubernetes.io/docs/concepts/architecture/</span></li>
+<li><a href="https://kubernetes.io/docs/reference/command-line-tools-reference/kube-scheduler/" target="_blank" rel="noopener">kube-scheduler</a> — scheduling အသေးစိတ်<br><span class="ref-url">kubernetes.io/docs/reference/command-line-tools-reference/kube-scheduler/</span></li>
+<li><a href="https://etcd.io/docs/" target="_blank" rel="noopener">etcd Documentation</a> — cluster datastore<br><span class="ref-url">etcd.io/docs/</span></li>
+</ul>
+
+
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card" href="day-15.html"><span class="pn-k">← အရင်အခန်း</span><span class="pn-t">Day 15 — Creating a Cluster with kubeadm</span></a><a class="pn-card" href="day-17.html"><span class="pn-k">နောက်အခန်း →</span><span class="pn-t">Day 17 — Pods, Deployments, and ReplicaSet</span></a></nav>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>

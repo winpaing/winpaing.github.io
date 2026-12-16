@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 52 — Operator Development Lab · DevOps Fundamentals မြန်မာ Notes</title>
+<meta name="description" content="Day 52 — Operator Development Lab မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <h4>စတင်ရန်</h4>
+  <a href="day-1.html">Day 1 — Intro to DevOps</a>
+  <h4>Git</h4>
+  <a href="day-2.html">Day 2 — Git Basic</a>
+  <a href="day-3.html">Day 3 — GitLab</a>
+  <a href="day-4.html">Day 4 — Git Branching Models</a>
+  <h4>Containers / Podman</h4>
+  <a href="day-5.html">Day 5 — Linux Containers</a>
+  <a href="day-6.html">Day 6 — Podman Basic</a>
+  <a href="day-7.html">Day 7 — Podman Container Management</a>
+  <a href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
+  <a href="day-9.html">Day 9 — Container Networking</a>
+  <a href="day-10.html">Day 10 — Building Container Image</a>
+  <a href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
+  <a href="day-12.html">Day 12 — Image-building Best Practices</a>
+  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  <h4>Kubernetes</h4>
+  <a href="day-14.html">Day 14 — Kubernetes Distributions</a>
+  <a href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
+  <a href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
+  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
+  <a href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a href="day-21.html">Day 21 — Secrets</a>
+  <a href="day-22.html">Day 22 — Service</a>
+  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a href="day-24.html">Day 24 — Ingress</a>
+  <a href="day-25.html">Day 25 — Secure Ingress</a>
+  <a href="day-26.html">Day 26 — Gateway API</a>
+  <a href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a href="day-29.html">Day 29 — Resource Request and Limit</a>
+  <a href="day-30.html">Day 30 — Auto Scaling</a>
+  <a href="day-31.html">Day 31 — Health Probes</a>
+  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a href="day-33.html">Day 33 — Service Account</a>
+  <a href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
+  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a href="day-37.html">Day 37 — Storage</a>
+  <a href="day-38.html">Day 38 — NFS CSI</a>
+  <a href="day-39.html">Day 39 — HostPath and Local Volume</a>
+  <a href="day-40.html">Day 40 — Local Static Provisioner</a>
+  <a href="day-41.html">Day 41 — Network Policy</a>
+  <a href="day-42.html">Day 42 — Kube-DNS</a>
+  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  <h4>Helm / Kustomize</h4>
+  <a href="day-44.html">Day 44 — Helm</a>
+  <a href="day-45.html">Day 45 — Developing Helm Chart</a>
+  <a href="day-46.html">Day 46 — Helm Template Language</a>
+  <a href="day-47.html">Day 47 — Kustomization</a>
+  <a href="day-48.html">Day 48 — Kustomization (Cont.)</a>
+  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  <h4>Operators / Microservices</h4>
+  <a href="day-50.html">Day 50 — Operators</a>
+  <a href="day-51.html">Day 51 — OperatorSDK</a>
+  <a href="day-52.html" class="active">Day 52 — Operator Development Lab</a>
+  <a href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a href="day-54.html">Day 54 — Microservices Design Patterns</a>
+  <h4>CI/CD / GitLab CI</h4>
+  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a href="day-56.html">Day 56 — GitLab Runners and Executors</a>
+  <a href="day-57.html">Day 57 — Code Integration Process</a>
+  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a href="day-63.html">Day 63 — GitLab Agent</a>
+  <h4>GitOps / FluxCD</h4>
+  <a href="day-64.html">Day 64 — GitOps</a>
+  <a href="day-65.html">Day 65 — FluxCD</a>
+  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a href="day-68.html">Day 68 — Structuring GitOps Repos</a>
+</nav>
+<main>
+<p class="eyebrow">Day 52 · Operator Development Lab</p>
+<h1>Operator Development Lab — MariaDB Operator ကိုယ်တိုင် ဆောက်ပြီး debug လုပ်ကြည့်မယ်</h1>
+<p class="lead">Day 51 က tutorial လိုက်လုပ်တာ၊ ဒီနေ့က တကယ့် lab ပါ — MariaDB ကို ထိန်းတဲ့ operator ကိုယ်တိုင် ဆောက်တယ်။ Secret password ကို reconcile တိုင်း အသစ် မဖြစ်အောင် ထိန်းရတာ၊ StatefulSet + headless Service ချိတ်ရတာ၊ error တွေ တစ်ခုချင်း ဖြေရှင်းရတာတွေ ပါတယ်။ Operator ရေးတဲ့အခါ တကယ် ကြုံရတဲ့ ပြဿနာတွေ ဒီမှာ အကုန် ရှိတယ်။</p>
+<a class="video-card" href="https://www.youtube.com/watch?v=DjmnaJhGS30" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/DjmnaJhGS30/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:26:12</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 52: Operator Development Lab</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+
+<div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul>
+<li>CR တစ်ခုကနေ Secret + StatefulSet + Service ဆောက်ပေးတဲ့ role ရေးနည်း</li>
+<li>Password generate လုပ်တဲ့အခါ idempotency ပြဿနာ — ဘာကြောင့် “ရှိပြီးရင် မဆောက်ရ” စစ်ရတာလဲ</li>
+<li><code>k8s_info</code> + <code>set_fact</code> + <code>when</code> နဲ့ check-then-create ပုံစံ</li>
+<li>Local test playbook နဲ့ cluster ထဲက operator behavior ကွာခြားချက် (kubeconfig, python interpreter)</li>
+<li>Image version တိုးပြီး ပြန် deploy လုပ်တဲ့ iteration loop</li>
+</ul></div>
+
+<h2>1. Lab ရည်မှန်းချက် — CR တစ်ခုတည်းကနေ MariaDB တစ်ခု <a class="ts" href="https://www.youtube.com/watch?v=DjmnaJhGS30&amp;t=0s" target="_blank" rel="noopener">[video 0:00:00–0:12:30 ဝန်းကျင် ↗]</a></h2>
+<p>KinD cluster အသင့် ဖြစ်တာ စစ်ပြီး project စတယ်။ Day 51 က Memcached (stateless) နဲ့ မတူတာက MariaDB က stateful ဖြစ်လို့ လိုအပ်ချက်တွေ ပိုများတယ် —</p>
+<table><tr><th>လိုအပ်ချက်</th><th>ဘာကြောင့်</th><th>Resource</th></tr>
+<tr><td>Root password</td><td>DB က password မရှိဘဲ မစနိုင်ဘူး၊ YAML ထဲ တိုက်ရိုက် မရေးရ</td><td>Secret</td></tr>
+<tr><td>တည်ငြိမ်တဲ့ identity + storage</td><td>Pod ပြန်စရင် data မပျက်ရ၊ နာမည် မပြောင်းရ</td><td>StatefulSet + volumeClaimTemplates</td></tr>
+<tr><td>Pod တစ်ခုချင်းကို ခေါ်လို့ရတဲ့ DNS</td><td>StatefulSet က headless Service လိုတယ်</td><td>Service (clusterIP: None)</td></tr></table>
+<div class="codeblock"><div class="head"><span>terminal — project စမယ်</span></div><pre><code>mkdir mariadb-operator &amp;&amp; cd mariadb-operator
+operator-sdk init --domain example.com --plugins ansible
+operator-sdk create api --group db --version v1alpha1 \
+  --kind MariaDB --generate-role</code></pre></div>
+
+<h2>2. Role ရေးမယ် — Secret, StatefulSet, Service <a class="ts" href="https://www.youtube.com/watch?v=DjmnaJhGS30&amp;t=750s" target="_blank" rel="noopener">[video 0:12:30–0:30:00 ဝန်းကျင် ↗]</a></h2>
+<p>Role task တွေက resource သုံးခု ဆောက်ပေးတယ်။ အရေးကြီးတဲ့ အချက်တွေက — နာမည်တွေကို CR နာမည်နဲ့ ချိတ်ထားတာ (<code>ansible_operator_meta.name</code>)၊ password ကို Secret ကနေ <code>envFrom</code> နဲ့ ယူတာ၊ storage size ကို CR spec ကနေ variable အဖြစ် ယူတာ ဖြစ်တယ်။</p>
+<div class="codeblock"><div class="head"><span>roles/mariadb/tasks/main.yml — အဓိက အပိုင်း</span></div><pre><code>- name: create secret
+  kubernetes.core.k8s:
+    definition:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: &quot;{{ ansible_operator_meta.name }}-mariadb-secret&quot;
+        namespace: &quot;{{ ansible_operator_meta.namespace }}&quot;
+      type: Opaque
+      stringData:
+        MARIADB_ROOT_PASSWORD: &quot;{{ root_password }}&quot;
+
+- name: start mariadb
+  kubernetes.core.k8s:
+    definition:
+      apiVersion: apps/v1
+      kind: StatefulSet
+      metadata:
+        name: &quot;{{ ansible_operator_meta.name }}-mariadb&quot;
+        namespace: &quot;{{ ansible_operator_meta.namespace }}&quot;
+      spec:
+        serviceName: &quot;{{ ansible_operator_meta.name }}-mariadb-service&quot;
+        replicas: 1
+        selector:
+          matchLabels: { app: mariadb }
+        template:
+          metadata:
+            labels: { app: mariadb }
+          spec:
+            containers:
+              - name: mariadb
+                image: mariadb:latest
+                ports:
+                  - { containerPort: 3306, name: mariadb-port }
+                envFrom:
+                  - secretRef:
+                      name: &quot;{{ ansible_operator_meta.name }}-mariadb-secret&quot;
+                volumeMounts:
+                  - { name: data, mountPath: /var/lib/mysql/ }
+        volumeClaimTemplates:
+          - metadata:
+              name: data
+            spec:
+              accessModes: [ReadWriteOnce]
+              resources:
+                requests:
+                  storage: &quot;{{ storage }}&quot;
+
+- name: create service
+  kubernetes.core.k8s:
+    definition:
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: &quot;{{ ansible_operator_meta.name }}-mariadb-service&quot;
+        namespace: &quot;{{ ansible_operator_meta.namespace }}&quot;
+      spec:
+        clusterIP: None
+        selector: { app: mariadb }
+        ports:
+          - { port: 3306, name: mariadb-port }</code></pre></div>
+<figure><svg viewBox="0 0 820 372" width="100%" role="img" aria-label="MariaDB operator lab workflow" style="background:#0f172a;border:1px solid #243044;border-radius:16px">
+<text x="32" y="40" fill="#34d399" font-size="24" font-weight="700" font-family="sans-serif">MariaDB operator lab workflow</text>
+<rect x="44" y="72" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="151" y="108" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">CR apply</text>
+<text x="151" y="136" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">kind: MariaDB</text>
+<line x1="258" y1="115" x2="298" y2="115" stroke="#34d399" stroke-width="3"/><polygon points="302,115 289,108 289,122" fill="#34d399"/>
+<rect x="302" y="72" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="409" y="108" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">Check secret</text>
+<text x="409" y="136" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">ရှိပြီးလား</text>
+<line x1="516" y1="115" x2="556" y2="115" stroke="#34d399" stroke-width="3"/><polygon points="560,115 547,108 547,122" fill="#34d399"/>
+<rect x="560" y="72" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="667" y="108" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">Create secret</text>
+<text x="667" y="136" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">မရှိမှဆောက်</text>
+<line x1="667" y1="158" x2="667" y2="208" stroke="#34d399" stroke-width="3"/><polygon points="667,212 660,199 674,199" fill="#34d399"/>
+<rect x="560" y="212" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="667" y="248" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">StatefulSet</text>
+<text x="667" y="276" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">data + identity</text>
+<line x1="560" y1="255" x2="520" y2="255" stroke="#34d399" stroke-width="3"/><polygon points="516,255 529,248 529,262" fill="#34d399"/>
+<rect x="302" y="212" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="409" y="248" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">Headless Service</text>
+<text x="409" y="276" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">DNS</text>
+<line x1="302" y1="255" x2="262" y2="255" stroke="#34d399" stroke-width="3"/><polygon points="258,255 271,248 271,262" fill="#34d399"/>
+<rect x="44" y="212" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="151" y="248" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">DB ready</text>
+<text x="151" y="276" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">pod Running</text>
+</svg>
+<figcaption>ပုံ ၁ — CR တစ်ခုကနေ resource သုံးခု ပေါ်လာပုံ။ Secret ကို အရင် စစ်တာက ဒီနေ့ အဓိက သင်ခန်းစာပါ။</figcaption></figure>
+
+<h2>3. Password ပြဿနာ — reconcile တိုင်း အသစ် ဖြစ်နေတာ <a class="ts" href="https://www.youtube.com/watch?v=DjmnaJhGS30&amp;t=1800s" target="_blank" rel="noopener">[video 0:30:00–0:57:30 ဝန်းကျင် ↗]</a></h2>
+<p>Password ကို <code>lookup('ansible.builtin.password', '/dev/null', length=16)</code> နဲ့ generate လုပ်ထားတယ်။ <code>/dev/null</code> ဆိုတာ သိမ်းမထားဘူး ဆိုတဲ့ အဓိပ္ပာယ်မို့ <strong>role run တိုင်း password အသစ် ထွက်တယ်</strong>။ Reconcile က ခဏခဏ run နေတာမို့ Secret က အမြဲ ပြောင်းနေပြီး DB ထဲက တကယ့် password နဲ့ လွဲသွားနိုင်တယ် — ဒါက idempotency ပျက်တဲ့ ဥပမာ အစစ်ပါ။</p>
+<p>ဖြေရှင်းနည်းက “check-then-create” ပုံစံပါ — Secret ရှိပြီးလား အရင် စစ်၊ မရှိမှပဲ ဆောက်။</p>
+<div class="codeblock"><div class="head"><span>roles/mariadb/tasks/main.yml — check-then-create</span></div><pre><code>- name: get secret
+  kubernetes.core.k8s_info:
+    api_version: v1
+    kind: Secret
+    name: &quot;{{ ansible_operator_meta.name }}-mariadb-secret&quot;
+    namespace: &quot;{{ ansible_operator_meta.namespace }}&quot;
+  register: secret_info
+
+- name: check if the Secret exists
+  ansible.builtin.set_fact:
+    secret_exists: &quot;{{ secret_info.resources | length &gt; 0 }}&quot;
+
+- name: create secret
+  kubernetes.core.k8s:
+    definition:
+      # ... အပေါ်က Secret definition အတိုင်း
+  when: not secret_exists</code></pre></div>
+<div class="note"><strong>သင်ခန်းစာ:</strong> Operator logic မှာ “generate လုပ်တာ” ပါရင် အမြဲ သတိထားရတယ် — random password, certificate, token စတာတွေက တစ်ခါပဲ ဆောက်ပြီး သိမ်းထားရမယ်။ Reconcile က အကြိမ်ကြိမ် run မယ် ဆိုတဲ့ စိတ်နဲ့ အမြဲ ရေးပါ။</div>
+
+<h2>4. Debug လုပ်ရတဲ့ ပြဿနာတွေ <a class="ts" href="https://www.youtube.com/watch?v=DjmnaJhGS30&amp;t=3450s" target="_blank" rel="noopener">[video 0:57:30–2:02:30 ဝန်းကျင် ↗]</a></h2>
+<p>Lab ရဲ့ တန်ဖိုးအရှိဆုံး အပိုင်းက error တွေ ဖြေရှင်းပြတာပါ။ ကြုံခဲ့တာတွေက —</p>
+<table><tr><th>Error</th><th>အကြောင်း</th><th>ဖြေရှင်းနည်း</th></tr>
+<tr><td>Local test playbook မှာ kubernetes library import မရ</td><td>Ansible က သုံးတဲ့ python interpreter က venv ထဲက မဟုတ်ဘူး</td><td><code>ansible_python_interpreter</code> ကို မှန်တဲ့ python ဆီ ညွှန်ပါ၊ ဒါမှမဟုတ် operator image ထဲမှာပဲ test လုပ်ပါ</td></tr>
+<tr><td>Cluster ထဲမှာ kubeconfig file မတွေ့</td><td>Local test အတွက် ရေးထားတဲ့ kubeconfig path က operator pod ထဲမှာ မရှိဘူး — pod ထဲမှာ ServiceAccount token သုံးရတယ်</td><td>Cluster ထဲ run ရင် kubeconfig parameter ဖြုတ်ပါ</td></tr>
+<tr><td>YAML syntax error — “mapping values are not allowed”</td><td><code>set_fact</code> မှာ Jinja expression ကို quote မလုပ်ထားတာ</td><td>Expression ကို quote နဲ့ ပတ်ပါ</td></tr>
+<tr><td>Image အသစ် deploy လုပ်ပေမယ့် အဟောင်းပဲ run နေတာ</td><td>Tag မပြောင်းရင် node က cache image သုံးတယ် (imagePullPolicy)</td><td>Version tag တိုးပါ — video မှာ 0.0.1 ကနေ 0.0.4 အထိ တိုးသွားတယ်</td></tr></table>
+<p>Debug နည်းလမ်းက ပုံမှန် အစဉ်အတိုင်းပါ — operator pod log ကြည့်၊ Ansible task output ဖတ်၊ error message က ညွှန်တဲ့ file/line ကို သွားပြင်၊ image ပြန်ဆောက်၊ version တိုးပြီး ပြန် deploy။ Log မှာ task တစ်ခုချင်း “check secret”, “create secret” (skip ဖြစ်ရင် conditional false လို့ ပြတယ်) စသဖြင့် မြင်ရလို့ ဘယ်အဆင့်မှာ ရပ်နေလဲ သိနိုင်တယ်။</p>
+<div class="codeblock"><div class="head"><span>terminal — iteration loop</span></div><pre><code>make docker-build docker-push IMG=docker.io/&lt;your-registry&gt;/mariadb-operator:0.0.2
+make deploy IMG=docker.io/&lt;your-registry&gt;/mariadb-operator:0.0.2
+kubectl logs -n mariadb-operator-system deploy/mariadb-operator-controller-manager -f
+kubectl apply -f config/samples/db_v1alpha1_mariadb.yaml
+kubectl get pods,secrets,statefulsets,services</code></pre></div>
+
+<h2>5. ရလဒ် စစ်ကြည့်မယ် <a class="ts" href="https://www.youtube.com/watch?v=DjmnaJhGS30&amp;t=7350s" target="_blank" rel="noopener">[video 2:02:30–2:26:12 ဝန်းကျင် ↗]</a></h2>
+<p>နောက်ဆုံးမှာ CR apply လုပ်လိုက်ရင် Secret (ရှိပြီးရင် skip), StatefulSet, headless Service ပေါ်လာပြီး MariaDB pod Running ဖြစ်တယ်။ CR ကို ဖျက်ပြီး ပြန်ဆောက်ရင်လည်း password အသစ် ဖြစ်မသွားဘူး ဆိုတာ စစ်ပြတယ်။ ဒီ operator က production-grade မဟုတ်သေးဘူး — backup, replication, upgrade, probe တွေ မပါသေးဘူး (Day 50 က MariaDB Operator အစစ်မှာ အဲဒါတွေ ပါတယ်) — ဒါပေမယ့် operator တစ်ခုရဲ့ အရိုးစု အပြည့်အစုံကို ကိုယ်တိုင် ဆောက်ဖူးသွားပြီ ဖြစ်တယ်။</p>
+
+<h2>Lab — ကိုယ်တိုင် လိုက်လုပ်ကြည့်မယ်</h2>
+<ol>
+<li>Day 51 က memcached operator ကို အခြေခံပြီး MariaDB operator project အသစ် ဆောက်ပါ။</li>
+<li>Role မှာ Secret + StatefulSet + headless Service task သုံးခု ရေးပါ။ Storage size ကို CR spec ကနေ ယူပါ။</li>
+<li>အရင် check-then-create မထည့်ဘဲ deploy လုပ်ကြည့်ပါ — Secret password က reconcile တိုင်း ပြောင်းနေတာ <code>kubectl get secret -o yaml</code> နဲ့ စစ်ပါ။</li>
+<li><code>k8s_info</code> check ထည့်ပြီး image version တိုး၊ ပြန် deploy လုပ်ပါ။ Password တည်ငြိမ်သွားတာ စစ်ပါ။</li>
+<li>DB pod ဖျက်ကြည့်ပါ — StatefulSet က ပြန်ဆောက်ပြီး data ကျန်နေတာ စစ်ပါ။</li>
+<li>CR ဖျက်ပြီး child resource တွေ လိုက်ပျက်တာ စစ်ပါ။</li>
+</ol>
+
+<h2>Check Questions</h2>
+<details><summary>1. Password generate လုပ်တဲ့ operator မှာ ဘာပြဿနာ ရှိနိုင်လဲ?</summary><p>Reconcile run တိုင်း password အသစ် ထွက်ပြီး Secret ပြောင်းနေမယ်၊ DB အစစ်နဲ့ လွဲသွားနိုင်တယ်။ Check-then-create နဲ့ တစ်ခါပဲ ဆောက်ရတယ်။</p></details>
+<details><summary>2. StatefulSet က headless Service ဘာကြောင့် လိုတာလဲ?</summary><p>Pod တစ်ခုချင်းစီကို တည်ငြိမ်တဲ့ DNS နာမည် (pod-0.service) ပေးဖို့။ clusterIP: None က အဲဒါ လုပ်ပေးတယ်။</p></details>
+<details><summary>3. Local test မှာ အလုပ်လုပ်ပြီး cluster ထဲမှာ kubeconfig error တက်တာ ဘာကြောင့်လဲ?</summary><p>Operator pod ထဲမှာ kubeconfig file မရှိဘူး — ServiceAccount token နဲ့ API ကို ဆက်သွယ်တယ်။ Local အတွက် ရေးထားတဲ့ path ကို ဖြုတ်ရတယ်။</p></details>
+<details><summary>4. Image ပြင်ပြီး deploy လုပ်ပေမယ့် အဟောင်း run နေရင် ဘာစစ်မလဲ?</summary><p>Image tag ပြောင်းလား၊ imagePullPolicy ဘာလဲ စစ်ပါ။ Tag တိုးတာ အသေချာဆုံးပါ။</p></details>
+<details><summary>5. k8s_info + when ပုံစံက ဘယ်လို အခြေအနေတွေမှာ သုံးလဲ?</summary><p>Resource ရှိပြီးရင် ထပ်မလုပ်ချင်တဲ့ အခါ — secret/certificate generate လုပ်တာ၊ တစ်ခါပဲ run ရမယ့် setup စတာတွေမှာ။</p></details>
+
+<h2>အမှားများ — သတိထားရန်</h2>
+<table><tr><th>အမှား</th><th>အမှန်</th></tr>
+<tr><td>Random password ကို reconcile တိုင်း generate လုပ်တာ</td><td>Check-then-create — ရှိပြီးရင် skip လုပ်ပါ</td></tr>
+<tr><td>Password ကို log/debug output မှာ ပြတာ</td><td>Secret ကို log မထုတ်ပါနဲ့၊ no_log သုံးပါ</td></tr>
+<tr><td>Tag မတိုးဘဲ image ပြန် deploy လုပ်တာ</td><td>Version တိုးပါ ဒါမှမဟုတ် pull policy စစ်ပါ</td></tr>
+<tr><td>Local kubeconfig path ကို role ထဲ hardcode လုပ်တာ</td><td>Cluster ထဲမှာ ServiceAccount သုံးတယ် — path မထည့်ပါနဲ့</td></tr>
+<tr><td>Jinja expression quote မလုပ်ဘဲ YAML error တက်တာ</td><td>set_fact တန်ဖိုးတွေကို quote ပတ်ပါ</td></tr></table>
+
+<h2>References — ကိုးကားလင့်ခ်များ</h2>
+<ul class="refs">
+<li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener">DevOps Fundamentals [Burmese] Playlist</a> — မူရင်း playlist အပြည့်အစုံ<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ</span></li>
+<li><a href="https://www.youtube.com/watch?v=DjmnaJhGS30" target="_blank" rel="noopener">Day 52 မူရင်း video</a> — ဒီ chapter ရဲ့ မူရင်း video<br><span class="ref-url">youtube.com/watch?v=DjmnaJhGS30</span></li>
+<li><a href="https://sdk.operatorframework.io/docs/building-operators/ansible/" target="_blank" rel="noopener">Operator SDK — Ansible Operators</a> — Ansible operator လမ်းညွှန်<br><span class="ref-url">sdk.operatorframework.io/docs/building-operators/ansible/</span></li>
+<li><a href="https://docs.ansible.com/ansible/latest/collections/kubernetes/core/k8s_info_module.html" target="_blank" rel="noopener">Ansible — k8s_info module</a> — Resource စစ်ကြည့်တဲ့ module docs<br><span class="ref-url">docs.ansible.com/ansible/latest/collections/kubernetes/core/k8s_info_module.html</span></li>
+<li><a href="https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/" target="_blank" rel="noopener">Kubernetes — StatefulSet</a> — Stateful app အတွက် controller<br><span class="ref-url">kubernetes.io/docs/concepts/workloads/controllers/statefulset/</span></li>
+<li><a href="https://github.com/mariadb-operator/mariadb-operator" target="_blank" rel="noopener">MariaDB Operator (production)</a> — အပြည့်အစုံ operator နဲ့ နှိုင်းယှဉ်ကြည့်ရန်<br><span class="ref-url">github.com/mariadb-operator/mariadb-operator</span></li>
+</ul>
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card" href="day-51.html"><span class="pn-k">← အရင်အခန်း</span><span class="pn-t">Day 51 — OperatorSDK</span></a><a class="pn-card" href="day-53.html"><span class="pn-k">နောက်အခန်း →</span><span class="pn-t">Day 53 — Kubernetes for 12 factor Apps</span></a></nav>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>

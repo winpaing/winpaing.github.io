@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 45 — Developing Helm Chart · DevOps Fundamentals မြန်မာ Notes</title>
+<meta name="description" content="Day 45 — Developing Helm Chart မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <h4>စတင်ရန်</h4>
+  <a href="day-1.html">Day 1 — Intro to DevOps</a>
+  <h4>Git</h4>
+  <a href="day-2.html">Day 2 — Git Basic</a>
+  <a href="day-3.html">Day 3 — GitLab</a>
+  <a href="day-4.html">Day 4 — Git Branching Models</a>
+  <h4>Containers / Podman</h4>
+  <a href="day-5.html">Day 5 — Linux Containers</a>
+  <a href="day-6.html">Day 6 — Podman Basic</a>
+  <a href="day-7.html">Day 7 — Podman Container Management</a>
+  <a href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
+  <a href="day-9.html">Day 9 — Container Networking</a>
+  <a href="day-10.html">Day 10 — Building Container Image</a>
+  <a href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
+  <a href="day-12.html">Day 12 — Image-building Best Practices</a>
+  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  <h4>Kubernetes</h4>
+  <a href="day-14.html">Day 14 — Kubernetes Distributions</a>
+  <a href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
+  <a href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
+  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
+  <a href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a href="day-21.html">Day 21 — Secrets</a>
+  <a href="day-22.html">Day 22 — Service</a>
+  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a href="day-24.html">Day 24 — Ingress</a>
+  <a href="day-25.html">Day 25 — Secure Ingress</a>
+  <a href="day-26.html">Day 26 — Gateway API</a>
+  <a href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a href="day-29.html">Day 29 — Resource Request and Limit</a>
+  <a href="day-30.html">Day 30 — Auto Scaling</a>
+  <a href="day-31.html">Day 31 — Health Probes</a>
+  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a href="day-33.html">Day 33 — Service Account</a>
+  <a href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
+  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a href="day-37.html">Day 37 — Storage</a>
+  <a href="day-38.html">Day 38 — NFS CSI</a>
+  <a href="day-39.html">Day 39 — HostPath and Local Volume</a>
+  <a href="day-40.html">Day 40 — Local Static Provisioner</a>
+  <a href="day-41.html">Day 41 — Network Policy</a>
+  <a href="day-42.html">Day 42 — Kube-DNS</a>
+  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  <h4>Helm / Kustomize</h4>
+  <a href="day-44.html">Day 44 — Helm</a>
+  <a href="day-45.html" class="active">Day 45 — Developing Helm Chart</a>
+  <a href="day-46.html">Day 46 — Helm Template Language</a>
+  <a href="day-47.html">Day 47 — Kustomization</a>
+  <a href="day-48.html">Day 48 — Kustomization (Cont.)</a>
+  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  <h4>Operators / Microservices</h4>
+  <a href="day-50.html">Day 50 — Operators</a>
+  <a href="day-51.html">Day 51 — OperatorSDK</a>
+  <a href="day-52.html">Day 52 — Operator Development Lab</a>
+  <a href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a href="day-54.html">Day 54 — Microservices Design Patterns</a>
+  <h4>CI/CD / GitLab CI</h4>
+  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a href="day-56.html">Day 56 — GitLab Runners and Executors</a>
+  <a href="day-57.html">Day 57 — Code Integration Process</a>
+  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a href="day-63.html">Day 63 — GitLab Agent</a>
+  <h4>GitOps / FluxCD</h4>
+  <a href="day-64.html">Day 64 — GitOps</a>
+  <a href="day-65.html">Day 65 — FluxCD</a>
+  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a href="day-68.html">Day 68 — Structuring GitOps Repos</a>
+</nav>
+<main>
+<p class="eyebrow">Day 45 · Developing Helm Chart</p>
+<h1>ကိုယ်ပိုင် Helm Chart ရေးခြင်း — MySQL Chart ဥပမာ</h1>
+<p class="lead"><code>helm create</code> က ပေးတဲ့ scaffold က web app အတွက် ရည်ရွယ်ထားတာ။ Database လို stateful app အတွက်ဆိုရင် Deployment အစား StatefulSet၊ headless Service၊ persistent volume၊ Secret စတာတွေ လိုလာတယ်။ ဒီနေ့က scaffold ကို MySQL chart အဖြစ် ပြောင်းရေးတဲ့ လက်တွေ့ ဖြစ်တယ်။</p>
+<a class="video-card" href="https://www.youtube.com/watch?v=HcWNZfena6U" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/HcWNZfena6U/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:03:11</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 45: Developing Helm Chart</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+<div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul>
+<li>Scaffold ကို ကိုယ့် app နဲ့ ကိုက်အောင် ပြင်နည်း</li>
+<li>StatefulSet + volumeClaimTemplates ဘာကြောင့် လိုလဲ</li>
+<li><code>_helpers.tpl</code> ထဲက name / fullname / labels helper တွေ</li>
+<li>Password ကို values ထဲ မထည့်ဘဲ Secret ကနေ ယူနည်း</li>
+<li><code>helm template</code> နဲ့ စစ်ပြီး install လုပ်တဲ့ အဆင့်ဆင့်</li>
+<li>Chart test (<code>helm test</code>) အခြေခံ</li></ul></div>
+
+<h2>1. Scaffold ကနေ စခြင်း <a class="ts" href="https://www.youtube.com/watch?v=HcWNZfena6U&amp;t=900s" target="_blank" rel="noopener">[video 0:15:00–0:21:00 ဝန်းကျင် ↗]</a></h2>
+<p>အရင်ဆုံး image ကို စစ်တယ် — <code>podman pull docker.io/library/mysql:8</code> နဲ့ <code>podman image inspect</code> နဲ့ exposed port (3306), volume path (<code>/var/lib/mysql</code>), environment variable တွေ ကြည့်တယ်။ Chart ရေးခင် app က ဘာလိုလဲ အရင် သိရမယ် ဆိုတဲ့ အကျင့်ကောင်းပဲ။ ပြီးမှ <code>helm create mysql</code> နဲ့ scaffold ဆောက်ပြီး မလိုတဲ့ ဖိုင်တွေ (hpa, ingress, httproute) ဖြုတ်တယ်။</p>
+<div class="codeblock"><div class="head"><span>terminal — scaffold ဆောက်ပြီး ရှင်းမယ်</span></div><pre><code>helm create mysql
+cd mysql
+ls templates/
+# NOTES.txt  _helpers.tpl  deployment.yaml  hpa.yaml
+# httproute.yaml  ingress.yaml  service.yaml
+# serviceaccount.yaml  tests/
+rm templates/hpa.yaml templates/ingress.yaml templates/httproute.yaml
+mv templates/deployment.yaml templates/statefulset.yaml.sample</code></pre></div>
+<div class="note"><strong>ဘာကြောင့် Deployment မသုံးတာလဲ:</strong> Database Pod က နာမည်တည်ငြိမ်ဖို့ (<code>mysql-0</code>)၊ ကိုယ်ပိုင် disk တစ်ခုစီ ရှိဖို့၊ အစဉ်လိုက် စဖို့ လိုတယ်။ ဒါတွေက StatefulSet ရဲ့ အလုပ်။ Deployment Pod တွေက အစားထိုးလို့ရတဲ့ အလုပ်သမားတွေ၊ StatefulSet Pod တွေက ကိုယ်ပိုင်လက္ခဏာ ရှိတဲ့ အဖွဲ့ဝင်တွေ။</div>
+
+<h2>2. StatefulSet Template ရေးခြင်း <a class="ts" href="https://www.youtube.com/watch?v=HcWNZfena6U&amp;t=1260s" target="_blank" rel="noopener">[video 0:21:00–0:39:00 ဝန်းကျင် ↗]</a></h2>
+<div class="codeblock"><div class="head"><span>yaml — templates/statefulset.yaml (အဓိက အပိုင်းများ)</span></div><pre><code>apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include &quot;mysql.fullname&quot; . }}
+  labels:
+    {{- include &quot;mysql.labels&quot; . | nindent 4 }}
+spec:
+  serviceName: {{ .Chart.Name | quote }}
+  podManagementPolicy: Parallel
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include &quot;mysql.selectorLabels&quot; . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include &quot;mysql.labels&quot; . | nindent 8 }}
+    spec:
+      containers:
+        - name: {{ .Chart.Name }}
+          image: &quot;{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}&quot;
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: credentials
+                  key: password
+          ports:
+            - name: mysql
+              containerPort: {{ .Values.service.port }}
+              protocol: TCP
+          volumeMounts:
+            - name: {{ .Values.dataVolName }}
+              mountPath: &quot;/var/lib/mysql&quot;
+  volumeClaimTemplates:
+    - metadata:
+        name: {{ .Values.dataVolName }}
+      spec:
+        accessModes: [ &quot;ReadWriteOnce&quot; ]
+        resources:
+          requests:
+            storage: {{ .Values.dataVolSize }}</code></pre></div>
+<ul>
+<li><code>serviceName</code> — headless Service နာမည်။ Pod တစ်ခုချင်းရဲ့ DNS နာမည် ဒီကနေ ဖြစ်လာတယ်။</li>
+<li><code>volumeClaimTemplates</code> — Pod တစ်လုံးစီအတွက် PVC တစ်ခု အလိုအလျောက် ဆောက်ပေးတယ်။ Pod ပျက်သွားလည်း PVC က ကျန်နေပြီး data မပျောက်ဘူး။</li>
+<li><code>image.tag | default .Chart.AppVersion</code> — values မှာ tag မပေးရင် Chart.yaml က appVersion ကို သုံးတယ်။</li>
+<li>Password ကို <code>secretKeyRef</code> နဲ့ ယူတယ် — values ထဲ plain text မထည့်ဘူး။</li></ul>
+<p>Service template ကိုလည်း ပြင်ရတယ် — port 3306၊ selector က selectorLabels နဲ့ ကိုက်ရမယ်။ Selector label တွေ မကိုက်ရင် Service က Pod ကို မတွေ့ဘဲ endpoints ဗလာ ဖြစ်နေမယ်။</p>
+
+<h2>3. Helpers — _helpers.tpl <a class="ts" href="https://www.youtube.com/watch?v=HcWNZfena6U&amp;t=3060s" target="_blank" rel="noopener">[video 0:51:00–1:12:00 ဝန်းကျင် ↗]</a></h2>
+<p>Scaffold ထဲက helper တွေက chart တိုင်းမှာ ထပ်နေတဲ့ logic တွေကို တစ်နေရာတည်း စုထားတာ —</p>
+<table><tr><th>Helper</th><th>ဘာလုပ်လဲ</th></tr>
+<tr><td><code>mysql.name</code></td><td>Chart နာမည် (nameOverride ရှိရင် အဲဒါ)၊ 63 လုံး ကန့်သတ်ပြီး အဆုံး dash ဖြုတ်</td></tr>
+<tr><td><code>mysql.fullname</code></td><td>Release နာမည် + chart နာမည် ပေါင်းထားတဲ့ အပြည့်အစုံ နာမည်။ Release နာမည်ထဲမှာ chart နာမည် ပါပြီးသားဆိုရင် ထပ်မပေါင်းဘူး</td></tr>
+<tr><td><code>mysql.chart</code></td><td><code>chart-version</code> ပုံစံ label တန်ဖိုး</td></tr>
+<tr><td><code>mysql.labels</code></td><td>Common label အားလုံး (helm.sh/chart, selector labels, version, managed-by)</td></tr>
+<tr><td><code>mysql.selectorLabels</code></td><td>Selector အတွက် သုံးတဲ့ label နှစ်ခု (name + instance) — ဒါတွေက မပြောင်းသင့်ဘူး</td></tr>
+<tr><td><code>mysql.serviceAccountName</code></td><td>ServiceAccount ဆောက်မလား၊ default သုံးမလား ဆုံးဖြတ်တယ်</td></tr></table>
+<div class="note warn"><strong>Selector label သတိ:</strong> Deployment/StatefulSet ရဲ့ selector က immutable — တစ်ခါ ဆောက်ပြီးရင် ပြောင်းလို့မရဘူး။ ဒါကြောင့် selectorLabels ထဲကို version လို ပြောင်းလဲနေတဲ့ label မထည့်ရဘူး။ Common labels ထဲမှာတော့ ထည့်လို့ရတယ်။</div>
+<figure><svg viewBox="0 0 820 230" role="img" style="width:100%;height:auto;background:#0d1526;border:1px solid #243044;border-radius:16px" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="62" width="128" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="84.0" y="98" text-anchor="middle" fill="#e5edf7" font-family="sans-serif" font-size="16" font-weight="700">helm create</text><text x="84.0" y="122" text-anchor="middle" fill="#9fb0c3" font-family="monospace" font-size="11.5">scaffold</text><line x1="151" y1="105" x2="180" y2="105" stroke="#34d399" stroke-width="3"/><polygon points="180,105 170,98 170,112" fill="#34d399"/><rect x="183" y="62" width="128" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="247.0" y="98" text-anchor="middle" fill="#e5edf7" font-family="sans-serif" font-size="16" font-weight="700">Edit templates</text><text x="247.0" y="122" text-anchor="middle" fill="#9fb0c3" font-family="monospace" font-size="11.5">statefulset+svc</text><line x1="314" y1="105" x2="343" y2="105" stroke="#34d399" stroke-width="3"/><polygon points="343,105 333,98 333,112" fill="#34d399"/><rect x="346" y="62" width="128" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="410.0" y="98" text-anchor="middle" fill="#e5edf7" font-family="sans-serif" font-size="16" font-weight="700">values.yaml</text><text x="410.0" y="122" text-anchor="middle" fill="#9fb0c3" font-family="monospace" font-size="11.5">defaults</text><line x1="477" y1="105" x2="506" y2="105" stroke="#34d399" stroke-width="3"/><polygon points="506,105 496,98 496,112" fill="#34d399"/><rect x="509" y="62" width="128" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="573.0" y="98" text-anchor="middle" fill="#e5edf7" font-family="sans-serif" font-size="16" font-weight="700">helm template</text><text x="573.0" y="122" text-anchor="middle" fill="#9fb0c3" font-family="monospace" font-size="11.5">render check</text><line x1="640" y1="105" x2="669" y2="105" stroke="#34d399" stroke-width="3"/><polygon points="669,105 659,98 659,112" fill="#34d399"/><rect x="672" y="62" width="128" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="736.0" y="98" text-anchor="middle" fill="#e5edf7" font-family="sans-serif" font-size="16" font-weight="700">helm install</text><text x="736.0" y="122" text-anchor="middle" fill="#9fb0c3" font-family="monospace" font-size="11.5">release</text><text x="410" y="192" text-anchor="middle" fill="#fbbf24" font-family="monospace" font-size="13.5">helm lint ./mysql &amp;&amp; helm template demo ./mysql</text></svg><figcaption>ပုံ — Chart ရေးတဲ့ workflow: scaffold ဆောက် → template ပြင် → values သတ်မှတ် → render စစ် → install လုပ်။</figcaption></figure>
+
+<h2>4. NOTES.txt နဲ့ Template Error ရှာခြင်း <a class="ts" href="https://www.youtube.com/watch?v=HcWNZfena6U&amp;t=3960s" target="_blank" rel="noopener">[video 1:06:00–1:15:00 ဝန်းကျင် ↗]</a></h2>
+<p>Lab ထဲမှာ <code>helm template</code> run တော့ error တက်တယ် — <code>nil pointer evaluating interface {{ .Values.httproute.enabled }}</code>။ အကြောင်းက httproute template ကို ဖြုတ်လိုက်ပေမဲ့ NOTES.txt ထဲမှာ အဲဒီ values ကို ကိုးကားထားတာ ကျန်နေလို့။ သင်ခန်းစာက — template ဖိုင်တစ်ခု ဖြုတ်ရင် အဲဒီ values ကို သုံးထားတဲ့ တခြားနေရာတွေ (NOTES.txt အပါအဝင်) လိုက်ရှာရမယ်။ <code>helm template --debug</code> က error ဖြစ်တဲ့ ဖိုင်နဲ့ line ကို ပြပေးတယ်။</p>
+<p>NOTES.txt က install ပြီးရင် user ကို ပြမယ့် စာသားမို့ ကိုယ့် app နဲ့ ကိုက်အောင် ပြင်ရတယ် — ဘယ်လို ချိတ်ရမလဲ၊ port-forward command စတာတွေ။</p>
+
+<h2>5. Install လုပ်ပြီး Password ပြဿနာ ဖြေရှင်းခြင်း <a class="ts" href="https://www.youtube.com/watch?v=HcWNZfena6U&amp;t=5760s" target="_blank" rel="noopener">[video 1:36:00–2:03:00 ဝန်းကျင် ↗]</a></h2>
+<p>Chart ကို install လုပ်တော့ MySQL Pod က error နဲ့ ရပ်တယ် — <code>Database is uninitialized and password option is not specified</code>။ MySQL image က root password တစ်ခုခု (<code>MYSQL_ROOT_PASSWORD</code> / <code>MYSQL_ALLOW_EMPTY_PASSWORD</code> / <code>MYSQL_RANDOM_ROOT_PASSWORD</code>) မပေးရင် စမပေးဘူး။ ဒါက လုံခြုံရေး အတွက် ကောင်းတဲ့ default ပဲ။</p>
+<div class="codeblock"><div class="head"><span>terminal — Secret ဆောက်ပြီး chart ကို ချိတ်မယ်</span></div><pre><code># password ကို Secret အဖြစ် ဆောက်မယ် (တန်ဖိုးကို ကိုယ်တိုင် ရွေးပါ)
+kubectl create secret generic credentials \
+  --from-literal=password=&#x27;&lt;your-strong-password&gt;&#x27;
+
+# template ထဲမှာ secretKeyRef နဲ့ ကိုးကားထားပြီးသား
+helm template kyldo ./mysql | grep -A4 MYSQL_ROOT_PASSWORD
+helm install kyldo ./mysql
+kubectl get pods
+kubectl logs kyldo-mysql-0</code></pre></div>
+<div class="note warn"><strong>Secret စည်းကမ်း:</strong> Password ကို <code>values.yaml</code> ထဲ plain text ထည့်ပြီး Git ထဲ commit မလုပ်ပါနဲ့။ အပြင်က ဆောက်ထားတဲ့ Secret ကို ကိုးကားတာ၊ ဒါမှမဟုတ် sealed-secrets / external-secrets လို စနစ်သုံးတာက မှန်တဲ့ နည်းလမ်း။ Lab အတွက် command line မှာ ရိုက်တာတောင် shell history ထဲ ကျန်တတ်လို့ သတိထားပါ။</div>
+<p>Chart test အတွက် <code>templates/tests/test-connection.yaml</code> ထဲမှာ busybox Pod နဲ့ service ကို wget လုပ်တဲ့ test ပါတယ်။ <code>helm test kyldo</code> နဲ့ run ပြီး chart အလုပ်လုပ်ကြောင်း စစ်နိုင်တယ်။</p>
+
+<h2>Lab — ကိုယ်ပိုင် Chart တစ်ခု ရေးကြည့်မယ်</h2>
+<ol>
+<li><code>helm create myapp</code> ဆောက်ပြီး <code>helm template demo ./myapp</code> နဲ့ render ကြည့်ပါ။</li>
+<li>values.yaml မှာ <code>replicaCount</code>, <code>image.repository</code>, <code>service.port</code> ပြောင်းပြီး render မှာ လိုက်ပြောင်းတာ စစ်ပါ။</li>
+<li>မလိုတဲ့ template တစ်ခု (ဥပမာ hpa.yaml) ဖြုတ်ပြီး <code>helm lint ./myapp</code> run ကြည့်ပါ — error ရှိရင် ဘယ်နေရာက ကိုးကားနေလဲ ရှာပါ။</li>
+<li>NOTES.txt ကို ကိုယ့် app အတွက် ပြင်ရေးပါ။</li>
+<li><code>helm install demo ./myapp</code> → <code>helm test demo</code> → <code>kubectl get all -l app.kubernetes.io/instance=demo</code> စစ်ပါ။</li>
+<li>Values file သီးသန့် ရေးပြီး <code>helm upgrade demo ./myapp -f dev-values.yaml</code> နဲ့ upgrade လုပ်ကြည့်ပါ။</li>
+<li><code>helm uninstall demo</code> နဲ့ သန့်ရှင်းပါ။</li></ol>
+<h2>အမှားများ — သတိထားရန်</h2><table><tr><th>အမှား / လက္ခဏာ</th><th>အကြောင်းရင်းနဲ့ အမှန်</th></tr><tr><td><code>nil pointer evaluating interface</code></td><td>Template က values ထဲမှာ မရှိတဲ့ key ကို ဖတ်နေတာ။ Key ကို values.yaml မှာ default ထည့်ပါ ဒါမှမဟုတ် <code>if</code> နဲ့ ကာပါ။</td></tr><tr><td>Service endpoints ဗလာ ဖြစ်နေတယ်</td><td>Selector label နဲ့ Pod label မကိုက်တာ။ <code>helm template</code> output မှာ နှစ်ခုလုံး တိုက်စစ်ပါ။</td></tr><tr><td>Selector ကို ပြောင်းလို့မရဘူး ဆိုတဲ့ error</td><td>Selector က immutable။ Release ကို uninstall လုပ်ပြီး ပြန်တင်ရမယ် (data သတိထား)။</td></tr><tr><td>Pod က password မရှိလို့ မစဘူး</td><td>App image က လိုအပ်တဲ့ env/secret မရတာ။ <code>kubectl logs</code> မှာ အကြောင်းရင်း အတိအကျ ပါတယ်။</td></tr><tr><td>PVC က Pending ဖြစ်နေတယ်</td><td>StorageClass မရှိတာ / provisioner မရှိတာ။ <code>kubectl get sc</code> နဲ့ <code>describe pvc</code> စစ်ပါ။</td></tr></table>
+<h2>Check Questions</h2><details><summary>1. Database chart မှာ Deployment အစား StatefulSet ဘာကြောင့် သုံးလဲ?</summary><p>Pod နာမည်တည်ငြိမ်ဖို့၊ Pod တစ်ခုချင်းအတွက် PVC သီးသန့် ရဖို့၊ အစဉ်လိုက် စဖို့ လိုလို့။</p></details><details><summary>2. <code>volumeClaimTemplates</code> က ဘာလုပ်ပေးလဲ?</summary><p>StatefulSet Pod တစ်လုံးစီအတွက် PVC တစ်ခု အလိုအလျောက် ဆောက်ပေးတယ်။ Pod ပျက်လည်း PVC/data ကျန်နေတယ်။</p></details><details><summary>3. Selector label ထဲ version label ဘာကြောင့် မထည့်သင့်လဲ?</summary><p>Selector က immutable မို့ version ပြောင်းတိုင်း upgrade fail ဖြစ်မယ်။ Version label ကို common labels မှာပဲ ထားရတယ်။</p></details><details><summary>4. Password ကို chart ထဲ ဘယ်လို ပေးသင့်လဲ?</summary><p>Values ထဲ plain text မထည့်ဘဲ အပြင်က ဆောက်ထားတဲ့ Secret ကို <code>secretKeyRef</code> နဲ့ ကိုးကားသင့်တယ်။</p></details><details><summary>5. Template ဖိုင်တစ်ခု ဖြုတ်ပြီးရင် ဘာတွေ လိုက်စစ်ရမလဲ?</summary><p>အဲဒီ values/template ကို ကိုးကားထားတဲ့ တခြားနေရာတွေ — NOTES.txt အပါအဝင်။ <code>helm template --debug</code> နဲ့ စစ်ပါ။</p></details>
+<h2>References — ကိုးကားလင့်ခ်များ</h2><h3>မူရင်း</h3><ul class="refs"><li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener">DevOps Fundamentals [Burmese] Playlist</a> — မူရင်း playlist အပြည့်အစုံ<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ</span></li><li><a href="https://www.youtube.com/watch?v=HcWNZfena6U" target="_blank" rel="noopener">Day 45: Developing Helm Chart</a> — ဒီ chapter ရဲ့ မူရင်း video<br><span class="ref-url">youtube.com/watch?v=HcWNZfena6U</span></li></ul><h3>Official</h3><ul class="refs"><li><a href="https://helm.sh/docs/chart_template_guide/" target="_blank" rel="noopener">Helm — Chart Template Guide</a> — Template ရေးနည်း အပြည့်အစုံ<br><span class="ref-url">helm.sh/docs/chart_template_guide/</span></li><li><a href="https://helm.sh/docs/topics/charts/" target="_blank" rel="noopener">Helm — Charts Guide</a> — Chart structure နဲ့ best practice<br><span class="ref-url">helm.sh/docs/topics/charts/</span></li><li><a href="https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/" target="_blank" rel="noopener">Kubernetes — StatefulSets</a> — StatefulSet အကြောင်း official<br><span class="ref-url">kubernetes.io/docs/concepts/workloads/controllers/statefulset/</span></li><li><a href="https://helm.sh/docs/topics/chart_tests/" target="_blank" rel="noopener">Helm — Chart Tests</a> — helm test အကြောင်း<br><span class="ref-url">helm.sh/docs/topics/chart_tests/</span></li></ul>
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card" href="day-44.html"><span class="pn-k">← အရင်အခန်း</span><span class="pn-t">Day 44 — Helm</span></a><a class="pn-card" href="day-46.html"><span class="pn-k">နောက်အခန်း →</span><span class="pn-t">Day 46 — Helm Template Language</span></a></nav>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>

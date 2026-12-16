@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 53 — Kubernetes for 12 factor Apps · DevOps Fundamentals မြန်မာ Notes</title>
+<meta name="description" content="Day 53 — Kubernetes for 12 factor Apps မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <h4>စတင်ရန်</h4>
+  <a href="day-1.html">Day 1 — Intro to DevOps</a>
+  <h4>Git</h4>
+  <a href="day-2.html">Day 2 — Git Basic</a>
+  <a href="day-3.html">Day 3 — GitLab</a>
+  <a href="day-4.html">Day 4 — Git Branching Models</a>
+  <h4>Containers / Podman</h4>
+  <a href="day-5.html">Day 5 — Linux Containers</a>
+  <a href="day-6.html">Day 6 — Podman Basic</a>
+  <a href="day-7.html">Day 7 — Podman Container Management</a>
+  <a href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
+  <a href="day-9.html">Day 9 — Container Networking</a>
+  <a href="day-10.html">Day 10 — Building Container Image</a>
+  <a href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
+  <a href="day-12.html">Day 12 — Image-building Best Practices</a>
+  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  <h4>Kubernetes</h4>
+  <a href="day-14.html">Day 14 — Kubernetes Distributions</a>
+  <a href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
+  <a href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
+  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
+  <a href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a href="day-21.html">Day 21 — Secrets</a>
+  <a href="day-22.html">Day 22 — Service</a>
+  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a href="day-24.html">Day 24 — Ingress</a>
+  <a href="day-25.html">Day 25 — Secure Ingress</a>
+  <a href="day-26.html">Day 26 — Gateway API</a>
+  <a href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a href="day-29.html">Day 29 — Resource Request and Limit</a>
+  <a href="day-30.html">Day 30 — Auto Scaling</a>
+  <a href="day-31.html">Day 31 — Health Probes</a>
+  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a href="day-33.html">Day 33 — Service Account</a>
+  <a href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
+  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a href="day-37.html">Day 37 — Storage</a>
+  <a href="day-38.html">Day 38 — NFS CSI</a>
+  <a href="day-39.html">Day 39 — HostPath and Local Volume</a>
+  <a href="day-40.html">Day 40 — Local Static Provisioner</a>
+  <a href="day-41.html">Day 41 — Network Policy</a>
+  <a href="day-42.html">Day 42 — Kube-DNS</a>
+  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  <h4>Helm / Kustomize</h4>
+  <a href="day-44.html">Day 44 — Helm</a>
+  <a href="day-45.html">Day 45 — Developing Helm Chart</a>
+  <a href="day-46.html">Day 46 — Helm Template Language</a>
+  <a href="day-47.html">Day 47 — Kustomization</a>
+  <a href="day-48.html">Day 48 — Kustomization (Cont.)</a>
+  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  <h4>Operators / Microservices</h4>
+  <a href="day-50.html">Day 50 — Operators</a>
+  <a href="day-51.html">Day 51 — OperatorSDK</a>
+  <a href="day-52.html">Day 52 — Operator Development Lab</a>
+  <a href="day-53.html" class="active">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a href="day-54.html">Day 54 — Microservices Design Patterns</a>
+  <h4>CI/CD / GitLab CI</h4>
+  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a href="day-56.html">Day 56 — GitLab Runners and Executors</a>
+  <a href="day-57.html">Day 57 — Code Integration Process</a>
+  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a href="day-63.html">Day 63 — GitLab Agent</a>
+  <h4>GitOps / FluxCD</h4>
+  <a href="day-64.html">Day 64 — GitOps</a>
+  <a href="day-65.html">Day 65 — FluxCD</a>
+  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a href="day-68.html">Day 68 — Structuring GitOps Repos</a>
+</nav>
+<main>
+<p class="eyebrow">Day 53 · Kubernetes for 12-Factor Apps</p>
+<h1>12-Factor App နဲ့ Kubernetes — App ကို cloud မှာ run ရလွယ်အောင် ရေးတဲ့ စည်းမျဉ်း ၁၂ ခု</h1>
+<p class="lead">Kubernetes က app ကို scale လုပ်ပေး၊ ပြန်စပေး၊ deploy လုပ်ပေးနိုင်တယ် — ဒါပေမယ့် app ကိုယ်တိုင်က config ကို code ထဲ hardcode လုပ်ထားရင်၊ state ကို local file ထဲ သိမ်းထားရင် Kubernetes က ကယ်လို့ မရဘူး။ 12-Factor က app ဘက်က လိုက်နာရမယ့် စည်းမျဉ်းတွေ ဖြစ်ပြီး တစ်ခုချင်းစီအတွက် Kubernetes မှာ ကိုက်ညီတဲ့ feature ရှိတယ်။</p>
+<a class="video-card" href="https://www.youtube.com/watch?v=jPe-0_UK-gE" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/jPe-0_UK-gE/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">1:47:09</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 53: Kubernetes for 12 factor Apps</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+
+<div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul>
+<li>12-Factor ဆိုတာ ဘာလဲ၊ microservices နဲ့ ဘယ်လို ဆက်စပ်လဲ</li>
+<li>Code Factors — Codebase, Build/release/run, Dev/prod parity</li>
+<li>Deploy Factors — Dependencies, Config, Backing services, Processes, Port binding</li>
+<li>Operate Factors — Concurrency, Disposability, Logs, Admin processes</li>
+<li>Factor တစ်ခုချင်းကို Kubernetes object နဲ့ တွဲမှတ်နည်း</li>
+</ul></div>
+
+<h2>1. 12-Factor ဆိုတာ ဘာလဲ <a class="ts" href="https://www.youtube.com/watch?v=jPe-0_UK-gE&amp;t=480s" target="_blank" rel="noopener">[video 0:08:00–0:24:00 ဝန်းကျင် ↗]</a></h2>
+<p>Heroku က ထုတ်ခဲ့တဲ့ methodology ပါ — software-as-a-service app တွေကို run/scale/deploy လုပ်ရလွယ်အောင် ရေးနည်း စည်းမျဉ်း ၁၂ ခု။ Slide မှာ သုံးစု ခွဲပြတယ် — <strong>Code Factors</strong> (code ရေးပုံ), <strong>Deploy Factors</strong> (deploy လုပ်ပုံ), <strong>Operate Factors</strong> (run/operate လုပ်ပုံ)။ အနှစ်ချုပ်က — declarative setup, environment ကနေ လွတ်ကင်းတာ, dev/prod ကွာဟမှု နည်းတာ, scale လုပ်ရလွယ်တာ ဖြစ်တယ်။</p>
+
+<h2>2. Code Factors <a class="ts" href="https://www.youtube.com/watch?v=jPe-0_UK-gE&amp;t=1440s" target="_blank" rel="noopener">[video 0:24:00–0:38:00 ဝန်းကျင် ↗]</a></h2>
+<h3>I. Codebase — codebase တစ်ခု၊ deploy အများကြီး</h3>
+<p>App တစ်ခုအတွက် version control (Git) ထဲမှာ codebase တစ်ခုပဲ ရှိရမယ်။ Production, staging, developer စက် ဆိုတာတွေက အဲဒီ codebase ရဲ့ deploy အမျိုးမျိုး ဖြစ်တယ်။ Kubernetes အတွက် ဆိုလိုတာက Dockerfile နဲ့ Deployment YAML ကိုပါ repo ထဲမှာ code နဲ့အတူ ထားရမယ်။</p>
+<h3>V. Build, release, run — အဆင့် သုံးခု တင်းတင်းကျပ်ကျပ် ခွဲထားပါ</h3>
+<table><tr><th>အဆင့်</th><th>ဘာလဲ</th><th>ဥပမာ</th></tr>
+<tr><td>Build</td><td>Code ကနေ artifact ဆောက်တာ (CI)</td><td>WAR/JAR, container image</td></tr>
+<tr><td>Release</td><td>Artifact + config ပေါင်းပြီး deploy လုပ်ဖို့ အဆင်သင့် (CD)</td><td>Config ပါတဲ့ image/manifest</td></tr>
+<tr><td>Run</td><td>Platform ပေါ်မှာ တကယ် run တာ</td><td>Container instance / Pod</td></tr></table>
+<p>အရေးကြီးတာက run နေတဲ့ အချိန်မှာ code ပြင်လို့ မရဘူး — ပြင်ချင်ရင် build အဆင့်ကနေ ပြန်စရတယ်။ ဒါက “server ထဲ ဝင်ပြီး file ပြင်တာ” ကို တားတဲ့ စည်းမျဉ်းပါ။</p>
+<h3>X. Dev/prod parity — dev နဲ့ prod တတ်နိုင်သမျှ တူပါစေ</h3>
+<p>“IT WORKS on my machine” ဆိုတဲ့ meme က ဒီ factor ပျက်နေတဲ့ လက္ခဏာပါ။ Dev မှာ SQLite, prod မှာ PostgreSQL သုံးရင် dev မှာ မတွေ့တဲ့ bug က prod မှာ ပေါ်လာမယ်။ Kubernetes/container က ဒါကို ဖြေရှင်းပေးတယ် — <strong>image တစ်ခုတည်းကို dev/QA/prod အကုန်မှာ သုံးတယ်</strong>၊ YAML လည်း တူတယ်၊ config တန်ဖိုးပဲ ကွာတယ်။</p>
+<figure><svg viewBox="0 0 820 372" width="100%" role="img" aria-label="Code factors — commit ကနေ prod အထိ" style="background:#0f172a;border:1px solid #243044;border-radius:16px">
+<text x="32" y="40" fill="#34d399" font-size="24" font-weight="700" font-family="sans-serif">Code factors — commit ကနေ prod အထိ</text>
+<rect x="44" y="72" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="151" y="108" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">Developer</text>
+<text x="151" y="136" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">git commit</text>
+<line x1="258" y1="115" x2="298" y2="115" stroke="#34d399" stroke-width="3"/><polygon points="302,115 289,108 289,122" fill="#34d399"/>
+<rect x="302" y="72" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="409" y="108" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">Build</text>
+<text x="409" y="136" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">container image</text>
+<line x1="516" y1="115" x2="556" y2="115" stroke="#34d399" stroke-width="3"/><polygon points="560,115 547,108 547,122" fill="#34d399"/>
+<rect x="560" y="72" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="667" y="108" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">Image Repo</text>
+<text x="667" y="136" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">registry</text>
+<line x1="667" y1="158" x2="667" y2="208" stroke="#34d399" stroke-width="3"/><polygon points="667,212 660,199 674,199" fill="#34d399"/>
+<rect x="560" y="212" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="667" y="248" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">Dev</text>
+<text x="667" y="276" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">same image</text>
+<line x1="560" y1="255" x2="520" y2="255" stroke="#34d399" stroke-width="3"/><polygon points="516,255 529,248 529,262" fill="#34d399"/>
+<rect x="302" y="212" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="409" y="248" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">QA</text>
+<text x="409" y="276" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">same image</text>
+<line x1="302" y1="255" x2="262" y2="255" stroke="#34d399" stroke-width="3"/><polygon points="258,255 271,248 271,262" fill="#34d399"/>
+<rect x="44" y="212" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="151" y="248" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">Prod</text>
+<text x="151" y="276" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">same image</text>
+</svg>
+<figcaption>ပုံ ၁ — Image တစ်ခုတည်းက environment တိုင်းကို သွားတယ်။ ကွာတာက config ပဲ ရှိတယ်။</figcaption></figure>
+
+<h2>3. Deploy Factors <a class="ts" href="https://www.youtube.com/watch?v=jPe-0_UK-gE&amp;t=2280s" target="_blank" rel="noopener">[video 0:38:00–1:02:00 ဝန်းကျင် ↗]</a></h2>
+<table><tr><th>Factor</th><th>စည်းမျဉ်း</th><th>Kubernetes</th></tr>
+<tr><td><strong>II. Dependencies</strong></td><td>Dependency တွေကို တိတိကျကျ ကြေညာပြီး ခွဲထုတ်ထားပါ — စက်မှာ ရှိပြီးသား library ကို မမှီခိုရ</td><td>Container image ထဲ dependency အကုန် ထုပ်ပိုးထားတယ်</td></tr>
+<tr><td><strong>III. Config</strong></td><td>Config ကို environment မှာ သိမ်းပါ — code ထဲ hardcode မလုပ်ရ</td><td>ConfigMap + Secret → env variable</td></tr>
+<tr><td><strong>IV. Backing services</strong></td><td>Database/queue ကို attached resource အဖြစ် သဘောထားပါ — URL ပြောင်းလိုက်ရုံနဲ့ လဲလို့ရရမယ်</td><td>Service + PersistentVolume</td></tr>
+<tr><td><strong>VI. Processes</strong></td><td>App ကို stateless process တစ်ခု/အများကြီး အဖြစ် run ပါ — state ကို backing service မှာ သိမ်းပါ</td><td>Pod / Container</td></tr>
+<tr><td><strong>VII. Port binding</strong></td><td>App ကိုယ်တိုင် port မှာ နားထောင်ပြီး service အဖြစ် ထုတ်ပေးပါ — web server ထဲ ထည့်စရာ မလိုရ</td><td>Service</td></tr></table>
+<p>Config factor ကို စမ်းသပ်နည်းက လွယ်တယ် — repo ကို အခုပဲ public လုပ်လိုက်ရင် password ပေါက်မလား။ ပေါက်မယ်ဆိုရင် config က code ထဲမှာ ရှိနေတာ မှားနေပြီ။ Environment တစ်ခုကနေ နောက်တစ်ခု ပြောင်းဖို့ code ပြင်စရာ လိုနေရင်လည်း မှားနေပြီ။</p>
+<div class="codeblock"><div class="head"><span>deployment.yaml — config ကို env ကနေ ယူတာ</span></div><pre><code>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: shop }
+  template:
+    metadata:
+      labels: { app: shop }
+    spec:
+      containers:
+        - name: shop
+          image: shop:1.4.2
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef: { name: shop-config }   # III. Config
+            - secretRef: { name: shop-secret }
+          readinessProbe:
+            httpGet: { path: /healthz, port: 8080 }
+          resources:
+            requests: { cpu: 250m, memory: 256Mi }
+            limits: { memory: 512Mi }</code></pre></div>
+<p>Processes factor ရဲ့ အဓိပ္ပာယ်က Pod တစ်လုံး သေသွားရင် ဘာမှ မပျက်ရဘူး ဆိုတာပါ — session ကို Pod memory ထဲ သိမ်းထားရင် Pod သေတာနဲ့ user logout ဖြစ်မယ်။ State ကို database/Redis လို backing service မှာ သိမ်းမှ Pod တွေ လွတ်လပ်စွာ အစားထိုးလို့ရတယ်။</p>
+
+<h2>4. Operate Factors <a class="ts" href="https://www.youtube.com/watch?v=jPe-0_UK-gE&amp;t=3720s" target="_blank" rel="noopener">[video 1:02:00–1:47:09 ဝန်းကျင် ↗]</a></h2>
+<table><tr><th>Factor</th><th>စည်းမျဉ်း</th><th>Kubernetes</th></tr>
+<tr><td><strong>VIII. Concurrency</strong></td><td>Process model နဲ့ scale out လုပ်ပါ — process အမျိုးအစားခွဲပြီး တစ်ခုချင်း scale လုပ်ပါ</td><td>Deployment / StatefulSet / DaemonSet replicas</td></tr>
+<tr><td><strong>IX. Disposability</strong></td><td>အမြန် စနိုင်ပြီး ကောင်းကောင်း ရပ်နိုင်ပါစေ (graceful shutdown)</td><td>Pod — SIGTERM ကို ကိုင်တွယ်ပြီး connection ပိတ်ပါ</td></tr>
+<tr><td><strong>XI. Logs</strong></td><td>Log ကို event stream အဖြစ် သဘောထားပါ — file ထဲ မရေးဘဲ stdout ထုတ်ပါ</td><td><code>kubectl logs</code> + log collector</td></tr>
+<tr><td><strong>XII. Admin processes</strong></td><td>Admin/migration အလုပ်တွေကို one-off process အဖြစ် run ပါ</td><td>Job / CronJob</td></tr></table>
+<p>Disposability က Kubernetes နဲ့ တိုက်ရိုက် ဆိုင်တယ် — Pod ကို ဖျက်ရင် SIGTERM အရင် ပို့ပြီး grace period ပေးတယ်။ App က SIGTERM ကို မကိုင်တွယ်ရင် request အလယ်မှာ ပြတ်သွားမယ်။ Logs ကလည်း အလားတူပဲ — Pod သေရင် file ထဲက log ပျက်သွားလို့ stdout ထုတ်ပြီး platform က စုပေးတာ မှန်တဲ့ နည်းပါ။ Admin process ဆိုတာ DB migration လို အလုပ်မျိုးကို app pod ထဲ ဝင်လုပ်တာ မဟုတ်ဘဲ တူညီတဲ့ image နဲ့ Job တစ်ခု အဖြစ် run တာ ဖြစ်တယ်။</p>
+<div class="codeblock"><div class="head"><span>job.yaml — migration ကို one-off Job အဖြစ်</span></div><pre><code>apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-migrate
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: shop:1.4.2        # app နဲ့ image အတူတူ
+          command: [&quot;./migrate&quot;, &quot;up&quot;]
+          envFrom:
+            - secretRef: { name: shop-secret }</code></pre></div>
+
+<h2>Lab — App တစ်ခုကို 12-Factor စစ်ကြည့်မယ်</h2>
+<ol>
+<li>ကိုယ် သိတဲ့ app တစ်ခုကို factor ၁၂ ခုနဲ့ တစ်ခု�ျင်း စစ်ပြီး အမှတ်ပေးကြည့်ပါ။</li>
+<li>ConfigMap + Secret နဲ့ env ပေးတဲ့ Deployment တစ်ခု KinD မှာ deploy လုပ်ပါ။ ConfigMap ပြင်ပြီး rollout restart လုပ်ကြည့်ပါ။</li>
+<li>Pod တစ်လုံး ဖျက်ကြည့်ပါ — app ဆက်အလုပ်လုပ်နေလား၊ session ပျက်လား စစ်ပါ (Processes/Disposability)။</li>
+<li><code>kubectl logs</code> နဲ့ log ကြည့်ပါ — app က stdout ထုတ်နေတာ သေချာပါစေ။</li>
+<li>Migration Job တစ်ခု ရေးပြီး run ကြည့်ပါ။</li>
+</ol>
+
+<h2>Check Questions</h2>
+<details><summary>1. Config က code ထဲမှာ ရှိမရှိ ဘယ်လို စမ်းမလဲ?</summary><p>Repo ကို public လုပ်လိုက်ရင် secret ပေါက်မလား စဉ်းစားကြည့်ပါ။ ပေါက်မယ်ဆိုရင် config က code ထဲမှာ ရှိနေတာ မှားတယ်။</p></details>
+<details><summary>2. Build/release/run ခွဲထားတာ ဘာကြောင့် အရေးကြီးလဲ?</summary><p>Run နေတဲ့ အချိန် code ပြင်လို့မရအောင်၊ release တိုင်းက ပြန်ဆောက်လို့ရပြီး rollback လုပ်ရလွယ်အောင် ဖြစ်တယ်။</p></details>
+<details><summary>3. Dev/prod parity ကို Kubernetes က ဘယ်လို ကူညီလဲ?</summary><p>Image တစ်ခုတည်းနဲ့ YAML တူတူကို environment တိုင်းမှာ သုံးလို့ရတယ် — ကွာတာက config တန်ဖိုးပဲ။</p></details>
+<details><summary>4. Log ကို file ထဲ ရေးတာ ဘာကြောင့် မကောင်းလဲ?</summary><p>Pod သေရင် file ပျက်သွားတယ်။ stdout ထုတ်ရင် platform က စုပြီး သိမ်းပေးနိုင်တယ်။</p></details>
+<details><summary>5. Admin process ကို app pod ထဲ ဝင်လုပ်တာနဲ့ Job run တာ ဘာကွာလဲ?</summary><p>Job က တူညီတဲ့ image/config နဲ့ သီးသန့် run ပြီး ပြီးရင် ပြီးတယ် — မှတ်တမ်း ကျန်တယ်၊ app pod ကို မထိခိုက်ဘူး။</p></details>
+
+<h2>အမှားများ — သတိထားရန်</h2>
+<table><tr><th>အမှား</th><th>အမှန်</th></tr>
+<tr><td>Password/URL ကို code ထဲ hardcode လုပ်တာ</td><td>ConfigMap/Secret → env variable သုံးပါ</td></tr>
+<tr><td>Session/state ကို Pod memory/file ထဲ သိမ်းတာ</td><td>Backing service (DB/Redis) မှာ သိမ်းပါ</td></tr>
+<tr><td>Dev နဲ့ prod မှာ database အမျိုးအစား မတူတာ</td><td>တူညီတဲ့ backing service အမျိုးအစား သုံးပါ</td></tr>
+<tr><td>SIGTERM မကိုင်တွယ်ဘဲ request ပြတ်တာ</td><td>Graceful shutdown ရေးပါ၊ readiness probe ထည့်ပါ</td></tr>
+<tr><td>Server ထဲ ဝင်ပြီး file တိုက်ရိုက် ပြင်တာ</td><td>Build အဆင့်ကနေ ပြန်စပြီး release အသစ် ထုတ်ပါ</td></tr></table>
+
+<h2>References — ကိုးကားလင့်ခ်များ</h2>
+<ul class="refs">
+<li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener">DevOps Fundamentals [Burmese] Playlist</a> — မူရင်း playlist အပြည့်အစုံ<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ</span></li>
+<li><a href="https://www.youtube.com/watch?v=jPe-0_UK-gE" target="_blank" rel="noopener">Day 53 မူရင်း video</a> — ဒီ chapter ရဲ့ မူရင်း video<br><span class="ref-url">youtube.com/watch?v=jPe-0_UK-gE</span></li>
+<li><a href="https://12factor.net/" target="_blank" rel="noopener">The Twelve-Factor App</a> — မူရင်း methodology<br><span class="ref-url">12factor.net/</span></li>
+<li><a href="https://kubernetes.io/docs/concepts/configuration/configmap/" target="_blank" rel="noopener">Kubernetes — ConfigMap</a> — Config factor အတွက်<br><span class="ref-url">kubernetes.io/docs/concepts/configuration/configmap/</span></li>
+<li><a href="https://kubernetes.io/docs/concepts/workloads/controllers/job/" target="_blank" rel="noopener">Kubernetes — Job</a> — Admin processes အတွက်<br><span class="ref-url">kubernetes.io/docs/concepts/workloads/controllers/job/</span></li>
+</ul>
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card" href="day-52.html"><span class="pn-k">← အရင်အခန်း</span><span class="pn-t">Day 52 — Operator Development Lab</span></a><a class="pn-card" href="day-54.html"><span class="pn-k">နောက်အခန်း →</span><span class="pn-t">Day 54 — Microservices Design Patterns</span></a></nav>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 29 — Resource Request and Limit · DevOps Fundamentals မြန်မာ Notes</title>
+<meta name="description" content="Day 29 — Resource Request and Limit မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <h4>စတင်ရန်</h4>
+  <a href="day-1.html">Day 1 — Intro to DevOps</a>
+  <h4>Git</h4>
+  <a href="day-2.html">Day 2 — Git Basic</a>
+  <a href="day-3.html">Day 3 — GitLab</a>
+  <a href="day-4.html">Day 4 — Git Branching Models</a>
+  <h4>Containers / Podman</h4>
+  <a href="day-5.html">Day 5 — Linux Containers</a>
+  <a href="day-6.html">Day 6 — Podman Basic</a>
+  <a href="day-7.html">Day 7 — Podman Container Management</a>
+  <a href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
+  <a href="day-9.html">Day 9 — Container Networking</a>
+  <a href="day-10.html">Day 10 — Building Container Image</a>
+  <a href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
+  <a href="day-12.html">Day 12 — Image-building Best Practices</a>
+  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  <h4>Kubernetes</h4>
+  <a href="day-14.html">Day 14 — Kubernetes Distributions</a>
+  <a href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
+  <a href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
+  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
+  <a href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a href="day-21.html">Day 21 — Secrets</a>
+  <a href="day-22.html">Day 22 — Service</a>
+  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a href="day-24.html">Day 24 — Ingress</a>
+  <a href="day-25.html">Day 25 — Secure Ingress</a>
+  <a href="day-26.html">Day 26 — Gateway API</a>
+  <a href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a href="day-29.html" class="active">Day 29 — Resource Request and Limit</a>
+  <a href="day-30.html">Day 30 — Auto Scaling</a>
+  <a href="day-31.html">Day 31 — Health Probes</a>
+  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a href="day-33.html">Day 33 — Service Account</a>
+  <a href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
+  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a href="day-37.html">Day 37 — Storage</a>
+  <a href="day-38.html">Day 38 — NFS CSI</a>
+  <a href="day-39.html">Day 39 — HostPath and Local Volume</a>
+  <a href="day-40.html">Day 40 — Local Static Provisioner</a>
+  <a href="day-41.html">Day 41 — Network Policy</a>
+  <a href="day-42.html">Day 42 — Kube-DNS</a>
+  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  <h4>Helm / Kustomize</h4>
+  <a href="day-44.html">Day 44 — Helm</a>
+  <a href="day-45.html">Day 45 — Developing Helm Chart</a>
+  <a href="day-46.html">Day 46 — Helm Template Language</a>
+  <a href="day-47.html">Day 47 — Kustomization</a>
+  <a href="day-48.html">Day 48 — Kustomization (Cont.)</a>
+  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  <h4>Operators / Microservices</h4>
+  <a href="day-50.html">Day 50 — Operators</a>
+  <a href="day-51.html">Day 51 — OperatorSDK</a>
+  <a href="day-52.html">Day 52 — Operator Development Lab</a>
+  <a href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a href="day-54.html">Day 54 — Microservices Design Patterns</a>
+  <h4>CI/CD / GitLab CI</h4>
+  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a href="day-56.html">Day 56 — GitLab Runners and Executors</a>
+  <a href="day-57.html">Day 57 — Code Integration Process</a>
+  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a href="day-63.html">Day 63 — GitLab Agent</a>
+  <h4>GitOps / FluxCD</h4>
+  <a href="day-64.html">Day 64 — GitOps</a>
+  <a href="day-65.html">Day 65 — FluxCD</a>
+  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a href="day-68.html">Day 68 — Structuring GitOps Repos</a>
+</nav>
+<main>
+<p class="eyebrow">Day 29 · Resource Request and Limit</p>
+<h1>Resource Request and Limit — CPU/Memory ကို ကြိုပြောထားတာ</h1>
+<p class="lead">Request က “ငါ့ကို အနည်းဆုံး ဒီလောက် နေရာပေး” လို့ scheduler ကို ကြိုပြောတာ၊ limit က “ဒီထက် ပိုမသုံးဘူး” လို့ ကတိပေးတာ ဖြစ်တယ်။ ဒီနှစ်ခု မရှိရင် Pod တစ်ခုက node တစ်ခုလုံးရဲ့ memory ကို စားပစ်ပြီး တခြား Pod တွေကိုပါ ဆွဲချသွားနိုင်တယ်။</p>
+<a class="video-card" href="https://www.youtube.com/watch?v=jt2xLjmOwlw" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/jt2xLjmOwlw/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">1:47:55</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 29: Resource Request and Limit</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+<div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul>
+<li>Metrics Server တပ်ပြီး <code>kubectl top</code> နဲ့ တကယ့် usage ကြည့်ပုံ</li>
+<li>Request က scheduling အတွက်၊ limit က runtime အတွက် ဆိုတဲ့ ကွာခြားချက်</li>
+<li>CPU unit (millicore) နဲ့ memory unit (Mi/Gi) ဖတ်ပုံ</li>
+<li>CPU limit ကျော်ရင် throttling၊ memory limit ကျော်ရင် OOMKilled ဖြစ်ပုံ</li>
+<li>OOM simulator နဲ့ memory ကို တဖြည်းဖြည်း စားပြီး crash ဖြစ်ပုံ လက်တွေ့</li>
+<li>QoS class — Guaranteed / Burstable / BestEffort</li>
+</ul></div>
+
+<h2>1. အရင် တိုင်းကြည့်မယ် — Metrics Server <a class="ts" href="https://www.youtube.com/watch?v=jt2xLjmOwlw&amp;t=180s" target="_blank" rel="noopener">[video 0:03:00–0:18:00 ဝန်းကျင် ↗]</a></h2>
+<p>Resource ကို မှန်းပြီး ပေးလို့ မရဘူး — အရင် တကယ် ဘယ်လောက် သုံးနေလဲ တိုင်းရတယ်။ Video အစမှာ Metrics Server ကို တပ်ပြတယ်။ သူက kubelet တွေဆီက CPU/memory usage ကို စုပြီး metrics API အဖြစ် ပေးတယ် — <code>kubectl top pods/nodes</code> က အဲဒါကို ဖတ်ပြတာ ဖြစ်တယ်။ Day 30 က HPA ကလည်း ဒီ metrics ကိုပဲ သုံးမှာ ဖြစ်လို့ ဒီနေ့ တပ်ထားတာ နောက်နေ့အတွက် အခြေခံ ဖြစ်တယ်။</p>
+<div class="codeblock"><div class="head"><span>terminal — Metrics Server တပ်ပြီး top ကြည့်မယ်</span></div><pre><code>kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+kubectl get deployment metrics-server -n kube-system
+kubectl top nodes
+kubectl top pods -A</code></pre></div>
+<div class="note"><strong>မှတ်ချက်:</strong> Lab cluster (kind/kubeadm self-signed cert) မှာ metrics-server က kubelet cert ကို မယုံလို့ error တက်တတ်တယ်။ အဲဒီအခါ deployment args မှာ <code>--kubelet-insecure-tls</code> ထည့်ရတယ် — lab အတွက်ပဲ သုံးပါ၊ production မှာ cert ကို မှန်အောင် လုပ်ပါ။</div>
+
+<h2>2. Request vs Limit — ဘာကွာလဲ <a class="ts" href="https://www.youtube.com/watch?v=jt2xLjmOwlw&amp;t=1080s" target="_blank" rel="noopener">[video 0:18:00–0:38:00 ဝန်းကျင် ↗]</a></h2>
+<table><tr><th></th><th>Request</th><th>Limit</th></tr>
+<tr><td>အဓိပ္ပာယ်</td><td>အနည်းဆုံး လိုအပ်တဲ့ ပမာဏ — အာမခံထားတဲ့ နေရာ</td><td>အများဆုံး သုံးခွင့်ရှိတဲ့ ပမာဏ — မျက်နှာကျက်</td></tr>
+<tr><td>ဘယ်သူ သုံးလဲ</td><td><strong>Scheduler</strong> — node မှာ နေရာလောက်လား ဆုံးဖြတ်ဖို့</td><td><strong>Kubelet / cgroup</strong> — runtime မှာ ထိန်းချုပ်ဖို့</td></tr>
+<tr><td>မလောက်ရင်</td><td>Pod က Pending ဖြစ်နေမယ် (တင်စရာ node မရှိ)</td><td>CPU ဆို နှေးသွားမယ် (throttle)၊ memory ဆို OOMKilled</td></tr></table>
+<p>Whiteboard မှာ ပြထားသလို node တစ်ခုရဲ့ CPU ကို အပိုင်းလေးတွေ ခွဲမြင်ပါ။ Request တွေ ပေါင်းလိုက်တာ node ရဲ့ allocatable ထက် ကျော်သွားရင် scheduler က Pod အသစ်ကို အဲဒီ node ပေါ် မတင်တော့ဘူး — တကယ် usage က နည်းနေရင်တောင် request က နေရာ ကြိုယူထားလို့ ဖြစ်တယ်။ ဒါကြောင့် request ကို ကြီးကြီး မှန်းပေးရင် cluster မှာ နေရာ အလဟဿ ကုန်တယ်၊ သေးသေး ပေးရင် Pod တွေ နေရာ လုစားပြီး နှေးကုန်တယ်။</p>
+<figure><svg viewBox="0 0 760 210" role="img" aria-label="Resource workflow — request က နေရာယူ၊ limit က ထိန်း" style="width:100%;height:auto;background:#0f172a;border:1px solid #263449;border-radius:14px"><text x="24" y="34" fill="#4ade80" font-size="19" font-weight="700" font-family="sans-serif">Resource workflow — request က နေရာယူ၊ limit က ထိန်း</text><rect x="20" y="70" width="154" height="86" rx="12" fill="#111827" stroke="#22d3ee" stroke-width="2"/><text x="97" y="102" fill="#e5edf7" font-size="15" font-weight="700" text-anchor="middle" font-family="sans-serif">Pod spec</text><text x="97" y="142" fill="#9fb0c3" font-size="11.5" text-anchor="middle" font-family="monospace">requests + limits</text><line x1="178" y1="113" x2="204" y2="113" stroke="#4ade80" stroke-width="3"/><polygon points="208,113 196,107 196,119" fill="#4ade80"/><rect x="208" y="70" width="154" height="86" rx="12" fill="#111827" stroke="#a78bfa" stroke-width="2"/><text x="285" y="102" fill="#e5edf7" font-size="15" font-weight="700" text-anchor="middle" font-family="sans-serif">Scheduler</text><text x="285" y="142" fill="#9fb0c3" font-size="11.5" text-anchor="middle" font-family="monospace">request နဲ့ node ရွေး</text><line x1="366" y1="113" x2="392" y2="113" stroke="#4ade80" stroke-width="3"/><polygon points="396,113 384,107 384,119" fill="#4ade80"/><rect x="396" y="70" width="154" height="86" rx="12" fill="#111827" stroke="#4ade80" stroke-width="2"/><text x="473" y="102" fill="#e5edf7" font-size="15" font-weight="700" text-anchor="middle" font-family="sans-serif">Kubelet cgroup</text><text x="473" y="142" fill="#9fb0c3" font-size="11.5" text-anchor="middle" font-family="monospace">limit နဲ့ ထိန်းချုပ်</text><line x1="554" y1="113" x2="580" y2="113" stroke="#4ade80" stroke-width="3"/><polygon points="584,113 572,107 572,119" fill="#4ade80"/><rect x="584" y="70" width="154" height="86" rx="12" fill="#111827" stroke="#fbbf24" stroke-width="2"/><text x="661" y="102" fill="#e5edf7" font-size="15" font-weight="700" text-anchor="middle" font-family="sans-serif">top / metrics</text><text x="661" y="142" fill="#9fb0c3" font-size="11.5" text-anchor="middle" font-family="monospace">usage ပြန်တိုင်း</text></svg><figcaption>Workflow — Pod spec မှာ request/limit ရေးတယ်၊ scheduler က request ကြည့်ပြီး node ရွေးတယ်၊ kubelet က limit နဲ့ runtime မှာ ထိန်းတယ်၊ metrics နဲ့ ပြန်တိုင်းပြီး ညှိတယ်။</figcaption></figure>
+<div class="codeblock"><div class="head"><span>deployment.yaml — container တစ်ခုရဲ့ resources</span></div><pre><code>resources:
+          requests:
+            cpu: &quot;200m&quot;        # 0.2 CPU core
+            memory: &quot;256Mi&quot;
+          limits:
+            cpu: &quot;500m&quot;        # အများဆုံး 0.5 core
+            memory: &quot;512Mi&quot;    # ကျော်ရင် OOMKilled</code></pre></div>
+
+<h2>3. Unit တွေ ဖတ်ပုံ <a class="ts" href="https://www.youtube.com/watch?v=jt2xLjmOwlw&amp;t=2880s" target="_blank" rel="noopener">[video 0:48:00–1:06:00 ဝန်းကျင် ↗]</a></h2>
+<p><strong>CPU</strong> ကို core နဲ့ တိုင်းတယ်။ <code>1</code> = 1 core အပြည့်၊ <code>500m</code> = 500 millicore = core တစ်ဝက်၊ <code>100m</code> = 0.1 core ဖြစ်တယ်။ Whiteboard ရဲ့ time-slice ပုံမှာ ပြထားသလို 200m ဆိုတာ CPU အချိန်ရဲ့ 20% ကို ရတာ ဖြစ်တယ်။ <strong>Memory</strong> ကို byte နဲ့ တိုင်းပြီး <code>Mi</code> (mebibyte, 1024×1024) နဲ့ <code>M</code> (megabyte, 1000×1000) ကွာတယ် — <code>512Mi</code> နဲ့ <code>512M</code> က အနည်းငယ် ကွာလို့ အဖွဲ့ထဲမှာ တစ်မျိုးတည်း သုံးတာ ကောင်းတယ်။ အများအားဖြင့် <code>Mi/Gi</code> ကို သုံးကြတယ်။</p>
+<table><tr><th>ရေးပုံ</th><th>အဓိပ္ပာယ်</th></tr>
+<tr><td><code>cpu: "1"</code></td><td>1 CPU core</td></tr>
+<tr><td><code>cpu: "250m"</code></td><td>0.25 core</td></tr>
+<tr><td><code>memory: "512Mi"</code></td><td>512 mebibytes</td></tr>
+<tr><td><code>memory: "1Gi"</code></td><td>1024 Mi</td></tr></table>
+
+<h2>4. Limit ကျော်ရင် ဘာဖြစ်လဲ — Throttle vs OOMKill <a class="ts" href="https://www.youtube.com/watch?v=jt2xLjmOwlw&amp;t=4200s" target="_blank" rel="noopener">[video 1:10:00–1:47:00 ဝန်းကျင် ↗]</a></h2>
+<p>CPU နဲ့ memory က သဘာဝ ကွာတယ်။ CPU က ခွဲဝေလို့ရတဲ့ resource — limit ကျော်သုံးဖို့ ကြိုးစားရင် kubelet က <strong>throttle</strong> လုပ်တယ်၊ ဆိုလိုတာက Pod က နှေးသွားပေမဲ့ မသေဘူး။ Memory က ခွဲဝေလို့ မရဘူး — သုံးပြီးသား memory ကို ပြန်သိမ်းလို့ မရလို့ limit ကျော်တာနဲ့ kernel က process ကို <strong>OOMKill</strong> လုပ်တယ်၊ Pod က CrashLoopBackOff ထဲ ဝင်သွားတယ်။</p>
+<p>Video ဒုတိယပိုင်းမှာ Spring Boot OOM simulator app နဲ့ လက်တွေ့ ပြတယ် — app က heap memory ကို တဖြည်းဖြည်း တိုးစားသွားတယ်၊ log မှာ allocated MB တက်လာတာ မြင်ရတယ်၊ limit (ဥပမာ 512Mi) ကို ထိတာနဲ့ container သေပြီး restart ဖြစ်တယ်။ <code>kubectl describe pod</code> မှာ <code>Last State: Terminated, Reason: OOMKilled, Exit Code: 137</code> လို့ ပေါ်တယ် — 137 ဆိုတာ SIGKILL (128+9) ဖြစ်တယ်။ Java app တွေမှာ JVM heap ကို container limit ရဲ့ 75% လောက်ပဲ ထားရတဲ့ အကြောင်းရင်းက ဒါပဲ — heap အပြင် metaspace, thread stack တွေလည်း memory စားလို့ limit အပြည့် ပေးထားရင် OOMKill ဖြစ်တယ်။</p>
+<div class="codeblock"><div class="head"><span>terminal — OOMKilled ဟုတ်မဟုတ် စစ်မယ်</span></div><pre><code>kubectl get pods                 # RESTARTS တက်နေလား၊ CrashLoopBackOff လား
+kubectl describe pod &lt;pod&gt;       # Last State / Reason: OOMKilled / Exit Code 137
+kubectl top pod &lt;pod&gt;            # memory usage က limit နား ကပ်နေလား</code></pre></div>
+
+<h2>5. QoS Class — ဘယ်သူ အရင် နှင်ခံရမလဲ <a class="ts" href="https://www.youtube.com/watch?v=jt2xLjmOwlw&amp;t=1800s" target="_blank" rel="noopener">[video 0:30:00–0:48:00 ဝန်းကျင် ↗]</a></h2>
+<p>Node မှာ memory ကုန်သွားရင် kubelet က Pod တွေကို evict လုပ်ရတယ် — ဘယ်သူ့ကို အရင် နှင်မလဲ ဆိုတာ QoS class က ဆုံးဖြတ်တယ်။ Request/limit ရေးပုံပေါ် မူတည်ပြီး အလိုအလျောက် သတ်မှတ်ခံရတယ်။</p>
+<table><tr><th>QoS</th><th>အခြေအနေ</th><th>Evict အစဉ်</th></tr>
+<tr><td><strong>Guaranteed</strong></td><td>Container တိုင်းမှာ request = limit (CPU+memory)</td><td>နောက်ဆုံးမှ</td></tr>
+<tr><td><strong>Burstable</strong></td><td>Request ရှိတယ်၊ limit က ပိုကြီးတယ် (သို့ limit မရှိ)</td><td>အလယ်</td></tr>
+<tr><td><strong>BestEffort</strong></td><td>Request/limit ဘာမှ မရှိ</td><td><strong>အရင်ဆုံး</strong></td></tr></table>
+<p>အရေးကြီးတဲ့ production app ကို Guaranteed ဒါမှမဟုတ် request သေချာပေးထားတဲ့ Burstable ထားပြီး၊ batch job လို အရေးမကြီးတာကို BestEffort ထားရင် node ဖိအားများတဲ့အခါ အရေးမကြီးတာက အရင် ထွက်သွားတယ်။ Namespace အဆင့်မှာ စုစုပေါင်း ကန့်သတ်ချင်ရင် ResourceQuota နဲ့ default တန်ဖိုး ပေးချင်ရင် LimitRange သုံးတယ်။</p>
+
+<h2>Lab — Request/Limit နဲ့ OOM ကို လက်တွေ့ ကြည့်မယ်</h2>
+<ol>
+<li>Metrics Server တပ်ပြီး <code>kubectl top pods -A</code> နဲ့ လက်ရှိ Pod တွေ ဘယ်လောက် သုံးနေလဲ ကြည့်ပါ။</li>
+<li>nginx Deployment မှာ request cpu 100m/memory 128Mi, limit cpu 200m/memory 256Mi ထည့်ပြီး apply လုပ်ပါ။ <code>kubectl describe node</code> ရဲ့ Allocated resources မှာ request တွေ ပေါင်းပြထားတာ စစ်ပါ။</li>
+<li>Memory limit ကို 32Mi လို အရမ်းနည်းအောင် ချပြီး Pod ပြန်တက်လာတဲ့အခါ OOMKilled ဖြစ်လား <code>kubectl describe pod</code> နဲ့ စစ်ပါ။</li>
+<li>Request ကို node allocatable ထက် ကြီးအောင် (ဥပမာ cpu: "100") ပေးကြည့်ပါ — Pod Pending ဖြစ်ပြီး event မှာ Insufficient cpu လို့ ပေါ်တာ ဖတ်ပါ။ ပြီးရင် ပြန်ပြင်ပါ။</li>
+</ol>
+<h2>အမှားများ — သတိထားရန်</h2>
+<table><tr><th>အမှား</th><th>အမှန်</th></tr>
+<tr><td>Request/limit ဘာမှ မပေးဘဲ production တင်တာ</td><td>BestEffort ဖြစ်ပြီး node ဖိအားများရင် အရင်ဆုံး evict ခံရမယ်၊ တခြား Pod ကိုလည်း ဆွဲချနိုင်တယ်</td></tr>
+<tr><td>Request ကို အရမ်းကြီးကြီး မှန်းပေးတာ</td><td>နေရာ ကြိုယူထားလို့ cluster မှာ Pod အသစ် တင်စရာ မကျန်ဘဲ Pending ဖြစ်ကုန်မယ်</td></tr>
+<tr><td>Memory limit ကို JVM heap နဲ့ အတိအကျ တူအောင် ထားတာ</td><td>Heap ပြင် memory ပါ စားလို့ OOMKilled ဖြစ်မယ် — heap ကို limit ရဲ့ ~75% ထားပါ</td></tr>
+<tr><td>CPU limit ကျော်ရင် Pod သေတယ်လို့ ထင်တာ</td><td>CPU က throttle ပဲ ဖြစ်တယ် (နှေးသွားတယ်)၊ သေတာက memory limit ကျော်မှ OOMKill ဖြစ်တာ</td></tr>
+<tr><td><code>512M</code> နဲ့ <code>512Mi</code> အတူတူလို့ ထင်တာ</td><td>M က 1000 အခြေခံ၊ Mi က 1024 အခြေခံ — အနည်းငယ် ကွာတယ်</td></tr>
+</table>
+<h2>Check Questions</h2>
+<details><summary>1. Request ကို ဘယ်သူ သုံးပြီး limit ကို ဘယ်သူ သုံးလဲ?</summary><p>Request ကို scheduler က node ရွေးဖို့ သုံးတယ်။ Limit ကို kubelet/cgroup က runtime မှာ ထိန်းချုပ်ဖို့ သုံးတယ်။</p></details>
+<details><summary>2. cpu: 250m ဆိုတာ ဘယ်လောက်လဲ?</summary><p>250 millicore = 0.25 CPU core ဖြစ်တယ်။</p></details>
+<details><summary>3. Memory limit ကျော်ရင် ဘာဖြစ်ပြီး ဘယ်လို စစ်လဲ?</summary><p>OOMKilled ဖြစ်ပြီး container restart ဖြစ်တယ်။ kubectl describe pod မှာ Reason: OOMKilled, Exit Code: 137 လို့ ပေါ်တယ်။</p></details>
+<details><summary>4. Guaranteed QoS ရဖို့ ဘာလိုလဲ?</summary><p>Container တိုင်းမှာ CPU နဲ့ memory နှစ်ခုလုံး request = limit ဖြစ်ရတယ်။</p></details>
+<details><summary>5. Request ကြီးလွန်းရင် ဘာပြဿနာ ရှိလဲ?</summary><p>နေရာ ကြိုယူထားလို့ တကယ် usage နည်းနေရင်တောင် Pod အသစ် တင်စရာ နေရာ မကျန်ဘဲ Pending ဖြစ်နိုင်တယ်။</p></details>
+<h2>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>မူရင်း</h3>
+<ul class="refs">
+<li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener">DevOps Fundamentals [Burmese] Playlist</a> — မူရင်း playlist အပြည့်အစုံ<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ</span></li>
+<li><a href="https://www.youtube.com/watch?v=jt2xLjmOwlw" target="_blank" rel="noopener">Day 29: Resource Request and Limit</a> — ဒီ chapter ရဲ့ မူရင်း video<br><span class="ref-url">youtube.com/watch?v=jt2xLjmOwlw</span></li>
+</ul>
+<h3>Official</h3>
+<ul class="refs">
+<li><a href="https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/" target="_blank" rel="noopener">Kubernetes — Resource Management for Pods and Containers</a> — request/limit official docs<br><span class="ref-url">kubernetes.io/docs/concepts/configuration/manage-resources-containers</span></li>
+<li><a href="https://kubernetes.io/docs/tasks/configure-pod-container/assign-memory-resource/" target="_blank" rel="noopener">Kubernetes — Assign Memory Resources</a> — memory request/limit လက်တွေ့<br><span class="ref-url">kubernetes.io/docs/tasks/configure-pod-container/assign-memory-resource</span></li>
+<li><a href="https://github.com/kubernetes-sigs/metrics-server" target="_blank" rel="noopener">Metrics Server</a> — kubectl top အတွက် metrics စုပေးတာ<br><span class="ref-url">github.com/kubernetes-sigs/metrics-server</span></li>
+</ul>
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card" href="day-28.html"><span class="pn-k">← အရင်အခန်း</span><span class="pn-t">Day 28 — Affinity and Anti-affinity</span></a><a class="pn-card" href="day-30.html"><span class="pn-k">နောက်အခန်း →</span><span class="pn-t">Day 30 — Auto Scaling</span></a></nav>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>

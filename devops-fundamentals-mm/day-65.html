@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 65 — FluxCD · DevOps Fundamentals မြန်မာ Notes</title>
+<meta name="description" content="Day 65 — FluxCD မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <h4>စတင်ရန်</h4>
+  <a href="day-1.html">Day 1 — Intro to DevOps</a>
+  <h4>Git</h4>
+  <a href="day-2.html">Day 2 — Git Basic</a>
+  <a href="day-3.html">Day 3 — GitLab</a>
+  <a href="day-4.html">Day 4 — Git Branching Models</a>
+  <h4>Containers / Podman</h4>
+  <a href="day-5.html">Day 5 — Linux Containers</a>
+  <a href="day-6.html">Day 6 — Podman Basic</a>
+  <a href="day-7.html">Day 7 — Podman Container Management</a>
+  <a href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
+  <a href="day-9.html">Day 9 — Container Networking</a>
+  <a href="day-10.html">Day 10 — Building Container Image</a>
+  <a href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
+  <a href="day-12.html">Day 12 — Image-building Best Practices</a>
+  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  <h4>Kubernetes</h4>
+  <a href="day-14.html">Day 14 — Kubernetes Distributions</a>
+  <a href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
+  <a href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
+  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
+  <a href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a href="day-21.html">Day 21 — Secrets</a>
+  <a href="day-22.html">Day 22 — Service</a>
+  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a href="day-24.html">Day 24 — Ingress</a>
+  <a href="day-25.html">Day 25 — Secure Ingress</a>
+  <a href="day-26.html">Day 26 — Gateway API</a>
+  <a href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a href="day-29.html">Day 29 — Resource Request and Limit</a>
+  <a href="day-30.html">Day 30 — Auto Scaling</a>
+  <a href="day-31.html">Day 31 — Health Probes</a>
+  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a href="day-33.html">Day 33 — Service Account</a>
+  <a href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
+  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a href="day-37.html">Day 37 — Storage</a>
+  <a href="day-38.html">Day 38 — NFS CSI</a>
+  <a href="day-39.html">Day 39 — HostPath and Local Volume</a>
+  <a href="day-40.html">Day 40 — Local Static Provisioner</a>
+  <a href="day-41.html">Day 41 — Network Policy</a>
+  <a href="day-42.html">Day 42 — Kube-DNS</a>
+  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  <h4>Helm / Kustomize</h4>
+  <a href="day-44.html">Day 44 — Helm</a>
+  <a href="day-45.html">Day 45 — Developing Helm Chart</a>
+  <a href="day-46.html">Day 46 — Helm Template Language</a>
+  <a href="day-47.html">Day 47 — Kustomization</a>
+  <a href="day-48.html">Day 48 — Kustomization (Cont.)</a>
+  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  <h4>Operators / Microservices</h4>
+  <a href="day-50.html">Day 50 — Operators</a>
+  <a href="day-51.html">Day 51 — OperatorSDK</a>
+  <a href="day-52.html">Day 52 — Operator Development Lab</a>
+  <a href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a href="day-54.html">Day 54 — Microservices Design Patterns</a>
+  <h4>CI/CD / GitLab CI</h4>
+  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a href="day-56.html">Day 56 — GitLab Runners and Executors</a>
+  <a href="day-57.html">Day 57 — Code Integration Process</a>
+  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a href="day-63.html">Day 63 — GitLab Agent</a>
+  <h4>GitOps / FluxCD</h4>
+  <a href="day-64.html">Day 64 — GitOps</a>
+  <a href="day-65.html" class="active">Day 65 — FluxCD</a>
+  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a href="day-68.html">Day 68 — Structuring GitOps Repos</a>
+</nav>
+<main>
+<p class="eyebrow">Day 65 · FluxCD</p>
+<h1>FluxCD — Bootstrap ကနေ ပထမဆုံး App Reconcile အထိ</h1>
+<p class="lead">Day 64 မှာ GitOps သဘောတရားနဲ့ လက်လုပ် update_tag flow ကို မြင်ခဲ့တယ်။ ဒီနေ့တော့ အဲဒီ deploy agent နေရာကို အသင့်သုံး <strong>FluxCD</strong> က ဝင်ယူတယ် — controller တွေ cluster ထဲ တပ်တယ်၊ Flux ကိုယ်တိုင်ရဲ့ manifest ကိုပါ Git ထဲ ထည့်ပြီး <strong>ကိုယ့်ကိုယ်ကို စီမံတဲ့ (self-managing)</strong> ပုံစံ ဆောက်တယ်၊ ပြီးတော့ app repo တစ်ခုကို ချိတ်ပြီး reconcile လုပ်ပြတယ်။</p>
+<a class="video-card" href="https://www.youtube.com/watch?v=GIEaBye_K9M" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/GIEaBye_K9M/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">1:59:13</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 65: FluxCD</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+<div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul>
+<li>FluxCD က ဘာ controller တွေနဲ့ ဖွဲ့စည်းထားလဲ၊ တစ်ခုချင်း ဘာလုပ်လဲ</li>
+<li><code>flux bootstrap gitlab</code> က ဘာတွေ လုပ်ပေးလဲ — cluster ဘက်ရော Git ဘက်ရော</li>
+<li>GitRepository (source) နဲ့ Kustomization (apply) ခွဲထားတဲ့ အကြောင်း</li>
+<li><code>flux create source git</code> + <code>flux create kustomization</code> နဲ့ app ချိတ်ပုံ</li>
+<li>Reconcile မဖြစ်ရင် ဘယ်နေရာကနေ စစ်ရမလဲ — <code>flux get</code>, <code>flux logs</code></li>
+</ul></div>
+
+<h2>1. ဘယ်လမ်းနဲ့ စမလဲ — GitLab Agent လား၊ Flux တိုက်ရိုက်လား <a class="ts" href="https://www.youtube.com/watch?v=GIEaBye_K9M&amp;t=0s" target="_blank" rel="noopener">[video 0:00:00–0:15:00 ဝန်းကျင် ↗]</a></h2>
+<p>Video အစမှာ GitLab docs ထဲက <code>glab cluster agent bootstrap</code> လမ်းကို ကြည့်တယ် — GitLab Agent က Flux ကို အတွင်းမှာ သုံးပြီး dashboard ပါ ချိတ်ပေးတဲ့ ပုံစံ။ ဒါပေမဲ့ ဒီနေ့ ရွေးတာက <strong>Flux ကို တိုက်ရိုက် bootstrap</strong> လုပ်တဲ့ လမ်း။ ဘာကြောင့်လဲ ဆိုတော့ — Flux က Git provider မရွေးဘူး (GitLab, GitHub, ကိုယ်ပိုင် Git server အားလုံး ရတယ်)၊ အတွင်းမှာ ဘာဖြစ်နေလဲ အကုန် မြင်ရတယ်၊ နောက်ပိုင်း image automation နဲ့ secret decryption လို feature တွေက Flux တိုက်ရိုက်မှာ အပြည့်ရတယ်။</p>
+<p>Trade-off ကတော့ dashboard UI မပါတာ — Flux က CLI + YAML နဲ့ပဲ မောင်းရတယ်။ ဒါက အားနည်းချက် မဟုတ်ဘဲ ဒီဇိုင်း ရွေးချယ်မှုပဲ — အခြေအနေအားလုံးက Kubernetes CRD (Custom Resource) တွေ ဖြစ်လို့ <code>kubectl</code> နဲ့ <code>flux</code> CLI ကနေပဲ အကုန် မြင်နိုင်၊ စစ်နိုင်တယ်။</p>
+
+<h2>2. Flux Controllers — တစ်ယောက်ချင်း တာဝန်ခွဲထားပုံ</h2>
+<figure><svg viewBox="0 0 820 320" role="img" aria-label="FluxCD controllers workflow" style="width:100%;height:auto;background:#0f172a;border:1px solid #243044;border-radius:14px"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#4ade80"/></marker></defs><text x="30" y="42" fill="#4ade80" font-size="24" font-weight="700" font-family="sans-serif">FluxCD controllers workflow</text><path d="M274 118 H294" stroke="#4ade80" stroke-width="4" marker-end="url(#ah)"/><path d="M542 118 H562" stroke="#4ade80" stroke-width="4" marker-end="url(#ah)"/><path d="M688 158 V178" stroke="#4ade80" stroke-width="4" marker-end="url(#ah)"/><path d="M566 222 H546" stroke="#4ade80" stroke-width="4" marker-end="url(#ah)"/><path d="M298 222 H278" stroke="#4ade80" stroke-width="4" marker-end="url(#ah)"/><rect x="30" y="78" width="244" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="152" y="112" text-anchor="middle" fill="#e5edf7" font-size="19" font-weight="700" font-family="sans-serif">Git repo</text><text x="152" y="138" text-anchor="middle" fill="#9fb0c3" font-size="14" font-family="monospace">desired state</text><rect x="298" y="78" width="244" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="420" y="112" text-anchor="middle" fill="#e5edf7" font-size="19" font-weight="700" font-family="sans-serif">source-controller</text><text x="420" y="138" text-anchor="middle" fill="#9fb0c3" font-size="14" font-family="monospace">GitRepository artifact</text><rect x="566" y="78" width="244" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="688" y="112" text-anchor="middle" fill="#e5edf7" font-size="19" font-weight="700" font-family="sans-serif">kustomize-controller</text><text x="688" y="138" text-anchor="middle" fill="#9fb0c3" font-size="14" font-family="monospace">build + apply + prune</text><rect x="566" y="182" width="244" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="688" y="216" text-anchor="middle" fill="#e5edf7" font-size="19" font-weight="700" font-family="sans-serif">helm-controller</text><text x="688" y="242" text-anchor="middle" fill="#9fb0c3" font-size="14" font-family="monospace">HelmRelease</text><rect x="298" y="182" width="244" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="420" y="216" text-anchor="middle" fill="#e5edf7" font-size="19" font-weight="700" font-family="sans-serif">notification</text><text x="420" y="242" text-anchor="middle" fill="#9fb0c3" font-size="14" font-family="monospace">alerts / events</text><rect x="30" y="182" width="244" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="152" y="216" text-anchor="middle" fill="#e5edf7" font-size="19" font-weight="700" font-family="sans-serif">Cluster</text><text x="152" y="242" text-anchor="middle" fill="#9fb0c3" font-size="14" font-family="monospace">converged state</text></svg><figcaption>ပုံ — Flux workflow: source-controller က Git ကနေ artifact ဆွဲ၊ kustomize/helm controller တွေက apply လုပ်၊ notification-controller က အကြောင်းကြားတယ်။</figcaption></figure>
+<table><tr><th>Controller</th><th>စီမံတဲ့ CRD</th><th>တာဝန်</th></tr>
+<tr><td><strong>source-controller</strong></td><td>GitRepository, HelmRepository, OCIRepository, Bucket</td><td>Source ကို interval အလိုက် ဆွဲပြီး artifact (tarball) အဖြစ် သိမ်းပေးတယ်။ Apply မလုပ်ဘူး — ဆွဲရုံပဲ</td></tr>
+<tr><td><strong>kustomize-controller</strong></td><td>Kustomization</td><td>Artifact ထဲက path ကို Kustomize build လုပ်၊ apply လုပ်၊ prune လုပ်၊ health စစ်တယ်</td></tr>
+<tr><td><strong>helm-controller</strong></td><td>HelmRelease</td><td>Helm chart ကို install/upgrade/rollback လုပ်ပြီး drift ပြင်တယ်</td></tr>
+<tr><td><strong>notification-controller</strong></td><td>Alert, Provider, Receiver</td><td>Reconcile ရလဒ်ကို Slack/email စတာတွေဆီ ပို့တယ်၊ webhook လက်ခံပြီး ချက်ချင်း reconcile နှိုးတယ်</td></tr>
+<tr><td>image-reflector / automation</td><td>ImageRepository, ImagePolicy, ImageUpdateAutomation</td><td>ပုံမှန် bootstrap မှာ မပါဘူး — Day 66 မှာ သီးသန့် ထည့်မယ်</td></tr></table>
+<p>ဘာကြောင့် controller တွေ ခွဲထားတာလဲ — တစ်ခုချင်းက တာဝန် တစ်ခုတည်း ရှိတော့ ပျက်ရင် ဘယ်အလွှာ ပျက်လဲ ရှင်းတယ်။ Source ဆွဲမရရင် source-controller၊ apply မအောင်ရင် kustomize-controller။ Monolith agent တစ်ခုတည်းဆိုရင် ဒီလို ခွဲမြင်ဖို့ ခက်တယ်။</p>
+
+<h2>3. Bootstrap — တစ်ချက်တည်းနဲ့ Cluster ရော Git ရော ပြင်ဆင်ခြင်း <a class="ts" href="https://www.youtube.com/watch?v=GIEaBye_K9M&amp;t=900s" target="_blank" rel="noopener">[video 0:15:00–0:36:00 ဝန်းကျင် ↗]</a></h2>
+<p>Flux docs က “recommended way က bootstrap ပဲ” လို့ ပြောတယ်။ <code>flux install</code> က controller တွေကိုပဲ cluster ထဲ ထည့်တာ၊ <code>flux bootstrap</code> ကတော့ အဆင့် ၃ ဆင့် လုပ်တယ် —</p>
+<ol>
+<li>Controller တွေကို cluster ထဲ တပ်တယ် (<code>flux-system</code> namespace)</li>
+<li>Flux ရဲ့ manifest တွေကို Git repo ထဲ commit လုပ်တယ် (<code>clusters/&lt;cluster&gt;/flux-system/</code> အောက်မှာ)</li>
+<li>အဲဒီ repo ကို ကြည့်နေတဲ့ GitRepository + Kustomization ဖန်တီးပြီး Flux က <strong>ကိုယ့်ကိုယ်ကို</strong> reconcile လုပ်နေစေတယ်</li>
+</ol>
+<p>တတိယအချက်က အနှစ်ပဲ — Flux upgrade လုပ်ချင်ရင် Git ထဲက manifest ကို ပြင်ပြီး commit လုပ်ရုံပဲ၊ cluster မှာ လက်နဲ့ ဘာမှ မလုပ်ရဘူး။ Disaster ဖြစ်လို့ cluster အသစ် ပြန်ဆောက်ရင်လည်း bootstrap တစ်ခါ ပြန်လုပ်ရုံနဲ့ အခြေအနေ အကုန် ပြန်ရောက်လာတယ်။</p>
+<div class="codeblock"><div class="head"><span>terminal — GitLab bootstrap (token ကို env ထဲမှာပဲ ထားပါ)</span></div><pre><code>flux --version
+flux check --pre
+
+# token ကို command history / script ထဲ မရေးရ — env variable နဲ့ပဲ ပေးပါ
+export GITLAB_TOKEN="&lt;your-token&gt;"
+
+flux bootstrap gitlab \
+  --deploy-token-auth \
+  --owner=&lt;your-username&gt; \
+  --repository=&lt;your-repo&gt; \
+  --branch=main \
+  --path=clusters/my-cluster \
+  --personal</code></pre></div>
+<ul>
+<li><code>--deploy-token-auth</code> — လူသုံး PAT ကို cluster ထဲ မသိမ်းဘဲ project deploy token (read-only) သီးသန့် ထုတ်ပြီး သုံးတယ်။ Least privilege အရ ဒါက ပိုကောင်းတယ်။ ဒါပေမဲ့ Day 66 image automation က Git ကို <strong>write</strong> လုပ်ရမှာမို့ အဲဒီအခါ read-write key လိုလာမယ် — အခုကတည်းက မှတ်ထားပါ။</li>
+<li><code>--path=clusters/my-cluster</code> — cluster တစ်ခုချင်းအတွက် folder ခွဲထားတာ။ နောက် cluster ထပ်တိုးရင် <code>clusters/production</code> စသဖြင့် ထပ်ခွဲရုံပဲ (Day 68 အသေးစိတ်)။</li>
+<li>Bootstrap လုပ်သူက cluster-admin ဖြစ်ရမယ်၊ GitLab project owner/group admin လည်း ဖြစ်ရမယ်။</li>
+</ul>
+<div class="warn note"><strong>သတိထားရန်:</strong> Bootstrap token နဲ့ cluster ထဲက <code>flux-system</code> Secret ကို terminal မှာ <code>-o yaml</code> နဲ့ ထုတ်ကြည့်ရင် credential တွေ မြင်ရတယ် — screen share / recording မှာ မပြပါနဲ့၊ Git ထဲလည်း ဘယ်တော့မှ မထည့်ပါနဲ့။</div>
+
+<h2>4. Bootstrap ပြီးရင် Repo ထဲမှာ ဘာရှိလဲ <a class="ts" href="https://www.youtube.com/watch?v=GIEaBye_K9M&amp;t=1800s" target="_blank" rel="noopener">[video 0:30:00–0:54:00 ဝန်းကျင် ↗]</a></h2>
+<div class="codeblock"><div class="head"><span>repo structure — bootstrap က ဖန်တီးပေးတာ</span></div><pre><code>clusters/my-cluster/
+└── flux-system/
+    ├── gotk-components.yaml   # controller တွေရဲ့ manifest အကုန်
+    ├── gotk-sync.yaml         # GitRepository + Kustomization (ကိုယ့်ကိုယ်ကို ကြည့်တာ)
+    └── kustomization.yaml     # အပေါ်က နှစ်ခုကို စုထားတာ</code></pre></div>
+<p><code>gotk-sync.yaml</code> ထဲက အတွဲက Flux ရဲ့ နှလုံးသားပဲ —</p>
+<div class="codeblock"><div class="head"><span>gotk-sync.yaml — အနှစ်ချုပ် ပုံစံ</span></div><pre><code>apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: flux-system
+  namespace: flux-system
+spec:
+  interval: 1m0s
+  ref:
+    branch: main
+  secretRef:
+    name: flux-system        # deploy token ရှိတဲ့ Secret
+  url: https://gitlab.example.com/&lt;owner&gt;/&lt;repo&gt;.git
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: flux-system
+  namespace: flux-system
+spec:
+  interval: 10m0s
+  path: ./clusters/my-cluster
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system</code></pre></div>
+<p>ဖတ်ပုံက ဒီလိုပါ — source-controller က ၁ မိနစ်တစ်ခါ Git ကို စစ်ပြီး commit အသစ် ရှိရင် artifact အသစ် ထုတ်တယ်။ Kustomization က အဲဒီ artifact ထဲက <code>./clusters/my-cluster</code> path ကို apply လုပ်တယ်။ အဲဒီ path အောက်မှာ file အသစ် ထည့်လိုက်ရင် နောက် reconcile မှာ cluster ထဲ ရောက်လာမယ် — <strong>app ထည့်တယ်ဆိုတာ ဒီ folder အောက်မှာ YAML ထည့်တာပဲ</strong> ဖြစ်သွားတယ်။</p>
+<div class="codeblock"><div class="head"><span>terminal — အခြေအနေ စစ်မယ်</span></div><pre><code>flux get sources git
+flux get kustomizations
+kubectl -n flux-system get pods
+flux export source git flux-system</code></pre></div>
+<p><code>flux get sources git</code> မှာ READY True နဲ့ revision (commit hash) မြင်ရရင် source ဆွဲတာ အောင်ပြီ။ <code>flux export</code> က cluster ထဲမှာ ရှိနေတဲ့ CRD ကို YAML အဖြစ် ပြန်ထုတ်ပြတယ် — “Git ထဲက ဟာနဲ့ cluster ထဲက ဟာ တူလား” စစ်ဖို့ အသုံးဝင်တယ်။</p>
+
+<h2>5. Whiteboard — Source နဲ့ Kustomization ဘယ်လို ဆက်လဲ <a class="ts" href="https://www.youtube.com/watch?v=GIEaBye_K9M&amp;t=3240s" target="_blank" rel="noopener">[video 0:54:00–1:12:00 ဝန်းကျင် ↗]</a></h2>
+<p>Video အလယ်မှာ whiteboard နဲ့ ဒီဆက်နွယ်ပုံကို ဆွဲပြတယ် — repo ဘက်မှာ <code>clusters/.../flux-system/kustomization.yaml</code> ရှိတယ်၊ cluster ဘက်မှာ source-controller က GitRepository ကို ကြည့်ပြီး token Secret နဲ့ ဆွဲတယ်၊ kustomize-controller က Kustomization spec (interval, path, prune, sourceRef) အတိုင်း apply လုပ်တယ်။</p>
+<table><tr><th>Field</th><th>အဓိပ္ပာယ်</th><th>မှားရင် ဘာဖြစ်လဲ</th></tr>
+<tr><td><code>interval</code></td><td>ဘယ်လောက် မကြာခဏ reconcile လုပ်မလဲ</td><td>ကြာလွန်းရင် ပြောင်းလဲမှု နှေးတယ်၊ တိုလွန်းရင် API/Git ကို ဝန်ပိတယ်</td></tr>
+<tr><td><code>path</code></td><td>Artifact ထဲက ဘယ် folder ကို apply လုပ်မလဲ</td><td>မှားရင် ဘာမှ apply မဖြစ်ဘူး ဒါမှမဟုတ် မလိုတာတွေ ပါလာတယ်</td></tr>
+<tr><td><code>prune: true</code></td><td>Git ကနေ ဖျက်လိုက်တဲ့ resource ကို cluster ကပါ ဖျက်မယ်</td><td>False ဆိုရင် အမှိုက် resource တွေ ကျန်နေမယ်</td></tr>
+<tr><td><code>sourceRef</code></td><td>ဘယ် GitRepository က artifact ကို သုံးမလဲ</td><td>နာမည်/namespace မှားရင် Kustomization က ရပ်နေမယ်</td></tr></table>
+<div class="note"><strong>မှတ်ချက်:</strong> Kustomization ဆိုတဲ့ နာမည်က နှစ်နေရာ ရှိတယ် — Flux CRD <code>kind: Kustomization</code> (kustomize.toolkit.fluxcd.io) နဲ့ Kustomize ရဲ့ <code>kustomization.yaml</code> file။ ရောတတ်လို့ သတိထားပါ။ Flux Kustomization က “ဘယ် path ကို ဘယ်လို apply လုပ်မလဲ”၊ Kustomize file က “manifest တွေကို ဘယ်လို build လုပ်မလဲ” ဖြစ်တယ်။</div>
+
+<h2>6. App Repo ချိတ်ခြင်း — Source + Kustomization ဖန်တီးခြင်း <a class="ts" href="https://www.youtube.com/watch?v=GIEaBye_K9M&amp;t=4320s" target="_blank" rel="noopener">[video 1:12:00–1:39:00 ဝန်းကျင် ↗]</a></h2>
+<p>အခု nginx web-server manifest တွေရှိတဲ့ သီးသန့် app repo တစ်ခုကို ချိတ်ပြတယ်။ အဆင့်က သုံးဆင့် — manifest ပြင်ဆင်၊ source ဖန်တီး၊ kustomization ဖန်တီး။</p>
+<div class="codeblock"><div class="head"><span>terminal — manifest ကို dry-run နဲ့ အရင် ထုတ်ကြည့်တယ်</span></div><pre><code>kubectl create deployment web-server --image=nginx --dry-run=client -o yaml
+kubectl expose deployment web-server --port=80 --target-port=80 --dry-run=client -o yaml</code></pre></div>
+<div class="codeblock"><div class="head"><span>terminal — Flux source + kustomization ဖန်တီးမယ်</span></div><pre><code># private repo ဆိုရင် credential Secret အရင် လိုတယ်
+# (token တန်ဖိုးကို command ထဲ တိုက်ရိုက် မရေးရ)
+kubectl -n flux-system create secret generic gitops-lab-01 \
+  --from-literal=username=&lt;username&gt; \
+  --from-literal=password="&lt;token&gt;"
+
+flux create source git gitops-lab-01 \
+  --url=https://gitlab.example.com/&lt;owner&gt;/gitops-lab-01.git \
+  --branch=main \
+  --secret-ref=gitops-lab-01
+
+flux create kustomization gitops-lab-01 \
+  --source=GitRepository/gitops-lab-01 \
+  --path=./manifests \
+  --prune=true \
+  --interval=1m</code></pre></div>
+<p>ဒီ command တွေက cluster ထဲမှာ CRD တိုက်ရိုက် ဖန်တီးတာ။ ဒါပေမဲ့ GitOps အပြည့် ဖြစ်ဖို့ဆိုရင် ဒီ YAML တွေကိုပါ <code>--export</code> နဲ့ ထုတ်ပြီး bootstrap repo ထဲ commit လုပ်ထားသင့်တယ် — မဟုတ်ရင် cluster ပျက်သွားတဲ့အခါ app ချိတ်ထားတဲ့ အချက်အလက်ပါ ပျောက်သွားမယ်။ <strong>Cluster ထဲမှာပဲ ရှိပြီး Git ထဲမှာ မရှိတဲ့အရာက GitOps ရဲ့ ရန်သူပဲ။</strong></p>
+<div class="codeblock"><div class="head"><span>terminal — export ပြီး Git ထဲ ထည့်မယ်</span></div><pre><code>flux create source git gitops-lab-01 \
+  --url=https://gitlab.example.com/&lt;owner&gt;/gitops-lab-01.git \
+  --branch=main --secret-ref=gitops-lab-01 \
+  --export &gt; clusters/my-cluster/gitops-lab-01-source.yaml
+
+flux create kustomization gitops-lab-01 \
+  --source=GitRepository/gitops-lab-01 \
+  --path=./manifests --prune=true --interval=1m \
+  --export &gt; clusters/my-cluster/gitops-lab-01-kustomization.yaml</code></pre></div>
+
+<h2>7. Reconcile ရလဒ် စစ်ခြင်း နဲ့ ConfigMap ပြင်ခြင်း <a class="ts" href="https://www.youtube.com/watch?v=GIEaBye_K9M&amp;t=5940s" target="_blank" rel="noopener">[video 1:39:00–1:59:13 ဝန်းကျင် ↗]</a></h2>
+<div class="codeblock"><div class="head"><span>terminal — app တက်လာပြီလား စစ်မယ်</span></div><pre><code>kubectl -n gitops-lab-01 get pods,svc
+flux get kustomizations
+flux logs --kind=Kustomization --name=gitops-lab-01
+# စောင့်မနေချင်ရင် ချက်ချင်း reconcile နှိုးလို့ရတယ်
+flux reconcile kustomization gitops-lab-01 --with-source</code></pre></div>
+<p>နောက်ဆုံးပိုင်းမှာ index.html ကို ConfigMap အဖြစ် ထည့်ပြီး volume mount လုပ်တဲ့ ပြင်ဆင်မှုကို Git ကနေ လုပ်ပြတယ် — manifest ပြင်၊ commit၊ push၊ ပြီးတော့ log မှာ “Reconciliation finished” ပေါ်လာပြီး pod အသစ်နဲ့ စာမျက်နှာ ပြောင်းသွားတာ စစ်တယ်။ ဒါက GitOps ရဲ့ နေ့စဉ် workflow အတိအကျပဲ — <strong>ပြောင်းချင်ရင် Git ကို ပြင်၊ cluster ကို လက်နဲ့ မထိနဲ့။</strong></p>
+
+<h2>Lab — ကိုယ်တိုင် လုပ်ကြည့်မယ်</h2>
+<ol>
+<li><code>flux check --pre</code> run ပြီး cluster အဆင်သင့် ဖြစ်မဖြစ် စစ်ပါ။</li>
+<li>GitLab/GitHub repo အသစ်တစ်ခုနဲ့ bootstrap လုပ်ပါ။ ပြီးရင် repo ထဲက <code>clusters/my-cluster/flux-system/</code> ကို ဖွင့်ပြီး file သုံးခု ဘာလုပ်လဲ ကိုယ့်စကားနဲ့ ရေးကြည့်ပါ။</li>
+<li><code>flux get sources git</code> နဲ့ <code>flux get kustomizations</code> မှာ READY True မြင်ရအောင် စစ်ပါ။</li>
+<li>App manifest repo သီးသန့် ဆောက်ပြီး source + kustomization ကို <code>--export</code> နဲ့ ထုတ်ကာ bootstrap repo ထဲ commit လုပ်ပါ။</li>
+<li>Manifest ထဲက replica ကို Git မှာ ပြင်ပြီး push လုပ်ပါ — cluster က အလိုအလျောက် လိုက်ပြောင်းတာ စောင့်ကြည့်ပါ။ ပြီးရင် <code>kubectl scale</code> နဲ့ လက်နဲ့ ပြောင်းကြည့်ပြီး drift ပြန်ညှိသွားတာ ကြည့်ပါ။</li>
+</ol>
+
+<h2>Check Questions</h2>
+<details><summary>1. <code>flux bootstrap</code> က <code>flux install</code> ထက် ဘာပိုလုပ်ပေးလဲ?</summary><p>Controller တပ်ရုံမက Flux manifest တွေကို Git ထဲ commit လုပ်ပြီး Flux က ကိုယ့်ကိုယ်ကို reconcile လုပ်နေအောင် GitRepository + Kustomization ပါ ဖန်တီးပေးတယ်။</p></details>
+<details><summary>2. Source-controller က apply လုပ်တာလား?</summary><p>မဟုတ်ဘူး။ Git ကနေ ဆွဲပြီး artifact ထုတ်ပေးရုံပဲ။ Apply လုပ်တာက kustomize-controller (သို့ helm-controller) ဖြစ်တယ်။</p></details>
+<details><summary>3. GitRepository နဲ့ Kustomization ဘာကွာလဲ?</summary><p>GitRepository က “ဘယ်က ဆွဲမလဲ” (source)၊ Kustomization က “ဆွဲထားတဲ့ထဲက ဘယ် path ကို ဘယ်လို apply လုပ်မလဲ” ဖြစ်တယ်။</p></details>
+<details><summary>4. <code>prune: true</code> မထားရင် ဘာဖြစ်မလဲ?</summary><p>Git ကနေ ဖျက်လိုက်တဲ့ resource က cluster ထဲမှာ ကျန်နေမယ် — Git နဲ့ cluster အခြေအနေ ကွဲသွားမယ်။</p></details>
+<details><summary>5. App မတက်လာရင် ဘယ်က စစစ်မလဲ?</summary><p><code>flux get sources git</code> (source ဆွဲရလား) → <code>flux get kustomizations</code> (apply အောင်လား၊ message ဘာပြောလဲ) → <code>flux logs</code> အစဉ်လိုက် စစ်ပါ။</p></details>
+
+<h2>အမှားများ — သတိထားရန်</h2>
+<table><tr><th>အမှား</th><th>အမှန်</th></tr>
+<tr><td>Token ကို command / script ထဲ တိုက်ရိုက် ရေးတာ</td><td>Env variable နဲ့ ပေးပါ၊ deploy token လို least-privilege credential သုံးပါ</td></tr>
+<tr><td><code>flux create</code> နဲ့ cluster မှာပဲ ဖန်တီးပြီး Git မှာ မသိမ်းတာ</td><td><code>--export</code> ထုတ်ပြီး bootstrap repo ထဲ commit လုပ်ပါ</td></tr>
+<tr><td>Flux Kustomization နဲ့ kustomization.yaml file ရောတာ</td><td>CRD က apply policy၊ file က build recipe — နှစ်ခု သီးသန့်</td></tr>
+<tr><td>Reconcile မဖြစ်တာကို cluster မှာ လက်နဲ့ ပြင်ဖို့ ကြိုးစားတာ</td><td>Git ထဲက manifest/path/sourceRef ကို အရင် စစ်ပါ — လက်နဲ့ ပြင်ရင် ပြန်ဖျက်ခံရမယ်</td></tr>
+<tr><td>Secret YAML ကို <code>-o yaml</code> ထုတ်ပြီး share လုပ်တာ</td><td>Credential ပါတယ် — မပြပါနဲ့၊ Git ထဲ မထည့်ပါနဲ့</td></tr></table>
+
+<h2>References — ကိုးကားလင့်ခ်များ</h2>
+<ul class="refs">
+<li><a href="https://fluxcd.io/flux/installation/bootstrap/gitlab/" target="_blank" rel="noopener">Flux — Bootstrap for GitLab</a> — deploy token, PAT, permission အသေးစိတ်<br><span class="ref-url">fluxcd.io/flux/installation/bootstrap/gitlab/</span></li>
+<li><a href="https://fluxcd.io/flux/flux-e2e/" target="_blank" rel="noopener">Flux from End-to-End</a> — commit တစ်ခုရဲ့ ခရီးနဲ့ controller တာဝန်တွေ<br><span class="ref-url">fluxcd.io/flux/flux-e2e/</span></li>
+<li><a href="https://fluxcd.io/flux/guides/image-update/" target="_blank" rel="noopener">Flux — Automate image updates to Git</a> — Day 66 ဆက်ဖတ်ရန်<br><span class="ref-url">fluxcd.io/flux/guides/image-update/</span></li>
+<li><a href="https://docs.gitlab.com/" target="_blank" rel="noopener">GitLab Documentation</a> — GitLab Agent နဲ့ deploy token<br><span class="ref-url">docs.gitlab.com</span></li>
+</ul>
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card" href="day-64.html"><span class="pn-k">← အရင်အခန်း</span><span class="pn-t">Day 64 — GitOps</span></a><a class="pn-card" href="day-66.html"><span class="pn-k">နောက်အခန်း →</span><span class="pn-t">Day 66 — FluxCD Auto Image Update</span></a></nav>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 51 — OperatorSDK · DevOps Fundamentals မြန်မာ Notes</title>
+<meta name="description" content="Day 51 — OperatorSDK မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <h4>စတင်ရန်</h4>
+  <a href="day-1.html">Day 1 — Intro to DevOps</a>
+  <h4>Git</h4>
+  <a href="day-2.html">Day 2 — Git Basic</a>
+  <a href="day-3.html">Day 3 — GitLab</a>
+  <a href="day-4.html">Day 4 — Git Branching Models</a>
+  <h4>Containers / Podman</h4>
+  <a href="day-5.html">Day 5 — Linux Containers</a>
+  <a href="day-6.html">Day 6 — Podman Basic</a>
+  <a href="day-7.html">Day 7 — Podman Container Management</a>
+  <a href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
+  <a href="day-9.html">Day 9 — Container Networking</a>
+  <a href="day-10.html">Day 10 — Building Container Image</a>
+  <a href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
+  <a href="day-12.html">Day 12 — Image-building Best Practices</a>
+  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  <h4>Kubernetes</h4>
+  <a href="day-14.html">Day 14 — Kubernetes Distributions</a>
+  <a href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
+  <a href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
+  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
+  <a href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a href="day-21.html">Day 21 — Secrets</a>
+  <a href="day-22.html">Day 22 — Service</a>
+  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a href="day-24.html">Day 24 — Ingress</a>
+  <a href="day-25.html">Day 25 — Secure Ingress</a>
+  <a href="day-26.html">Day 26 — Gateway API</a>
+  <a href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a href="day-29.html">Day 29 — Resource Request and Limit</a>
+  <a href="day-30.html">Day 30 — Auto Scaling</a>
+  <a href="day-31.html">Day 31 — Health Probes</a>
+  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a href="day-33.html">Day 33 — Service Account</a>
+  <a href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
+  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a href="day-37.html">Day 37 — Storage</a>
+  <a href="day-38.html">Day 38 — NFS CSI</a>
+  <a href="day-39.html">Day 39 — HostPath and Local Volume</a>
+  <a href="day-40.html">Day 40 — Local Static Provisioner</a>
+  <a href="day-41.html">Day 41 — Network Policy</a>
+  <a href="day-42.html">Day 42 — Kube-DNS</a>
+  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  <h4>Helm / Kustomize</h4>
+  <a href="day-44.html">Day 44 — Helm</a>
+  <a href="day-45.html">Day 45 — Developing Helm Chart</a>
+  <a href="day-46.html">Day 46 — Helm Template Language</a>
+  <a href="day-47.html">Day 47 — Kustomization</a>
+  <a href="day-48.html">Day 48 — Kustomization (Cont.)</a>
+  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  <h4>Operators / Microservices</h4>
+  <a href="day-50.html">Day 50 — Operators</a>
+  <a href="day-51.html" class="active">Day 51 — OperatorSDK</a>
+  <a href="day-52.html">Day 52 — Operator Development Lab</a>
+  <a href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a href="day-54.html">Day 54 — Microservices Design Patterns</a>
+  <h4>CI/CD / GitLab CI</h4>
+  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a href="day-56.html">Day 56 — GitLab Runners and Executors</a>
+  <a href="day-57.html">Day 57 — Code Integration Process</a>
+  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a href="day-63.html">Day 63 — GitLab Agent</a>
+  <h4>GitOps / FluxCD</h4>
+  <a href="day-64.html">Day 64 — GitOps</a>
+  <a href="day-65.html">Day 65 — FluxCD</a>
+  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a href="day-68.html">Day 68 — Structuring GitOps Repos</a>
+</nav>
+<main>
+<p class="eyebrow">Day 51 · Operator SDK</p>
+<h1>Operator SDK — Ansible နဲ့ ကိုယ့် Operator ကိုယ် ဆောက်ကြည့်မယ်</h1>
+<p class="lead">Day 50 မှာ Operator ကို သုံးပြခဲ့တယ်။ ဒီနေ့ကတော့ ကိုယ်တိုင် ဆောက်တဲ့နေ့ပါ — Go မရေးဘဲ <strong>Ansible role</strong> နဲ့ reconcile logic ရေးတဲ့ Memcached Operator တစ်ခုကို Operator SDK နဲ့ scaffold လုပ်ပြီး cluster ထဲ deploy လုပ်ပြတယ်။</p>
+<a class="video-card" href="https://www.youtube.com/watch?v=CKBG1k0nM7w" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/CKBG1k0nM7w/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:00:42</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 51: OperatorSDK</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+
+<div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul>
+<li>Operator ဆောက်တဲ့ နည်းလမ်း ၃ မျိုး — Go, Ansible, Helm — ဘယ်ဟာ ဘယ်အချိန် ရွေးမလဲ</li>
+<li><code>operator-sdk init</code> နဲ့ <code>create api</code> က ဘာတွေ generate လုပ်ပေးလဲ</li>
+<li>Ansible role ရဲ့ task က reconcile logic ဖြစ်ပုံ — CR ရဲ့ <code>spec.size</code> က Deployment replicas ဖြစ်သွားပုံ</li>
+<li>Image build/push, <code>make install</code>, <code>make deploy</code> ဆိုတဲ့ အဆင့်တွေ</li>
+<li>CR ပြင်/ဖျက်ရင် operator က ဘယ်လို တုံ့ပြန်လဲ၊ log မှာ ဘယ်လို စစ်မလဲ</li>
+</ul></div>
+
+<h2>1. ဘာကြောင့် SDK လိုတာလဲ <a class="ts" href="https://www.youtube.com/watch?v=CKBG1k0nM7w&amp;t=360s" target="_blank" rel="noopener">[video 0:06:00–0:14:00 ဝန်းကျင် ↗]</a></h2>
+<p>Operator တစ်ခုမှာ controller code အပြင် CRD YAML, RBAC (ServiceAccount/Role/Binding), Deployment manifest, metrics service, leader election စတဲ့ “အခြေခံ အဆောက်အအုံ” အများကြီး ပါတယ်။ ဒါတွေကို လက်နဲ့ ရေးရင် အမှား များပြီး အချိန် ကုန်တယ်။ Operator SDK က အဲဒါတွေကို scaffold (အရိုးစု generate) လုပ်ပေးပြီး ကိုယ်က reconcile logic ကိုပဲ အာရုံစိုက်ရတယ်။</p>
+<table><tr><th>နည်းလမ်း</th><th>Logic ရေးပုံ</th><th>ဘယ်အချိန် သင့်တော်လဲ</th></tr>
+<tr><td><strong>Go</strong></td><td>controller-runtime နဲ့ Go code</td><td>Complex logic, performance, production-grade operator</td></tr>
+<tr><td><strong>Ansible</strong></td><td>Ansible role/playbook task တွေ</td><td>Ansible သိပြီးသား team, resource ဆောက်/ပြင် logic အဓိက</td></tr>
+<tr><td><strong>Helm</strong></td><td>ရှိပြီးသား Helm chart ကို ထုပ်ပိုးတာ</td><td>Chart ရှိပြီးသားကို CR နဲ့ ထိန်းချင်ရင်</td></tr></table>
+<p>Video မှာ Ansible နည်းလမ်းကို ရွေးပြတယ် — အကြောင်းက reconcile logic က “Deployment တစ်ခု ရှိစေချင်တယ်” ဆိုတဲ့ declarative task ပုံစံနဲ့ အတိအကျ ကိုက်လို့ပါ။ Install လုပ်တဲ့အခါ binary ကို download လုပ်ပြီး checksum verify လုပ်တဲ့ အဆင့် ပါတယ် — ကိုယ် run မယ့် binary ကို verify လုပ်တဲ့ အလေ့အကျင့်က အရေးကြီးပါတယ်။ Ansible operator အတွက် Python venv ထဲမှာ <code>ansible</code> နဲ့ <code>ansible-runner</code> လည်း တပ်ပြတယ်။</p>
+
+<h2>2. Project scaffold — init နဲ့ create api <a class="ts" href="https://www.youtube.com/watch?v=CKBG1k0nM7w&amp;t=960s" target="_blank" rel="noopener">[video 0:16:00–0:22:00 ဝန်းကျင် ↗]</a></h2>
+<div class="codeblock"><div class="head"><span>terminal — Memcached operator project ဆောက်မယ်</span></div><pre><code>mkdir memcached-operator &amp;&amp; cd memcached-operator
+operator-sdk init --domain example.com --plugins ansible
+operator-sdk create api --group cache --version v1alpha1 \
+  --kind Memcached --generate-role
+ls
+# Dockerfile  Makefile  PROJECT  config/  molecule/  playbooks/
+# requirements.yml  roles/  watches.yaml</code></pre></div>
+<p>Command နှစ်ခုရဲ့ အဓိပ္ပာယ် — <code>--domain example.com</code> က API group ရဲ့ နောက်ဆက်တွဲ ဖြစ်ပြီး CR ရဲ့ apiVersion က <code>cache.example.com/v1alpha1</code> ဖြစ်သွားတယ်။ <code>--kind Memcached</code> က object အမျိုးအစား နာမည်။ <code>--generate-role</code> က Ansible role အရိုးစု (<code>roles/memcached/</code>) ကို ဆောက်ပေးတယ်။ Generate ဖြစ်လာတဲ့ အရေးကြီး file တွေက —</p>
+<table><tr><th>File / Folder</th><th>ဘာအတွက်</th></tr>
+<tr><td><code>roles/memcached/tasks/main.yml</code></td><td>Reconcile logic အစစ် — ဒီနေ့ အဓိက ပြင်ရမယ့် နေရာ</td></tr>
+<tr><td><code>watches.yaml</code></td><td>ဘယ် CR kind ကို ဘယ် role/playbook နဲ့ ချိတ်ထားလဲ</td></tr>
+<tr><td><code>config/crd/</code></td><td>CRD manifest</td></tr>
+<tr><td><code>config/rbac/</code></td><td>Operator ရဲ့ permission တွေ</td></tr>
+<tr><td><code>config/samples/</code></td><td>စမ်းသုံးဖို့ CR ဥပမာ</td></tr>
+<tr><td><code>Dockerfile</code></td><td>Ansible operator base image ပေါ်မှာ role ကို ထုပ်ပိုးတာ</td></tr>
+<tr><td><code>Makefile</code></td><td>build/push/install/deploy target တွေ</td></tr></table>
+<figure><svg viewBox="0 0 820 372" width="100%" role="img" aria-label="Operator SDK workflow" style="background:#0f172a;border:1px solid #243044;border-radius:16px">
+<text x="32" y="40" fill="#34d399" font-size="24" font-weight="700" font-family="sans-serif">Operator SDK workflow</text>
+<rect x="44" y="72" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="151" y="108" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">init</text>
+<text x="151" y="136" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">project scaffold</text>
+<line x1="258" y1="115" x2="298" y2="115" stroke="#34d399" stroke-width="3"/><polygon points="302,115 289,108 289,122" fill="#34d399"/>
+<rect x="302" y="72" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="409" y="108" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">create api</text>
+<text x="409" y="136" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">CRD + role</text>
+<line x1="516" y1="115" x2="556" y2="115" stroke="#34d399" stroke-width="3"/><polygon points="560,115 547,108 547,122" fill="#34d399"/>
+<rect x="560" y="72" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="667" y="108" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">Write role</text>
+<text x="667" y="136" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">reconcile logic</text>
+<line x1="667" y1="158" x2="667" y2="208" stroke="#34d399" stroke-width="3"/><polygon points="667,212 660,199 674,199" fill="#34d399"/>
+<rect x="560" y="212" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="667" y="248" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">Build + push</text>
+<text x="667" y="276" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">operator image</text>
+<line x1="560" y1="255" x2="520" y2="255" stroke="#34d399" stroke-width="3"/><polygon points="516,255 529,248 529,262" fill="#34d399"/>
+<rect x="302" y="212" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="409" y="248" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">make deploy</text>
+<text x="409" y="276" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">cluster ထဲ တင်</text>
+<line x1="302" y1="255" x2="262" y2="255" stroke="#34d399" stroke-width="3"/><polygon points="258,255 271,248 271,262" fill="#34d399"/>
+<rect x="44" y="212" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="151" y="248" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">Apply CR</text>
+<text x="151" y="276" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">Memcached sample</text>
+</svg>
+<figcaption>ပုံ ၁ — Scaffold ကနေ CR apply လုပ်တဲ့အထိ အဆင့်တွေ။ ကိုယ်ရေးရတာက အလယ်က role logic တစ်ခုပဲ အဓိက ဖြစ်တယ်။</figcaption></figure>
+
+<h2>3. Reconcile logic — Ansible task တစ်ခုပဲ <a class="ts" href="https://www.youtube.com/watch?v=CKBG1k0nM7w&amp;t=1560s" target="_blank" rel="noopener">[video 0:26:00–0:36:00 ဝန်းကျင် ↗]</a></h2>
+<p>Role ရဲ့ task က ဒီလောက် ရိုးရှင်းတယ် — “Memcached Deployment တစ်ခု ရှိပါစေ၊ replicas က CR ရဲ့ size အတိုင်း ဖြစ်ပါစေ” လို့ ကြေညာထားရုံပဲ။ ဆောက်ရမလား ပြင်ရမလား ဆိုတာ <code>kubernetes.core.k8s</code> module က ကိုယ်တိုင် ဆုံးဖြတ်တယ် (idempotent ဖြစ်လို့ပါ)။</p>
+<div class="codeblock"><div class="head"><span>roles/memcached/tasks/main.yml</span></div><pre><code>- name: start memcached
+  kubernetes.core.k8s:
+    definition:
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: &quot;{{ ansible_operator_meta.name }}-memcached&quot;
+        namespace: &quot;{{ ansible_operator_meta.namespace }}&quot;
+      spec:
+        replicas: &quot;{{ size }}&quot;
+        selector:
+          matchLabels:
+            app: memcached
+        template:
+          metadata:
+            labels:
+              app: memcached
+          spec:
+            containers:
+              - name: memcached
+                command: [memcached, -m=64, -o, modern, -v]
+                image: &quot;docker.io/memcached:1.4.36-alpine&quot;
+                ports:
+                  - containerPort: 11211</code></pre></div>
+<p>အဓိက အချက် နှစ်ခု — <code>ansible_operator_meta</code> က CR ရဲ့ name/namespace ကို role ထဲ ယူလာပေးတယ် (child resource နာမည်ကို CR နာမည်နဲ့ ချိတ်ဖို့)။ <code>{{ size }}</code> က CR ရဲ့ <code>spec.size</code> ကနေ လာတယ် — CR မှာ size: 3 လို့ ရေးရင် Deployment replicas 3 ဖြစ်တယ်။ ဆိုလိုတာက <strong>CR spec field တွေက Ansible variable အဖြစ် role ထဲ ရောက်လာတယ်</strong>။ Sample CR က —</p>
+<div class="codeblock"><div class="head"><span>config/samples/cache_v1alpha1_memcached.yaml</span></div><pre><code>apiVersion: cache.example.com/v1alpha1
+kind: Memcached
+metadata:
+  name: memcached-sample
+spec:
+  size: 3</code></pre></div>
+
+<h2>4. Build, push, deploy <a class="ts" href="https://www.youtube.com/watch?v=CKBG1k0nM7w&amp;t=2280s" target="_blank" rel="noopener">[video 0:38:00–0:54:00 ဝန်းကျင် ↗]</a></h2>
+<div class="codeblock"><div class="head"><span>terminal — image ဆောက်၊ တင်၊ deploy လုပ်မယ်</span></div><pre><code>export IMG=docker.io/&lt;your-registry&gt;/memcached-operator:0.0.1
+make docker-build docker-push IMG=$IMG
+make install        # CRD ကို cluster ထဲ တင်တယ်
+make deploy IMG=$IMG   # operator Deployment + RBAC တင်တယ်
+kubectl get pods -n memcached-operator-system
+kubectl apply -f config/samples/cache_v1alpha1_memcached.yaml
+kubectl get pods    # memcached pod 3 လုံး ပေါ်လာမယ်</code></pre></div>
+<p>အစဉ်က အရေးကြီးတယ် — CRD အရင် မတင်ဘဲ CR apply လုပ်ရင် “no matches for kind Memcached” error တက်တယ် (API က အဲဒီ kind ကို မသိသေးလို့)။ <code>make deploy</code> က kustomize နဲ့ manifest တွေ စုပြီး apply လုပ်ပေးတာ video မှာ output အပြည့် ပြတယ် — ServiceAccount, ClusterRole, Binding, metrics Service, controller Deployment အားလုံး ပါတယ်။ Operator က သီးသန့် namespace (<code>memcached-operator-system</code>) မှာ run ပြီး CR ကတော့ user namespace မှာ ရှိတယ် — ဒါက operator တွေရဲ့ ပုံမှန် ပုံစံပါ။</p>
+<div class="note"><strong>မှတ်ချက်:</strong> Local မှာ စမ်းချင်ရင် <code>make run</code> နဲ့ operator ကို cluster အပြင်ကနေ run လို့ရတယ် (kubeconfig သုံးပြီး)။ Debug လုပ်ရလွယ်ပေမယ့် production ပုံစံကတော့ image ဆောက်ပြီး cluster ထဲ deploy လုပ်တာပါ။</div>
+
+<h2>5. CR ပြင်ရင် ဘာဖြစ်လဲ — reconcile ကို စစ်ကြည့်မယ် <a class="ts" href="https://www.youtube.com/watch?v=CKBG1k0nM7w&amp;t=3000s" target="_blank" rel="noopener">[video 0:50:00–1:18:00 ဝန်းကျင် ↗]</a></h2>
+<div class="codeblock"><div class="head"><span>terminal — size ပြောင်းကြည့်မယ်</span></div><pre><code>kubectl patch memcached memcached-sample \
+  -p &#x27;{{&quot;spec&quot;:{{&quot;size&quot;:5}}}}&#x27; --type=merge
+kubectl get deployment   # replicas 5 ဖြစ်သွားတာ ကြည့်ပါ
+kubectl get memcached memcached-sample -o yaml   # status မှာ conditions</code></pre></div>
+<p>CR ပြင်လိုက်တာနဲ့ operator က watch event ရပြီး role ကို ပြန် run တယ် — Deployment replicas က လိုက်ပြောင်းသွားတယ်။ ဒါက Day 50 က reconcile loop ရဲ့ လက်တွေ့ပါ။ Log မှာ ဘာဖြစ်နေလဲ ကြည့်ချင်ရင် operator pod log ကို follow လုပ်ပြီး Ansible task output တွေ ဖတ်လို့ရတယ်။ Log အရမ်း များနေရင် verbosity ကို လျှော့တာ၊ debug အတွက် တိုးတာ လုပ်လို့ရတယ် — video မှာ <code>ansible-log-events</code> option နဲ့ စမ်းပြတယ်။</p>
+<p>နောက်ထပ် စမ်းပြတာက role ထဲ task အသစ် ထည့်တာပါ — ConfigMap တစ်ခု ဆောက်တဲ့ task ထည့်ပြီး image ပြန်ဆောက်၊ ပြန် deploy လုပ်တော့ CR တစ်ခုတည်းကနေ Deployment ရော ConfigMap ရော ပေါ်လာတယ်။ ConfigMap ကို လက်နဲ့ ဖျက်ကြည့်ရင် နောက် reconcile မှာ operator က ပြန်ဆောက်ပေးတယ် — <strong>drift ကို ကိုယ်တိုင် ပြန်ပြင်တာ</strong> က operator ရဲ့ အနှစ်သာရပါ။ နောက်ဆုံးမှာ <code>make undeploy</code> နဲ့ အားလုံး ပြန်ဖျက်ပြပြီး CRD ပျက်သွားရင် <code>kubectl get memcacheds</code> က “server doesn't have a resource type” လို့ error ပြတာ ပြတယ် — CRD ဖျက်တာက အဲဒီ kind ရဲ့ CR အားလုံးကိုပါ ဖျက်ပစ်တတ်လို့ သတိထားရမယ်။</p>
+
+<h2>Lab — ကိုယ့် operator ကိုယ် ဆောက်ကြည့်မယ်</h2>
+<ol>
+<li><code>operator-sdk</code> install လုပ်ပြီး version စစ်ပါ။ KinD cluster run နေတာ သေချာပါစေ။</li>
+<li>အပေါ်က command တွေနဲ့ memcached-operator project scaffold လုပ်ပြီး generate ဖြစ်လာတဲ့ file တွေ လှည့်ကြည့်ပါ။</li>
+<li><code>make install</code> ပြီး <code>make run</code> နဲ့ operator ကို local run ကြည့်ပါ။ Sample CR apply လုပ်ပြီး pod ၃ လုံး ပေါ်တာ ကြည့်ပါ။</li>
+<li>CR size ကို 5 ပြောင်းပြီး Deployment လိုက်ပြောင်းတာ စစ်ပါ။ ပြီးရင် Deployment ကို လက်နဲ့ scale လျှော့ကြည့်ပါ — operator က ပြန်ညှိပေးတာ ကြည့်ပါ။</li>
+<li>Role ထဲ ConfigMap task တစ်ခု ထည့်ပါ (ဥပမာ memcached config)။ Image ဆောက်ပြီး <code>make deploy</code> လုပ်ကြည့်ပါ။</li>
+<li><code>make undeploy</code> နဲ့ သန့်ရှင်းရေး လုပ်ပါ။</li>
+</ol>
+
+<h2>Check Questions</h2>
+<details><summary>1. Ansible operator မှာ reconcile logic က ဘယ်မှာ ရှိလဲ?</summary><p>roles/&lt;kind&gt;/tasks/main.yml ထဲက Ansible task တွေမှာ။ CR spec field တွေက variable အဖြစ် ရောက်လာတယ်။</p></details>
+<details><summary>2. operator-sdk init --domain က ဘာကို ဆုံးဖြတ်ပေးလဲ?</summary><p>API group ရဲ့ domain အပိုင်း — apiVersion က <group>.<domain>/<version> ဖြစ်သွားတယ်။</p></details>
+<details><summary>3. CRD မတင်ဘဲ CR apply လုပ်ရင် ဘာဖြစ်မလဲ?</summary><p>API က kind ကို မသိလို့ 'no matches for kind' error တက်တယ်။ make install အရင် လုပ်ရတယ်။</p></details>
+<details><summary>4. Deployment ကို လက်နဲ့ scale ပြင်လိုက်ရင် ဘာဖြစ်မလဲ?</summary><p>Operator က drift ကို တွေ့ပြီး CR spec အတိုင်း ပြန်ညှိပေးတယ်။ ပြောင်းချင်ရင် CR ကို ပြင်ရတယ်။</p></details>
+<details><summary>5. make run နဲ့ make deploy ဘာကွာလဲ?</summary><p>make run က operator ကို local ကနေ kubeconfig နဲ့ run တာ (debug အတွက်)။ make deploy က image ကို cluster ထဲ Deployment အဖြစ် တင်တာ။</p></details>
+
+<h2>အမှားများ — သတိထားရန်</h2>
+<table><tr><th>အမှား</th><th>အမှန်</th></tr>
+<tr><td>CR ကို တိုက်ရိုက် apply လုပ်ပြီး kind error တက်တာ</td><td>CRD အရင် တင်ပါ — make install</td></tr>
+<tr><td>Deployment ကို လက်နဲ့ ပြင်ပြီး operator က ပြန်ပြောင်းပစ်တာ</td><td>အဲဒါ bug မဟုတ်ဘူး၊ reconcile ပါ။ CR spec ကို ပြင်ပါ</td></tr>
+<tr><td>Image tag မပြောင်းဘဲ ပြန် deploy လုပ်ပြီး အသစ် မပေါ်တာ</td><td>Tag အသစ် သုံးပါ ဒါမှမဟုတ် imagePullPolicy စစ်ပါ</td></tr>
+<tr><td>CRD ကို ဖျက်လိုက်ပြီး CR တွေ အကုန် ပျက်သွားတာ</td><td>CRD ဖျက်ရင် အဲဒီ kind ရဲ့ CR အားလုံး လိုက်ပျက်တယ်</td></tr>
+<tr><td>Role task က idempotent မဖြစ်တာ</td><td>k8s module လို declarative task သုံးပါ၊ shell command နဲ့ အတင်း မလုပ်ပါနဲ့</td></tr></table>
+
+<h2>References — ကိုးကားလင့်ခ်များ</h2>
+<ul class="refs">
+<li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener">DevOps Fundamentals [Burmese] Playlist</a> — မူရင်း playlist အပြည့်အစုံ<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ</span></li>
+<li><a href="https://www.youtube.com/watch?v=CKBG1k0nM7w" target="_blank" rel="noopener">Day 51 မူရင်း video</a> — ဒီ chapter ရဲ့ မူရင်း video<br><span class="ref-url">youtube.com/watch?v=CKBG1k0nM7w</span></li>
+<li><a href="https://sdk.operatorframework.io/docs/" target="_blank" rel="noopener">Operator SDK Documentation</a> — Official docs — Ansible/Go/Helm လမ်းညွှန်တွေ<br><span class="ref-url">sdk.operatorframework.io/docs/</span></li>
+<li><a href="https://sdk.operatorframework.io/docs/building-operators/ansible/quickstart/" target="_blank" rel="noopener">Ansible Operator Quickstart</a> — Video မှာ လိုက်လုပ်တဲ့ tutorial<br><span class="ref-url">sdk.operatorframework.io/docs/building-operators/ansible/quickstart/</span></li>
+<li><a href="https://kubernetes.io/docs/concepts/extend-kubernetes/operator/" target="_blank" rel="noopener">Kubernetes — Operator pattern</a> — Operator သဘောတရား<br><span class="ref-url">kubernetes.io/docs/concepts/extend-kubernetes/operator/</span></li>
+</ul>
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card" href="day-50.html"><span class="pn-k">← အရင်အခန်း</span><span class="pn-t">Day 50 — Operators</span></a><a class="pn-card" href="day-52.html"><span class="pn-k">နောက်အခန်း →</span><span class="pn-t">Day 52 — Operator Development Lab</span></a></nav>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>

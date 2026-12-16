@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 34 — RBAC - Cluster Role and Cluster Role Binding · DevOps Fundamentals မြန်မာ Notes</title>
+<meta name="description" content="Day 34 — RBAC - Cluster Role and Cluster Role Binding မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <h4>စတင်ရန်</h4>
+  <a href="day-1.html">Day 1 — Intro to DevOps</a>
+  <h4>Git</h4>
+  <a href="day-2.html">Day 2 — Git Basic</a>
+  <a href="day-3.html">Day 3 — GitLab</a>
+  <a href="day-4.html">Day 4 — Git Branching Models</a>
+  <h4>Containers / Podman</h4>
+  <a href="day-5.html">Day 5 — Linux Containers</a>
+  <a href="day-6.html">Day 6 — Podman Basic</a>
+  <a href="day-7.html">Day 7 — Podman Container Management</a>
+  <a href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
+  <a href="day-9.html">Day 9 — Container Networking</a>
+  <a href="day-10.html">Day 10 — Building Container Image</a>
+  <a href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
+  <a href="day-12.html">Day 12 — Image-building Best Practices</a>
+  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  <h4>Kubernetes</h4>
+  <a href="day-14.html">Day 14 — Kubernetes Distributions</a>
+  <a href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
+  <a href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
+  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
+  <a href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a href="day-21.html">Day 21 — Secrets</a>
+  <a href="day-22.html">Day 22 — Service</a>
+  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a href="day-24.html">Day 24 — Ingress</a>
+  <a href="day-25.html">Day 25 — Secure Ingress</a>
+  <a href="day-26.html">Day 26 — Gateway API</a>
+  <a href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a href="day-29.html">Day 29 — Resource Request and Limit</a>
+  <a href="day-30.html">Day 30 — Auto Scaling</a>
+  <a href="day-31.html">Day 31 — Health Probes</a>
+  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a href="day-33.html">Day 33 — Service Account</a>
+  <a href="day-34.html" class="active">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
+  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a href="day-37.html">Day 37 — Storage</a>
+  <a href="day-38.html">Day 38 — NFS CSI</a>
+  <a href="day-39.html">Day 39 — HostPath and Local Volume</a>
+  <a href="day-40.html">Day 40 — Local Static Provisioner</a>
+  <a href="day-41.html">Day 41 — Network Policy</a>
+  <a href="day-42.html">Day 42 — Kube-DNS</a>
+  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  <h4>Helm / Kustomize</h4>
+  <a href="day-44.html">Day 44 — Helm</a>
+  <a href="day-45.html">Day 45 — Developing Helm Chart</a>
+  <a href="day-46.html">Day 46 — Helm Template Language</a>
+  <a href="day-47.html">Day 47 — Kustomization</a>
+  <a href="day-48.html">Day 48 — Kustomization (Cont.)</a>
+  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  <h4>Operators / Microservices</h4>
+  <a href="day-50.html">Day 50 — Operators</a>
+  <a href="day-51.html">Day 51 — OperatorSDK</a>
+  <a href="day-52.html">Day 52 — Operator Development Lab</a>
+  <a href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a href="day-54.html">Day 54 — Microservices Design Patterns</a>
+  <h4>CI/CD / GitLab CI</h4>
+  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a href="day-56.html">Day 56 — GitLab Runners and Executors</a>
+  <a href="day-57.html">Day 57 — Code Integration Process</a>
+  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a href="day-63.html">Day 63 — GitLab Agent</a>
+  <h4>GitOps / FluxCD</h4>
+  <a href="day-64.html">Day 64 — GitOps</a>
+  <a href="day-65.html">Day 65 — FluxCD</a>
+  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a href="day-68.html">Day 68 — Structuring GitOps Repos</a>
+</nav>
+<main>
+<p class="eyebrow">Day 34 · RBAC — ClusterRole and ClusterRoleBinding</p>
+<h1>ClusterRole နဲ့ ClusterRoleBinding — Namespace ကျော်ပြီး ခွင့်ပြုချက် ပေးနည်း</h1>
+<p class="lead">Role က namespace တစ်ခုထဲမှာပဲ အလုပ်လုပ်တယ်။ Node၊ PersistentVolume လို cluster-wide resource တွေ၊ ဒါမှမဟုတ် namespace အားလုံးမှာ တူညီတဲ့ ခွင့်ပြုချက် လိုလာရင် ClusterRole လိုတယ်။ ဒီနေ့ ServiceAccount token ကို Pod ထဲကနေ API server ဆီ တိုက်ရိုက် သုံးကြည့်ပြီး ClusterRoleBinding နဲ့ ခွင့်ပြုချက် အဆင့်ဆင့် တက်သွားပုံကို စမ်းမယ်။</p>
+<a class="video-card" href="https://www.youtube.com/watch?v=U5EM9drf0HQ" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/U5EM9drf0HQ/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:02:08</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 34: RBAC - Cluster Role and Cluster Role Binding</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+<div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul><li>Role / RoleBinding နဲ့ ClusterRole / ClusterRoleBinding ကွာခြားချက်</li><li>ServiceAccount token ကို projected volume အဖြစ် Pod ထဲ ထည့်ပုံနဲ့ audience ဆိုတာ</li><li>Pod ထဲကနေ curl နဲ့ Kubernetes API ကို token သုံးပြီး ခေါ်ပုံ</li><li>Built-in ClusterRole တွေ (view / edit / admin / cluster-admin) ရဲ့ အဆင့်</li><li>RoleBinding က ClusterRole ကို ညွှန်းရင် namespace တစ်ခုထဲမှာပဲ ကန့်သတ်သွားပုံ</li><li>kubectl auth can-i နဲ့ ခွင့်ပြုချက် စစ်ပုံ</li></ul></div>
+<h2>1. အရင်နေ့က ဆက်လာတာ — ServiceAccount token <a class="ts" href="https://www.youtube.com/watch?v=U5EM9drf0HQ&amp;t=0s" target="_blank" rel="noopener">[video 0:00–0:10 ဝန်းကျင် ↗]</a></h2>
+<p>Day 33 မှာ ServiceAccount ဆောက်ပြီး Role + RoleBinding နဲ့ Pod list လုပ်ခွင့် ပေးခဲ့တယ်။ ဒီနေ့ အစမှာ အဲဒီ token ကို Pod ထဲ ဘယ်လို ရောက်လာလဲ ဆိုတာ ပြန်ကြည့်တယ်။ Kubernetes က ServiceAccount token ကို <strong>projected volume</strong> အဖြစ် mount လုပ်ပေးတယ် — Secret object အဖြစ် သိမ်းထားတာ မဟုတ်ဘဲ kubelet က TokenRequest API နဲ့ သက်တမ်းတို token (ဥပမာ ၁ နာရီ) တောင်းပြီး file အဖြစ် ထည့်ပေးတာ ဖြစ်တယ်။ သက်တမ်း ကုန်ခါနီးရင် kubelet က အလိုအလျောက် အသစ် လဲပေးတယ်။</p>
+<p><strong>Audience</strong> ဆိုတာ token ကို ဘယ်သူ့အတွက် ထုတ်ပေးတာလဲ ဆိုတဲ့ အမှတ်အသား ဖြစ်တယ်။ Default audience က API server ကိုယ်တိုင် ဖြစ်တယ်။ တခြား service (ဥပမာ Vault) အတွက် token လိုရင် audience ကို အဲဒီ service နာမည် ပြောင်းပြီး တောင်းရတယ် — ဒါမှ token ပေါက်ကြားသွားရင်တောင် တခြားနေရာမှာ သုံးလို့မရဘူး။ ဒါက token ကို တစ်နေရာတည်းမှာ သုံးလို့ရအောင် ချုပ်ထားတဲ့ လုံခြုံရေး နည်းလမ်း ဖြစ်တယ်။</p>
+<div class="codeblock"><div class="head"><span>yaml — projected ServiceAccount token (အကျဉ်း)</span></div><pre><code>volumes:
+- name: sa-token
+  projected:
+    sources:
+    - serviceAccountToken:
+        path: sa-token
+        expirationSeconds: 3600
+        audience: api   # default က API server ကိုယ်တိုင်</code></pre></div>
+<h2>2. Pod ထဲကနေ API ကို curl နဲ့ ခေါ်ကြည့်ခြင်း <a class="ts" href="https://www.youtube.com/watch?v=U5EM9drf0HQ&amp;t=600s" target="_blank" rel="noopener">[video 0:10–0:40 ဝန်းကျင် ↗]</a></h2>
+<p>kubectl ဆိုတာ API server ကို HTTP ခေါ်တဲ့ client တစ်ခုပဲ ဖြစ်တယ်။ Pod ထဲမှာ token file ရှိရင် curl နဲ့လည်း အတူတူ ခေါ်လို့ရတယ်။ ဒါကို သိထားရင် “Pod တစ်ခုက cluster ကို ဘာတွေ လုပ်နိုင်လဲ” ဆိုတာ ကိုယ်တိုင် စမ်းလို့ရတယ်။</p>
+<div class="codeblock"><div class="head"><span>terminal — Pod ထဲမှာ (token တန်ဖိုးကို ဘယ်တော့မှ မမျှဝေပါနဲ့)</span></div><pre><code># token file ရှိတဲ့နေရာ
+ls /var/run/secrets/kubernetes.io/serviceaccount/
+
+# API server ကို token နဲ့ ခေါ်မယ်
+curl -k -H &quot;Authorization: Bearer $(cat /var/run/secrets/kubernetes.io/serviceaccount/token)&quot; \
+  https://kubernetes.default.svc.cluster.local/api/v1/namespaces/default/pods</code></pre></div>
+<p>ခွင့်ပြုချက် မရှိတဲ့ resource ကို ခေါ်ရင် <code>403 Forbidden</code> ပြန်လာပြီး ဘယ် user (ဥပမာ <code>system:serviceaccount:default:sa-lab</code>) က ဘာကို မလုပ်နိုင်ဘူးလဲ ဆိုတာ error မှာ အတိအကျ ပါတယ်။ RBAC ပြဿနာ ရှာတဲ့အခါ ဒီ error စာသားက အကောင်းဆုံး သဲလွန်စ ဖြစ်တယ် — user နာမည်၊ verb၊ resource၊ namespace လေးခုလုံး ပါပြီးသား ဖြစ်တယ်။</p>
+<div class="note"><strong>မှတ်ချက်:</strong> Token က JWT ဖြစ်တယ်။ Decode လုပ်ကြည့်ရင် <code>sub</code> (ဘယ်သူလဲ)၊ <code>aud</code> (ဘယ်သူ့အတွက်လဲ)၊ <code>exp</code> (သက်တမ်း) တို့ ပါတယ်။ ဒါပေမဲ့ token က password လိုပဲ ဖြစ်လို့ screenshot တွေ၊ chat တွေမှာ ဘယ်တော့မှ မထည့်ပါနဲ့။</div>
+<h2>3. ClusterRole ဆိုတာ ဘာလဲ <a class="ts" href="https://www.youtube.com/watch?v=U5EM9drf0HQ&amp;t=2400s" target="_blank" rel="noopener">[video 0:40–0:56 ဝန်းကျင် ↗]</a></h2>
+<p>Role နဲ့ ClusterRole ရဲ့ rules ပုံစံက အတူတူပဲ — apiGroups + resources + verbs။ ကွာတာက <strong>scope</strong> ပဲ ဖြစ်တယ်။</p>
+<table><tr><th></th><th>Role</th><th>ClusterRole</th></tr>
+<tr><td>Scope</td><td>Namespace တစ်ခု</td><td>Cluster တစ်ခုလုံး</td></tr>
+<tr><td>Namespace field</td><td>ပါတယ်</td><td>မပါဘူး (cluster-scoped)</td></tr>
+<tr><td>Node, PV, Namespace ကိုယ်တိုင်</td><td>ခွင့်ပြုလို့ မရဘူး</td><td>ရတယ်</td></tr>
+<tr><td>တွဲတဲ့ Binding</td><td>RoleBinding</td><td>ClusterRoleBinding (သို့) RoleBinding</td></tr></table>
+<p>အရေးကြီးဆုံး အချက်က နောက်ဆုံးအတန်း ဖြစ်တယ် — <strong>ClusterRole ကို RoleBinding နဲ့ တွဲရင် အဲဒီ namespace တစ်ခုထဲမှာပဲ အကျိုးသက်ရောက်တယ်။</strong> ဒါကြောင့် admin တွေက “pod-reader” လို ClusterRole တစ်ခု တစ်ခါပဲ သတ်မှတ်ပြီး namespace တိုင်းမှာ RoleBinding နဲ့ ပြန်သုံးကြတယ်။ Role ကို namespace တိုင်းမှာ copy ကူးစရာ မလိုတော့ဘူး။</p>
+<figure><svg viewBox="0 0 820 230" style="width:100%;height:auto;background:#0f172a;border:1px solid #243044;border-radius:14px" role="img" aria-label="ပုံ ၁ — Binding အမျိုးအစားက scope ကို ဆုံးဖြတ်တယ်။ ClusterRole + RoleBinding ဆိုရင် namespace တစ်ခုထဲမှာပဲ ရတယ်။"><rect x="20" y="70" width="168" height="84" rx="14" fill="#14532d" stroke="#34d399" stroke-width="2"/><text x="104.0" y="106" text-anchor="middle" fill="#e5edf7" font-size="17" font-weight="700" font-family="sans-serif">Subject</text><text x="104.0" y="130" text-anchor="middle" fill="#9fb0c3" font-size="13" font-family="monospace">user / SA / group</text><line x1="192" y1="112" x2="220" y2="112" stroke="#34d399" stroke-width="3"/><polygon points="224,112 212,105 212,119" fill="#34d399"/><rect x="224" y="70" width="168" height="84" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="308.0" y="106" text-anchor="middle" fill="#e5edf7" font-size="17" font-weight="700" font-family="sans-serif">Binding</text><text x="308.0" y="130" text-anchor="middle" fill="#9fb0c3" font-size="13" font-family="monospace">RoleBinding? Cluster?</text><line x1="396" y1="112" x2="424" y2="112" stroke="#34d399" stroke-width="3"/><polygon points="428,112 416,105 416,119" fill="#34d399"/><rect x="428" y="70" width="168" height="84" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="512.0" y="106" text-anchor="middle" fill="#e5edf7" font-size="17" font-weight="700" font-family="sans-serif">Role</text><text x="512.0" y="130" text-anchor="middle" fill="#9fb0c3" font-size="13" font-family="monospace">rules: verb+resource</text><line x1="600" y1="112" x2="628" y2="112" stroke="#34d399" stroke-width="3"/><polygon points="632,112 620,105 620,119" fill="#34d399"/><rect x="632" y="70" width="168" height="84" rx="14" fill="#14532d" stroke="#34d399" stroke-width="2"/><text x="716.0" y="106" text-anchor="middle" fill="#e5edf7" font-size="17" font-weight="700" font-family="sans-serif">Scope</text><text x="716.0" y="130" text-anchor="middle" fill="#9fb0c3" font-size="13" font-family="monospace">1 ns / whole cluster</text><text x="410.0" y="195" text-anchor="middle" fill="#fbbf24" font-size="14" font-family="monospace">binding decides the scope</text></svg><figcaption>ပုံ ၁ — Binding အမျိုးအစားက scope ကို ဆုံးဖြတ်တယ်။ ClusterRole + RoleBinding ဆိုရင် namespace တစ်ခုထဲမှာပဲ ရတယ်။</figcaption></figure>
+<h2>4. Built-in ClusterRole တွေ <a class="ts" href="https://www.youtube.com/watch?v=U5EM9drf0HQ&amp;t=2700s" target="_blank" rel="noopener">[video 0:45–1:06 ဝန်းကျင် ↗]</a></h2>
+<p>Kubernetes မှာ အသင့်သုံး ClusterRole တွေ ပါပြီးသား ဖြစ်တယ်။ ကိုယ်တိုင် အစကနေ ရေးစရာ မလိုခင် ဒါတွေ ရှိမရှိ အရင် စစ်ပါ။</p>
+<table><tr><th>ClusterRole</th><th>ဘာလုပ်နိုင်လဲ</th><th>သတိထားရန်</th></tr>
+<tr><td><code>view</code></td><td>Namespace ထဲက resource အများစုကို get/list/watch (Secret မပါ)</td><td>Secret မမြင်ရတာ ကောင်းတဲ့ အချက်</td></tr>
+<tr><td><code>edit</code></td><td>view + create/update/delete (Role/Binding မပါ)</td><td>Developer တွေ အတွက် သင့်တော်တယ်</td></tr>
+<tr><td><code>admin</code></td><td>Namespace ထဲမှာ အကုန်လုံးနီးပါး (RBAC အပါအဝင်)</td><td>Namespace admin အဆင့်</td></tr>
+<tr><td><code>cluster-admin</code></td><td>Cluster တစ်ခုလုံး အကုန်</td><td>အန္တရာယ် အကြီးဆုံး — လူနည်းနည်းပဲ ပေးသင့်တယ်</td></tr></table>
+<div class="codeblock"><div class="head"><span>terminal — built-in role တွေ ကြည့်မယ်</span></div><pre><code>kubectl get clusterrole
+kubectl get clusterrole admin -o yaml | head -40
+
+# ကိုယ့် ခွင့်ပြုချက် ကိုယ်တိုင် စစ်မယ်
+kubectl auth can-i list pods -n default
+kubectl auth can-i list nodes
+kubectl auth can-i --list -n default</code></pre></div>
+<h2>5. Lab ထဲမှာ စမ်းခဲ့တာ — SA ကို admin ပေးခြင်း <a class="ts" href="https://www.youtube.com/watch?v=U5EM9drf0HQ&amp;t=3480s" target="_blank" rel="noopener">[video 0:58–1:14 ဝန်းကျင် ↗]</a></h2>
+<p>Video ထဲမှာ ServiceAccount တစ်ခုကို အရင် namespace တစ်ခုထဲမှာ admin ပေးပြီး (RoleBinding + ClusterRole admin)၊ နောက်မှ ClusterRoleBinding နဲ့ cluster တစ်ခုလုံး admin ဖြစ်အောင် တက်သွားပုံကို စမ်းပြတယ်။ Namespace တစ်ခုထဲမှာ admin ရထားပေမဲ့ တခြား namespace မှာ deployment list လုပ်လို့ မရသေးတာကို Forbidden error နဲ့ အတည်ပြုပြတယ် — scope ကွာခြားချက်ကို လက်တွေ့ မြင်ရတဲ့ အပိုင်း ဖြစ်တယ်။</p>
+<div class="codeblock"><div class="head"><span>terminal — နှစ်မျိုး တွဲနည်း</span></div><pre><code># (က) Namespace တစ်ခုထဲမှာပဲ admin — RoleBinding က ClusterRole ကို ညွှန်းတယ်
+kubectl create rolebinding sa-admin -n lab1 \
+  --clusterrole=admin --serviceaccount=default:sa-lab
+
+# (ခ) Cluster တစ်ခုလုံး admin — ClusterRoleBinding
+kubectl create clusterrolebinding sa-admin-cluster \
+  --clusterrole=admin --serviceaccount=default:sa-lab
+
+# စစ်မယ် (SA အဖြစ် impersonate လုပ်ပြီး)
+kubectl auth can-i list deployments -n lab1 \
+  --as=system:serviceaccount:default:sa-lab
+kubectl auth can-i list deployments -n kube-system \
+  --as=system:serviceaccount:default:sa-lab</code></pre></div>
+<div class="note warn"><strong>သတိထားရန်:</strong> Lab မှာ စမ်းဖို့ admin ပေးတာ အဆင်ပြေပေမဲ့ production မှာ ServiceAccount ကို cluster-admin ပေးတာက Pod တစ်ခု hack ခံရရင် cluster တစ်ခုလုံး ပါသွားနိုင်တယ်။ လိုအပ်တဲ့ verb + resource အနည်းဆုံးပဲ ပေးပါ (least privilege)။</div>
+<h2>6. User အတွက်လည်း အတူတူပဲ <a class="ts" href="https://www.youtube.com/watch?v=U5EM9drf0HQ&amp;t=4200s" target="_blank" rel="noopener">[video 1:10–1:28 ဝန်းကျင် ↗]</a></h2>
+<p>Subject က ServiceAccount ပဲ ဖြစ်ရမယ် မဟုတ်ဘူး။ Certificate user၊ group တွေကိုလည်း Binding မှာ ထည့်လို့ရတယ်။ Video ထဲမှာ certificate user တစ်ယောက်ကို namespace တစ်ခုမှာ admin၊ နောက်တစ်ယောက်ကို view ပေးပြီး တစ်ယောက်က pod မြင်ရပေမဲ့ တခြား namespace မှာ မမြင်ရတာကို စမ်းပြတယ်။ အနှစ်က — <strong>authentication (ဘယ်သူလဲ) နဲ့ authorization (ဘာလုပ်နိုင်လဲ) က သီးခြား အဆင့်နှစ်ခု</strong> ဖြစ်ပြီး RBAC က ဒုတိယအဆင့်ကိုပဲ ကိုင်တွယ်တယ်။ User ဘယ်လို login ဝင်လဲ ဆိုတာက နောက် Day တွေရဲ့ OIDC အပိုင်း ဖြစ်တယ်။</p>
+<div class="codeblock"><div class="head"><span>yaml — ClusterRole + ClusterRoleBinding နမူနာ</span></div><pre><code>apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: pod-reader-cluster
+rules:
+- apiGroups: [&quot;&quot;]
+  resources: [&quot;pods&quot;]
+  verbs: [&quot;get&quot;, &quot;list&quot;, &quot;watch&quot;]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: read-pods-everywhere
+subjects:
+- kind: Group
+  name: developers
+  apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole
+  name: pod-reader-cluster
+  apiGroup: rbac.authorization.k8s.io</code></pre></div>
+<p>နောက်ဆုံးပိုင်းမှာ Keycloak ကို cluster ထဲ တင်ပြီး OIDC အတွက် ပြင်ဆင်တာ စတယ် — အဲဒါက Day 35 ရဲ့ အဓိက အပိုင်း ဖြစ်တယ်။</p>
+<h2>Lab — လက်တွေ့ စမ်းကြည့်မယ်</h2><ol><li>Namespace <code>lab1</code> ဆောက်ပြီး ServiceAccount <code>sa-lab</code> ဆောက်ပါ။ <code>kubectl auth can-i list pods -n lab1 --as=system:serviceaccount:default:sa-lab</code> က <code>no</code> ပြန်တာ အတည်ပြုပါ။</li><li>RoleBinding နဲ့ ClusterRole <code>view</code> ကို <code>lab1</code> ထဲမှာပဲ တွဲပါ။ lab1 မှာ <code>yes</code>၊ <code>default</code> မှာ <code>no</code> ဖြစ်တာ စစ်ပါ။ <em>ဘာဖြစ်သွားလဲ — ClusterRole ဖြစ်ပေမဲ့ RoleBinding က scope ကို namespace တစ်ခုထဲ ချုပ်လိုက်တယ်။</em></li><li>ClusterRoleBinding နဲ့ <code>view</code> တွဲပြီး namespace အားလုံးမှာ <code>yes</code> ဖြစ်သွားတာ စစ်ပါ။ ပြီးရင် binding ကို ပြန်ဖျက်ပါ။</li><li>Pod တစ်ခု run ပြီး အထဲက token file နဲ့ curl ခေါ်ကြည့်ပါ။ Forbidden ရရင် error ထဲက user/verb/resource ကို ဖတ်ပါ။</li></ol>
+<h2>အမှားများ — သတိထားရန်</h2><table><tr><th>အမှား / လက္ခဏာ</th><th>အမှန် / ပြင်နည်း</th></tr><tr><td>ClusterRole ပေးထားပေမဲ့ တခြား namespace မှာ မရဘူး</td><td>RoleBinding နဲ့ တွဲထားရင် namespace တစ်ခုထဲမှာပဲ ရတယ်။ Cluster တစ်ခုလုံး လိုရင် ClusterRoleBinding သုံးပါ။</td></tr><tr><td>Node list လုပ်လို့ မရဘူး</td><td>Node က cluster-scoped ဖြစ်လို့ Role နဲ့ ပေးလို့ မရဘူး။ ClusterRole + ClusterRoleBinding လိုတယ်။</td></tr><tr><td>Token ကို copy ကူးပြီး သုံးတာ အလုပ်မလုပ်တော့ဘူး</td><td>Projected token က သက်တမ်းတိုတယ်။ File ကနေ အသစ် ပြန်ဖတ်ပါ၊ token ကို သိမ်းမထားပါနဲ့။</td></tr><tr><td>view ပေးထားပေမဲ့ Secret ဖတ်လို့ မရဘူး</td><td>ပုံမှန်ပဲ ဖြစ်တယ် — view က Secret ကို တမင် ချန်ထားတယ်။</td></tr></table>
+<h2>Check Questions</h2><details><summary>1. Role နဲ့ ClusterRole အဓိက ကွာခြားချက်က ဘာလဲ?</summary><p>Scope ဖြစ်တယ်။ Role က namespace တစ်ခု၊ ClusterRole က cluster တစ်ခုလုံး (သို့) RoleBinding နဲ့ တွဲရင် namespace တစ်ခုထဲ)။</p></details><details><summary>2. ClusterRole <code>admin</code> ကို RoleBinding နဲ့ တွဲရင် ဘာဖြစ်လဲ?</summary><p>အဲဒီ namespace တစ်ခုထဲမှာပဲ admin ရတယ်။ တခြား namespace မှာ မရဘူး။</p></details><details><summary>3. Projected SA token က Secret token နဲ့ ဘာကွာလဲ?</summary><p>သက်တမ်းတိုပြီး kubelet က အလိုအလျောက် လဲပေးတယ်၊ audience သတ်မှတ်လို့ရတယ်။ Secret token က သက်တမ်း မကုန်ဘဲ ပေါက်ကြားရင် အန္တရာယ် ကြီးတယ်။</p></details><details><summary>4. 403 error ထဲမှာ ဘာတွေ ပါလဲ၊ ဘာကြောင့် အသုံးဝင်လဲ?</summary><p>User၊ verb၊ resource၊ namespace ပါတယ်။ ဘယ် binding ပြင်ရမလဲ တန်းသိတယ်။</p></details><details><summary>5. <code>kubectl auth can-i --list</code> က ဘာပြလဲ?</summary><p>လက်ရှိ user (သို့) --as နဲ့ သတ်မှတ်ထားတဲ့ subject ရဲ့ ခွင့်ပြုချက် စာရင်း အကုန် ပြတယ်။</p></details>
+<h2>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>မူရင်း</h3>
+<ul class="refs"><li><a href="https://www.youtube.com/watch?v=U5EM9drf0HQ" target="_blank" rel="noopener">Day 34: RBAC - Cluster Role and Cluster Role Binding</a> — ဒီ chapter ရဲ့ မူရင်း video<br><span class="ref-url">youtube.com/watch?v=U5EM9drf0HQ</span></li></ul>
+<h3>Official</h3>
+<ul class="refs"><li><a href="https://kubernetes.io/docs/reference/access-authn-authz/rbac/" target="_blank" rel="noopener">Kubernetes — RBAC Authorization</a> — Role/ClusterRole/Binding official docs<br><span class="ref-url">kubernetes.io/docs/reference/access-authn-authz/rbac/</span></li><li><a href="https://kubernetes.io/docs/concepts/security/service-accounts/" target="_blank" rel="noopener">Kubernetes — Service Accounts</a> — Projected token နဲ့ audience<br><span class="ref-url">kubernetes.io/docs/concepts/security/service-accounts/</span></li><li><a href="https://kubernetes.io/docs/reference/kubectl/generated/kubectl_auth/kubectl_auth_can-i/" target="_blank" rel="noopener">Kubernetes — kubectl auth can-i</a> — ခွင့်ပြုချက် စစ်တဲ့ command<br><span class="ref-url">kubernetes.io/docs/reference/kubectl/generated/kubectl_auth/kubectl_auth_can-i/</span></li></ul>
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card" href="day-33.html"><span class="pn-k">← အရင်အခန်း</span><span class="pn-t">Day 33 — Service Account</span></a><a class="pn-card" href="day-35.html"><span class="pn-k">နောက်အခန်း →</span><span class="pn-t">Day 35 — RBAC with OIDC Lab</span></a></nav>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>

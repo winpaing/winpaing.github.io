@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 21 — Secrets · DevOps Fundamentals မြန်မာ Notes</title>
+<meta name="description" content="Day 21 — Secrets မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <h4>စတင်ရန်</h4>
+  <a href="day-1.html">Day 1 — Intro to DevOps</a>
+  <h4>Git</h4>
+  <a href="day-2.html">Day 2 — Git Basic</a>
+  <a href="day-3.html">Day 3 — GitLab</a>
+  <a href="day-4.html">Day 4 — Git Branching Models</a>
+  <h4>Containers / Podman</h4>
+  <a href="day-5.html">Day 5 — Linux Containers</a>
+  <a href="day-6.html">Day 6 — Podman Basic</a>
+  <a href="day-7.html">Day 7 — Podman Container Management</a>
+  <a href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
+  <a href="day-9.html">Day 9 — Container Networking</a>
+  <a href="day-10.html">Day 10 — Building Container Image</a>
+  <a href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
+  <a href="day-12.html">Day 12 — Image-building Best Practices</a>
+  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  <h4>Kubernetes</h4>
+  <a href="day-14.html">Day 14 — Kubernetes Distributions</a>
+  <a href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
+  <a href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
+  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
+  <a href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a href="day-21.html" class="active">Day 21 — Secrets</a>
+  <a href="day-22.html">Day 22 — Service</a>
+  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a href="day-24.html">Day 24 — Ingress</a>
+  <a href="day-25.html">Day 25 — Secure Ingress</a>
+  <a href="day-26.html">Day 26 — Gateway API</a>
+  <a href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a href="day-29.html">Day 29 — Resource Request and Limit</a>
+  <a href="day-30.html">Day 30 — Auto Scaling</a>
+  <a href="day-31.html">Day 31 — Health Probes</a>
+  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a href="day-33.html">Day 33 — Service Account</a>
+  <a href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
+  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a href="day-37.html">Day 37 — Storage</a>
+  <a href="day-38.html">Day 38 — NFS CSI</a>
+  <a href="day-39.html">Day 39 — HostPath and Local Volume</a>
+  <a href="day-40.html">Day 40 — Local Static Provisioner</a>
+  <a href="day-41.html">Day 41 — Network Policy</a>
+  <a href="day-42.html">Day 42 — Kube-DNS</a>
+  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  <h4>Helm / Kustomize</h4>
+  <a href="day-44.html">Day 44 — Helm</a>
+  <a href="day-45.html">Day 45 — Developing Helm Chart</a>
+  <a href="day-46.html">Day 46 — Helm Template Language</a>
+  <a href="day-47.html">Day 47 — Kustomization</a>
+  <a href="day-48.html">Day 48 — Kustomization (Cont.)</a>
+  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  <h4>Operators / Microservices</h4>
+  <a href="day-50.html">Day 50 — Operators</a>
+  <a href="day-51.html">Day 51 — OperatorSDK</a>
+  <a href="day-52.html">Day 52 — Operator Development Lab</a>
+  <a href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a href="day-54.html">Day 54 — Microservices Design Patterns</a>
+  <h4>CI/CD / GitLab CI</h4>
+  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a href="day-56.html">Day 56 — GitLab Runners and Executors</a>
+  <a href="day-57.html">Day 57 — Code Integration Process</a>
+  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a href="day-63.html">Day 63 — GitLab Agent</a>
+  <h4>GitOps / FluxCD</h4>
+  <a href="day-64.html">Day 64 — GitOps</a>
+  <a href="day-65.html">Day 65 — FluxCD</a>
+  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a href="day-68.html">Day 68 — Structuring GitOps Repos</a>
+</nav>
+<main>
+<p class="eyebrow">Day 21 · Secrets</p>
+<h1>Kubernetes Secrets — Password နဲ့ Token တွေကို ဘယ်လို ကိုင်တွယ်မလဲ</h1>
+<p class="lead">ConfigMap က setting အတွက် ဖြစ်ပြီး Secret က လျှို့ဝှက်ချက် အတွက် ဖြစ်တယ်။ ဒါပေမဲ့ Secret ဆိုတဲ့ နာမည်ကြောင့် အထင်မကြီးပါနဲ့ — default အနေနဲ့ base64 encode လုပ်ထားရုံပဲ ရှိပြီး encryption မဟုတ်ဘူး။ ဒီနေ့မှာ Secret အမျိုးအစားတွေ၊ private registry ကနေ image pull တဲ့ imagePullSecrets နဲ့ Secret ကို တကယ် လုံခြုံအောင် လုပ်နည်းတွေကို လေ့လာမယ်။</p>
+<a class="video-card" href="https://www.youtube.com/watch?v=8ZyTxIaLB_8" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/8ZyTxIaLB_8/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:05:22</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 21: Secrets</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+
+<div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul>
+<li>Secret က base64 encode ပဲ ဖြစ်ပြီး encryption မဟုတ်တဲ့ အကြောင်း</li>
+<li>Secret အမျိုးအစားတွေ — Opaque, docker-registry, TLS</li>
+<li>Private registry image အတွက် imagePullSecrets သုံးပုံ</li>
+<li>Secret ကို env var / file အဖြစ် Pod ထဲ ထည့်ပုံနဲ့ MySQL example</li>
+<li>etcd encryption at rest, RBAC နဲ့ Secret ကို တကယ် ကာကွယ်ပုံ</li>
+</ul></div>
+
+<h2>1. Secret ဆိုတာ ဘာလဲ၊ ဘာမဟုတ်ဘူးလဲ <a class="ts" href="https://www.youtube.com/watch?v=8ZyTxIaLB_8&amp;t=200s" target="_blank" rel="noopener">[video 0:03:20–0:13:20 ဝန်းကျင် ↗]</a></h2>
+<p>Secret က password, token, certificate လို လျှို့ဝှက်အချက်အလက်တွေကို Pod ထဲ ထည့်ပေးတဲ့ object ဖြစ်တယ်။ ConfigMap နဲ့ သုံးပုံ တူတယ် — env var အဖြစ်သော်လည်းကောင်း၊ file အဖြစ်သော်လည်းကောင်း ထည့်နိုင်တယ်။ ကွာတာက ရည်ရွယ်ချက်နဲ့ ကိုင်တွယ်ပုံ ဖြစ်တယ်။</p>
+<div class="note warn"><strong>အရေးကြီးဆုံး အချက်:</strong> Secret ရဲ့ <code>data</code> field က base64 encode လုပ်ထားတာ ဖြစ်တယ်။ Base64 က encryption မဟုတ်ဘူး — ဘယ်သူမဆို <code>base64 -d</code> နဲ့ ပြန်ဖော်လို့ ရတယ်။ ဒါကြောင့် Secret YAML ကို Git ထဲ commit လုပ်တာက password ကို plain text commit လုပ်တာနဲ့ အတူတူပဲ ဖြစ်တယ်။ လုံခြုံမှုက base64 ကနေ မလာဘဲ RBAC (ဘယ်သူ ဖတ်ခွင့် ရှိလဲ)၊ etcd encryption at rest နဲ့ ကိုင်တွယ်တဲ့ စည်းကမ်းကနေ လာတယ်။</div>
+<div class="codeblock"><div class="head"><span>terminal — Secret ဆောက်ပြီး base64 ကို သတိထားကြည့်မယ်</span></div><pre><code># literal ကနေ ဆောက်မယ် (lab အတွက်သာ — shell history မှာ ကျန်တတ်တယ်)
+kubectl create secret generic db-creds \
+  --from-literal=username=appuser \
+  --from-literal=password='&lt;your-password&gt;'
+
+kubectl get secret db-creds -o yaml
+# data ထဲမှာ base64 စာသားတွေ မြင်ရမယ် — ဒါက encode ပဲ၊ encrypt မဟုတ်ဘူး
+
+# file ကနေ ဆောက်တာက ပိုကောင်းတယ်
+kubectl create secret generic db-creds --from-file=./password.txt</code></pre></div>
+<p>YAML ထဲမှာ ကိုယ်တိုင် ရေးချင်ရင် <code>stringData</code> field သုံးနိုင်တယ် — plain text ရေးလိုက်ရင် Kubernetes က base64 ပြောင်းသိမ်းပေးတယ်။ ဒါပေမဲ့ အဲဒီ YAML file ကိုယ်တိုင်က လျှို့ဝှက်ချက် ဖြစ်သွားတာမို့ Git ထဲ မထည့်ပါနဲ့။</p>
+
+<h2>2. Secret အမျိုးအစားတွေ</h2>
+<table><tr><th>Type</th><th>အသုံးချ</th><th>ဆောက်နည်း</th></tr>
+<tr><td><code>Opaque</code></td><td>အထွေထွေ လျှို့ဝှက်ချက် (password, token)</td><td><code>kubectl create secret generic</code></td></tr>
+<tr><td><code>kubernetes.io/dockerconfigjson</code></td><td>Private registry ကနေ image pull ဖို့ credential</td><td><code>kubectl create secret docker-registry</code></td></tr>
+<tr><td><code>kubernetes.io/tls</code></td><td>TLS certificate + private key (Ingress အတွက် Day 25)</td><td><code>kubectl create secret tls</code></td></tr>
+<tr><td><code>kubernetes.io/service-account-token</code></td><td>ServiceAccount token (အများအားဖြင့် အလိုအလျောက်)</td><td>Kubernetes က စီမံပေးတယ်</td></tr></table>
+
+<h2>3. Private Registry နဲ့ imagePullSecrets <a class="ts" href="https://www.youtube.com/watch?v=8ZyTxIaLB_8&amp;t=900s" target="_blank" rel="noopener">[video 0:15:00–0:38:20 ဝန်းကျင် ↗]</a></h2>
+<figure><svg viewBox="0 0 820 340" style="width:100%;height:auto;display:block;border-radius:16px" role="img" aria-label="imagePullSecrets diagram: deployment references secret, kubelet pulls private image from registry">
+<rect width="820" height="340" fill="#0d1526"/>
+<defs><marker id="ah21" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#4ade80"/></marker></defs>
+<g font-family="monospace" font-size="14" fill="#e5edf7" text-anchor="middle">
+<rect x="40" y="60" width="220" height="80" rx="12" fill="#111827" stroke="#334155"/><text x="150" y="92">Deployment</text><text x="150" y="114" fill="#9fb0c3" font-size="11">image: myregistry/app</text>
+<rect x="40" y="200" width="220" height="80" rx="12" fill="#111827" stroke="#fbbf24"/><text x="150" y="232">Secret: private-registry</text><text x="150" y="254" fill="#9fb0c3" font-size="11">dockerconfigjson</text>
+<rect x="360" y="130" width="180" height="80" rx="12" fill="#14532d" stroke="#4ade80" stroke-width="2"/><text x="450" y="162">kubelet</text><text x="450" y="184" fill="#9fb0c3" font-size="11">pull image</text>
+<rect x="630" y="130" width="160" height="80" rx="12" fill="#111827" stroke="#22d3ee"/><text x="710" y="162">Private Registry</text><text x="710" y="184" fill="#9fb0c3" font-size="11">Docker Hub / Quay</text>
+<path d="M260 240 L354 190" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ah21)"/>
+<text x="300" y="238" fill="#9fb0c3" font-size="11">imagePullSecrets</text>
+<line x1="540" y1="170" x2="624" y2="170" stroke="#4ade80" stroke-width="3" marker-end="url(#ah21)"/>
+<text x="582" y="156" fill="#9fb0c3" font-size="11">auth</text>
+<text x="410" y="318" fill="#9fb0c3" font-size="12">Secret မရှိရင်: ErrImagePull / ImagePullBackOff</text>
+</g></svg>
+<figcaption>ပုံ ၁ — Private image pull workflow: Pod spec က imagePullSecrets နဲ့ Secret ကို ညွှန်းတယ်၊ kubelet က အဲဒီ credential နဲ့ registry ကနေ image ဆွဲတယ်။</figcaption></figure>
+<p>Image က private registry မှာ ရှိရင် kubelet က credential မရှိဘဲ pull လို့ မရဘူး — Pod က <code>ErrImagePull</code> / <code>ImagePullBackOff</code> မှာ ရပ်နေမယ်။ ဖြေရှင်းနည်းက docker-registry Secret ဆောက်ပြီး Pod spec မှာ <code>imagePullSecrets</code> နဲ့ ညွှန်းပေးတာ ဖြစ်တယ်။</p>
+<div class="codeblock"><div class="head"><span>terminal + YAML — private registry credential</span></div><pre><code># token ကို command line မှာ တိုက်ရိုက် မရေးပါနဲ့ — env var ကနေ ဖတ်ပါ
+read -s REGISTRY_TOKEN
+kubectl create secret docker-registry private-registry \
+  --docker-server=docker.io \
+  --docker-username=&lt;your-username&gt; \
+  --docker-password="$REGISTRY_TOKEN"</code></pre></div>
+<div class="codeblock"><div class="head"><span>deployment.yaml — imagePullSecrets ညွှန်းမယ်</span></div><pre><code>spec:
+  template:
+    spec:
+      imagePullSecrets:
+      - name: private-registry
+      containers:
+      - name: app
+        image: docker.io/&lt;your-username&gt;/app:latest</code></pre></div>
+<ul>
+<li>Secret က Pod နဲ့ <strong>namespace တူ</strong> မှာ ရှိရတယ်။ Namespace ပြောင်းရင် Secret ကို အဲဒီ namespace မှာ ပြန်ဆောက်ရတယ်။</li>
+<li>Password အစား registry <strong>access token</strong> သုံးပါ — လိုရင် token ကိုပဲ revoke လုပ်လို့ ရတယ်၊ account password ပြောင်းစရာ မလိုဘူး။</li>
+<li>Token ကို terminal မှာ တိုက်ရိုက် ရိုက်ရင် shell history နဲ့ screen recording ထဲမှာ ကျန်တတ်တယ်။ Env var သို့ file ကနေ ဖတ်တဲ့ အကျင့် လုပ်ပါ။</li>
+</ul>
+
+<h2>4. Secret ကို app ထဲ ထည့်မယ် — MySQL example <a class="ts" href="https://www.youtube.com/watch?v=8ZyTxIaLB_8&amp;t=4700s" target="_blank" rel="noopener">[video 1:18:20–1:40:00 ဝန်းကျင် ↗]</a></h2>
+<p>Database password လို လျှို့ဝှက်ချက်ကို Pod ထဲ ထည့်နည်း နှစ်နည်း ရှိတယ်။ Env var အဖြစ် ထည့်တာက လွယ်ပေမယ့် env var တွေက <code>kubectl describe</code>, process list နဲ့ crash dump တွေမှာ ပေါ်တတ်တယ်။ File အဖြစ် mount လုပ်တာက ပိုလုံခြုံပြီး file permission ကိုလည်း <code>defaultMode: 0400</code> လို ကန့်သတ်နိုင်တယ်။</p>
+<div class="codeblock"><div class="head"><span>mysql-sts.yaml (အပိုင်း) — Secret ကနေ env var</span></div><pre><code>      containers:
+      - name: mysql
+        image: mysql:8
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mysql-creds
+              key: root-password</code></pre></div>
+<div class="codeblock"><div class="head"><span>pod.yaml (အပိုင်း) — Secret ကို file အဖြစ် mount</span></div><pre><code>      containers:
+      - name: app
+        image: myapp
+        volumeMounts:
+        - name: creds
+          mountPath: /etc/creds
+          readOnly: true
+      volumes:
+      - name: creds
+        secret:
+          secretName: db-creds
+          defaultMode: 0400   # owner ပဲ ဖတ်နိုင်တယ်</code></pre></div>
+<p>Secret ပြောင်းလိုက်ရင် volume mount file က အချိန်အနည်းငယ် အတွင်း update ဖြစ်တယ်၊ env var ကတော့ Pod restart လုပ်မှ အသစ် ရတယ် — ConfigMap နဲ့ အတူတူပဲ ဖြစ်တယ်။ Password rotate လုပ်တဲ့အခါ ဒါကို မှတ်ထားပါ။</p>
+
+<h2>5. Secret ကို တကယ် လုံခြုံအောင် လုပ်မယ် <a class="ts" href="https://www.youtube.com/watch?v=8ZyTxIaLB_8&amp;t=6600s" target="_blank" rel="noopener">[video 1:50:00–1:58:20 ဝန်းကျင် ↗]</a></h2>
+<ul>
+<li><strong>RBAC:</strong> Secret ဖတ်ခွင့်ကို လိုအပ်တဲ့သူ/ ServiceAccount ကိုပဲ ပေးပါ။ Namespace တစ်ခုလုံး ဖတ်ခွင့် ရထားရင် Secret အားလုံး မြင်ရတယ်။</li>
+<li><strong>Encryption at rest:</strong> Default အနေနဲ့ Secret က etcd ထဲမှာ plain (base64) အတိုင်း သိမ်းထားတယ်။ API server မှာ encryption configuration ဖွင့်ထားရင် etcd ထဲမှာ encrypt လုပ်ပြီး သိမ်းတယ် — etcd backup ပေါက်ကြားရင်တောင် Secret ကို တိုက်ရိုက် ဖတ်လို့ မရဘူး။</li>
+<li><strong>Git ထဲ မထည့်ပါနဲ့:</strong> Secret YAML ကို repo ထဲ commit မလုပ်ပါနဲ့။ Sealed Secrets, External Secrets Operator လို tool တွေ ဒါမှမဟုတ် cloud secret manager ကနေ sync လုပ်တဲ့ နည်းကို သုံးပါ။</li>
+<li><strong>အရွယ်အစား ကန့်သတ်ချက်:</strong> Secret (နဲ့ ConfigMap) တစ်ခုက 1 MiB ထက် ကြီးလို့ မရဘူး။</li>
+<li><strong>Rotate လုပ်ပါ:</strong> Token/password ကို ပုံမှန် ပြောင်းပြီး ပေါက်ကြားတယ်လို့ သံသယ ရှိရင် ချက်ချင်း revoke လုပ်ပါ။</li>
+</ul>
+
+<h2>Lab — Secret နဲ့ private image စမ်းမယ်</h2>
+<ol>
+<li>Generic Secret ဆောက်ပြီး <code>kubectl get secret -o yaml</code> မှာ base64 မြင်ရတာ၊ <code>base64 -d</code> နဲ့ ပြန်ဖော်လို့ ရတာ ကိုယ်တိုင် စစ်ပါ (lab password နဲ့သာ)။</li>
+<li>Secret ကို env var အဖြစ် Pod ထဲ ထည့်ပြီး <code>kubectl exec -- env</code> နဲ့ စစ်ပါ။</li>
+<li>Secret ကို file အဖြစ် mount ပြီး <code>ls -l /etc/creds</code> နဲ့ permission စစ်ပါ။</li>
+<li>Private registry image ရှိရင် docker-registry Secret ဆောက်ပြီး imagePullSecrets နဲ့ pull အောင်မြင်တာ စမ်းပါ။ Secret မထည့်ဘဲ အရင် စမ်းကြည့်ပြီး ImagePullBackOff ကိုလည်း မြင်ဖူးအောင် လုပ်ပါ။</li>
+<li>ပြီးရင် lab Secret တွေကို ဖျက်ပါ — <code>kubectl delete secret db-creds private-registry</code>။</li>
+</ol>
+
+<h2>Check Questions</h2>
+<details><summary>1. Secret က encrypt လုပ်ထားတာလား?</summary><p>မဟုတ်ဘူး။ Default က base64 encode ပဲ ဖြစ်တယ်။ Encryption at rest ကို API server မှာ သီးခြား ဖွင့်မှ etcd ထဲမှာ encrypt ဖြစ်တယ်။</p></details>
+<details><summary>2. Secret YAML ကို Git ထဲ commit လုပ်လို့ ရလား?</summary><p>မရဘူး။ Base64 ကို ဘယ်သူမဆို ပြန်ဖော်နိုင်တာမို့ password ကို plain text commit လုပ်တာနဲ့ အတူတူပဲ။ Sealed Secrets / External Secrets လို နည်းသုံးပါ။</p></details>
+<details><summary>3. Pod က ImagePullBackOff ဖြစ်နေရင် ဘာတွေ စစ်ရမလဲ?</summary><p>Image နာမည် မှန်လား၊ private registry ဆိုရင် imagePullSecrets ထည့်ထားလား၊ Secret က Pod နဲ့ namespace တူလား၊ token သက်တမ်း ကုန်ပြီလား စစ်ရမယ်။ <code>kubectl describe pod</code> ရဲ့ Events မှာ အကြောင်းရင်း ပါတယ်။</p></details>
+<details><summary>4. Env var နဲ့ file mount ဘယ်ဟာ ပိုလုံခြုံလဲ?</summary><p>File mount က ပိုလုံခြုံတယ် — permission ကန့်သတ်နိုင်ပြီး env var လို process list / describe မှာ မပေါ်ဘူး။</p></details>
+<details><summary>5. Secret ပြောင်းလိုက်ရင် env var သုံးတဲ့ Pod က အသစ် ချက်ချင်း ရလား?</summary><p>မရဘူး။ Pod restart လုပ်မှ အသစ် ရတယ်။ Volume mount file ကတော့ အလိုအလျောက် update ဖြစ်တယ်။</p></details>
+
+<h2>အမှားများ — သတိထားရန်</h2>
+<table><tr><th>အမှား</th><th>အမှန်</th></tr>
+<tr><td>“Secret ဆိုတော့ လုံခြုံပြီ” လို့ ထင်တာ</td><td>Base64 က encode ပဲ။ RBAC + encryption at rest + Git ထဲ မထည့်တဲ့ စည်းကမ်းက လုံခြုံမှု ပေးတာ</td></tr>
+<tr><td>Token ကို command line မှာ တိုက်ရိုက် ရိုက်တာ</td><td>Shell history နဲ့ recording မှာ ကျန်တယ်။ Env var/file ကနေ ဖတ်ပါ</td></tr>
+<tr><td>Secret ကို namespace မှားပြီး ဆောက်တာ</td><td>Secret က Pod နဲ့ namespace တူမှ အလုပ်လုပ်တယ်</td></tr>
+<tr><td>Account password ကို registry credential အဖြစ် သုံးတာ</td><td>Access token သုံးပါ — revoke လုပ်ရ လွယ်တယ်</td></tr></table>
+
+<h2>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>မူရင်း</h3>
+<ul class="refs">
+<li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener">DevOps Fundamentals [Burmese] Playlist</a> — မူရင်း playlist အပြည့်အစုံ<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ</span></li>
+<li><a href="https://www.youtube.com/watch?v=8ZyTxIaLB_8" target="_blank" rel="noopener">Day 21: Secrets</a> — ဒီ chapter ရဲ့ မူရင်း video<br><span class="ref-url">youtube.com/watch?v=8ZyTxIaLB_8</span></li>
+</ul>
+<h3>Official</h3>
+<ul class="refs">
+<li><a href="https://kubernetes.io/docs/concepts/configuration/secret/" target="_blank" rel="noopener">Secrets</a> — Secret official concept<br><span class="ref-url">kubernetes.io/docs/concepts/configuration/secret</span></li>
+<li><a href="https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/" target="_blank" rel="noopener">Pull an Image from a Private Registry</a> — imagePullSecrets official guide<br><span class="ref-url">kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry</span></li>
+<li><a href="https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/" target="_blank" rel="noopener">Encrypting Secret Data at Rest</a> — etcd encryption official guide<br><span class="ref-url">kubernetes.io/docs/tasks/administer-cluster/encrypt-data</span></li>
+</ul>
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card" href="day-20.html"><span class="pn-k">← အရင်အခန်း</span><span class="pn-t">Day 20 — Jobs, CronJobs, and ConfigMaps</span></a><a class="pn-card" href="day-22.html"><span class="pn-k">နောက်အခန်း →</span><span class="pn-t">Day 22 — Service</span></a></nav>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 40 — Local Static Provisioner · DevOps Fundamentals မြန်မာ Notes</title>
+<meta name="description" content="Day 40 — Local Static Provisioner မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <h4>စတင်ရန်</h4>
+  <a href="day-1.html">Day 1 — Intro to DevOps</a>
+  <h4>Git</h4>
+  <a href="day-2.html">Day 2 — Git Basic</a>
+  <a href="day-3.html">Day 3 — GitLab</a>
+  <a href="day-4.html">Day 4 — Git Branching Models</a>
+  <h4>Containers / Podman</h4>
+  <a href="day-5.html">Day 5 — Linux Containers</a>
+  <a href="day-6.html">Day 6 — Podman Basic</a>
+  <a href="day-7.html">Day 7 — Podman Container Management</a>
+  <a href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
+  <a href="day-9.html">Day 9 — Container Networking</a>
+  <a href="day-10.html">Day 10 — Building Container Image</a>
+  <a href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
+  <a href="day-12.html">Day 12 — Image-building Best Practices</a>
+  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  <h4>Kubernetes</h4>
+  <a href="day-14.html">Day 14 — Kubernetes Distributions</a>
+  <a href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
+  <a href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
+  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
+  <a href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a href="day-21.html">Day 21 — Secrets</a>
+  <a href="day-22.html">Day 22 — Service</a>
+  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a href="day-24.html">Day 24 — Ingress</a>
+  <a href="day-25.html">Day 25 — Secure Ingress</a>
+  <a href="day-26.html">Day 26 — Gateway API</a>
+  <a href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a href="day-29.html">Day 29 — Resource Request and Limit</a>
+  <a href="day-30.html">Day 30 — Auto Scaling</a>
+  <a href="day-31.html">Day 31 — Health Probes</a>
+  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a href="day-33.html">Day 33 — Service Account</a>
+  <a href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
+  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a href="day-37.html">Day 37 — Storage</a>
+  <a href="day-38.html">Day 38 — NFS CSI</a>
+  <a href="day-39.html">Day 39 — HostPath and Local Volume</a>
+  <a href="day-40.html" class="active">Day 40 — Local Static Provisioner</a>
+  <a href="day-41.html">Day 41 — Network Policy</a>
+  <a href="day-42.html">Day 42 — Kube-DNS</a>
+  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  <h4>Helm / Kustomize</h4>
+  <a href="day-44.html">Day 44 — Helm</a>
+  <a href="day-45.html">Day 45 — Developing Helm Chart</a>
+  <a href="day-46.html">Day 46 — Helm Template Language</a>
+  <a href="day-47.html">Day 47 — Kustomization</a>
+  <a href="day-48.html">Day 48 — Kustomization (Cont.)</a>
+  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  <h4>Operators / Microservices</h4>
+  <a href="day-50.html">Day 50 — Operators</a>
+  <a href="day-51.html">Day 51 — OperatorSDK</a>
+  <a href="day-52.html">Day 52 — Operator Development Lab</a>
+  <a href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a href="day-54.html">Day 54 — Microservices Design Patterns</a>
+  <h4>CI/CD / GitLab CI</h4>
+  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a href="day-56.html">Day 56 — GitLab Runners and Executors</a>
+  <a href="day-57.html">Day 57 — Code Integration Process</a>
+  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a href="day-63.html">Day 63 — GitLab Agent</a>
+  <h4>GitOps / FluxCD</h4>
+  <a href="day-64.html">Day 64 — GitOps</a>
+  <a href="day-65.html">Day 65 — FluxCD</a>
+  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a href="day-68.html">Day 68 — Structuring GitOps Repos</a>
+</nav>
+<main>
+<p class="eyebrow">Day 40 · Local Static Provisioner</p>
+<h1>Local Static Provisioner — Local PV တွေကို အလိုအလျောက် ဆောက်ပေးခြင်း</h1>
+<p class="lead">Local PV ကောင်းပေမဲ့ node တိုင်း၊ disk တိုင်းအတွက် PV YAML လက်နဲ့ ရေးနေရတာ မနိုင်ဘူး။ Local Static Provisioner က node ပေါ်က discovery directory ကို စောင့်ကြည့်ပြီး disk တွေ့တာနဲ့ PV အလိုအလျောက် ဆောက်ပေးတယ်။ ဒီနေ့ တပ်ဆင်ပုံ၊ disk ပြင်ဆင်ပုံနဲ့ replicated storage (Longhorn/Rook) နဲ့ ကွာခြားချက်ကို ကြည့်မယ်။</p>
+<a class="video-card" href="https://www.youtube.com/watch?v=L60WyqHDP5o" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/L60WyqHDP5o/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">1:54:43</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 40: Local Static Provisioner</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+<div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul><li>Local Static Provisioner ဘာလုပ်ပေးတာလဲ</li><li>Discovery directory သဘောတရား</li><li>DaemonSet အဖြစ် node တိုင်းမှာ run ပုံ</li><li>storageClassMap config — hostDir / mountDir / blockCleanerCommand</li><li>Disk ကို format + mount + fstab ပြင်ဆင်ပုံ</li><li>Longhorn / Rook-Ceph လို replicated storage နဲ့ ကွာခြားချက်</li></ul></div>
+<h2>1. ပြဿနာ — Local PV လက်နဲ့ ဆောက်ရတာ <a class="ts" href="https://www.youtube.com/watch?v=L60WyqHDP5o&amp;t=0s" target="_blank" rel="noopener">[video 0:00–0:12 ဝန်းကျင် ↗]</a></h2>
+<p>Day 39 မှာ local PV တစ်ခု လက်နဲ့ ဆောက်ခဲ့တယ်။ Node ၃ လုံး၊ node တစ်လုံးမှာ disk ၂ လုံးဆိုရင် PV ၆ ခု၊ nodeAffinity တစ်ခုချင်း မှန်အောင် ရေးရမယ်။ Disk အသစ် ထည့်တိုင်း၊ node အသစ် ဝင်တိုင်း လက်နဲ့ လိုက်လုပ်နေရတယ်။ ဒါက automation မရှိတဲ့ အလုပ်မျိုး ဖြစ်တယ်။</p>
+<p><strong>sig-storage-local-static-provisioner</strong> က ဒါကို ဖြေရှင်းတယ်။ Node တိုင်းမှာ DaemonSet Pod တစ်ခု run ပြီး သတ်မှတ်ထားတဲ့ <strong>discovery directory</strong> (ဥပမာ <code>/mnt/fast-disks</code>) ကို စောင့်ကြည့်တယ်။ အဲဒီ directory ထဲမှာ mount လုပ်ထားတဲ့ disk တစ်ခု တွေ့တာနဲ့ PV object တစ်ခု အလိုအလျောက် ဆောက်ပေးတယ် — nodeAffinity အပါအဝင် အကုန် မှန်အောင် ထည့်ပေးတယ်။ PVC ဖျက်လိုက်ရင် PV ကို ရှင်းပြီး (blockCleaner) ပြန်သုံးလို့ရအောင် လုပ်ပေးတယ်။</p>
+<figure><svg viewBox="0 0 820 230" style="width:100%;height:auto;background:#0f172a;border:1px solid #243044;border-radius:14px" role="img" aria-label="ပုံ ၁ — Discovery directory ထဲ disk ထည့်လိုက်တာနဲ့ PV ပေါ်လာတယ်။ လက်နဲ့ YAML ရေးစရာ မလိုတော့ဘူး။"><rect x="20" y="70" width="168" height="84" rx="14" fill="#14532d" stroke="#34d399" stroke-width="2"/><text x="104.0" y="106" text-anchor="middle" fill="#e5edf7" font-size="17" font-weight="700" font-family="sans-serif">Disk on node</text><text x="104.0" y="130" text-anchor="middle" fill="#9fb0c3" font-size="13" font-family="monospace">mounted in discovery dir</text><line x1="192" y1="112" x2="220" y2="112" stroke="#34d399" stroke-width="3"/><polygon points="224,112 212,105 212,119" fill="#34d399"/><rect x="224" y="70" width="168" height="84" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="308.0" y="106" text-anchor="middle" fill="#e5edf7" font-size="17" font-weight="700" font-family="sans-serif">Provisioner</text><text x="308.0" y="130" text-anchor="middle" fill="#9fb0c3" font-size="13" font-family="monospace">DaemonSet watches</text><line x1="396" y1="112" x2="424" y2="112" stroke="#34d399" stroke-width="3"/><polygon points="428,112 416,105 416,119" fill="#34d399"/><rect x="428" y="70" width="168" height="84" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="512.0" y="106" text-anchor="middle" fill="#e5edf7" font-size="17" font-weight="700" font-family="sans-serif">PV created</text><text x="512.0" y="130" text-anchor="middle" fill="#9fb0c3" font-size="13" font-family="monospace">local-pv-xxxx</text><line x1="600" y1="112" x2="628" y2="112" stroke="#34d399" stroke-width="3"/><polygon points="632,112 620,105 620,119" fill="#34d399"/><rect x="632" y="70" width="168" height="84" rx="14" fill="#14532d" stroke="#34d399" stroke-width="2"/><text x="716.0" y="106" text-anchor="middle" fill="#e5edf7" font-size="17" font-weight="700" font-family="sans-serif">PVC binds</text><text x="716.0" y="130" text-anchor="middle" fill="#9fb0c3" font-size="13" font-family="monospace">pod scheduled to node</text><text x="410.0" y="195" text-anchor="middle" fill="#fbbf24" font-size="14" font-family="monospace">disk appears -&gt; PV appears</text></svg><figcaption>ပုံ ၁ — Discovery directory ထဲ disk ထည့်လိုက်တာနဲ့ PV ပေါ်လာတယ်။ လက်နဲ့ YAML ရေးစရာ မလိုတော့ဘူး။</figcaption></figure>
+<h2>2. တပ်ဆင်ခြင်း <a class="ts" href="https://www.youtube.com/watch?v=L60WyqHDP5o&amp;t=720s" target="_blank" rel="noopener">[video 0:12–0:26 ဝန်းကျင် ↗]</a></h2>
+<p>Official repo ရဲ့ generated example YAML ကို apply လုပ်တယ်။ Namespace ကို မှန်အောင် ပေးဖို့ လိုတယ် — video ထဲမှာ namespace မကိုက်လို့ error တက်တာ ပြတယ်။</p>
+<div class="codeblock"><div class="head"><span>terminal — provisioner တပ်မယ်</span></div><pre><code>kubectl create namespace local-volume-storage
+kubectl apply -n local-volume-storage \
+  -f default_example_provisioner_generated.yaml
+
+kubectl get pods -n local-volume-storage -o wide
+kubectl get storageclass</code></pre></div>
+<p>DaemonSet ဖြစ်လို့ node တိုင်းမှာ Pod တစ်ခု စီ ပေါ်လာတယ်။ StorageClass <code>fast-disks</code> လည်း အတူ ပါလာတယ်။ Config က ConfigMap ထဲမှာ ရှိတယ် —</p>
+<div class="codeblock"><div class="head"><span>yaml — local-provisioner-config (အကျဉ်း)</span></div><pre><code>storageClassMap:
+  fast-disks:
+    hostDir: /mnt/fast-disks
+    mountDir: /mnt/fast-disks
+    blockCleanerCommand:
+    - /scripts/shred.sh
+    - &quot;2&quot;
+    volumeMode: Filesystem
+    accessMode: ReadWriteOnce
+    fsType: ext4
+    namePattern: &quot;*&quot;</code></pre></div>
+<table><tr><th>Config</th><th>အဓိပ္ပာယ်</th></tr>
+<tr><td><code>hostDir</code></td><td>Node ပေါ်က discovery directory အစစ်</td></tr>
+<tr><td><code>mountDir</code></td><td>Provisioner Pod ထဲမှာ mount လုပ်ထားတဲ့ နေရာ</td></tr>
+<tr><td><code>blockCleanerCommand</code></td><td>PVC ဖျက်ပြီးရင် data ရှင်းတဲ့ command (shred)</td></tr>
+<tr><td><code>volumeMode</code></td><td>Filesystem သို့ Block</td></tr>
+<tr><td><code>namePattern</code></td><td>ဘယ် folder တွေကို PV အဖြစ် ယူမလဲ ဆိုတဲ့ pattern</td></tr></table>
+<h2>3. Disk ပြင်ဆင်ခြင်း <a class="ts" href="https://www.youtube.com/watch?v=L60WyqHDP5o&amp;t=1560s" target="_blank" rel="noopener">[video 0:26–0:56 ဝန်းကျင် ↗]</a></h2>
+<p>Provisioner က disk ကို format လုပ်ပေးတာ မဟုတ်ဘူး — admin က ကြိုပြင်ထားရတယ်။ အဆင့်တွေက —</p>
+<div class="codeblock"><div class="head"><span>terminal — node ပေါ်မှာ disk ပြင်မယ်</span></div><pre><code># 1. format လုပ်မယ် (တကယ့် disk ဆိုရင် /dev/sdb စသဖြင့်)
+sudo mkfs.ext4 /dev/&lt;DISK&gt;
+
+# 2. discovery directory ထဲမှာ mount point ဆောက်ပြီး mount မယ်
+sudo mkdir -p /mnt/fast-disks/disk1
+sudo mount /dev/&lt;DISK&gt; /mnt/fast-disks/disk1
+
+# 3. reboot ပြီးလည်း ပြန် mount ဖြစ်အောင် fstab ထဲ UUID နဲ့ ထည့်မယ်
+sudo blkid /dev/&lt;DISK&gt;
+# /etc/fstab:
+# UUID=&lt;uuid&gt; /mnt/fast-disks/disk1 ext4 defaults 0 2</code></pre></div>
+<div class="note warn"><strong>သတိထားရန်:</strong> <code>mkfs</code> က disk ပေါ်က data အကုန် ဖျက်တယ်။ Device နာမည် မှန်မမှန် <code>lsblk</code> နဲ့ အရင် သေချာ စစ်ပါ။ fstab မှာ device နာမည် (<code>/dev/sdb</code>) အစား UUID သုံးတာ ပိုစိတ်ချရတယ် — reboot ပြီးရင် device နာမည် ပြောင်းသွားနိုင်လို့ ဖြစ်တယ်။</div>
+<p>Disk တစ်ခုကို PV အများကြီး ခွဲချင်ရင် folder တွေ ဆောက်ပြီး bind mount နဲ့ discovery directory ထဲ ထည့်လို့ရတယ်။ ဒါပေမဲ့ အဲဒီ PV တွေက capacity isolation မရှိဘူး — တစ်ခုက disk ပြည့်အောင် ရေးလိုက်ရင် ကျန်တာတွေပါ ထိတယ်။ တကယ့် isolation လိုရင် disk/partition သီးခြား ခွဲထားတာ ပိုကောင်းတယ်။</p>
+<h2>4. PV အလိုအလျောက် ပေါ်လာခြင်း <a class="ts" href="https://www.youtube.com/watch?v=L60WyqHDP5o&amp;t=3120s" target="_blank" rel="noopener">[video 0:52–1:20 ဝန်းကျင် ↗]</a></h2>
+<p>Mount လုပ်ပြီးတာနဲ့ ခဏအကြာမှာ <code>kubectl get pv</code> မှာ <code>local-pv-xxxx</code> ဆိုတဲ့ PV အသစ် <code>Available</code> status နဲ့ ပေါ်လာတယ်။ PVC ဆောက်လိုက်ရင် bind ဖြစ်ပြီး Pod က အဲဒီ node ပေါ်ပဲ ကျတယ်။ Deployment ကို replicas တိုးကြည့်တဲ့အခါ PV ရှိတဲ့ node ပေါ်မှာပဲ Pod တွေ စုနေတာ မြင်ရတယ် — local storage ရဲ့ သဘာဝ ဖြစ်တယ်။</p>
+<div class="codeblock"><div class="head"><span>yaml — PVC (fast-disks class)</span></div><pre><code>apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pvc-fast-disk1
+  namespace: storage
+spec:
+  accessModes: [&quot;ReadWriteOnce&quot;]
+  storageClassName: fast-disks
+  resources:
+    requests:
+      storage: 900Mi</code></pre></div>
+<p>PVC ဖျက်လိုက်ရင် provisioner က data ကို shred လုပ်ပြီး PV ကို <code>Available</code> ပြန်ဖြစ်အောင် လုပ်ပေးတယ်။ ဒါက လက်နဲ့ claimRef ရှင်းရတဲ့ အလုပ်ကို အလိုအလျောက် ဖြစ်သွားစေတယ်။</p>
+<h2>5. Replicated storage — Longhorn နဲ့ Rook <a class="ts" href="https://www.youtube.com/watch?v=L60WyqHDP5o&amp;t=4800s" target="_blank" rel="noopener">[video 1:20–1:55 ဝန်းကျင် ↗]</a></h2>
+<p>Local storage ရဲ့ အားနည်းချက် (node ပျက်ရင် data ပျက်) ကို ဖြေရှင်းဖို့ <strong>hyper-converged replicated storage</strong> တွေ ရှိတယ်။ Node တွေရဲ့ disk တွေကိုပဲ သုံးပေမဲ့ data ကို node အများကြီးပေါ် copy ပွားထားတယ်။</p>
+<table><tr><th></th><th>Local Static Provisioner</th><th>Longhorn</th><th>Rook-Ceph</th></tr>
+<tr><td>Data copy</td><td>၁ ခု (node တစ်လုံး)</td><td>Replica အများကြီး (ပုံမှန် ၃ ခု)</td><td>Ceph replication</td></tr>
+<tr><td>Node ပျက်ရင်</td><td>Data မရတော့ဘူး</td><td>Replica ကနေ ဆက်သုံးနိုင်တယ်</td><td>ဆက်သုံးနိုင်တယ်</td></tr>
+<tr><td>Speed</td><td>အမြန်ဆုံး (local တိုက်ရိုက်)</td><td>Network replication ကြောင့် နည်းနည်း နှေးတယ်</td><td>Config အပေါ် မူတည်တယ်</td></tr>
+<tr><td>ရှုပ်ထွေးမှု</td><td>အရိုးရှင်းဆုံး</td><td>အလယ်အလတ်</td><td>အရှုပ်ဆုံး၊ ဒါပေမဲ့ အစွမ်းအထက်ဆုံး</td></tr></table>
+<p>Longhorn မှာ volume တစ်ခုချင်းစီအတွက် engine တစ်ခု run ပြီး replica တွေဆီ synchronously ရေးတယ်။ Replica ၃ ခုဆိုရင် node ၂ လုံး ပျက်တာအထိ ခံနိုင်တယ် (N-1)။ Rook-Ceph က block + file + object storage သုံးမျိုးလုံး ပေးနိုင်ပေမဲ့ စီမံရတာ ပိုရှုပ်တယ်။ ရွေးချယ်မှုက — data က app ကိုယ်တိုင် replication လုပ်ထားပြီးသားလား (ဥပမာ database cluster) ဆိုရင် local က လုံလောက်တယ်၊ မလုပ်ထားရင် Longhorn/Rook လိုတယ်။</p>
+<h2>Lab — လက်တွေ့ စမ်းကြည့်မယ်</h2><ol><li>Local Static Provisioner ကို တပ်ပြီး DaemonSet Pod တွေ node တိုင်းမှာ Running ဖြစ်တာ စစ်ပါ။</li><li>Node တစ်လုံးပေါ်မှာ folder/disk တစ်ခုကို discovery directory ထဲ mount လုပ်ပါ။ PV အလိုအလျောက် ပေါ်လာတာ စောင့်ကြည့်ပါ။</li><li><code>fast-disks</code> class နဲ့ PVC ဆောက်ပြီး Pod တင်ကာ Pod က ဘယ် node ပေါ် ကျလဲ စစ်ပါ။</li><li>PVC ဖျက်ပြီး PV က Available ပြန်ဖြစ်သွားတာ၊ data ရှင်းသွားတာ အတည်ပြုပါ။</li></ol>
+<h2>အမှားများ — သတိထားရန်</h2><table><tr><th>အမှား / လက္ခဏာ</th><th>အမှန် / ပြင်နည်း</th></tr><tr><td>PV မပေါ်လာဘူး</td><td>Disk က discovery directory ထဲမှာ တကယ် mount ဖြစ်နေလား၊ provisioner Pod log မှာ error ရှိလား စစ်ပါ။</td></tr><tr><td>Namespace မကိုက်တဲ့ error</td><td>Apply လုပ်တဲ့အခါ <code>-n local-volume-storage</code> မှန်အောင် ပေးပါ။</td></tr><tr><td>Reboot ပြီးရင် PV ပျောက်သွားတယ်</td><td>fstab မှာ mount entry မထည့်ထားလို့။ UUID နဲ့ ထည့်ပါ။</td></tr><tr><td>Pod က တစ်နေရာတည်းမှာ စုနေတယ်</td><td>Local PV ရှိတဲ့ node ပေါ်ပဲ ကျတာ ပုံမှန် ဖြစ်တယ်။ Node တိုင်းမှာ disk ထည့်မှ ဖြန့်နိုင်မယ်။</td></tr></table>
+<h2>Check Questions</h2><details><summary>1. Local Static Provisioner က ဘာကို အလိုအလျောက် လုပ်ပေးတာလဲ?</summary><p>Discovery directory ထဲက disk တွေကို တွေ့ပြီး nodeAffinity အပါအဝင် PV object တွေ ဆောက်ပေးတယ်၊ PVC ဖျက်ရင် ရှင်းပေးတယ်။</p></details><details><summary>2. Discovery directory ဆိုတာ ဘာလဲ?</summary><p>Provisioner က စောင့်ကြည့်နေတဲ့ folder ဖြစ်တယ်။ အဲဒီထဲမှာ mount လုပ်ထားတဲ့ disk တိုင်းက PV တစ်ခု ဖြစ်လာတယ်။</p></details><details><summary>3. fstab မှာ UUID သုံးတာ ဘာကြောင့်လဲ?</summary><p>Device နာမည်က reboot ပြီးရင် ပြောင်းနိုင်တယ်၊ UUID က မပြောင်းဘူး။</p></details><details><summary>4. Longhorn က local provisioner ထက် ဘာပိုကောင်းလဲ၊ ဘာအားနည်းလဲ?</summary><p>Replica တွေကြောင့် node ပျက်လည်း data ကျန်တယ်။ ဒါပေမဲ့ network replication ကြောင့် နှေးပြီး resource ပိုစားတယ်။</p></details><details><summary>5. Disk တစ်ခုကို folder ခွဲပြီး PV အများကြီး လုပ်ရင် ဘာပြဿနာ ရှိလဲ?</summary><p>Capacity isolation မရှိဘူး — PV တစ်ခုက disk ပြည့်အောင် ရေးရင် ကျန်တာတွေ ထိတယ်။</p></details>
+<h2>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>မူရင်း</h3>
+<ul class="refs"><li><a href="https://www.youtube.com/watch?v=L60WyqHDP5o" target="_blank" rel="noopener">Day 40: Local Static Provisioner</a> — ဒီ chapter ရဲ့ မူရင်း video<br><span class="ref-url">youtube.com/watch?v=L60WyqHDP5o</span></li></ul>
+<h3>Official</h3>
+<ul class="refs"><li><a href="https://github.com/kubernetes-sigs/sig-storage-local-static-provisioner" target="_blank" rel="noopener">sig-storage-local-static-provisioner</a> — Official repo နဲ့ operations guide<br><span class="ref-url">github.com/kubernetes-sigs/sig-storage-local-static-provisioner</span></li><li><a href="https://kubernetes.io/docs/concepts/storage/volumes/#local" target="_blank" rel="noopener">Kubernetes — Local Persistent Volumes</a> — Local PV သဘောတရား<br><span class="ref-url">kubernetes.io/docs/concepts/storage/volumes/#local</span></li><li><a href="https://longhorn.io/docs/" target="_blank" rel="noopener">Longhorn Documentation</a> — Replicated block storage<br><span class="ref-url">longhorn.io/docs/</span></li><li><a href="https://rook.io/docs/rook/latest/" target="_blank" rel="noopener">Rook Documentation</a> — Ceph on Kubernetes<br><span class="ref-url">rook.io/docs/rook/latest/</span></li></ul>
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card" href="day-39.html"><span class="pn-k">← အရင်အခန်း</span><span class="pn-t">Day 39 — HostPath and Local Volume</span></a><a class="pn-card" href="day-41.html"><span class="pn-k">နောက်အခန်း →</span><span class="pn-t">Day 41 — Network Policy</span></a></nav>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>

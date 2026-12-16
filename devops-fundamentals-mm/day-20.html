@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 20 — Jobs, CronJobs, and ConfigMaps · DevOps Fundamentals မြန်မာ Notes</title>
+<meta name="description" content="Day 20 — Jobs, CronJobs, and ConfigMaps မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <h4>စတင်ရန်</h4>
+  <a href="day-1.html">Day 1 — Intro to DevOps</a>
+  <h4>Git</h4>
+  <a href="day-2.html">Day 2 — Git Basic</a>
+  <a href="day-3.html">Day 3 — GitLab</a>
+  <a href="day-4.html">Day 4 — Git Branching Models</a>
+  <h4>Containers / Podman</h4>
+  <a href="day-5.html">Day 5 — Linux Containers</a>
+  <a href="day-6.html">Day 6 — Podman Basic</a>
+  <a href="day-7.html">Day 7 — Podman Container Management</a>
+  <a href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
+  <a href="day-9.html">Day 9 — Container Networking</a>
+  <a href="day-10.html">Day 10 — Building Container Image</a>
+  <a href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
+  <a href="day-12.html">Day 12 — Image-building Best Practices</a>
+  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  <h4>Kubernetes</h4>
+  <a href="day-14.html">Day 14 — Kubernetes Distributions</a>
+  <a href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
+  <a href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
+  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
+  <a href="day-20.html" class="active">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a href="day-21.html">Day 21 — Secrets</a>
+  <a href="day-22.html">Day 22 — Service</a>
+  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a href="day-24.html">Day 24 — Ingress</a>
+  <a href="day-25.html">Day 25 — Secure Ingress</a>
+  <a href="day-26.html">Day 26 — Gateway API</a>
+  <a href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a href="day-29.html">Day 29 — Resource Request and Limit</a>
+  <a href="day-30.html">Day 30 — Auto Scaling</a>
+  <a href="day-31.html">Day 31 — Health Probes</a>
+  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a href="day-33.html">Day 33 — Service Account</a>
+  <a href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
+  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a href="day-37.html">Day 37 — Storage</a>
+  <a href="day-38.html">Day 38 — NFS CSI</a>
+  <a href="day-39.html">Day 39 — HostPath and Local Volume</a>
+  <a href="day-40.html">Day 40 — Local Static Provisioner</a>
+  <a href="day-41.html">Day 41 — Network Policy</a>
+  <a href="day-42.html">Day 42 — Kube-DNS</a>
+  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  <h4>Helm / Kustomize</h4>
+  <a href="day-44.html">Day 44 — Helm</a>
+  <a href="day-45.html">Day 45 — Developing Helm Chart</a>
+  <a href="day-46.html">Day 46 — Helm Template Language</a>
+  <a href="day-47.html">Day 47 — Kustomization</a>
+  <a href="day-48.html">Day 48 — Kustomization (Cont.)</a>
+  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  <h4>Operators / Microservices</h4>
+  <a href="day-50.html">Day 50 — Operators</a>
+  <a href="day-51.html">Day 51 — OperatorSDK</a>
+  <a href="day-52.html">Day 52 — Operator Development Lab</a>
+  <a href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a href="day-54.html">Day 54 — Microservices Design Patterns</a>
+  <h4>CI/CD / GitLab CI</h4>
+  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a href="day-56.html">Day 56 — GitLab Runners and Executors</a>
+  <a href="day-57.html">Day 57 — Code Integration Process</a>
+  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a href="day-63.html">Day 63 — GitLab Agent</a>
+  <h4>GitOps / FluxCD</h4>
+  <a href="day-64.html">Day 64 — GitOps</a>
+  <a href="day-65.html">Day 65 — FluxCD</a>
+  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a href="day-68.html">Day 68 — Structuring GitOps Repos</a>
+</nav>
+<main>
+<p class="eyebrow">Day 20 · Jobs, CronJobs, and ConfigMaps</p>
+<h1>Job, CronJob နဲ့ ConfigMap — တစ်ခါတည်း Run တဲ့ အလုပ်၊ အချိန်ဇယားနဲ့ Run တဲ့ အလုပ်၊ Config ကို Code ကနေ ခွဲထားခြင်း</h1>
+<p class="lead">App အားလုံးက အမြဲ run နေရတာ မဟုတ်ဘူး။ Database migration, report ထုတ်တာ၊ backup လုပ်တာတွေက “ပြီးရင် ရပ်ရမယ့်” အလုပ်တွေ ဖြစ်တယ်။ ပြီးတော့ app ရဲ့ setting တွေကို image ထဲမှာ hard-code မလုပ်ဘဲ အပြင်ကနေ ပေးနိုင်ရင် environment ပြောင်းတိုင်း image ပြန် build စရာ မလိုဘူး။ ဒီနေ့မှာ အဲဒီနှစ်ခုလုံးကို လေ့လာမယ်။</p>
+<a class="video-card" href="https://www.youtube.com/watch?v=HmSU_U5C09w" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/HmSU_U5C09w/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:03:42</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 20: Jobs, CronJobs, and ConfigMaps</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+
+<div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul>
+<li>Job က Pod ကို completion အထိ run ပေးပုံနဲ့ restartPolicy ကွာခြားချက်</li>
+<li>Parallel Job ပုံစံ ၃ မျိုး — completions, parallelism, Indexed Job</li>
+<li>backoffLimit နဲ့ အမှားကို ကန့်သတ်ပုံ၊ TTL နဲ့ အလိုအလျောက် ရှင်းပုံ</li>
+<li>CronJob schedule syntax, concurrencyPolicy, history limit တွေ</li>
+<li>ConfigMap ကို env var အဖြစ်နဲ့ file အဖြစ် Pod ထဲ ထည့်ပုံ နှစ်မျိုး</li>
+</ul></div>
+
+<h2>1. Job — “ပြီးအောင် လုပ်ပြီး ရပ်ပါ” <a class="ts" href="https://www.youtube.com/watch?v=HmSU_U5C09w&amp;t=200s" target="_blank" rel="noopener">[video 0:03:20–0:11:40 ဝန်းကျင် ↗]</a></h2>
+<p>Deployment က Pod ကို အမြဲ အသက်ရှင်နေအောင် ထိန်းထားတယ် — container ပြီးသွားရင် ပြန် restart လုပ်တယ်။ ဒါပေမဲ့ “π တန်ဖိုး တွက်ပြီး print ထုတ်ပါ” လို အလုပ်မျိုးက ပြီးရင် ရပ်ရမှာ ဖြစ်တယ်၊ restart လုပ်နေစရာ မလိုဘူး။ <strong>Job</strong> က ဒီအတွက် ဖြစ်တယ် — Pod တစ်ခု (သို့ အများကြီး) ဆောက်ပြီး သတ်မှတ်ထားတဲ့ အကြိမ်ရေ အောင်မြင်စွာ ပြီးတဲ့အထိ run ပေးတယ်။ Pod ပျက်ရင် အသစ် ပြန်ဆောက်ပြီး ထပ်ကြိုးစားတယ်၊ အောင်မြင်ရင် Job က Complete ဖြစ်ပြီး ရပ်တယ်။</p>
+<div class="codeblock"><div class="head"><span>pi-job.yaml — အရိုးရှင်းဆုံး Job</span></div><pre><code>apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pi
+spec:
+  template:
+    spec:
+      containers:
+      - name: pi
+        image: perl:5.34.0
+        command: ["perl", "-Mbignum=bpi", "-wle", "print bpi(2000)"]
+      restartPolicy: Never   # Job မှာ Never သို့ OnFailure ပဲ ရတယ်</code></pre></div>
+<p><code>restartPolicy</code> က အရေးကြီးတယ်။ Deployment မှာ <code>Always</code> ဖြစ်ပေမယ့် Job မှာ <code>Never</code> (Pod ပျက်ရင် Pod အသစ် ဆောက်တယ်) သို့ <code>OnFailure</code> (container ကိုပဲ restart လုပ်တယ်) ပဲ သုံးလို့ရတယ်။ အလုပ်က ပြီးရင် ရပ်ရမှာမို့ Always ဆိုတာ အဓိပ္ပာယ် မရှိဘူး။</p>
+<div class="codeblock"><div class="head"><span>terminal — Job run ကြည့်မယ်</span></div><pre><code>kubectl apply -f pi-job.yaml
+kubectl get jobs            # COMPLETIONS 1/1 ဖြစ်လာတာ စောင့်ပါ
+kubectl get pods            # pi-xxxxx Pod က Completed ဖြစ်နေမယ်
+kubectl logs job/pi         # တွက်ထားတဲ့ အဖြေ ကြည့်ပါ</code></pre></div>
+
+<h2>2. Parallel Job — အလုပ်ကို ခွဲလုပ်မယ် <a class="ts" href="https://www.youtube.com/watch?v=HmSU_U5C09w&amp;t=500s" target="_blank" rel="noopener">[video 0:08:20–0:38:20 ဝန်းကျင် ↗]</a></h2>
+<figure><svg viewBox="0 0 820 340" style="width:100%;height:auto;display:block;border-radius:16px" role="img" aria-label="Indexed Job diagram: completions 5 parallelism 2, pods with index 0 to 4">
+<rect width="820" height="340" fill="#0d1526"/>
+<defs><marker id="ah20" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#4ade80"/></marker></defs>
+<g font-family="monospace" font-size="14" fill="#e5edf7" text-anchor="middle">
+<rect x="280" y="30" width="260" height="60" rx="12" fill="#14532d" stroke="#4ade80" stroke-width="2"/><text x="410" y="56">Job: completions=5</text><text x="410" y="76" fill="#9fb0c3" font-size="11">parallelism=2 · Indexed</text>
+<g>
+<rect x="40" y="170" width="130" height="64" rx="12" fill="#111827" stroke="#22d3ee"/><text x="105" y="198">Pod index 0</text><text x="105" y="218" fill="#9fb0c3" font-size="11">chunk 0</text>
+<rect x="195" y="170" width="130" height="64" rx="12" fill="#111827" stroke="#22d3ee"/><text x="260" y="198">Pod index 1</text><text x="260" y="218" fill="#9fb0c3" font-size="11">chunk 1</text>
+<rect x="350" y="170" width="130" height="64" rx="12" fill="#111827" stroke="#334155"/><text x="415" y="198">Pod index 2</text><text x="415" y="218" fill="#9fb0c3" font-size="11">waiting</text>
+<rect x="505" y="170" width="130" height="64" rx="12" fill="#111827" stroke="#334155"/><text x="570" y="198">Pod index 3</text><text x="570" y="218" fill="#9fb0c3" font-size="11">waiting</text>
+<rect x="660" y="170" width="130" height="64" rx="12" fill="#111827" stroke="#334155"/><text x="725" y="198">Pod index 4</text><text x="725" y="218" fill="#9fb0c3" font-size="11">waiting</text>
+</g>
+<path d="M330 90 L140 164" stroke="#4ade80" stroke-width="2" marker-end="url(#ah20)"/>
+<path d="M380 90 L280 164" stroke="#4ade80" stroke-width="2" marker-end="url(#ah20)"/>
+<path d="M410 90 L415 164" stroke="#334155" stroke-width="2" stroke-dasharray="5 4"/>
+<path d="M450 90 L550 164" stroke="#334155" stroke-width="2" stroke-dasharray="5 4"/>
+<path d="M490 90 L700 164" stroke="#334155" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="410" y="300" fill="#9fb0c3" font-size="12">တစ်ပြိုင်တည်း ၂ ခုပဲ run တယ် — တစ်ခုပြီးမှ နောက် index စတယ်</text>
+</g></svg>
+<figcaption>ပုံ ၁ — Indexed Job: completions က စုစုပေါင်း အလုပ်အရေအတွက်၊ parallelism က တစ်ပြိုင်တည်း run နိုင်တဲ့ အရေအတွက်၊ index က Pod တစ်ခုချင်းစီ ဘယ်အပိုင်းကို လုပ်ရမလဲ ပြောပေးတယ်။</figcaption></figure>
+<table><tr><th>ပုံစံ</th><th>Setting</th><th>အသုံးချ</th></tr>
+<tr><td>Non-parallel</td><td>ဘာမှ မသတ်မှတ် (default)</td><td>Pod တစ်ခု၊ တစ်ခါ အောင်မြင်ရင် ပြီးပြီ</td></tr>
+<tr><td>Fixed completion count</td><td><code>completions: 5</code> + <code>parallelism: 2</code></td><td>အလုပ် ၅ ခု ပြီးရမယ်၊ တစ်ပြိုင်တည်း ၂ ခုပဲ run မယ်</td></tr>
+<tr><td>Work queue</td><td><code>parallelism</code> ပဲ သတ်မှတ်</td><td>Pod တွေက queue ကနေ အလုပ်ယူပြီး ကိုယ်တိုင် ညှိကြတယ်</td></tr></table>
+<p><strong>Indexed Job</strong> (<code>completionMode: Indexed</code>) မှာ Pod တစ်ခုချင်းစီက <code>JOB_COMPLETION_INDEX</code> env var ကနေ ကိုယ့် index (0, 1, 2…) ကို သိတယ်။ Data ကို အပိုင်း ၁၀ ပိုင်း ခွဲပြီး Pod တစ်ခုက အပိုင်းတစ်ပိုင်းစီ လုပ်တာမျိုး အတွက် အသုံးဝင်တယ်။ Video ထဲမှာ index စုံ/မ ပေါ် မူတည်ပြီး တချို့ index တွေ တမင် fail အောင် လုပ်ထားတဲ့ example နဲ့ <code>backoffLimitPerIndex</code> ကို ပြထားတယ် — index တစ်ခုချင်းစီအတွက် retry အကြိမ်ရေ သီးခြား ကန့်သတ်နိုင်ပြီး <code>maxFailedIndexes</code> ကျော်ရင် Job တစ်ခုလုံး Failed ဖြစ်တယ်။</p>
+<div class="codeblock"><div class="head"><span>job.yaml — Indexed Job နဲ့ backoff</span></div><pre><code>apiVersion: batch/v1
+kind: Job
+metadata:
+  name: process-chunks
+spec:
+  completions: 5
+  parallelism: 2
+  completionMode: Indexed
+  backoffLimit: 4          # စုစုပေါင်း fail ခွင့် အကြိမ်ရေ
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: worker
+        image: python:3.12-slim
+        command: ["python3", "-c",
+          "import os; print('processing chunk', os.environ['JOB_COMPLETION_INDEX'])"]</code></pre></div>
+<p><code>backoffLimit</code> က အရေးကြီးတဲ့ safety ဖြစ်တယ်။ အလုပ်က အမြဲ fail နေရင် Job က Pod အသစ်တွေ အဆုံးမရှိ ဆောက်နေမယ်။ Default က ၆ ကြိမ်ဖြစ်ပြီး ကျော်ရင် Job က Failed အဖြစ် ရပ်တယ်။ ပြီးသွားတဲ့ Job တွေကို အလိုအလျောက် ရှင်းချင်ရင် <code>ttlSecondsAfterFinished: 100</code> လို TTL ထည့်ထားနိုင်တယ် — ပြီးပြီး စက္ကန့် ၁၀၀ ကြာရင် Job နဲ့ Pod တွေ အလိုအလျောက် ပျောက်သွားတယ်။</p>
+
+<h2>3. CronJob — အချိန်ဇယားနဲ့ Job <a class="ts" href="https://www.youtube.com/watch?v=HmSU_U5C09w&amp;t=2600s" target="_blank" rel="noopener">[video 0:43:20–0:48:20 ဝန်းကျင် ↗]</a></h2>
+<p>Backup ကို နေ့တိုင်း ည ၂ နာရီမှာ run ချင်ရင် Job တစ်ခုတည်းနဲ့ မရဘူး — အချိန်တိုင်း Job အသစ် ဆောက်ပေးမယ့်သူ လိုတယ်။ <strong>CronJob</strong> က အဲဒီအလုပ် လုပ်တယ်။ Linux crontab လိုပဲ schedule ကို cron format နဲ့ ရေးတယ် — <code>minute hour day-of-month month day-of-week</code> ဆိုတဲ့ အစဉ်ကို မှတ်ထားပါ၊ minute က အရင်ဆုံး ဖြစ်တယ်။</p>
+<div class="codeblock"><div class="head"><span>cronjob.yaml — နေ့တိုင်း ည ၂ နာရီ backup</span></div><pre><code>apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: nightly-backup
+spec:
+  schedule: "0 2 * * *"        # minute=0 hour=2 → နေ့တိုင်း 02:00
+  concurrencyPolicy: Forbid    # အရင်အလုပ် မပြီးသေးရင် အသစ် မစဘူး
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+          - name: backup
+            image: busybox
+            command: ["sh", "-c", "echo backup started; date"]</code></pre></div>
+<ul>
+<li><code>concurrencyPolicy</code>: <code>Allow</code> (default, ထပ်ပြီး run ခွင့်ပြု), <code>Forbid</code> (အရင်အလုပ် မပြီးသေးရင် ဒီတစ်ခေါက် ကျော်သွား), <code>Replace</code> (အရင်အလုပ်ကို ရပ်ပြီး အသစ် စ) — backup လို ထပ်မလုပ်သင့်တဲ့ အလုပ်မှာ Forbid သုံးပါ။</li>
+<li><code>suspend: true</code> ထားရင် schedule ကို ခဏ ရပ်ထားနိုင်တယ်။</li>
+<li><code>successfulJobsHistoryLimit</code> / <code>failedJobsHistoryLimit</code> က ပြီးသွားတဲ့ Job မှတ်တမ်း ဘယ်နှစ်ခု သိမ်းထားမလဲ သတ်မှတ်တယ် — မထားရင် cluster ထဲမှာ Job အဟောင်းတွေ ပုံနေမယ်။</li>
+<li>Timezone က default အနေနဲ့ kube-controller-manager ရဲ့ timezone ဖြစ်တယ်။ <code>timeZone</code> field နဲ့ သီးခြား သတ်မှတ်နိုင်တယ်။</li>
+</ul>
+<div class="codeblock"><div class="head"><span>terminal — CronJob ကို ချက်ချင်း စမ်းမယ်</span></div><pre><code>kubectl apply -f cronjob.yaml
+kubectl get cronjob
+# schedule မစောင့်ဘဲ ချက်ချင်း တစ်ခေါက် run ကြည့်မယ်
+kubectl create job --from=cronjob/nightly-backup backup-manual-1
+kubectl logs job/backup-manual-1</code></pre></div>
+
+<h2>4. ConfigMap — config ကို image ကနေ ခွဲထုတ်မယ် <a class="ts" href="https://www.youtube.com/watch?v=HmSU_U5C09w&amp;t=3000s" target="_blank" rel="noopener">[video 0:50:00–1:03:20 ဝန်းကျင် ↗]</a></h2>
+<p>App တစ်ခုမှာ timeout=10, retry=3 လို setting တွေ ရှိတယ်။ ဒါတွေကို image ထဲမှာ hard-code လုပ်ထားရင် setting ပြောင်းတိုင်း image ပြန် build ရမယ်၊ dev နဲ့ production အတွက် image နှစ်မျိုး ထိန်းရမယ်။ <strong>ConfigMap</strong> က config ကို image အပြင်မှာ key-value အဖြစ် သိမ်းထားပြီး Pod ထဲကို env var အဖြစ်သော်လည်းကောင်း၊ file အဖြစ်သော်လည်းကောင်း ထည့်ပေးတယ်။ Image က တစ်မျိုးတည်း၊ environment အလိုက် ConfigMap ပဲ ပြောင်းတယ်။</p>
+<div class="note"><strong>မှတ်ချက်:</strong> ConfigMap က လျှို့ဝှက်ချက် မဟုတ်တဲ့ config အတွက်ပဲ ဖြစ်တယ်။ Password, token လို လျှို့ဝှက်ချက်တွေက Day 21 က Secret မှာ ထားရတယ်။</div>
+<div class="codeblock"><div class="head"><span>terminal — ConfigMap ဆောက်နည်းတွေ</span></div><pre><code># literal ကနေ ဆောက်မယ်
+kubectl create configmap myconfig \
+  --from-literal=TIMEOUT=10 --from-literal=RETRY=3
+
+# file ကနေ ဆောက်မယ် (file နာမည်က key ဖြစ်တယ်)
+kubectl create configmap welcome --from-file=index.html
+
+# env file ကနေ ဆောက်မယ်
+kubectl create configmap envfile --from-env-file=.env
+
+kubectl get configmap myconfig -o yaml</code></pre></div>
+
+<h2>5. ConfigMap ကို Pod ထဲ ထည့်နည်း နှစ်မျိုး <a class="ts" href="https://www.youtube.com/watch?v=HmSU_U5C09w&amp;t=4100s" target="_blank" rel="noopener">[video 1:08:20–1:23:20 ဝန်းကျင် ↗]</a></h2>
+<h3>နည်း ၁ — Environment variable အဖြစ်</h3>
+<div class="codeblock"><div class="head"><span>pod-env.yaml — envFrom နဲ့ အားလုံး တစ်ခါတည်း ထည့်မယ်</span></div><pre><code>apiVersion: v1
+kind: Pod
+metadata:
+  name: mycm-pod
+spec:
+  containers:
+  - name: demo
+    image: alpine
+    command: ["sleep", "infinity"]
+    envFrom:
+    - configMapRef:
+        name: myconfig     # TIMEOUT, RETRY အားလုံး env var ဖြစ်သွားမယ်</code></pre></div>
+<p>Key တစ်ခုချင်းစီ ရွေးထည့်ချင်ရင် <code>valueFrom.configMapKeyRef</code> သုံးတယ်။ Env var က Pod စတင်ချိန်မှာ ဖတ်တာမို့ ConfigMap ပြောင်းလိုက်ရင် Pod ကို restart လုပ်မှ အသစ် ရတယ်။</p>
+<h3>နည်း ၂ — File အဖြစ် mount လုပ်မယ်</h3>
+<div class="codeblock"><div class="head"><span>deployment-volume.yaml — ConfigMap ကို file အဖြစ် mount</span></div><pre><code>spec:
+  template:
+    spec:
+      containers:
+      - name: nginx
+        image: nginx
+        volumeMounts:
+        - name: page
+          mountPath: /usr/share/nginx/html
+      volumes:
+      - name: page
+        configMap:
+          name: welcome    # key တစ်ခုချင်းစီက file တစ်ခု ဖြစ်သွားမယ်</code></pre></div>
+<p>Volume အဖြစ် mount ထားရင် ConfigMap ပြောင်းလိုက်တာနဲ့ file က အချိန်အနည်းငယ် အတွင်း အလိုအလျောက် update ဖြစ်တယ် (app က file ကို ပြန်ဖတ်ဖို့တော့ လိုတယ်)။ ဒါပေမဲ့ <code>subPath</code> နဲ့ mount ထားရင်တော့ update မဖြစ်ဘူး — ဒါက မကြာခဏ တွေ့ရတဲ့ အံ့အားသင့်စရာ ဖြစ်တယ်။ Video ထဲမှာ index.html ကို ConfigMap ကနေ nginx ထဲ mount ပြီး page ပြောင်းသွားတာ ပြထားတယ်။</p>
+<p>ConfigMap ကို <code>immutable: true</code> ထားရင် ပြင်လို့ မရတော့ဘူး — မတော်တဆ ပြင်မိတာကနေ ကာကွယ်ပြီး cluster performance လည်း ပိုကောင်းတယ်။ ပြောင်းချင်ရင် နာမည်အသစ်နဲ့ အသစ် ဆောက်ပြီး Pod ကို ညွှန်းရာ ပြောင်းရတယ်။</p>
+
+<h2>Lab — Job, CronJob, ConfigMap စမ်းမယ်</h2>
+<ol>
+<li><code>pi-job.yaml</code> ကို apply လုပ်ပြီး <code>kubectl get jobs</code> နဲ့ <code>kubectl logs job/pi</code> ကြည့်ပါ။</li>
+<li>Indexed Job example ကို apply လုပ်ပြီး Pod ၅ ခု index အလိုက် ပြီးသွားတာ၊ တစ်ပြိုင်တည်း ၂ ခုပဲ run တာ ကြည့်ပါ။</li>
+<li>CronJob ကို apply လုပ်ပြီး <code>kubectl create job --from=cronjob/...</code> နဲ့ ချက်ချင်း စမ်းပါ။</li>
+<li>ConfigMap ဆောက်ပြီး envFrom Pod ထဲ ထည့်ကာ <code>kubectl exec mycm-pod -- env</code> နဲ့ စစ်ပါ။</li>
+<li>ConfigMap ကို file အဖြစ် mount ပြီး ConfigMap ပြင်လိုက်ရင် file ပြောင်းသွားတာ စောင့်ကြည့်ပါ။</li>
+</ol>
+
+<h2>Check Questions</h2>
+<details><summary>1. Job မှာ restartPolicy: Always ဘာကြောင့် သုံးလို့ မရတာလဲ?</summary><p>Job က အလုပ် ပြီးရင် ရပ်ရမှာ ဖြစ်တယ်။ Always ဆိုရင် ပြီးသွားလည်း ပြန် restart လုပ်နေမယ်။ Never သို့ OnFailure ပဲ ရတယ်။</p></details>
+<details><summary>2. completions နဲ့ parallelism ဘာကွာလဲ?</summary><p>Completions က စုစုပေါင်း အောင်မြင်ရမယ့် အလုပ်အရေအတွက်၊ parallelism က တစ်ပြိုင်တည်း run နိုင်တဲ့ Pod အရေအတွက် ဖြစ်တယ်။</p></details>
+<details><summary>3. CronJob schedule "0 2 * * *" က ဘာအဓိပ္ပာယ်လဲ?</summary><p>Minute=0, hour=2 ဆိုတော့ နေ့တိုင်း မနက် ၂ နာရီ အတိမှာ run တယ်။ Cron format က minute က အရင်ဆုံး ဖြစ်တယ်။</p></details>
+<details><summary>4. ConfigMap ကို env var အဖြစ် ထည့်ထားရင် ConfigMap ပြင်လိုက်တာနဲ့ app က အသစ် ရပြီလား?</summary><p>မရသေးဘူး။ Env var က Pod စတင်ချိန်မှာ ဖတ်တာမို့ Pod restart လုပ်မှ အသစ် ရတယ်။ Volume mount ဆိုရင်တော့ file က အလိုအလျောက် update ဖြစ်တယ် (subPath မဟုတ်ရင်)။</p></details>
+<details><summary>5. Password ကို ConfigMap ထဲ ထည့်လို့ ရလား?</summary><p>မထည့်သင့်ဘူး။ ConfigMap က လျှို့ဝှက်ချက် မဟုတ်တဲ့ config အတွက်ပဲ ဖြစ်တယ်။ Password/token က Secret မှာ ထားရတယ် (Day 21)။</p></details>
+
+<h2>အမှားများ — သတိထားရန်</h2>
+<table><tr><th>အမှား</th><th>အမှန်</th></tr>
+<tr><td>Job ကို Deployment လို အမြဲ run နေစေချင်တာ</td><td>အမြဲ run ရမယ့် app က Deployment၊ ပြီးရင် ရပ်ရမယ့် အလုပ်က Job ဖြစ်တယ်</td></tr>
+<tr><td>Cron schedule မှာ hour ကို အရင် ရေးမိတာ</td><td>Cron format က minute hour day month weekday — minute အရင်ဆုံး</td></tr>
+<tr><td>backoffLimit မထားဘဲ fail နေတဲ့ Job ကို ပစ်ထားတာ</td><td>Pod အသစ်တွေ ဆက်တိုက် ဆောက်နေမယ်။ backoffLimit နဲ့ TTL ထည့်ထားပါ</td></tr>
+<tr><td>ConfigMap ပြင်ပြီး env var အသစ် ရပြီ ထင်တာ</td><td>Env var အတွက် Pod restart လိုတယ်</td></tr>
+<tr><td>Secret ကို ConfigMap ထဲ ထည့်တာ</td><td>ConfigMap က plain text မြင်ရတယ်။ Secret သုံးပါ</td></tr></table>
+
+<h2>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>မူရင်း</h3>
+<ul class="refs">
+<li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener">DevOps Fundamentals [Burmese] Playlist</a> — မူရင်း playlist အပြည့်အစုံ<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ</span></li>
+<li><a href="https://www.youtube.com/watch?v=HmSU_U5C09w" target="_blank" rel="noopener">Day 20: Jobs, CronJobs, and ConfigMaps</a> — ဒီ chapter ရဲ့ မူရင်း video<br><span class="ref-url">youtube.com/watch?v=HmSU_U5C09w</span></li>
+</ul>
+<h3>Official</h3>
+<ul class="refs">
+<li><a href="https://kubernetes.io/docs/concepts/workloads/controllers/job/" target="_blank" rel="noopener">Jobs</a> — Job official concept<br><span class="ref-url">kubernetes.io/docs/concepts/workloads/controllers/job</span></li>
+<li><a href="https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/" target="_blank" rel="noopener">CronJob</a> — CronJob official concept<br><span class="ref-url">kubernetes.io/docs/concepts/workloads/controllers/cron-jobs</span></li>
+<li><a href="https://kubernetes.io/docs/concepts/configuration/configmap/" target="_blank" rel="noopener">ConfigMaps</a> — ConfigMap official concept<br><span class="ref-url">kubernetes.io/docs/concepts/configuration/configmap</span></li>
+</ul>
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card" href="day-19.html"><span class="pn-k">← အရင်အခန်း</span><span class="pn-t">Day 19 — StatefulSet and DaemonSet</span></a><a class="pn-card" href="day-21.html"><span class="pn-k">နောက်အခန်း →</span><span class="pn-t">Day 21 — Secrets</span></a></nav>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>

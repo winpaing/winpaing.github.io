@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 26 — Gateway API · DevOps Fundamentals မြန်မာ Notes</title>
+<meta name="description" content="Day 26 — Gateway API မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <h4>စတင်ရန်</h4>
+  <a href="day-1.html">Day 1 — Intro to DevOps</a>
+  <h4>Git</h4>
+  <a href="day-2.html">Day 2 — Git Basic</a>
+  <a href="day-3.html">Day 3 — GitLab</a>
+  <a href="day-4.html">Day 4 — Git Branching Models</a>
+  <h4>Containers / Podman</h4>
+  <a href="day-5.html">Day 5 — Linux Containers</a>
+  <a href="day-6.html">Day 6 — Podman Basic</a>
+  <a href="day-7.html">Day 7 — Podman Container Management</a>
+  <a href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
+  <a href="day-9.html">Day 9 — Container Networking</a>
+  <a href="day-10.html">Day 10 — Building Container Image</a>
+  <a href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
+  <a href="day-12.html">Day 12 — Image-building Best Practices</a>
+  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  <h4>Kubernetes</h4>
+  <a href="day-14.html">Day 14 — Kubernetes Distributions</a>
+  <a href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
+  <a href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
+  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
+  <a href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a href="day-21.html">Day 21 — Secrets</a>
+  <a href="day-22.html">Day 22 — Service</a>
+  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a href="day-24.html">Day 24 — Ingress</a>
+  <a href="day-25.html">Day 25 — Secure Ingress</a>
+  <a href="day-26.html" class="active">Day 26 — Gateway API</a>
+  <a href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a href="day-29.html">Day 29 — Resource Request and Limit</a>
+  <a href="day-30.html">Day 30 — Auto Scaling</a>
+  <a href="day-31.html">Day 31 — Health Probes</a>
+  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a href="day-33.html">Day 33 — Service Account</a>
+  <a href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
+  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a href="day-37.html">Day 37 — Storage</a>
+  <a href="day-38.html">Day 38 — NFS CSI</a>
+  <a href="day-39.html">Day 39 — HostPath and Local Volume</a>
+  <a href="day-40.html">Day 40 — Local Static Provisioner</a>
+  <a href="day-41.html">Day 41 — Network Policy</a>
+  <a href="day-42.html">Day 42 — Kube-DNS</a>
+  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  <h4>Helm / Kustomize</h4>
+  <a href="day-44.html">Day 44 — Helm</a>
+  <a href="day-45.html">Day 45 — Developing Helm Chart</a>
+  <a href="day-46.html">Day 46 — Helm Template Language</a>
+  <a href="day-47.html">Day 47 — Kustomization</a>
+  <a href="day-48.html">Day 48 — Kustomization (Cont.)</a>
+  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  <h4>Operators / Microservices</h4>
+  <a href="day-50.html">Day 50 — Operators</a>
+  <a href="day-51.html">Day 51 — OperatorSDK</a>
+  <a href="day-52.html">Day 52 — Operator Development Lab</a>
+  <a href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a href="day-54.html">Day 54 — Microservices Design Patterns</a>
+  <h4>CI/CD / GitLab CI</h4>
+  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a href="day-56.html">Day 56 — GitLab Runners and Executors</a>
+  <a href="day-57.html">Day 57 — Code Integration Process</a>
+  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a href="day-63.html">Day 63 — GitLab Agent</a>
+  <h4>GitOps / FluxCD</h4>
+  <a href="day-64.html">Day 64 — GitOps</a>
+  <a href="day-65.html">Day 65 — FluxCD</a>
+  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a href="day-68.html">Day 68 — Structuring GitOps Repos</a>
+</nav>
+<main>
+<p class="eyebrow">Day 26 · Gateway API</p>
+<h1>Gateway API — Ingress ထက် ပိုကျယ်တဲ့ Traffic တံခါး</h1>
+<p class="lead">Ingress က HTTP/HTTPS (Layer 7) အတွက်ပဲ အဓိက ရည်ရွယ်ထားတာ။ Gateway API ကတော့ HTTP အပြင် TCP, UDP, gRPC, TLS လို protocol တွေကိုပါ တစ်ပုံစံတည်းနဲ့ စီမံနိုင်ပြီး၊ ဘယ်သူက ဘာကို ပိုင်လဲဆိုတဲ့ role ခွဲခြားမှုကိုပါ API ထဲမှာ ထည့်ဆောက်ထားတဲ့ နောက်မျိုးဆက် networking API ဖြစ်တယ်။</p>
+<a class="video-card" href="https://www.youtube.com/watch?v=irRUxxa-3fk" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/irRUxxa-3fk/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:14:33</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 26: Gateway API</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+<div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul>
+<li>Ingress ရဲ့ ကန့်သတ်ချက်နဲ့ Gateway API ဘာကြောင့် ပေါ်လာတာလဲ</li>
+<li>GatewayClass / Gateway / HTTPRoute ဆိုတဲ့ resource ၃ ဆင့်နဲ့ persona (role) ခွဲပုံ</li>
+<li>NGINX Gateway Fabric ကို CRD + controller အဖြစ် တပ်ဆင်ပုံ</li>
+<li>Gateway + HTTPRoute YAML ရေးပြီး hostname/path နဲ့ routing လုပ်ပုံ</li>
+<li>TLS termination, HTTP→HTTPS redirect, URL rewrite, traffic splitting (weight)</li>
+<li>ReferenceGrant နဲ့ cross-namespace reference ကို ခွင့်ပြုပုံ</li>
+</ul></div>
+
+<h2>1. ဘာကြောင့် Gateway API လိုလာတာလဲ <a class="ts" href="https://www.youtube.com/watch?v=irRUxxa-3fk&amp;t=100s" target="_blank" rel="noopener">[video 0:01:40–0:11:00 ဝန်းကျင် ↗]</a></h2>
+<p>အရင် Day တွေမှာ Ingress နဲ့ Secure Ingress (TLS) ကို လုပ်ခဲ့ပြီးပြီ။ Ingress က အလုပ်ဖြစ်တယ်၊ ဒါပေမဲ့ အားနည်းချက် ၃ ခု ရှိတယ်။ ပထမ — Ingress က HTTP/HTTPS ပဲ သိတယ်။ Database လို TCP traffic, DNS လို UDP, gRPC လို protocol တွေကို Ingress နဲ့ မရဘူး၊ vendor annotation တွေနဲ့ လိမ်လုပ်ရတယ်။ ဒုတိယ — Ingress တစ်ခုတည်းမှာ listener (port/TLS) ရော routing rule ရော ရောနေတော့ platform team နဲ့ app team က file တစ်ခုတည်းကို လုပြင်နေရတယ်။ တတိယ — header-based routing, traffic weight ခွဲတာ (canary) လို feature တွေက standard မဟုတ်ဘဲ controller တစ်ခုချင်းစီရဲ့ annotation ပေါ် မူတည်နေတယ်၊ controller ပြောင်းရင် YAML ပြန်ရေးရတယ်။</p>
+<p>Gateway API က ဒီပြဿနာတွေကို ဖြေရှင်းဖို့ Kubernetes SIG-Network က ထုတ်တဲ့ official API ဖြစ်တယ်။ အဓိက ဒီဇိုင်းက <strong>role-oriented</strong> — လူတစ်ယောက်ချင်းစီရဲ့ တာဝန်အလိုက် resource ခွဲထားတယ်။ Infrastructure provider က GatewayClass ကို ပိုင်တယ်၊ cluster operator / platform team က Gateway (listener, port, TLS) ကို ပိုင်တယ်၊ application developer က HTTPRoute (path, header, backend) ကိုပဲ ပိုင်တယ်။ ဒီလိုခွဲထားတော့ dev က ကိုယ့် route ကို ကိုယ်ပြင်နိုင်ပြီး၊ platform team ရဲ့ TLS/port config ကို ထိစရာ မလိုဘူး။</p>
+<figure><svg viewBox="0 0 760 210" role="img" aria-label="Gateway API workflow — role ၃ ဆင့်" style="width:100%;height:auto;background:#0f172a;border:1px solid #263449;border-radius:14px"><text x="24" y="34" fill="#4ade80" font-size="19" font-weight="700" font-family="sans-serif">Gateway API workflow — role ၃ ဆင့်</text><rect x="20" y="70" width="154" height="86" rx="12" fill="#111827" stroke="#22d3ee" stroke-width="2"/><text x="97" y="102" fill="#e5edf7" font-size="15" font-weight="700" text-anchor="middle" font-family="sans-serif">GatewayClass</text><text x="97" y="142" fill="#9fb0c3" font-size="11.5" text-anchor="middle" font-family="monospace">provider / controller</text><line x1="178" y1="113" x2="204" y2="113" stroke="#4ade80" stroke-width="3"/><polygon points="208,113 196,107 196,119" fill="#4ade80"/><rect x="208" y="70" width="154" height="86" rx="12" fill="#111827" stroke="#a78bfa" stroke-width="2"/><text x="285" y="102" fill="#e5edf7" font-size="15" font-weight="700" text-anchor="middle" font-family="sans-serif">Gateway</text><text x="285" y="142" fill="#9fb0c3" font-size="11.5" text-anchor="middle" font-family="monospace">listeners: port+TLS</text><line x1="366" y1="113" x2="392" y2="113" stroke="#4ade80" stroke-width="3"/><polygon points="396,113 384,107 384,119" fill="#4ade80"/><rect x="396" y="70" width="154" height="86" rx="12" fill="#111827" stroke="#4ade80" stroke-width="2"/><text x="473" y="102" fill="#e5edf7" font-size="15" font-weight="700" text-anchor="middle" font-family="sans-serif">HTTPRoute</text><text x="473" y="142" fill="#9fb0c3" font-size="11.5" text-anchor="middle" font-family="monospace">host + path rules</text><line x1="554" y1="113" x2="580" y2="113" stroke="#4ade80" stroke-width="3"/><polygon points="584,113 572,107 572,119" fill="#4ade80"/><rect x="584" y="70" width="154" height="86" rx="12" fill="#111827" stroke="#fbbf24" stroke-width="2"/><text x="661" y="102" fill="#e5edf7" font-size="15" font-weight="700" text-anchor="middle" font-family="sans-serif">Service</text><text x="661" y="142" fill="#9fb0c3" font-size="11.5" text-anchor="middle" font-family="monospace">backend Pods</text></svg><figcaption>Workflow — GatewayClass က controller ကို ရွေးတယ်၊ Gateway က တံခါးပေါက် (listener) ဖွင့်တယ်၊ HTTPRoute က ဘယ် traffic ကို ဘယ် Service ဆီ ပို့မလဲ ဆုံးဖြတ်တယ်။</figcaption></figure>
+<table><tr><th>Resource</th><th>ပိုင်ရှင် (persona)</th><th>ဘာကို ဆုံးဖြတ်လဲ</th></tr>
+<tr><td><strong>GatewayClass</strong></td><td>Infrastructure provider</td><td>ဘယ် controller implementation က ဒီ gateway တွေကို run မလဲ (ဥပမာ NGINX Gateway Fabric)</td></tr>
+<tr><td><strong>Gateway</strong></td><td>Cluster operator</td><td>Listener တွေ — port, protocol (HTTP/HTTPS/TCP…), hostname, TLS certificate</td></tr>
+<tr><td><strong>HTTPRoute / TCPRoute / TLSRoute / gRPCRoute</strong></td><td>Application developer</td><td>Hostname, path, header match နဲ့ backend Service ဆီ ပို့မယ့် rule တွေ</td></tr></table>
+
+<h2>2. Controller တပ်ဆင်ခြင်း — NGINX Gateway Fabric <a class="ts" href="https://www.youtube.com/watch?v=irRUxxa-3fk&amp;t=1600s" target="_blank" rel="noopener">[video 0:26:40–0:58:00 ဝန်းကျင် ↗]</a></h2>
+<p>Gateway API ကိုယ်တိုင်က API definition (CRD) ပဲ ဖြစ်တယ် — တကယ် traffic ကို လက်ခံပြီး route လုပ်ပေးမယ့် <strong>controller</strong> သီးခြား တပ်ရတယ်။ Video ထဲမှာ NGINX Gateway Fabric ကို သုံးတယ်။ အစဉ်က — အရင် Gateway API CRD တွေ (standard channel) တပ်တယ်၊ ပြီးမှ NGINX Gateway Fabric ရဲ့ deploy manifest ကို apply လုပ်တယ်။ Controller pod တက်လာရင် <code>nginx</code> ဆိုတဲ့ GatewayClass တစ်ခု ပေါ်လာပြီး၊ Gateway ဆောက်လိုက်တိုင်း controller က LoadBalancer Service တစ်ခု ဆောက်ပေးပြီး external IP (lab မှာ MetalLB က ပေးတဲ့ IP) ကို Gateway ရဲ့ status မှာ ပြန်ရေးပေးတယ်။</p>
+<div class="note"><strong>မှတ်ချက်:</strong> CRD မတပ်ဘဲ Gateway YAML apply လုပ်ရင် “no matches for kind Gateway” error တက်မယ်။ အစဉ်က CRD → controller → GatewayClass စစ် → Gateway → HTTPRoute ဖြစ်တယ်။</div>
+<div class="codeblock"><div class="head"><span>terminal — CRD နဲ့ controller တပ်ပြီး စစ်မယ်</span></div><pre><code># 1) Gateway API CRD တွေ (standard channel)
+kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.2.0/standard-install.yaml
+
+# 2) NGINX Gateway Fabric controller
+kubectl apply -f https://raw.githubusercontent.com/nginxinc/nginx-gateway-fabric/v1.6.1/deploy/crds.yaml
+kubectl apply -f https://raw.githubusercontent.com/nginxinc/nginx-gateway-fabric/v1.6.1/deploy/default/deploy.yaml
+
+# 3) GatewayClass ပေါ်လာလား၊ controller pod run နေလား စစ်မယ်
+kubectl get gatewayclass
+kubectl get pods -n nginx-gateway
+kubectl get svc -n nginx-gateway   # LoadBalancer external IP ကို ဒီမှာ မြင်ရမယ်</code></pre></div>
+<p>Version နံပါတ်တွေက အချိန်နဲ့အမျှ ပြောင်းနိုင်တယ် — တပ်ခါနီးတိုင်း official docs ရဲ့ install page က နောက်ဆုံး manifest URL ကို ယူပါ။ အရေးကြီးတာက အစဉ်နဲ့ စစ်ဆေးပုံပဲ ဖြစ်တယ်။</p>
+
+<h2>3. Gateway + HTTPRoute ရေးခြင်း <a class="ts" href="https://www.youtube.com/watch?v=irRUxxa-3fk&amp;t=3480s" target="_blank" rel="noopener">[video 0:58:00–1:10:00 ဝန်းကျင် ↗]</a></h2>
+<p>Gateway က “တံခါးပေါက်” — ဘယ် port မှာ နားထောင်မလဲ၊ ဘယ် hostname ကို လက်ခံမလဲ ဆိုတာပဲ ပါတယ်။ HTTPRoute က “လမ်းညွှန်” — အဲဒီ တံခါးက ဝင်လာတဲ့ traffic ထဲက ဘယ် path ကို ဘယ် Service ဆီ ပို့မလဲ ဆိုတာ ပါတယ်။ HTTPRoute က <code>parentRefs</code> နဲ့ Gateway ကို ချိတ်တယ် — ဒီ field မေ့ရင် route က ဘယ် gateway နဲ့မှ မချိတ်ဘဲ အလုပ်မလုပ်ဘူး။</p>
+<div class="codeblock"><div class="head"><span>gateway.yaml — port 80 listener တစ်ခု</span></div><pre><code>apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: gateway
+spec:
+  gatewayClassName: nginx
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      hostname: &quot;*.example.com&quot;</code></pre></div>
+<div class="codeblock"><div class="head"><span>http-route.yaml — demo.example.com ကို web Service ဆီ</span></div><pre><code>apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: demo-route
+spec:
+  parentRefs:
+    - name: gateway          # အပေါ်က Gateway ကို ချိတ်တာ
+  hostnames:
+    - demo.example.com
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: web          # backend Service နာမည်
+          port: 80</code></pre></div>
+<div class="codeblock"><div class="head"><span>terminal — apply လုပ်ပြီး curl နဲ့ စမ်းမယ်</span></div><pre><code>kubectl apply -f gateway.yaml -f http-route.yaml
+kubectl get gateway            # ADDRESS column မှာ external IP ပေါ်ရမယ်
+kubectl get httproute          # status မှာ Accepted=True ဖြစ်ရမယ်
+
+# DNS မရှိတဲ့ lab မှာ Host header နဲ့ စမ်းတယ်
+curl -H &quot;Host: demo.example.com&quot; http://&lt;GATEWAY-IP&gt;/</code></pre></div>
+<p>ဘာဖြစ်သွားလဲ — curl က Gateway IP ကို သွားတယ်၊ controller (NGINX) က Host header ကို ကြည့်ပြီး HTTPRoute နဲ့ match လုပ်တယ်၊ path <code>/</code> က PathPrefix နဲ့ ကိုက်တော့ <code>web</code> Service ရဲ့ Pod ဆီ ပို့ပေးတယ်။ 404 ပြန်လာရင် အများအားဖြင့် hostname မကိုက်တာ ဒါမှမဟုတ် route က gateway နဲ့ မချိတ်မိတာ ဖြစ်တယ် — <code>kubectl describe httproute</code> ရဲ့ status conditions ကို ကြည့်ပါ။</p>
+
+<h2>4. Filters — Rewrite, Redirect, Header <a class="ts" href="https://www.youtube.com/watch?v=irRUxxa-3fk&amp;t=3900s" target="_blank" rel="noopener">[video 1:05:00–1:18:00 ဝန်းကျင် ↗]</a></h2>
+<p>Ingress မှာ annotation နဲ့ လုပ်ခဲ့ရတဲ့ အလုပ်တွေက Gateway API မှာ <strong>filters</strong> အဖြစ် standard ဖြစ်လာတယ်။ ဥပမာ path ကို ပြန်ရေးတာ (URLRewrite)၊ redirect လုပ်တာ (RequestRedirect)၊ header ထည့်/ဖြုတ်တာ (RequestHeaderModifier) တို့ ဖြစ်တယ်။</p>
+<div class="codeblock"><div class="head"><span>http-route.yaml — /new-path ကို backend ရဲ့ /old-path အဖြစ် rewrite</span></div><pre><code>rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /new-path
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /old-path
+      backendRefs:
+        - name: web
+          port: 80</code></pre></div>
+<p>ဒီ filter က user မြင်တဲ့ URL ကို မပြောင်းဘဲ backend ဆီ ရောက်တဲ့အခါ path ကိုပဲ လဲပေးတယ်။ Redirect ကတော့ user ကို URL အသစ်ဆီ တကယ် ပြန်ညွှန်းတယ် — နောက် section က HTTPS redirect မှာ သုံးမယ်။</p>
+
+<h2>5. TLS Termination နဲ့ HTTPS Redirect <a class="ts" href="https://www.youtube.com/watch?v=irRUxxa-3fk&amp;t=4500s" target="_blank" rel="noopener">[video 1:15:00–1:43:00 ဝန်းကျင် ↗]</a></h2>
+<p>Secure Ingress တုန်းကလိုပဲ certificate ကို TLS Secret အဖြစ် ဆောက်ပြီး Gateway ရဲ့ HTTPS listener မှာ ချိတ်တယ်။ ကွာတာက TLS က Route မှာ မဟုတ်ဘဲ <strong>Gateway listener</strong> မှာ ရှိတာပဲ — platform team က certificate ကို စီမံပြီး dev က route ပဲ ရေးရတဲ့ role ခွဲခြားမှု ဒီမှာ မြင်ရတယ်။</p>
+<div class="codeblock"><div class="head"><span>terminal — self-signed cert ဆောက်ပြီး Secret လုပ်မယ် (lab အတွက်)</span></div><pre><code>openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+  -keyout example.key -out example.crt \
+  -subj &quot;/CN=*.example.com/O=example&quot;
+kubectl create secret tls example-tls --key example.key --cert example.crt</code></pre></div>
+<div class="codeblock"><div class="head"><span>gateway.yaml — HTTPS listener ထပ်ထည့်မယ်</span></div><pre><code>listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      hostname: &quot;*.example.com&quot;
+    - name: https
+      protocol: HTTPS
+      port: 443
+      hostname: &quot;*.example.com&quot;
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: example-tls</code></pre></div>
+<div class="codeblock"><div class="head"><span>https-redirect.yaml — HTTP ဝင်လာရင် HTTPS ဆီ redirect</span></div><pre><code>apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: secure-redirect
+spec:
+  parentRefs:
+    - name: gateway
+      sectionName: http        # HTTP listener ကိုပဲ ချိတ်တာ
+  hostnames:
+    - secure.example.com
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 301</code></pre></div>
+<p><code>sectionName</code> က အရေးကြီးတယ် — route ကို listener တစ်ခုတည်းနဲ့ပဲ ချိတ်ချင်ရင် သုံးတယ်။ Redirect route ကို http listener မှာပဲ ထားပြီး၊ တကယ့် app route ကို https listener မှာ ထားလိုက်ရင် HTTP နဲ့ ဝင်လာသမျှ HTTPS ဆီ အလိုအလျောက် ရောက်သွားတယ်။ Certificate က တခြား namespace မှာ ရှိရင် <strong>ReferenceGrant</strong> လိုတယ် — cross-namespace reference ကို လုံခြုံရေးအရ default ပိတ်ထားပြီး၊ ပိုင်ရှင် namespace က ခွင့်ပြုမှ ရတယ်။</p>
+
+<h2>6. Traffic Splitting နဲ့ တခြား Route အမျိုးအစားများ <a class="ts" href="https://www.youtube.com/watch?v=irRUxxa-3fk&amp;t=6000s" target="_blank" rel="noopener">[video 1:40:00–2:14:00 ဝန်းကျင် ↗]</a></h2>
+<p>Backend နှစ်ခုကို <code>weight</code> ပေးပြီး traffic ကို ရာခိုင်နှုန်း ခွဲပို့နိုင်တယ် — canary release အတွက် အဓိက သုံးတယ်။ ဥပမာ version အသစ်ဆီ 10% ပဲ အရင်ပို့ပြီး error မရှိမှ တဖြည်းဖြည်း တိုးသွားတာ။</p>
+<div class="codeblock"><div class="head"><span>http-route.yaml — canary 90/10 ခွဲပို့မယ်</span></div><pre><code>rules:
+    - backendRefs:
+        - name: web-v1
+          port: 80
+          weight: 90
+        - name: web-v2
+          port: 80
+          weight: 10</code></pre></div>
+<p>HTTP အပြင် <strong>TCPRoute</strong> (Layer 4 TCP), <strong>TLSRoute</strong> (SNI hostname ကြည့်ပြီး TLS ကို decrypt မလုပ်ဘဲ ဖြတ်ပို့တာ), <strong>gRPCRoute</strong> (gRPC service/method အလိုက် match လုပ်တာ) တို့ ရှိတယ်။ ဒါပေမဲ့ သတိထားရမှာက — API မှာ ရှိတိုင်း controller တိုင်းက support မလုပ်ဘူး။ Video ထဲမှာလည်း NGINX Gateway Fabric ရဲ့ compatibility table ကို စစ်ပြတယ်။ သုံးခါနီး ကိုယ့် controller ရဲ့ support စာရင်းကို အရင် စစ်ပါ။</p>
+
+<h2>Lab — Gateway တစ်ခု ဆောက်ပြီး route စမ်းမယ်</h2>
+<ol>
+<li>Gateway API CRD နဲ့ NGINX Gateway Fabric ကို တပ်ပါ။ <code>kubectl get gatewayclass</code> မှာ <code>nginx</code> ပေါ်ပြီး Accepted=True ဖြစ်ရမယ်။</li>
+<li>nginx Deployment + Service (<code>web</code>) တစ်ခု ဆောက်ပါ။</li>
+<li>အပေါ်က <code>gateway.yaml</code> နဲ့ <code>http-route.yaml</code> ကို apply လုပ်ပြီး <code>kubectl get gateway</code> မှာ ADDRESS ပေါ်လာတာ စောင့်ပါ။</li>
+<li><code>curl -H "Host: demo.example.com" http://&lt;GATEWAY-IP&gt;/</code> နဲ့ nginx welcome page ပြန်လာလား စမ်းပါ။ Host header ဖြုတ်ပြီး ထပ်စမ်းကြည့်ပါ — ဘာကွာသွားလဲ မှတ်ပါ။</li>
+<li>Backend နှစ်ခု (web-v1, web-v2) ဆောက်ပြီး weight 90/10 နဲ့ curl အကြိမ်များများ ခေါ်ကြည့်ပါ။ အချိုးအစား မှန်လား စစ်ပါ။</li>
+</ol>
+<h2>အမှားများ — သတိထားရန်</h2>
+<table><tr><th>အမှား</th><th>အမှန်</th></tr>
+<tr><td>CRD မတပ်ဘဲ Gateway apply လုပ်တာ</td><td>“no matches for kind” error — CRD အရင်၊ controller နောက် အစဉ်မှန်အောင် လုပ်ပါ</td></tr>
+<tr><td>HTTPRoute မှာ parentRefs မေ့တာ</td><td>Route က gateway နဲ့ မချိတ်ဘဲ traffic မရောက်ဘူး — describe httproute ရဲ့ status ကို စစ်ပါ</td></tr>
+<tr><td>TLS Secret ကို Route မှာ ထည့်ဖို့ ကြိုးစားတာ</td><td>TLS က Gateway listener မှာ ရှိတယ် — certificateRefs က listener အောက်မှာ ရေးရတယ်</td></tr>
+<tr><td>တခြား namespace က Secret/Service ကို ဒီအတိုင်း ညွှန်းတာ</td><td>ReferenceGrant မရှိရင် reference ကို ငြင်းတယ် — ပိုင်ရှင် namespace က ခွင့်ပြုရတယ်</td></tr>
+<tr><td>Controller တိုင်း TCPRoute/gRPCRoute ရတယ်လို့ ထင်တာ</td><td>Compatibility table ကို အရင် စစ်ပါ — API ရှိတိုင်း implementation ရှိတာ မဟုတ်ဘူး</td></tr>
+</table>
+<h2>Check Questions</h2>
+<details><summary>1. Ingress နဲ့ Gateway API အဓိက ကွာခြားချက် ၂ ခု ပြောပါ။</summary><p>(၁) Gateway API က HTTP အပြင် TCP/UDP/TLS/gRPC ကိုပါ standard API နဲ့ ရတယ်။ (၂) Role-oriented — GatewayClass/Gateway/Route ကို persona အလိုက် ခွဲပိုင်လို့ရတယ်။</p></details>
+<details><summary>2. Gateway နဲ့ HTTPRoute ဘယ်သူက ဘာကို ဆုံးဖြတ်လဲ?</summary><p>Gateway က listener (port, protocol, hostname, TLS) ကို ဆုံးဖြတ်တယ်။ HTTPRoute က host/path/header match နဲ့ backend Service ကို ဆုံးဖြတ်တယ်။</p></details>
+<details><summary>3. HTTPRoute apply လုပ်ပြီးပေမဲ့ traffic မရောက်ဘူး။ အရင် ဘာစစ်မလဲ?</summary><p>parentRefs မှာ Gateway နာမည် မှန်လား၊ kubectl describe httproute ရဲ့ status conditions မှာ Accepted/ResolvedRefs True ဖြစ်လား စစ်မယ်။</p></details>
+<details><summary>4. HTTP ကနေ HTTPS redirect ကို ဘယ်လို လုပ်လဲ?</summary><p>HTTP listener (sectionName: http) မှာ RequestRedirect filter ပါတဲ့ HTTPRoute တစ်ခု ထားပြီး scheme: https, statusCode: 301 ပေးတယ်။</p></details>
+<details><summary>5. Canary အတွက် traffic 90/10 ခွဲချင်ရင် ဘယ်မှာ ရေးလဲ?</summary><p>HTTPRoute ရဲ့ backendRefs နှစ်ခုမှာ weight: 90 နဲ့ weight: 10 ပေးတယ်။</p></details>
+<h2>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>မူရင်း</h3>
+<ul class="refs">
+<li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener">DevOps Fundamentals [Burmese] Playlist</a> — မူရင်း playlist အပြည့်အစုံ<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ</span></li>
+<li><a href="https://www.youtube.com/watch?v=irRUxxa-3fk" target="_blank" rel="noopener">Day 26: Gateway API</a> — ဒီ chapter ရဲ့ မူရင်း video<br><span class="ref-url">youtube.com/watch?v=irRUxxa-3fk</span></li>
+</ul>
+<h3>Official</h3>
+<ul class="refs">
+<li><a href="https://gateway-api.sigs.k8s.io/" target="_blank" rel="noopener">Gateway API Documentation</a> — official docs — concepts, guides, API reference<br><span class="ref-url">gateway-api.sigs.k8s.io</span></li>
+<li><a href="https://kubernetes.io/docs/concepts/services-networking/gateway/" target="_blank" rel="noopener">Kubernetes — Gateway API</a> — Kubernetes official concept page<br><span class="ref-url">kubernetes.io/docs/concepts/services-networking/gateway</span></li>
+<li><a href="https://docs.nginx.com/nginx-gateway-fabric/" target="_blank" rel="noopener">NGINX Gateway Fabric</a> — controller install နဲ့ compatibility<br><span class="ref-url">docs.nginx.com/nginx-gateway-fabric</span></li>
+</ul>
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card" href="day-25.html"><span class="pn-k">← အရင်အခန်း</span><span class="pn-t">Day 25 — Secure Ingress</span></a><a class="pn-card" href="day-27.html"><span class="pn-k">နောက်အခန်း →</span><span class="pn-t">Day 27 — Taint and Toleration</span></a></nav>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>

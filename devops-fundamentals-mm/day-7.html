@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 7 — Podman Container Management · DevOps Fundamentals မြန်မာ Notes</title>
+<meta name="description" content="Day 7 — Podman Container Management မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <h4>စတင်ရန်</h4>
+  <a href="day-1.html">Day 1 — Intro to DevOps</a>
+  <h4>Git</h4>
+  <a href="day-2.html">Day 2 — Git Basic</a>
+  <a href="day-3.html">Day 3 — GitLab</a>
+  <a href="day-4.html">Day 4 — Git Branching Models</a>
+  <h4>Containers / Podman</h4>
+  <a href="day-5.html">Day 5 — Linux Containers</a>
+  <a href="day-6.html">Day 6 — Podman Basic</a>
+  <a href="day-7.html" class="active">Day 7 — Podman Container Management</a>
+  <a href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
+  <a href="day-9.html">Day 9 — Container Networking</a>
+  <a href="day-10.html">Day 10 — Building Container Image</a>
+  <a href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
+  <a href="day-12.html">Day 12 — Image-building Best Practices</a>
+  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  <h4>Kubernetes</h4>
+  <a href="day-14.html">Day 14 — Kubernetes Distributions</a>
+  <a href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
+  <a href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
+  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
+  <a href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a href="day-21.html">Day 21 — Secrets</a>
+  <a href="day-22.html">Day 22 — Service</a>
+  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a href="day-24.html">Day 24 — Ingress</a>
+  <a href="day-25.html">Day 25 — Secure Ingress</a>
+  <a href="day-26.html">Day 26 — Gateway API</a>
+  <a href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a href="day-29.html">Day 29 — Resource Request and Limit</a>
+  <a href="day-30.html">Day 30 — Auto Scaling</a>
+  <a href="day-31.html">Day 31 — Health Probes</a>
+  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a href="day-33.html">Day 33 — Service Account</a>
+  <a href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
+  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a href="day-37.html">Day 37 — Storage</a>
+  <a href="day-38.html">Day 38 — NFS CSI</a>
+  <a href="day-39.html">Day 39 — HostPath and Local Volume</a>
+  <a href="day-40.html">Day 40 — Local Static Provisioner</a>
+  <a href="day-41.html">Day 41 — Network Policy</a>
+  <a href="day-42.html">Day 42 — Kube-DNS</a>
+  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  <h4>Helm / Kustomize</h4>
+  <a href="day-44.html">Day 44 — Helm</a>
+  <a href="day-45.html">Day 45 — Developing Helm Chart</a>
+  <a href="day-46.html">Day 46 — Helm Template Language</a>
+  <a href="day-47.html">Day 47 — Kustomization</a>
+  <a href="day-48.html">Day 48 — Kustomization (Cont.)</a>
+  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  <h4>Operators / Microservices</h4>
+  <a href="day-50.html">Day 50 — Operators</a>
+  <a href="day-51.html">Day 51 — OperatorSDK</a>
+  <a href="day-52.html">Day 52 — Operator Development Lab</a>
+  <a href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a href="day-54.html">Day 54 — Microservices Design Patterns</a>
+  <h4>CI/CD / GitLab CI</h4>
+  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a href="day-56.html">Day 56 — GitLab Runners and Executors</a>
+  <a href="day-57.html">Day 57 — Code Integration Process</a>
+  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a href="day-63.html">Day 63 — GitLab Agent</a>
+  <h4>GitOps / FluxCD</h4>
+  <a href="day-64.html">Day 64 — GitOps</a>
+  <a href="day-65.html">Day 65 — FluxCD</a>
+  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a href="day-68.html">Day 68 — Structuring GitOps Repos</a>
+</nav>
+<main>
+<p class="eyebrow">Day 7 · Podman Container Management</p>
+<h1>Podman Container Management — Entrypoint, Port နဲ့ Volume</h1>
+<p class="lead">Container run တတ်ပြီးရင် နောက်တစ်ဆင့်က စီမံခန့်ခွဲတာ ဖြစ်တယ် — entrypoint/cmd ဘယ်လို အလုပ်လုပ်လဲ၊ port publish လုပ်ပြီး အပြင်က ဝင်အောင် ဘယ်လိုလုပ်မလဲ၊ data မပျောက်အောင် volume ဘယ်လို သုံးမလဲ ဆိုတာတွေ ဒီနေ့ လေ့လာကြမယ်။</p>
+<a class="video-card" href="https://www.youtube.com/watch?v=XGswyN5lHKc" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/XGswyN5lHKc/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:16:30</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 7: Podman Container Management</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+
+<div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul>
+<li>Entrypoint နဲ့ Cmd ဆက်စပ်ပုံ၊ <code>podman inspect -f</code> နဲ့ စစ်ပုံ</li>
+<li>Container lifecycle စီမံပုံ — create/start/stop/rm, logs, inspect</li>
+<li>Port publishing <code>-p 8080:80</code> နဲ့ rootless privileged port ကန့်သတ်ချက်</li>
+<li>Bind mount နဲ့ named volume ကွာခြားချက်</li>
+<li>Image save/load နဲ့ offline မျှဝေပုံ</li>
+</ul></div>
+
+<h2>1. Entrypoint နဲ့ Cmd အသေးစိတ် <a class="ts" href="https://www.youtube.com/watch?v=XGswyN5lHKc&amp;t=0s" target="_blank" rel="noopener">[video 0:00–0:52:30 ဝန်းကျင် ↗]</a></h2>
+<p>Container စတဲ့အခါ တကယ် run တဲ့ command က <strong>Entrypoint + Cmd</strong> ပေါင်းထားတာ ဖြစ်တယ်။ Entrypoint က program အသေ၊ Cmd က default argument ဖြစ်ပြီး run တဲ့အခါ argument ပေးလိုက်ရင် Cmd ကို အစားထိုးတယ်၊ Entrypoint ကို မထိဘူး။</p>
+<div class="codeblock"><div class="head"><span>terminal — entrypoint/cmd စမ်းသပ်မယ်</span></div><pre><code>podman run -d --name u1 ubuntu sleep infinity
+# Entrypoint မရှိ, Cmd = [sleep, infinity] အဖြစ် run တယ်
+
+podman run -d --name u1 --entrypoint sleep ubuntu infinity
+podman inspect u1 -f "Entrypoint: {{.Config.Entrypoint}}, CMD: {{.Config.Cmd}}"
+# Entrypoint: sleep, CMD: [infinity]
+
+podman inspect web02 -f "Entrypoint: {{.Config.Entrypoint}}, CMD: {{.Config.Cmd}}"
+# nginx: Entrypoint: [/docker-entrypoint.sh], CMD: [nginx -g daemon off;]</code></pre></div>
+<p>Nginx image ရဲ့ entrypoint က <code>/docker-entrypoint.sh</code> script ဖြစ်ပြီး <code>/docker-entrypoint.d/</code> ထဲက script တွေကို အရင် run ပြီး config ပြင်ဆင်ပြီးမှ Cmd ကို <code>exec "$@"</code> နဲ့ လွှဲပေးတယ်။ Video ထဲမှာ အဲဒီ script ကို ဖွင့်ဖတ်ပြတယ်။ <code>exec</code> သုံးတာက အရေးကြီးတယ် — shell က nginx နဲ့ အစားထိုးခံရလို့ nginx က PID 1 ဖြစ်ပြီး SIGTERM ကို တိုက်ရိုက် ရတယ်။ Exec မသုံးရင် shell က PID 1 ဖြစ်နေပြီး signal က app ဆီ မရောက်ဘဲ stop လုပ်ရင် ၁၀ စက္ကန့် စောင့်ပြီး SIGKILL ခံရတတ်တယ်။</p>
+<div class="note warn"><strong>သတိ:</strong> Entrypoint ရှိတဲ့ image ကို argument ပေးပြီး run ရင် argument က Cmd နေရာ ဝင်သွားတယ်။ ဥပမာ nginx image ကို <code>podman run nginx curl https://...</code> လို့ run ရင် curl က entrypoint script ကို argument အဖြစ် သွားပြီး မျှော်လင့်သလို အလုပ်မလုပ်ဘူး။ Shell ဝင်ချင်ရင် <code>--entrypoint /bin/bash</code> လို့ အစားထိုးပါ။</div>
+
+<h2>2. Lifecycle စီမံခန့်ခွဲမှု <a class="ts" href="https://www.youtube.com/watch?v=XGswyN5lHKc&amp;t=450s" target="_blank" rel="noopener">[video 0:07:30–1:12:00 ဝန်းကျင် ↗]</a></h2>
+<div class="codeblock"><div class="head"><span>terminal — container စီမံမယ်</span></div><pre><code>podman create -it --name deb01 debian:latest sleep infinity
+podman ps -a                 # Created
+podman start deb01
+podman ps                    # Up
+podman exec -it deb01 bash   # အထဲ ဝင်ကြည့်မယ်
+cat /proc/1/comm             # PID 1 က ဘာလဲ
+podman logs deb01            # stdout/stderr log
+podman inspect deb01         # config, network, mounts အကုန်
+podman stop deb01            # SIGTERM, 10s စောင့်, SIGKILL
+podman rm deb01              # ဖျက်မယ် (run နေရင် အရင် stop)
+podman rm -f deb01           # အတင်း ဖျက်မယ်</code></pre></div>
+<p>Container အခြေအနေတွေက Created → Up (running) → Exited ဆိုပြီး သွားတယ်။ Exited container ကို ပြန် start လို့ရတယ်၊ ဒါပေမယ့် config (port, volume) ပြောင်းချင်ရင် အသစ် ပြန်ဆောက်ရတယ် — container config က ဆောက်ပြီးရင် ပြင်လို့မရဘူး။ ဒါကြောင့် container ကို ပစ်သုံးပြီး အသစ်ဆောက်တဲ့ အကျင့်က ပုံမှန်ပဲ ဖြစ်တယ်။</p>
+<figure><svg viewBox="0 0 880 290" role="img" aria-label="Container management diagram" style="width:100%;height:auto;background:#0d1526;border:1px solid #26334d;border-radius:14px">
+<defs><marker id="ah7" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="#34d399"/></marker></defs>
+<g font-family="monospace" font-size="15" fill="#e5edf7" text-anchor="middle">
+<text x="440" y="40" font-size="19" font-weight="bold" fill="#34d399">Container lifecycle</text>
+<rect x="40" y="95" width="160" height="80" rx="14" fill="#111827" stroke="#334155"/><text x="120" y="130">Created</text><text x="120" y="155" font-size="12" fill="#22d3ee">podman create</text>
+<rect x="285" y="95" width="160" height="80" rx="14" fill="#063c2c" stroke="#34d399"/><text x="365" y="130">Running</text><text x="365" y="155" font-size="12" fill="#22d3ee">start / exec / logs</text>
+<rect x="530" y="95" width="160" height="80" rx="14" fill="#111827" stroke="#334155"/><text x="610" y="130">Exited</text><text x="610" y="155" font-size="12" fill="#22d3ee">stop / PID 1 done</text>
+<rect x="720" y="95" width="130" height="80" rx="14" fill="#111827" stroke="#f87171"/><text x="785" y="130">Removed</text><text x="785" y="155" font-size="12" fill="#f87171">podman rm</text>
+<line x1="202" y1="135" x2="280" y2="135" stroke="#34d399" stroke-width="3" marker-end="url(#ah7)"/>
+<line x1="447" y1="135" x2="525" y2="135" stroke="#34d399" stroke-width="3" marker-end="url(#ah7)"/>
+<line x1="692" y1="135" x2="715" y2="135" stroke="#f87171" stroke-width="3" marker-end="url(#ah7)"/>
+<path d="M610 178 L610 220 L365 220 L365 180" fill="none" stroke="#22d3ee" stroke-width="3" marker-end="url(#ah7)"/>
+<text x="490" y="245" font-size="13" fill="#22d3ee">Exited ကို ပြန် start လို့ရတယ် — config တော့ ပြောင်းမရ</text>
+</g></svg>
+<figcaption>ပုံ — Container အခြေအနေ အကူးအပြောင်း။ Volume ထဲက data က remove လုပ်ရင်တောင် ကျန်တယ်၊ writable layer က ပျောက်တယ်။</figcaption></figure>
+
+<h2>3. Port Publishing — အပြင်က ဝင်အောင် လုပ်ခြင်း <a class="ts" href="https://www.youtube.com/watch?v=XGswyN5lHKc&amp;t=4320s" target="_blank" rel="noopener">[video 1:12:00–1:39:00 ဝန်းကျင် ↗]</a></h2>
+<p>Container က ကိုယ်ပိုင် network namespace ရှိလို့ အထဲမှာ nginx က port 80 မှာ နားထောင်နေပေမယ့် host ကနေ တိုက်ရိုက် ဝင်လို့မရဘူး။ <code>-p</code> နဲ့ host port ကို container port ဆီ forward လုပ်ပေးရတယ်။</p>
+<div class="codeblock"><div class="head"><span>terminal — nginx ကို 8080 မှာ ထုတ်မယ်</span></div><pre><code>podman run -d --name nginx01 -p 8080:80 nginx:latest
+podman ps        # PORTS: 0.0.0.0:8080-&gt;80/tcp
+curl http://localhost:8080
+# Welcome to nginx!
+
+podman run -d --name apache -p 8081:80 httpd:latest
+curl http://localhost:8081
+# It works!</code></pre></div>
+<p><code>-p 8080:80</code> ကို “host ရဲ့ 8080 ကို container ရဲ့ 80 ဆီ” လို့ ဖတ်ပါ။ Rootless mode မှာ host port 1024 အောက် (privileged port) ကို သုံးလို့မရဘူး — video ထဲမှာ <code>-p 80:80</code> စမ်းတဲ့အခါ “rootlessport cannot expose privileged port 80” error နဲ့ <code>net.ipv4.ip_unprivileged_port_start</code> sysctl အကြောင်း ပြတယ်။ ဒါကြောင့် rootless မှာ 8080 လို port တွေ သုံးတာ များတယ်။ VM ထဲမှာ run နေရင် အပြင် host က ဝင်ဖို့ VM ရဲ့ IP နဲ့ port forwarding လည်း လိုနိုင်တယ် — whiteboard မှာ အဲဒီ လမ်းကြောင်းကို ဆွဲပြထားတယ်။</p>
+
+<h2>4. Volume — Data မပျောက်အောင် ထိန်းခြင်း <a class="ts" href="https://www.youtube.com/watch?v=XGswyN5lHKc&amp;t=5940s" target="_blank" rel="noopener">[video 1:39:00–2:06:00 ဝန်းကျင် ↗]</a></h2>
+<p>Container writable layer က container ဖျက်ရင် ပျောက်တယ်။ Data ထိန်းဖို့ နည်းနှစ်နည်း ရှိတယ် —</p>
+<table><tr><th></th><th>Bind Mount</th><th>Named Volume</th></tr>
+<tr><td>ပုံစံ</td><td><code>-v /home/user/myweb:/usr/share/nginx/html</code></td><td><code>-v myweb02:/usr/share/nginx/html</code></td></tr>
+<tr><td>Data နေရာ</td><td>ကိုယ်သတ်မှတ်တဲ့ host folder</td><td>Podman စီမံတဲ့နေရာ (<code>~/.local/share/containers/storage/volumes/</code>)</td></tr>
+<tr><td>ကိုက်ညီတာ</td><td>Dev မှာ code ကို တိုက်ရိုက် ပြင်ပြီး မြင်ချင်ရင်</td><td>Database data လို app data ထိန်းဖို့</td></tr></table>
+<div class="codeblock"><div class="head"><span>terminal — bind mount နဲ့ ကိုယ့် page ထုတ်မယ်</span></div><pre><code>mkdir -p ~/myweb
+echo '&lt;h1&gt;Welcome to DevOps Class&lt;/h1&gt;' &gt; ~/myweb/index.html
+podman run -d --name myweb -p 8080:80 -v ~/myweb:/usr/share/nginx/html nginx:latest
+curl http://localhost:8080
+# Welcome to DevOps Class
+# ~/myweb/index.html ပြင်လိုက်ရင် container ထဲမှာပါ ချက်ချင်း ပြောင်းတယ်
+
+# named volume
+podman volume create myweb02
+podman run -d --name nginx02 -p 8082:80 -v myweb02:/usr/share/nginx/html nginx:latest
+podman volume ls
+podman volume inspect myweb02</code></pre></div>
+<p>Bind mount က host folder ကို container ထဲ တိုက်ရိုက် တပ်ပေးတာ — နှစ်ဖက်လုံးက အတူတူ file ကို မြင်ရတယ်။ Named volume က Podman က စီမံပေးပြီး container ဖျက်ရင်တောင် ကျန်တယ်၊ တခြား container က ပြန်တပ်သုံးလို့ရတယ်။ Volume ထဲ file ရေးတဲ့အခါ ownership ပြဿနာ ဖြစ်တတ်တယ် — အဲဒါက Day 8 rootless/rootful အပိုင်းနဲ့ ဆက်စပ်တယ်။</p>
+<div class="note warn"><strong>သတိ:</strong> Bind mount လုပ်တဲ့ folder ထဲက file တွေက container ထဲက မူလ file တွေကို ဖုံးပစ်တယ်။ Empty folder တပ်မိရင် nginx page ပျောက်သွားနိုင်တယ်။ SELinux enforcing စနစ်တွေမှာ <code>:Z</code> label option လိုတတ်တယ်။</div>
+
+<h2>5. Image Save / Load <a class="ts" href="https://www.youtube.com/watch?v=XGswyN5lHKc&amp;t=7560s" target="_blank" rel="noopener">[video 2:06:00 ဝန်းကျင် slide ↗]</a></h2>
+<div class="codeblock"><div class="head"><span>terminal — image ကို file အဖြစ် ထုတ်မယ်</span></div><pre><code>podman save docker.io/library/nginx:latest -o nginx.tar
+podman load -i nginx.tar</code></pre></div>
+<p>Registry မရှိတဲ့နေရာ၊ internet မရှိတဲ့နေရာကို image ပို့ချင်ရင် tar file အဖြစ် ထုတ်ပြီး ယူသွားလို့ရတယ်။</p>
+
+<h2>Lab — ကိုယ်တိုင် လုပ်ကြည့်မယ်</h2>
+<ol>
+<li>Nginx container ရဲ့ entrypoint/cmd ကို <code>podman inspect -f</code> နဲ့ စစ်ပါ။</li>
+<li><code>-p 8080:80</code> နဲ့ nginx run ပြီး curl နဲ့ စမ်းပါ။ <code>-p 80:80</code> စမ်းရင် rootless မှာ ဘာဖြစ်လဲ မှတ်ပါ။</li>
+<li>ကိုယ့် <code>index.html</code> ကို bind mount လုပ်ပြီး page ပြောင်းတာ မြင်ရလား စမ်းပါ။</li>
+<li>Named volume ဆောက်ပြီး container ဖျက်ပြီးနောက် volume ကျန်သေးလား စစ်ပါ။</li>
+<li>Container တစ်ခုကို stop/start/rm အဆင့်ဆင့် လုပ်ပြီး <code>ps -a</code> အခြေအနေ ပြောင်းပုံ မှတ်ပါ။</li>
+</ol>
+
+<h2>အမှားများ — သတိထားရန်</h2>
+<table><tr><th>အမှား</th><th>အမှန်</th></tr>
+<tr><td>Port publish မလုပ်ဘဲ localhost က ဝင်ဖို့ ကြိုးစားတာ</td><td><code>-p host:container</code> လိုတယ်၊ <code>podman ps</code> PORTS ကော်လံ စစ်ပါ</td></tr>
+<tr><td><code>-p 80:80</code> rootless မှာ error တက်တာ</td><td>1024 အထက် port သုံးပါ၊ ဒါမှမဟုတ် sysctl ပြင်ပါ</td></tr>
+<tr><td>Entrypoint ရှိတဲ့ image ကို shell ဝင်ဖို့ argument ပေးတာ</td><td><code>--entrypoint /bin/bash</code> သုံးပါ</td></tr>
+<tr><td>Data ကို container layer ထဲ ထားတာ</td><td>Volume သုံးပါ — container က ပစ်သုံးဖို့</td></tr>
+<tr><td>Config ပြောင်းချင်လို့ container ကို ပြင်ဖို့ ကြိုးစားတာ</td><td>အသစ် ပြန်ဆောက်ပါ — config က immutable</td></tr></table>
+
+<h2>Check Questions</h2>
+<details><summary>1. Entrypoint နဲ့ Cmd ဘယ်လို ပေါင်းပြီး run လဲ?</summary><p>Entrypoint က program အသေ၊ Cmd က default argument။ Run တဲ့အခါ argument ပေးရင် Cmd ကို အစားထိုးတယ်။</p></details>
+<details><summary>2. Entrypoint script မှာ <code>exec "$@"</code> ဘာကြောင့် အရေးကြီးလဲ?</summary><p>App က PID 1 ဖြစ်ပြီး signal တိုက်ရိုက် ရတယ်။ မဟုတ်ရင် stop လုပ်ရင် SIGKILL ခံရတတ်တယ်။</p></details>
+<details><summary>3. <code>-p 8080:80</code> ကို ဘယ်လို ဖတ်ရလဲ?</summary><p>Host port 8080 ကို container port 80 ဆီ forward လုပ်တာ။</p></details>
+<details><summary>4. Bind mount နဲ့ named volume ဘာကွာလဲ?</summary><p>Bind mount က ကိုယ်သတ်မှတ်တဲ့ host folder၊ named volume က Podman စီမံတဲ့နေရာ။ Dev အတွက် bind, app data အတွက် named volume ကိုက်တယ်။</p></details>
+<details><summary>5. Container config (port/volume) ပြောင်းချင်ရင် ဘာလုပ်ရလဲ?</summary><p>Container အသစ် ပြန်ဆောက်ရတယ် — ဆောက်ပြီးသား config ပြင်မရဘူး။</p></details>
+
+<h2>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>Official</h3>
+<ul class="refs">
+<li><a href="https://docs.podman.io/en/latest/markdown/podman-volume.1.html" target="_blank" rel="noopener">podman volume</a> — volume စီမံပုံ<br><span class="ref-url">docs.podman.io/en/latest/markdown/podman-volume.1.html</span></li>
+<li><a href="https://docs.podman.io/en/latest/markdown/podman-inspect.1.html" target="_blank" rel="noopener">podman inspect</a> — config စစ်ပုံ<br><span class="ref-url">docs.podman.io/en/latest/markdown/podman-inspect.1.html</span></li>
+<li><a href="https://docs.docker.com/reference/dockerfile/#entrypoint" target="_blank" rel="noopener">Dockerfile ENTRYPOINT</a> — entrypoint/cmd သဘောတရား<br><span class="ref-url">docs.docker.com/reference/dockerfile/#entrypoint</span></li>
+</ul>
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card" href="day-6.html"><span class="pn-k">← အရင်အခန်း</span><span class="pn-t">Day 6 — Podman Basic</span></a><a class="pn-card" href="day-8.html"><span class="pn-k">နောက်အခန်း →</span><span class="pn-t">Day 8 — Rootless vs Rootful Container</span></a></nav>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>

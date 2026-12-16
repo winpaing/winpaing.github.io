@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 56 — GitLab Runners and Executors · DevOps Fundamentals မြန်မာ Notes</title>
+<meta name="description" content="Day 56 — GitLab Runners and Executors မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z"/></svg></span>
+    <span class="brand-text"><span class="brand-name">DevOps Fundamentals</span><span class="brand-sub"><b>မြန်မာ</b> Notes</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <h4>စတင်ရန်</h4>
+  <a href="day-1.html">Day 1 — Intro to DevOps</a>
+  <h4>Git</h4>
+  <a href="day-2.html">Day 2 — Git Basic</a>
+  <a href="day-3.html">Day 3 — GitLab</a>
+  <a href="day-4.html">Day 4 — Git Branching Models</a>
+  <h4>Containers / Podman</h4>
+  <a href="day-5.html">Day 5 — Linux Containers</a>
+  <a href="day-6.html">Day 6 — Podman Basic</a>
+  <a href="day-7.html">Day 7 — Podman Container Management</a>
+  <a href="day-8.html">Day 8 — Rootless vs Rootful Container</a>
+  <a href="day-9.html">Day 9 — Container Networking</a>
+  <a href="day-10.html">Day 10 — Building Container Image</a>
+  <a href="day-11.html">Day 11 — Building Container Image (Cont.)</a>
+  <a href="day-12.html">Day 12 — Image-building Best Practices</a>
+  <a href="day-13.html">Day 13 — Container Registries and Orchestration Platforms</a>
+  <h4>Kubernetes</h4>
+  <a href="day-14.html">Day 14 — Kubernetes Distributions</a>
+  <a href="day-15.html">Day 15 — Creating a Cluster with kubeadm</a>
+  <a href="day-16.html">Day 16 — Kubernetes Architecture Overview</a>
+  <a href="day-17.html">Day 17 — Pods, Deployments, and ReplicaSet</a>
+  <a href="day-18.html">Day 18 — Kubernetes components and workflow</a>
+  <a href="day-19.html">Day 19 — StatefulSet and DaemonSet</a>
+  <a href="day-20.html">Day 20 — Jobs, CronJobs, and ConfigMaps</a>
+  <a href="day-21.html">Day 21 — Secrets</a>
+  <a href="day-22.html">Day 22 — Service</a>
+  <a href="day-23.html">Day 23 — Endpoint and Headless Service</a>
+  <a href="day-24.html">Day 24 — Ingress</a>
+  <a href="day-25.html">Day 25 — Secure Ingress</a>
+  <a href="day-26.html">Day 26 — Gateway API</a>
+  <a href="day-27.html">Day 27 — Taint and Toleration</a>
+  <a href="day-28.html">Day 28 — Affinity and Anti-affinity</a>
+  <a href="day-29.html">Day 29 — Resource Request and Limit</a>
+  <a href="day-30.html">Day 30 — Auto Scaling</a>
+  <a href="day-31.html">Day 31 — Health Probes</a>
+  <a href="day-32.html">Day 32 — RBAC - Role and Role Binding</a>
+  <a href="day-33.html">Day 33 — Service Account</a>
+  <a href="day-34.html">Day 34 — RBAC - Cluster Role and Cluster Role Binding</a>
+  <a href="day-35.html">Day 35 — RBAC with OIDC Lab</a>
+  <a href="day-36.html">Day 36 — RBAC with OIDC Lab (Cont.)</a>
+  <a href="day-37.html">Day 37 — Storage</a>
+  <a href="day-38.html">Day 38 — NFS CSI</a>
+  <a href="day-39.html">Day 39 — HostPath and Local Volume</a>
+  <a href="day-40.html">Day 40 — Local Static Provisioner</a>
+  <a href="day-41.html">Day 41 — Network Policy</a>
+  <a href="day-42.html">Day 42 — Kube-DNS</a>
+  <a href="day-43.html">Day 43 — Deployment Strategies and Image Pull Policies</a>
+  <h4>Helm / Kustomize</h4>
+  <a href="day-44.html">Day 44 — Helm</a>
+  <a href="day-45.html">Day 45 — Developing Helm Chart</a>
+  <a href="day-46.html">Day 46 — Helm Template Language</a>
+  <a href="day-47.html">Day 47 — Kustomization</a>
+  <a href="day-48.html">Day 48 — Kustomization (Cont.)</a>
+  <a href="day-49.html">Day 49 — Kustomization (Cont.)</a>
+  <h4>Operators / Microservices</h4>
+  <a href="day-50.html">Day 50 — Operators</a>
+  <a href="day-51.html">Day 51 — OperatorSDK</a>
+  <a href="day-52.html">Day 52 — Operator Development Lab</a>
+  <a href="day-53.html">Day 53 — Kubernetes for 12 factor Apps</a>
+  <a href="day-54.html">Day 54 — Microservices Design Patterns</a>
+  <h4>CI/CD / GitLab CI</h4>
+  <a href="day-55.html">Day 55 — Introduction to CI/CD</a>
+  <a href="day-56.html" class="active">Day 56 — GitLab Runners and Executors</a>
+  <a href="day-57.html">Day 57 — Code Integration Process</a>
+  <a href="day-58.html">Day 58 — Building Container Image in GitLab CI</a>
+  <a href="day-59.html">Day 59 — GitLab CI Predefined Variables and K8s Runner</a>
+  <a href="day-60.html">Day 60 — K8s Deploy Job in GitLab CI</a>
+  <a href="day-61.html">Day 61 — Making Pipeline Jobs Dynamic</a>
+  <a href="day-62.html">Day 62 — Release Management with Tag and Creating Job Templates</a>
+  <a href="day-63.html">Day 63 — GitLab Agent</a>
+  <h4>GitOps / FluxCD</h4>
+  <a href="day-64.html">Day 64 — GitOps</a>
+  <a href="day-65.html">Day 65 — FluxCD</a>
+  <a href="day-66.html">Day 66 — FluxCD Auto Image Update</a>
+  <a href="day-67.html">Day 67 — SealedSecret and Mozilla SOPS</a>
+  <a href="day-68.html">Day 68 — Structuring GitOps Repos</a>
+</nav>
+<main>
+<p class="eyebrow">Day 56 · GitLab Runners and Executors</p>
+<h1>GitLab Runners &amp; Executors — Job ကို ဘယ်နေရာမှာ ဘယ်လို run မလဲ ရွေးချယ်နည်း</h1>
+<p class="lead">Day 55 မှာ shell executor နဲ့ စခဲ့တယ်။ ဒီနေ့ executor သုံးမျိုး — Shell, Docker, Kubernetes — ကို နှိုင်းယှဉ်ပြီး Docker executor runner အသစ် register လုပ်တာ၊ tag နဲ့ job ခွဲပို့တာ၊ နောက်ဆုံး Kubernetes executor ကို Helm နဲ့ တင်တာအထိ ပြတယ်။ Executor ရွေးတာက security နဲ့ isolation ဆုံးဖြတ်ချက်ပါ။</p>
+<a class="video-card" href="https://www.youtube.com/watch?v=q4stTlSbg7k" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/q4stTlSbg7k/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">1:52:22</span></span>
+    <span class="vc-body"><span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+    <span class="vc-title">Day 56: GitLab Runners and Executors</span>
+    <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span></span></a>
+
+<div class="card"><strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong><ul>
+<li>Runner execution flow — GitLab နဲ့ runner ဘယ်လို ဆက်သွယ်လဲ</li>
+<li>Shell vs Docker vs Kubernetes executor trade-off</li>
+<li><code>config.toml</code> ဖတ်နည်း၊ runner အများကြီး တစ်စက်တည်း ထားနည်း</li>
+<li>Tag နဲ့ job ကို မှန်တဲ့ runner ဆီ ပို့နည်း</li>
+<li>Kubernetes executor ကို Helm နဲ့ install လုပ်ပုံနဲ့ RBAC</li>
+</ul></div>
+
+<h2>1. Runner execution flow <a class="ts" href="https://www.youtube.com/watch?v=q4stTlSbg7k&amp;t=0s" target="_blank" rel="noopener">[video 0:00:00–0:14:00 ဝန်းကျင် ↗]</a></h2>
+<p>Runner က GitLab ဆီ register လုပ်ထားပြီး job အသစ် ရှိလား ဆက်တိုက် မေးနေတယ် (long polling)။ Job ရရင် executor အလိုက် environment ဆောက်ပြီး script run တယ်၊ log ကို GitLab ဆီ ပြန်ပို့တယ်၊ ပြီးရင် ရလဒ် report လုပ်တယ်။ GitLab က runner ဆီ ဝင်ဆက်သွယ်တာ မဟုတ်ဘဲ runner က အပြင်ထွက် ဆက်သွယ်တာမို့ ကိုယ့် datacenter ထဲက runner ကလည်း gitlab.com နဲ့ အလုပ်လုပ်နိုင်တယ်။</p>
+<figure><svg viewBox="0 0 820 372" width="100%" role="img" aria-label="Runner execution flow" style="background:#0f172a;border:1px solid #243044;border-radius:16px">
+<text x="32" y="40" fill="#34d399" font-size="24" font-weight="700" font-family="sans-serif">Runner execution flow</text>
+<rect x="44" y="72" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="151" y="108" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">GitLab</text>
+<text x="151" y="136" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">pipeline + job</text>
+<line x1="258" y1="115" x2="298" y2="115" stroke="#34d399" stroke-width="3"/><polygon points="302,115 289,108 289,122" fill="#34d399"/>
+<rect x="302" y="72" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="409" y="108" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">Runner</text>
+<text x="409" y="136" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">long polling</text>
+<line x1="516" y1="115" x2="556" y2="115" stroke="#34d399" stroke-width="3"/><polygon points="560,115 547,108 547,122" fill="#34d399"/>
+<rect x="560" y="72" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="667" y="108" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">Executor</text>
+<text x="667" y="136" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">environment ဆောက်</text>
+<line x1="667" y1="158" x2="667" y2="208" stroke="#34d399" stroke-width="3"/><polygon points="667,212 660,199 674,199" fill="#34d399"/>
+<rect x="560" y="212" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="667" y="248" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">Job script</text>
+<text x="667" y="276" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">build / test</text>
+<line x1="560" y1="255" x2="520" y2="255" stroke="#34d399" stroke-width="3"/><polygon points="516,255 529,248 529,262" fill="#34d399"/>
+<rect x="302" y="212" width="214" height="86" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="409" y="248" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="sans-serif">Log + result</text>
+<text x="409" y="276" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="monospace">GitLab ဆီ ပြန်ပို့</text>
+</svg>
+<figcaption>ပုံ ၁ — Runner က job ကို ယူပြီး executor က environment ဆောက်ပေးတယ်။ Executor အမျိုးအစားက isolation အဆင့်ကို ဆုံးဖြတ်တယ်။</figcaption></figure>
+
+<h2>2. Executor သုံးမျိုး နှိုင်းယှဉ်ချက် <a class="ts" href="https://www.youtube.com/watch?v=q4stTlSbg7k&amp;t=240s" target="_blank" rel="noopener">[video 0:04:00–0:26:00 ဝန်းကျင် ↗]</a></h2>
+<table><tr><th></th><th>Shell</th><th>Docker</th><th>Kubernetes</th></tr>
+<tr><td><strong>Job run နေရာ</strong></td><td>Runner စက်ပေါ် တိုက်ရိုက်</td><td>Container အသစ်ထဲ</td><td>Pod အသစ်ထဲ</td></tr>
+<tr><td><strong>Isolation</strong></td><td>မရှိ — job က စက်ကို ထိနိုင်တယ်</td><td>Container အဆင့်</td><td>Pod/namespace အဆင့်</td></tr>
+<tr><td><strong>Dependency</strong></td><td>စက်မှာ ကြိုတပ်ထားရတယ်</td><td>Image ထဲ ပါတယ်</td><td>Image ထဲ ပါတယ်</td></tr>
+<tr><td><strong>Clean environment</strong></td><td>မဟုတ် — အဟောင်း ကျန်နိုင်တယ်</td><td>Job တိုင်း အသစ်</td><td>Job တိုင်း အသစ်</td></tr>
+<tr><td><strong>သင့်တော်တာ</strong></td><td>ကိုယ့် server ဆီ deploy, အထူး hardware</td><td>အများဆုံး CI job</td><td>Cluster ရှိပြီးသား၊ scale လိုတဲ့ အခါ</td></tr></table>
+<div class="note warn"><strong>Security သတိ:</strong> Shell executor က job script ကို runner စက်ပေါ်မှာ တိုက်ရိုက် run တာမို့ မယုံကြည်ရတဲ့ code (ဥပမာ public project ရဲ့ merge request) ကို shell runner မှာ မ run ရဘူး။ Docker/Kubernetes executor က isolation ပေးတယ်။</div>
+<p>Docker executor ရဲ့ အားသာချက်က image တစ်ခုတည်းကို local မှာရော CI မှာရော သုံးလို့ရလို့ “ငါ့စက်မှာ ရတယ်” ပြဿနာ လျော့တယ်။ Job အတွက် <code>image:</code> သတ်မှတ်လို့ရပြီး database လို <code>services:</code> container တွေလည်း တွဲပေးလို့ရတယ်။ Docker-in-Docker (image build လုပ်ဖို့) ဆိုရင် privileged mode လိုတတ်ပြီး အဲဒါက security trade-off ဖြစ်တယ် — rootless BuildKit လို အစားထိုးနည်းတွေ နောက်နေ့ ပြောမယ်။</p>
+
+<h2>3. config.toml နဲ့ runner အများကြီး <a class="ts" href="https://www.youtube.com/watch?v=q4stTlSbg7k&amp;t=1560s" target="_blank" rel="noopener">[video 0:26:00–0:50:00 ဝန်းကျင် ↗]</a></h2>
+<p>Runner config က <code>/etc/gitlab-runner/config.toml</code> မှာ ရှိတယ်။ Runner တစ်ခုချင်းစီက <code>[[runners]]</code> block တစ်ခု ဖြစ်ပြီး တစ်စက်တည်းမှာ executor မတူတဲ့ runner အများကြီး ထားလို့ရတယ် — video မှာ shell runner ရှိပြီးသားအပြင် Docker executor runner အသစ် ထပ် register လုပ်ပြတယ်။</p>
+<div class="codeblock"><div class="head"><span>config.toml — ပုံစံ (token ကို ဖျောက်ထားတယ်)</span></div><pre><code>concurrent = 4
+check_interval = 0
+
+[[runners]]
+  name = &quot;shell-runner&quot;
+  url = &quot;https://gitlab.com&quot;
+  token = &quot;&lt;runner-token&gt;&quot;
+  executor = &quot;shell&quot;
+
+[[runners]]
+  name = &quot;docker-runner&quot;
+  url = &quot;https://gitlab.com&quot;
+  token = &quot;&lt;runner-token&gt;&quot;
+  executor = &quot;docker&quot;
+  [runners.docker]
+    image = &quot;alpine:latest&quot;
+    privileged = false
+    volumes = [&quot;/cache&quot;]</code></pre></div>
+<p><code>concurrent</code> က တစ်ပြိုင်တည်း run နိုင်တဲ့ job အရေအတွက်။ Runner များလာရင် <code>request_concurrency</code> နဲ့ ညှိမထားရင် “worker starvation / request bottleneck” warning တက်တာ video မှာ ပြတယ် — job တွေ စောင့်နေရတဲ့ အကြောင်းရင်း ဖြစ်တတ်လို့ log warning ကို ဖတ်တတ်ရမယ်။</p>
+<h3>Tag နဲ့ job ခွဲပို့တာ</h3>
+<p>Runner တစ်ခုချင်းမှာ tag ပေးထားပြီး job က tag တောင်းဆိုရင် အဲဒီ tag ရှိတဲ့ runner ပဲ job ကို ယူတယ်။ Docker job ကို docker runner ဆီ၊ deploy job ကို shell runner ဆီ ပို့ဖို့ ဒီနည်းနဲ့ ခွဲတယ်။</p>
+<div class="codeblock"><div class="head"><span>.gitlab-ci.yml — tag နဲ့ executor ခွဲတာ</span></div><pre><code>build-job-docker:
+  stage: build
+  tags: [docker]
+  image: alpine:latest
+  script:
+    - echo &quot;Running in a container&quot;
+    - cat /etc/os-release
+
+deploy-job:
+  stage: deploy
+  tags: [shell]
+  script:
+    - echo &quot;Deploying from the runner host&quot;</code></pre></div>
+<p>Video မှာ private image ကို pull လုပ်ဖို့ authentication required error တက်တာ ပြတယ် — private registry image ဆိုရင် runner ကို registry credential ပေးထားရတယ်။ Job က “stuck” ဖြစ်နေရင် အရင်ဆုံး စစ်ရမှာက tag ကိုက်တဲ့ runner online ရှိလား ဆိုတာပါ။</p>
+
+<h2>4. Kubernetes executor — Helm နဲ့ တင်မယ် <a class="ts" href="https://www.youtube.com/watch?v=q4stTlSbg7k&amp;t=4320s" target="_blank" rel="noopener">[video 1:12:00–1:52:22 ဝန်းကျင် ↗]</a></h2>
+<p>Kubernetes executor မှာ runner ကိုယ်တိုင်က cluster ထဲက Pod တစ်လုံး ဖြစ်ပြီး job တစ်ခုချင်းစီအတွက် Pod အသစ် ဆောက်ပေးတယ်။ Helm chart နဲ့ install လုပ်တယ် —</p>
+<div class="codeblock"><div class="head"><span>terminal — Kubernetes executor runner တင်မယ်</span></div><pre><code>helm repo add gitlab https://charts.gitlab.io
+helm install --namespace cicd gitlab-runner \
+  -f runner-values.yaml gitlab/gitlab-runner
+kubectl -n cicd get pods</code></pre></div>
+<div class="codeblock"><div class="head"><span>runner-values.yaml — အဓိက အပိုင်း</span></div><pre><code>gitlabUrl: https://gitlab.com
+runnerToken: &quot;&lt;runner-token&gt;&quot;   # secret အဖြစ် သိမ်းပါ၊ Git ထဲ မထည့်ရ
+rbac:
+  create: true
+runners:
+  config: |
+    [[runners]]
+      [runners.kubernetes]
+        namespace = &quot;cicd&quot;
+        image = &quot;alpine:latest&quot;</code></pre></div>
+<p>RBAC က အရေးကြီးတယ် — runner က job Pod တွေ ဆောက်/ဖျက်/exec လုပ်ဖို့ permission လိုတယ်။ Chart က Role/RoleBinding ဆောက်ပေးပေမယ့် namespace ကို ကန့်သတ်ထားတာ သေချာအောင် စစ်ရမယ် — runner က cluster-admin ဖြစ်နေရင် job script က cluster တစ်ခုလုံးကို ထိနိုင်သွားတယ်။ Job Pod တွေ Pending မှာ ကြာနေတာ video မှာ ပြတယ် — image pull, resource, helper container စတာတွေ စစ်ရတဲ့ သဘောပါ။</p>
+
+<h2>Lab — Executor သုံးမျိုး စမ်းကြည့်မယ်</h2>
+<ol>
+<li>Shell runner ရှိပြီးသား စက်မှာ Docker executor runner အသစ် register လုပ်ပြီး tag <code>docker</code> ပေးပါ။</li>
+<li>အပေါ်က YAML နဲ့ pipeline run ပြီး job နှစ်ခု runner မတူတဲ့ နေရာမှာ run တာ log နဲ့ စစ်ပါ။</li>
+<li>Docker job ထဲ <code>cat /etc/os-release</code> ထည့်ပြီး container ထဲမှာ ဖြစ်ကြောင်း သက်သေပြပါ။</li>
+<li>Tag မှားပေးကြည့်ပါ — job stuck ဖြစ်တာ ကြည့်ပြီး အကြောင်း ရှင်းပြပါ။</li>
+<li>KinD cluster မှာ Helm နဲ့ Kubernetes executor တင်ပြီး job Pod ပေါ်လာတာ <code>kubectl -n cicd get pods -w</code> နဲ့ စောင့်ကြည့်ပါ။</li>
+</ol>
+
+<h2>Check Questions</h2>
+<details><summary>1. Shell executor ကို public project မှာ ဘာကြောင့် မသုံးသင့်လဲ?</summary><p>Job script က runner စက်ပေါ် တိုက်ရိုက် run လို့ မယုံကြည်ရတဲ့ code က စက်ကို ထိနိုင်တယ်။ Isolation မရှိဘူး။</p></details>
+<details><summary>2. Job က stuck ဖြစ်နေရင် အရင် ဘာစစ်မလဲ?</summary><p>Tag ကိုက်တဲ့ runner online ရှိလား၊ runner က paused ဖြစ်နေလား စစ်ပါ။</p></details>
+<details><summary>3. Docker executor မှာ dependency က ဘယ်မှာ ရှိလဲ?</summary><p>Job image ထဲမှာ။ စက်မှာ ကြိုတပ်စရာ မလိုဘူး၊ job တိုင်း clean environment ရတယ်။</p></details>
+<details><summary>4. concurrent setting က ဘာကို ထိန်းချုပ်လဲ?</summary><p>တစ်ပြိုင်တည်း run နိုင်တဲ့ job အရေအတွက်။ နည်းလွန်းရင် job တွေ စောင့်ရပြီး bottleneck warning တက်တယ်။</p></details>
+<details><summary>5. Kubernetes executor မှာ RBAC ဘာကြောင့် အရေးကြီးလဲ?</summary><p>Runner က job Pod ဆောက်ဖို့ permission လိုတယ်။ Permission များလွန်းရင် job script က cluster ကို ထိနိုင်သွားတယ်။</p></details>
+
+<h2>အမှားများ — သတိထားရန်</h2>
+<table><tr><th>အမှား</th><th>အမှန်</th></tr>
+<tr><td>Tag မကိုက်လို့ job stuck ဖြစ်တာ</td><td>Runner tag နဲ့ job tag ကိုက်အောင် စစ်ပါ</td></tr>
+<tr><td>Private image pull မရတာ (authentication required)</td><td>Registry credential ကို runner/job ကို ပေးပါ</td></tr>
+<tr><td>Shell runner မှာ dependency version ပဋိပက္ခ</td><td>Docker executor နဲ့ image ထဲ ထုပ်ပိုးပါ</td></tr>
+<tr><td>Privileged mode ကို မလိုဘဲ ဖွင့်ထားတာ</td><td>Docker-in-Docker လိုမှပဲ ဖွင့်ပါ၊ rootless အစားထိုး စဉ်းစားပါ</td></tr>
+<tr><td>Runner token ကို values file နဲ့ Git ထဲ တင်တာ</td><td>Secret အဖြစ် သိမ်းပါ၊ ပေါက်ရင် revoke လုပ်ပါ</td></tr></table>
+
+<h2>References — ကိုးကားလင့်ခ်များ</h2>
+<ul class="refs">
+<li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ" target="_blank" rel="noopener">DevOps Fundamentals [Burmese] Playlist</a> — မူရင်း playlist အပြည့်အစုံ<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voc62U6S2qzxauMnPfDNPEeQ</span></li>
+<li><a href="https://www.youtube.com/watch?v=q4stTlSbg7k" target="_blank" rel="noopener">Day 56 မူရင်း video</a> — ဒီ chapter ရဲ့ မူရင်း video<br><span class="ref-url">youtube.com/watch?v=q4stTlSbg7k</span></li>
+<li><a href="https://docs.gitlab.com/runner/executors/" target="_blank" rel="noopener">GitLab Runner — Executors</a> — Executor အမျိုးအစားတွေ<br><span class="ref-url">docs.gitlab.com/runner/executors/</span></li>
+<li><a href="https://docs.gitlab.com/runner/executors/docker/" target="_blank" rel="noopener">Docker executor</a> — Docker executor config<br><span class="ref-url">docs.gitlab.com/runner/executors/docker/</span></li>
+<li><a href="https://docs.gitlab.com/runner/executors/kubernetes/" target="_blank" rel="noopener">Kubernetes executor</a> — Kubernetes executor config<br><span class="ref-url">docs.gitlab.com/runner/executors/kubernetes/</span></li>
+<li><a href="https://docs.gitlab.com/runner/configuration/advanced-configuration/" target="_blank" rel="noopener">Advanced configuration</a> — config.toml အသေးစိတ်<br><span class="ref-url">docs.gitlab.com/runner/configuration/advanced-configuration/</span></li>
+</ul>
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card" href="day-55.html"><span class="pn-k">← အရင်အခန်း</span><span class="pn-t">Day 55 — Introduction to CI/CD</span></a><a class="pn-card" href="day-57.html"><span class="pn-k">နောက်အခန်း →</span><span class="pn-t">Day 57 — Code Integration Process</span></a></nav>
+
+</main>
+</div>
+<footer>DevOps Fundamentals မြန်မာ Notes — မြန်မာလို study notes</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+document.querySelectorAll('.codeblock').forEach(function(b){var pre=b.querySelector('pre');var head=b.querySelector('.head');if(!pre||!head)return;var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.addEventListener('click',function(){navigator.clipboard.writeText(pre.innerText).then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)})});head.appendChild(btn)});
+</script>
+</body>
+</html>
