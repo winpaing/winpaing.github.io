@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 2 — Inventory | Ansible မြန်မာ Docs</title>
+<meta name="description" content="Ansible inventory အသေးစိတ် — host, group, children group, host/group variables, patterns, dynamic inventory နဲ့ lab — မြန်မာလို ရှင်းပြချက်။">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">Ansible <span>မြန်မာ</span> Docs</a>
+  <div class="spacer"></div>
+  <a href="../">Portfolio</a>
+  <a href="https://docs.ansible.com/" target="_blank" rel="noopener">Official Docs ↗</a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <h4>စတင်ရန်</h4>
+  <a href="./">မိတ်ဆက်</a>
+  <a href="chapter-1.html">Chapter 1 — Ansible အခြေခံ <span class="badge done">Ready</span></a>
+  <a href="chapter-2.html" class="active">Chapter 2 — Inventory <span class="badge done">Ready</span></a>
+  <h4>ဒီအခန်းထဲမှာ</h4>
+  <a href="#what">Inventory ဆိုတာဘာလဲ</a>
+  <a href="#formats">INI vs YAML Format</a>
+  <a href="#groups">Hosts နဲ့ Groups</a>
+  <a href="#vars">Host / Group Variables</a>
+  <a href="#patterns">Patterns — ဘယ်သူ့ကို ခိုင်းမလဲ</a>
+  <a href="#inspect">Inventory စစ်ကြည့်နည်း</a>
+  <a href="#dynamic">Dynamic Inventory</a>
+  <a href="#lab">Lab — လက်တွေ့</a>
+  <a href="#errors">အမှားများ ဖြေရှင်းနည်း</a>
+  <a href="#quiz">Check Questions</a>
+  <h4>နောက်လာမည့် အခန်းများ</h4>
+  <a href="#">Chapter 3 — Playbooks <span class="badge">Soon</span></a>
+  <a href="#">Chapter 4 — Variables &amp; Facts <span class="badge">Soon</span></a>
+  <a href="#">Chapter 5 — Handlers &amp; Tasks <span class="badge">Soon</span></a>
+  <a href="#">Chapter 6 — Roles <span class="badge">Soon</span></a>
+  <a href="#">Chapter 7 — Jinja2 Templates <span class="badge">Soon</span></a>
+  <a href="#">Chapter 8 — Ansible Vault <span class="badge">Soon</span></a>
+  <a href="#">Chapter 9 — Collections &amp; Galaxy <span class="badge">Soon</span></a>
+</nav>
+<main>
+  <div class="eyebrow">Chapter 2 · Inventory</div>
+  <h1>Inventory</h1>
+  <p class="lead">Ansible က ဘယ် server တွေကို၊ ဘယ် user နဲ့၊ ဘယ်လိုချိတ်ရမလဲ သိအောင် ရေးထားတဲ့ စာရင်း။</p>
+
+  <h2 id="what">Inventory ဆိုတာဘာလဲ</h2>
+  <p>Chapter 1 မှာ inventory ကို အနည်းငယ် သုံးခဲ့ပြီးပြီ။ ဒီအခန်းမှာ အသေးစိတ် ကြည့်မယ်။</p>
+  <p><strong>Inventory</strong> = Ansible manage လုပ်မယ့် host (server) တွေရဲ့ စာရင်း file။ ဖုန်း contact list လိုပဲ — နာမည်၊ လိပ်စာ (IP)၊ ဘယ်လိုချိတ်ရမလဲ ဆိုတာ ရေးထားတယ်။</p>
+  <p><strong>ဘာကြောင့် လိုတာလဲ:</strong> Playbook က "nginx တင်ပါ" လို့ပဲ ပြောတယ်။ <em>ဘယ် server တွေမှာ</em> တင်ရမလဲ ဆိုတာကို inventory က ဆုံးဖြတ်ပေးတယ်။ ဒါကြောင့် playbook တစ်ခုတည်းကို lab မှာရော၊ production မှာရော inventory ပဲ လဲပြီး သုံးလို့ရတယ် — code မပြင်ရဘူး။</p>
+  <table>
+    <tr><th>နေရာ</th><th>အဓိပ္ပာယ်</th></tr>
+    <tr><td><code>/etc/ansible/hosts</code></td><td>Default inventory file။ ဘာမှ မသတ်မှတ်ရင် Ansible က ဒါကို ဖတ်တယ်။</td></tr>
+    <tr><td><code>-i inventory.ini</code></td><td>ကိုယ့် file ကို သတ်မှတ်တာ။ Project တစ်ခုချင်းစီမှာ inventory သပ်သပ် ထားတာ ပိုကောင်းတယ် — Git ထဲ သိမ်းလို့ရတယ်၊ အဖွဲ့နဲ့ မျှလို့ရတယ်။</td></tr>
+    <tr><td><code>ansible.cfg</code> ထဲ <code>inventory = ./inventory.ini</code></td><td>Project folder ထဲ ဝင်လိုက်တာနဲ့ <code>-i</code> ရိုက်စရာ မလိုတော့ဘူး။</td></tr>
+  </table>
+  <div class="note"><strong>အကျင့်ကောင်း:</strong> Default file ကို မသုံးဘဲ project folder ထဲမှာ <code>inventory.ini</code> (ဒါမှမဟုတ် <code>inventory.yml</code>) ဆောက်ပြီး Git ထဲ ထည့်ထားပါ။ Server အသစ် ထပ်တိုးရင် file တစ်ကြောင်း ထပ်ထည့်ရုံပဲ။</div>
+
+  <h2 id="formats">INI vs YAML Format</h2>
+  <p>Inventory ကို format နှစ်မျိုးနဲ့ ရေးလို့ရတယ်။ အထဲမှာ ပါတဲ့ အချက်အလက် အတူတူပဲ၊ ရေးပုံပဲ ကွာတယ်။</p>
+  <h3>INI format — ရိုးရှင်းတယ်</h3>
+  <div class="codeblock"><div class="head"><span>inventory.ini</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># [group] အောက်မှာ host တွေ ရေးတယ်</span>
+<span class="tok-k">[rhel_family]</span>
+worker1 ansible_host=192.168.56.11 ansible_user=vagrant
+worker2 ansible_host=192.168.56.12 ansible_user=vagrant
+
+<span class="tok-k">[web]</span>
+worker2 ansible_host=192.168.56.12 ansible_user=vagrant
+master  ansible_host=192.168.56.10 ansible_user=vagrant
+
+<span class="tok-k">[workers:children]</span>
+rhel_family
+web</code></pre></div>
+  <h3>YAML format — structure ရှင်းတယ်</h3>
+  <div class="codeblock"><div class="head"><span>inventory.yml</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">all</span>:
+  <span class="tok-k">children</span>:
+    <span class="tok-k">workers</span>:
+      <span class="tok-k">children</span>:
+        <span class="tok-k">rhel_family</span>:
+          <span class="tok-k">hosts</span>:
+            <span class="tok-k">worker1</span>:
+              <span class="tok-v">ansible_host</span>: 192.168.56.11
+              <span class="tok-v">ansible_user</span>: vagrant
+            <span class="tok-k">worker2</span>:
+              <span class="tok-v">ansible_host</span>: 192.168.56.12
+              <span class="tok-v">ansible_user</span>: vagrant
+        <span class="tok-k">web</span>:
+          <span class="tok-k">hosts</span>:
+            <span class="tok-k">worker2</span>:
+              <span class="tok-v">ansible_host</span>: 192.168.56.12
+              <span class="tok-v">ansible_user</span>: vagrant
+            <span class="tok-k">master</span>:
+              <span class="tok-v">ansible_host</span>: 192.168.56.10
+              <span class="tok-v">ansible_user</span>: vagrant</code></pre></div>
+  <table>
+    <tr><th></th><th>INI</th><th>YAML</th></tr>
+    <tr><td>အားသာချက်</td><td>တိုတယ်၊ ဖတ်ရလွယ်တယ်</td><td>Variable တွေ အများကြီး ထည့်ရင် ရှင်းတယ်၊ list/dict value ရတယ်</td></tr>
+    <tr><td>အားနည်းချက်</td><td>Value က စာသားပဲ ရတယ် (list ရေးရခက်တယ်)</td><td>Indentation မှားရင် ပျက်တယ်</td></tr>
+    <tr><td>ဘယ်တော့ သုံးမလဲ</td><td>Host နည်းနည်းနဲ့ စတဲ့အခါ</td><td>Project ကြီးလာရင်၊ variable များလာရင်</td></tr>
+  </table>
+  <p>ဒီသင်ခန်းစာမှာ INI နဲ့ ဆက်သွားမယ်။ YAML ကိုလည်း သိထားဖို့ လိုတယ် — တခြား project တွေမှာ တွေ့ရမှာ မို့လို့။</p>
+
+  <h2 id="groups">Hosts နဲ့ Groups</h2>
+  <img src="assets/inventory-diagram.svg" alt="Inventory group ဖွဲ့စည်းပုံ diagram" style="width:100%;border-radius:14px;border:1px solid var(--line);margin:16px 0">
+  <ul>
+    <li><strong>Host</strong> — server တစ်လုံး။ နာမည်က ကိုယ်ပေးချင်တာ ပေးလို့ရတယ် (<code>worker1</code>)၊ တကယ့် IP ကို <code>ansible_host</code> နဲ့ သတ်မှတ်တယ်။</li>
+    <li><strong>Group</strong> — host အစုအဝေး။ ဥပမာ <code>[web]</code> = web server တွေ၊ <code>[rhel_family]</code> = Rocky/RHEL တွေ။ <strong>ဘာကြောင့် ခွဲတာလဲ:</strong> "web server တွေမှာပဲ nginx တင်ပါ" လို group လိုက် ခိုင်းလို့ရအောင်။</li>
+    <li><strong>Children group</strong> — group တွေရဲ့ group။ <code>[workers:children]</code> အောက်မှာ group နာမည်တွေ ရေးတယ် (host မဟုတ်ဘူး)။</li>
+    <li><strong><code>all</code></strong> — host အားလုံး အလိုအလျောက် ပါတဲ့ group။ ကိုယ်တိုင် ရေးစရာ မလိုဘူး။</li>
+    <li><strong><code>ungrouped</code></strong> — ဘယ် group ထဲမှ မပါတဲ့ host တွေ။</li>
+  </ul>
+  <div class="note"><strong>အရေးကြီးတာ:</strong> Host တစ်လုံးက group အများကြီးထဲ တစ်ပြိုင်နက် ပါနိုင်တယ်။ အပေါ်က ဥပမာမှာ <code>worker2</code> က <code>rhel_family</code> ရော <code>web</code> ရော ပါတယ် — OS အလိုက် ခွဲတာနဲ့ role အလိုက် ခွဲတာ နှစ်မျိုးလုံး လုပ်လို့ရတယ် ဆိုတဲ့ သဘောပဲ။</div>
+  <h3>Group ခွဲနည်း အကျင့်ကောင်း</h3>
+  <table>
+    <tr><th>ခွဲနည်း</th><th>ဥပမာ</th><th>ဘာအတွက်</th></tr>
+    <tr><td>Role အလိုက်</td><td><code>web</code>, <code>db</code>, <code>app</code></td><td>ဒီ server က ဘာအလုပ် လုပ်လဲ — playbook က role လိုက် ခိုင်းတယ်</td></tr>
+    <tr><td>OS အလိုက်</td><td><code>rhel_family</code>, <code>debian_family</code></td><td>Package manager / firewall ကွာလို့ task ခွဲရတဲ့အခါ</td></tr>
+    <tr><td>Environment အလိုက်</td><td><code>prod</code>, <code>staging</code>, <code>dev</code></td><td>Production ကို မှားပြီး မထိမိအောင်</td></tr>
+  </table>
+
+  <h2 id="vars">Host / Group Variables</h2>
+  <p>Host တစ်လုံးချင်း၊ group တစ်ခုချင်းအတွက် setting တွေ သတ်မှတ်လို့ရတယ်။ ဒါတွေကို <strong>variables</strong> လို့ ခေါ်တယ်။</p>
+  <h3>အသုံးများတဲ့ connection variables</h3>
+  <table>
+    <tr><th>Variable</th><th>အဓိပ္ပာယ်</th><th>ဥပမာ</th></tr>
+    <tr><td><code>ansible_host</code></td><td>တကယ် ချိတ်ရမယ့် IP / hostname</td><td><code>192.168.56.11</code></td></tr>
+    <tr><td><code>ansible_user</code></td><td>SSH ဝင်မယ့် user</td><td><code>vagrant</code></td></tr>
+    <tr><td><code>ansible_port</code></td><td>SSH port (default 22)</td><td><code>2222</code></td></tr>
+    <tr><td><code>ansible_ssh_private_key_file</code></td><td>သုံးမယ့် SSH private key လမ်းကြောင်း</td><td><code>~/.ssh/id_ed25519</code></td></tr>
+    <tr><td><code>ansible_python_interpreter</code></td><td>Managed node ပေါ်က Python လမ်းကြောင်း</td><td><code>/usr/bin/python3</code></td></tr>
+  </table>
+  <h3>Host variables — တစ်လုံးချင်း</h3>
+  <div class="codeblock"><div class="head"><span>inventory.ini</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">[rhel_family]</span>
+worker1 ansible_host=192.168.56.11 ansible_user=vagrant http_port=8080
+worker2 ansible_host=192.168.56.12 ansible_user=vagrant http_port=80</code></pre></div>
+  <p><code>http_port</code> လို ကိုယ်ပိုင် variable လည်း ထည့်လို့ရတယ် — playbook ထဲမှာ <code>{{ http_port }}</code> လို့ သုံးမယ်။ Host တစ်လုံးနဲ့ တစ်လုံး တန်ဖိုး ကွာတဲ့အခါ ဒီနည်း သုံးတယ်။</p>
+  <h3>Group variables — အုပ်စုလိုက်</h3>
+  <p>Group ထဲက host အားလုံး တန်ဖိုး အတူတူဆိုရင် တစ်ခါပဲ ရေးရတယ်။ INI မှာ <code>[group:vars]</code> ဆိုပြီး ရေးတယ်:</p>
+  <div class="codeblock"><div class="head"><span>inventory.ini</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">[rhel_family]</span>
+worker1 ansible_host=192.168.56.11
+worker2 ansible_host=192.168.56.12
+
+<span class="tok-k">[rhel_family:vars]</span>
+ansible_user=vagrant
+ansible_ssh_private_key_file=~/.ssh/id_ed25519
+ntp_server=ntp.example.com</code></pre></div>
+  <p><strong>ဘာကြောင့် ဒီနည်း ကောင်းလဲ:</strong> User ပြောင်းချင်ရင် တစ်နေရာပဲ ပြင်ရတယ်။ Host ၁၀၀ ရှိရင် ၁၀၀ နေရာ ပြင်စရာ မလိုဘူး။</p>
+  <h3><code>group_vars/</code> နဲ့ <code>host_vars/</code> folder တွေ</h3>
+  <p>Variable တွေ များလာရင် inventory file ထဲ ရေးတာ ရှုပ်လာတယ်။ ဒါကြောင့် folder ခွဲပြီး ရေးတဲ့နည်း ရှိတယ်:</p>
+  <div class="codeblock"><div class="head"><span>project structure</span><button class="copy-btn">Copy</button></div><pre><code>my-project/
+├── inventory.ini
+├── site.yml
+├── group_vars/
+│   ├── all.yml          <span class="tok-c"># host အားလုံးအတွက်</span>
+│   ├── rhel_family.yml  <span class="tok-c"># rhel_family group အတွက်</span>
+│   └── web.yml
+└── host_vars/
+    ├── worker1.yml      <span class="tok-c"># worker1 တစ်လုံးတည်းအတွက်</span>
+    └── worker2.yml</code></pre></div>
+  <div class="codeblock"><div class="head"><span>group_vars/rhel_family.yml</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-v">ansible_user</span>: vagrant
+<span class="tok-v">ntp_server</span>: ntp.example.com
+<span class="tok-v">packages</span>:
+  - nginx
+  - vim
+  - htop</code></pre></div>
+  <p>Ansible က ဒီ folder တွေကို အလိုအလျောက် ဖတ်တယ် — file နာမည်က group/host နာမည်နဲ့ ကိုက်ရမယ်။ List လို value မျိုးက YAML file ထဲမှာပဲ ရှင်းရှင်းလင်းလင်း ရေးလို့ရတယ်။</p>
+  <div class="note"><strong>မှတ်ထားရန်:</strong> Host variable က group variable ကို အနိုင်ရတယ် (override လုပ်တယ်)။ အသေးစိတ် precedence ကို Chapter 4 မှာ ကြည့်မယ်။</div>
+
+  <h2 id="patterns">Patterns — ဘယ်သူ့ကို ခိုင်းမလဲ</h2>
+  <p>Command run တဲ့အခါ ဘယ် host တွေကို ခိုင်းမလဲ ဆိုတာကို <strong>pattern</strong> နဲ့ သတ်မှတ်တယ်။</p>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># host အားလုံး</span>
+ansible -i inventory.ini all -m ping
+
+<span class="tok-c"># group တစ်ခု</span>
+ansible -i inventory.ini rhel_family -m ping
+
+<span class="tok-c"># host တစ်လုံးတည်း</span>
+ansible -i inventory.ini worker1 -m ping
+
+<span class="tok-c"># နာမည် pattern (wildcard)</span>
+ansible -i inventory.ini <span class="tok-s">"worker*"</span> -m ping</code></pre></div>
+  <h3>ပေါင်းတာ၊ နှုတ်တာ၊ ဖြတ်တာ</h3>
+  <table>
+    <tr><th>Pattern</th><th>အဓိပ္ပာယ်</th></tr>
+    <tr><td><code>web:db</code></td><td>Union — web <strong>ဒါမှမဟုတ်</strong> db ထဲက host တွေ</td></tr>
+    <tr><td><code>workers:&amp;rhel_family</code></td><td>Intersection — နှစ်ခုလုံးထဲ ပါတဲ့ host တွေ</td></tr>
+    <tr><td><code>all:!worker2</code></td><td>Exclusion — အားလုံးထဲက worker2 ကို <strong>ဖယ်</strong>ထားတာ</td></tr>
+    <tr><td><code>workers[0]</code></td><td>Group ထဲက ပထမ host တစ်လုံး</td></tr>
+  </table>
+  <div class="note warn"><strong>သတိ:</strong> Shell က <code>*</code>၊ <code>!</code>၊ <code>&amp;</code> တွေကို ကိုယ့်ဘာသာ အဓိပ္ပာယ် ဖွင့်တတ်လို့ pattern ကို <strong>quote အမြဲ ထည့်ပါ</strong> — <code>"all:!worker2"</code> လိုမျိုး။</div>
+  <p><strong>မခိုင်းခင် အရင် စစ်ပါ:</strong> <code>--list-hosts</code> နဲ့ ဘယ် host တွေ ထိမလဲ ကြိုကြည့်လို့ရတယ်။ Production မှာ ဒီအကျင့် အရေးကြီးတယ်။</p>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>ansible -i inventory.ini <span class="tok-s">"workers:&amp;rhel_family"</span> --list-hosts</code></pre></div>
+  <div class="codeblock"><div class="head"><span>output</span><button class="copy-btn">Copy</button></div><pre><code>  hosts (2):
+    worker1
+    worker2</code></pre></div>
+
+  <h2 id="inspect">Inventory စစ်ကြည့်နည်း</h2>
+  <p>Inventory ရေးပြီးရင် Ansible က ဘယ်လို နားလည်သွားလဲ စစ်ကြည့်တဲ့ command တွေ:</p>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># group tree ပုံစံနဲ့ ကြည့်မယ် — အလွယ်ဆုံး</span>
+ansible-inventory -i inventory.ini --graph
+
+<span class="tok-c"># variable တွေပါ အကုန် JSON နဲ့ ကြည့်မယ်</span>
+ansible-inventory -i inventory.ini --list
+
+<span class="tok-c"># host တစ်လုံးရဲ့ variable တွေ</span>
+ansible-inventory -i inventory.ini --host worker1</code></pre></div>
+  <div class="codeblock"><div class="head"><span>output — --graph</span><button class="copy-btn">Copy</button></div><pre><code>@all:
+  |--@ungrouped:
+  |--@workers:
+  |  |--@rhel_family:
+  |  |  |--worker1
+  |  |  |--worker2
+  |  |--@web:
+  |  |  |--worker2
+  |  |  |--master</code></pre></div>
+  <p>Group ဖွဲ့စည်းပုံ မှန်လား၊ host တွေ နေရာမှန်လား ဆိုတာ ဒီ output နဲ့ တစ်ချက်တည်း သိရတယ်။ Inventory ပြင်တိုင်း <code>--graph</code> အရင် run ကြည့်တဲ့ အကျင့် လုပ်ထားပါ။</p>
+
+  <h2 id="dynamic">Dynamic Inventory</h2>
+  <p>အခုထိ ရေးခဲ့တာက <strong>static inventory</strong> — file ထဲ လက်နဲ့ ရေးထားတာ။ Server က နည်းနည်းနဲ့ မပြောင်းဘူးဆိုရင် ဒါ လုံလောက်တယ်။</p>
+  <p>ဒါပေမဲ့ cloud ပေါ်မှာ server တွေက အလိုအလျောက် တိုး/လျော့ ဖြစ်နေရင် လက်နဲ့ လိုက်ပြင်နေလို့ မရဘူး။ ဒီအခါ <strong>dynamic inventory</strong> သုံးတယ် — Ansible က cloud API (AWS, GCP, Azure) ကို မေးပြီး host စာရင်းကို အလိုအလျောက် ထုတ်ယူတယ်။</p>
+  <ul>
+    <li>Inventory plugin တွေနဲ့ လုပ်တယ် — ဥပမာ <code>amazon.aws.aws_ec2</code> plugin</li>
+    <li>Tag အလိုက် group အလိုအလျောက် ခွဲပေးတယ် — ဥပမာ <code>Role=web</code> tag ပါတဲ့ server တွေ <code>web</code> group ထဲ ရောက်သွားတယ်</li>
+    <li>အခြေခံ သဘောတရားက static နဲ့ အတူတူပဲ — host, group, variable ပဲ။ စာရင်း ထုတ်တဲ့နည်းပဲ ကွာတယ်</li>
+  </ul>
+  <p>အသေးစိတ်ကို နောက်ပိုင်း cloud chapter မှာ ကြည့်မယ်။ အခု static ကို ကျွမ်းအောင် အရင် လုပ်ပါ။</p>
+
+  <h2 id="lab">Lab — လက်တွေ့</h2>
+  <p>Chapter 1 lab VM သုံးလုံး (master Ubuntu .10၊ worker1 Rocky .11၊ worker2 RHEL .12) ကိုပဲ ဆက်သုံးမယ်။ VM တွေ မ run ရသေးရင် Chapter 1 lab ကို အရင် လုပ်ပါ။</p>
+  <h3>အဆင့် ၁ — Inventory အသစ် ဆောက်မယ်</h3>
+  <p>Master ပေါ်မှာ project folder ဆောက်ပြီး inventory ရေးပါ။ OS အလိုက်ရော role အလိုက်ရော ခွဲထားတယ်:</p>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>mkdir -p ~/ansible-lab/group_vars ~/ansible-lab/host_vars
+cd ~/ansible-lab</code></pre></div>
+  <div class="codeblock"><div class="head"><span>inventory.ini</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">[rhel_family]</span>
+worker1 ansible_host=192.168.56.11
+worker2 ansible_host=192.168.56.12
+
+<span class="tok-k">[debian_family]</span>
+master ansible_host=192.168.56.10
+
+<span class="tok-k">[web]</span>
+worker1
+worker2
+
+<span class="tok-k">[workers:children]</span>
+rhel_family
+
+<span class="tok-k">[all:vars]</span>
+ansible_user=vagrant</code></pre></div>
+  <p><strong>သတိထားမိလား:</strong> <code>worker1</code> ကို <code>[web]</code> ထဲမှာ နာမည်ပဲ ရေးထားတယ်၊ <code>ansible_host</code> ထပ်မရေးဘူး။ Host တစ်လုံးကို ပထမဆုံး ကြေညာတဲ့နေရာမှာ variable ရေးထားရင် နောက်နေရာတွေမှာ နာမည်ပဲ ရေးရုံနဲ့ ရတယ်။ <code>ansible_user</code> ကို <code>[all:vars]</code> ထဲ ထည့်ထားလို့ host တိုင်း အတွက် ထပ်ရေးစရာ မလိုဘူး။</p>
+  <h3>အဆင့် ၂ — Structure စစ်မယ်</h3>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>ansible-inventory -i inventory.ini --graph
+ansible-inventory -i inventory.ini --host worker1</code></pre></div>
+  <p><code>--graph</code> မှာ group tree မှန်လား၊ <code>--host</code> မှာ <code>ansible_user: vagrant</code> ပါလာလား စစ်ပါ။</p>
+  <h3>အဆင့် ၃ — Group လိုက် ping စမ်းမယ်</h3>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>ansible -i inventory.ini workers -m ping
+ansible -i inventory.ini web -m ping
+ansible -i inventory.ini <span class="tok-s">"all:!master"</span> --list-hosts</code></pre></div>
+  <p>နောက်ဆုံး command က master ကို ဖယ်ပြီး ကျန်တဲ့ host တွေ ပြမယ် — ကိုယ့်ကိုယ်ကို (control node) မှားပြီး မခိုင်းမိအောင် ဒီ pattern သုံးတတ်တာ အရေးကြီးတယ်။</p>
+  <h3>အဆင့် ၄ — group_vars ထည့်မယ်</h3>
+  <div class="codeblock"><div class="head"><span>group_vars/rhel_family.yml</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-v">ntp_server</span>: ntp.example.com
+<span class="tok-v">firewall_service</span>: firewalld</code></pre></div>
+  <div class="codeblock"><div class="head"><span>host_vars/worker1.yml</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-v">http_port</span>: 8080</code></pre></div>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>ansible-inventory -i inventory.ini --host worker1
+ansible-inventory -i inventory.ini --host worker2</code></pre></div>
+  <p>worker1 မှာ <code>ntp_server</code> ရော <code>http_port</code> ရော ပါလာပြီး၊ worker2 မှာ <code>http_port</code> မပါတာ တွေ့ရမယ် — group variable က group ထဲက အားလုံး ရပြီး၊ host variable က အဲဒီတစ်လုံးပဲ ရတာ ကိုယ်တိုင် မြင်ရပြီ။</p>
+  <h3>ထပ်လေ့ကျင့်ရန်</h3>
+  <ol>
+    <li>Inventory ကို YAML format (<code>inventory.yml</code>) နဲ့ ပြန်ရေးပြီး <code>--graph</code> output အတူတူ ထွက်လား စစ်ပါ။</li>
+    <li><code>db</code> group အသစ် ဆောက်ပြီး worker2 ကို ထည့်ပါ။ <code>"web:&amp;db"</code> pattern နဲ့ ဘယ် host ထွက်လာမလဲ အရင် ခန့်မှန်းပြီးမှ <code>--list-hosts</code> နဲ့ စစ်ပါ။</li>
+    <li><code>group_vars/all.yml</code> ဆောက်ပြီး <code>ansible_user</code> ကို အဲဒီကို ရွှေ့ပါ။ Inventory က <code>[all:vars]</code> ကို ဖျက်ပြီး ping ပြန်စမ်းပါ — အလုပ်လုပ်သေးလား?</li>
+    <li>Worker အသစ် <code>worker3</code> (192.168.56.13) ကို inventory ထဲ ထည့်ပြီး VM တကယ် မရှိဘဲ <code>--list-hosts</code> နဲ့ <code>-m ping</code> run ကြည့်ပါ — ဘာကွာလဲ သတိထားကြည့်ပါ။</li>
+  </ol>
+
+  <h2 id="errors">အမှားများ ဖြေရှင်းနည်း</h2>
+  <table>
+    <tr><th>Error / လက္ခဏာ</th><th>အကြောင်းရင်း</th><th>ဖြေရှင်းနည်း</th></tr>
+    <tr><td><code>No hosts matched</code></td><td>Pattern/group နာမည် မှားနေတယ်၊ ဒါမှမဟုတ် inventory file မှားသုံးနေတယ်</td><td><code>ansible-inventory -i inventory.ini --graph</code> နဲ့ group နာမည်တွေ စစ်ပါ။ <code>-i</code> နဲ့ file မှန် ပေးထားလား ကြည့်ပါ။</td></tr>
+    <tr><td><code>Unable to parse ... as an inventory source</code></td><td>YAML inventory indentation လွဲနေတယ်</td><td>Space ၂ လုံး indent၊ Tab မသုံးရ။ <code>all: children: group: hosts:</code> အဆင့်ဆင့် မှန်လား စစ်ပါ။</td></tr>
+    <tr><td><code>Permission denied</code> (user မှား)</td><td><code>ansible_user</code> မသတ်မှတ်ထားလို့ ကိုယ့် local user နာမည်နဲ့ ဝင်ဖို့ ကြိုးစားနေတယ်</td><td><code>[all:vars]</code> ဒါမှမဟုတ် <code>group_vars/all.yml</code> မှာ <code>ansible_user</code> သတ်မှတ်ပါ။</td></tr>
+    <tr><td>Variable တန်ဖိုး မှားနေတယ်</td><td>Host variable က group variable ကို override လုပ်ထားတာ မသိလိုက်ဘူး</td><td><code>ansible-inventory --host &lt;နာမည်&gt;</code> နဲ့ နောက်ဆုံး တန်ဖိုး စစ်ပါ။</td></tr>
+    <tr><td>Host က group ထဲ မရောက်ဘူး</td><td>Children group အောက်မှာ host နာမည် ရေးမိတယ် (group နာမည် ရေးရမှာ)</td><td><code>[workers:children]</code> အောက်မှာ group နာမည်တွေပဲ ရေးပါ။</td></tr>
+  </table>
+
+  <h2 id="quiz">Check Questions</h2>
+  <details><summary>၁။ Inventory ကို playbook နဲ့ ခွဲထားတာ ဘာကြောင့်လဲ?</summary><p>Playbook က "ဘာလုပ်ရမလဲ"၊ inventory က "ဘယ် server တွေမှာ လုပ်ရမလဲ" ဆိုတာ ခွဲထားတာပါ။ ဒါကြောင့် playbook တစ်ခုတည်းကို lab/staging/production inventory လဲပြီး သုံးလို့ရပါတယ်။</p></details>
+  <details><summary>၂။ <code>[workers:children]</code> အောက်မှာ ဘာတွေ ရေးရလဲ?</summary><p>Group နာမည်တွေ ရေးရပါတယ်၊ host နာမည်တွေ မဟုတ်ပါဘူး။ Children group ဆိုတာ group တွေရဲ့ group ပါ။</p></details>
+  <details><summary>၃။ Host တစ်လုံးက group နှစ်ခုထဲ ပါနေရင် variable တွေ ဘယ်လို ဖြစ်မလဲ?</summary><p>Group နှစ်ခုလုံးက variable တွေ ရပါတယ်။ တန်ဖိုး တူနေရင် နောက်မှ load ဖြစ်တဲ့ group က အနိုင်ရပြီး၊ host variable က အားလုံးကို အနိုင်ရပါတယ်။</p></details>
+  <details><summary>၄။ <code>ansible web --list-hosts</code> က ဘာလုပ်ပေးတာလဲ? ဘာကြောင့် သုံးသင့်လဲ?</summary><p>Command တကယ် မ run ဘဲ ဘယ် host တွေ ထိမလဲ ကြိုပြပေးတာပါ။ Production မှာ မှားပြီး server အမှားကို မခိုင်းမိအောင် ကြိုစစ်ဖို့ သုံးသင့်ပါတယ်။</p></details>
+  <details><summary>၅။ Static inventory နဲ့ dynamic inventory ဘာကွာလဲ?</summary><p>Static က file ထဲ လက်နဲ့ ရေးထားတဲ့ စာရင်းပါ။ Dynamic က cloud API ကနေ host စာရင်းကို အလိုအလျောက် ထုတ်ယူတာပါ — server တွေ အလိုအလျောက် တိုး/လျော့ ဖြစ်နေတဲ့ cloud environment မှာ သုံးပါတယ်။</p></details>
+
+  <div class="card">
+    <h3>နောက်အခန်း</h3>
+    <p>Chapter 3 — Playbooks အသေးစိတ် (task, module, condition, loop) ကို မကြာခင် တင်ပေးပါမယ်။</p>
+    <a class="btn ghost" href="chapter-1.html">← Chapter 1</a>
+    <a class="btn ghost" href="./">Roadmap ပြန်ကြည့်မယ်</a>
+  </div>
+  <p style="color:var(--muted);font-size:14px">မူရင်း: <a href="https://docs.ansible.com/ansible/latest/inventory_guide/intro_inventory.html" target="_blank" rel="noopener">How to build your inventory</a> · <a href="https://docs.ansible.com/ansible/latest/inventory_guide/intro_patterns.html" target="_blank" rel="noopener">Patterns</a> (CC BY-SA 4.0)</p>
+</main>
+</div>
+<footer>Ansible မြန်မာ Docs — by <a href="../">Win Paing Soe</a> · Based on Ansible official documentation (CC BY-SA 4.0) · Unofficial community translation.</footer>
+<script src="app.js"></script>
+</body>
+</html>
