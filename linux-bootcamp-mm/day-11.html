@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Day 11 — Permissions and Ownership Lab + Access Control List (ACL) — Shared Directory နဲ့ ACL လက်တွေ့ | Linux Bootcamp မြန်မာ Notes</title>
 <meta name="description" content="Linux Bootcamp Day 11 မြန်မာ notes — permissions/ownership lab: groupadd/useradd, umask 0007 via /etc/profile.d, shared directories with setgid+sticky, ACL getfacl/setfacl, mask, default ACL, ACL backup/restore။">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -175,7 +178,76 @@ ls -l
 </table>
 <p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
 <figure>
-  <img loading="lazy" decoding="async" src="diagram-day11-shared-acl.svg" alt="Shared directory သုံးခုနဲ့ ACL entries ဆက်နွယ်ပုံ diagram">
+  <svg class="inline-diagram inl-diagram-day11-shared-acl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" role="img" aria-label="Shared directory သုံးခုနဲ့ ACL entries ဆက်နွယ်ပုံ diagram" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<defs>
+  <linearGradient id="diagram-day11-shared-acl--bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#101a2e"/><stop offset="1" stop-color="#0a101d"/>
+  </linearGradient>
+  <pattern id="diagram-day11-shared-acl--dots" width="28" height="28" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity="0.05"/>
+  </pattern>
+  <marker id="diagram-day11-shared-acl--arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#fbbf24"/>
+  </marker>
+</defs>
+<style>.inl-diagram-day11-shared-acl text{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#e5edf7}.inl-diagram-day11-shared-acl .h{font-size:32px;font-weight:800}.inl-diagram-day11-shared-acl .hsub{font-size:18px;fill:#9fb0c3}.inl-diagram-day11-shared-acl .t{font-size:23px;font-weight:800}.inl-diagram-day11-shared-acl .mono{font-family:ui-monospace,Menlo,Consolas,"Noto Sans Myanmar","Pyidaungsu",monospace;font-size:18px}.inl-diagram-day11-shared-acl .s{font-size:17px;fill:#9fb0c3}.inl-diagram-day11-shared-acl .pill{font-size:16px;font-weight:800}.inl-diagram-day11-shared-acl .ic{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<rect width="960" height="640" rx="24" fill="url(#diagram-day11-shared-acl--bg)"/>
+<rect width="960" height="640" rx="24" fill="url(#diagram-day11-shared-acl--dots)"/>
+<rect x="1" y="1" width="958" height="638" rx="23" fill="none" stroke="#243044" stroke-width="2"/>
+
+<text x="480" y="52" text-anchor="middle" class="h">Shared Directory + ACL</text>
+<text x="480" y="84" text-anchor="middle" class="hsub">အခြေခံ permission က group အတွက် · ACL က လူတစ်ယောက်ချင်းအတွက်</text>
+
+<!-- left: shares -->
+<rect x="48" y="118" width="420" height="452" rx="20" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".55" stroke-width="2"/>
+<circle cx="98" cy="164" r="27" fill="#082f49" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#7dd3fc" transform="translate(80 146) scale(1.5)">
+  <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+</g>
+<text x="140" y="173" class="t">/shares</text>
+
+<rect x="76" y="204" width="364" height="96" rx="14" fill="#0a1c2e" stroke="#38bdf8" stroke-opacity=".35"/>
+<text x="96" y="238" class="mono" font-weight="800">common</text>
+<rect x="286" y="216" width="134" height="30" rx="15" fill="#082f49" stroke="#38bdf8" stroke-opacity=".5"/>
+<text x="353" y="237" text-anchor="middle" class="pill" fill="#7dd3fc">drwxrwxrwt</text>
+<text x="96" y="272" class="s">လူတိုင်း ဖန်တီးနိုင် · ပိုင်ရှင်သာ ဖျက်နိုင်</text>
+
+<rect x="76" y="320" width="364" height="96" rx="14" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".4"/>
+<text x="96" y="354" class="mono" font-weight="800">developers</text>
+<rect x="272" y="332" width="148" height="30" rx="15" fill="#06281c" stroke="#34d399" stroke-opacity=".5"/>
+<text x="346" y="353" text-anchor="middle" class="pill" fill="#6ee7b7">drwxrwsr-t+</text>
+<text x="96" y="388" class="s">group developers · setgid (s) + sticky (t) + ACL (+)</text>
+
+<rect x="76" y="436" width="364" height="96" rx="14" fill="#2a1e08" stroke="#fbbf24" stroke-opacity=".45"/>
+<text x="96" y="470" class="mono" font-weight="800">operators</text>
+<rect x="272" y="448" width="148" height="30" rx="15" fill="#3a2a08" stroke="#fbbf24" stroke-opacity=".5"/>
+<text x="346" y="469" text-anchor="middle" class="pill" fill="#fcd34d">drwxrwsr-t+</text>
+<text x="96" y="504" class="s">group operators · dev02 ACL ခွင့်ပြု</text>
+
+<!-- arrow -->
+<path d="M478 344h34" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day11-shared-acl--arr)"/>
+
+<!-- right: ACL -->
+<rect x="524" y="118" width="388" height="452" rx="20" fill="#17102a" stroke="#a78bfa" stroke-opacity=".55" stroke-width="2"/>
+<circle cx="574" cy="164" r="27" fill="#241547" stroke="#a78bfa" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#c4b5fd" transform="translate(556 146) scale(1.5)">
+  <path d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6z"/>
+  <path d="M9 12l2 2 4-4"/>
+</g>
+<text x="616" y="173" class="t">ACL entries</text>
+
+<text x="556" y="232" class="mono">user::rwx</text>
+<text x="556" y="266" class="mono"><tspan fill="#fcd34d" font-weight="800">user:dev02:rwx</tspan></text>
+<text x="556" y="300" class="mono">group::rwx</text>
+<text x="556" y="334" class="mono"><tspan fill="#6ee7b7" font-weight="800">mask::rwx</tspan></text>
+<text x="556" y="368" class="mono">other::r-x</text>
+<line x1="556" y1="392" x2="880" y2="392" stroke="#a78bfa" stroke-opacity=".35" stroke-width="2"/>
+<text x="556" y="430" class="mono" fill="#c4b5fd">default:user:dev02:rwx</text>
+<text x="556" y="464" class="mono" fill="#c4b5fd">default:mask::rwx</text>
+<text x="556" y="512" class="s">default ACL = အသစ်ဖန်တီးတဲ့ file/dir</text>
+<text x="556" y="540" class="s">တွေက အမွေဆက်ခံမယ့် permission</text>
+</svg>
   <figcaption>ပုံ ၁ — /shares အောက်က directory သုံးခုနဲ့ ACL entries (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption>
 </figure>
 <p>Brace expansion နဲ့ သုံးခုလုံး တစ်ခါတည်း ဆောက်တယ်။ <code>sudo</code> နဲ့ ဆောက်လို့ ပိုင်ရှင်က <code>root</code>၊ permission က <code>drwxr-xr-x</code> (755):</p>
@@ -514,5 +586,6 @@ if(ss){ss.addEventListener('input',function(){var q=ss.value.trim().toLowerCase(
 document.querySelectorAll('#sidebar a').forEach(function(a){a.style.display=(!q||a.textContent.toLowerCase().indexOf(q)>-1)?'':'none'});
 document.querySelectorAll('#sidebar details.side-group').forEach(function(d){if(q)d.open=true});});}
 </script>
+<script src="gif-pause.js"></script>
 </body>
 </html>

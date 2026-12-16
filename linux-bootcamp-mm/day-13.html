@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Day 13 — Package Management — apt နဲ့ software တပ်ဆင်စီမံမှု | Linux Bootcamp မြန်မာ Notes</title>
 <meta name="description" content="Linux Bootcamp Day 13 မြန်မာ notes — Package Management: apt install/remove/update/upgrade, /etc/apt/sources.list, repository နဲ့ Packages.gz index, dependency, high-level (apt/yum/dnf) vs low-level (dpkg/rpm), .deb အတွင်းပိုင်း (control/data/postinst)။">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -163,7 +166,114 @@ Reading state information... Done
 <div class="note"><strong>အရေးကြီးဆုံး ခွဲခြားချက် — update vs upgrade:</strong> <code>apt update</code> = စာရင်း အသစ်ယူတာ (software မပြောင်းဘူး)။ <code>apt upgrade</code> = အဲဒီ စာရင်းအတိုင်း တပ်ပြီးသား package တွေကို version အသစ် တင်တာ။ Update မလုပ်ဘဲ install/upgrade လုပ်ရင် စာရင်းဟောင်းနဲ့ လုပ်ရလို့ version ဟောင်း ရနိုင်၊ package အသစ် မတွေ့နိုင်ဘူး။ ဒါကြောင့် အစဉ်က အမြဲ <code>update</code> အရင်၊ ပြီးမှ <code>install</code>/<code>upgrade</code> ပဲ။</div>
 <p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
 <figure>
-  <img loading="lazy" decoding="async" src="diagram-day13-apt-flow.svg" alt="apt update နဲ့ apt install အလုပ်လုပ်ပုံ diagram">
+  <svg class="inline-diagram inl-diagram-day13-apt-flow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-label="apt update နဲ့ apt install အလုပ်လုပ်ပုံ diagram" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<defs>
+  <linearGradient id="diagram-day13-apt-flow--bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#101a2e"/><stop offset="1" stop-color="#0a101d"/>
+  </linearGradient>
+  <pattern id="diagram-day13-apt-flow--dots" width="28" height="28" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity="0.05"/>
+  </pattern>
+  <marker id="diagram-day13-apt-flow--arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#38bdf8"/>
+  </marker>
+  <marker id="diagram-day13-apt-flow--arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#34d399"/>
+  </marker>
+  <marker id="diagram-day13-apt-flow--arrY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#fbbf24"/>
+  </marker>
+</defs>
+<style>.inl-diagram-day13-apt-flow text{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#e5edf7}.inl-diagram-day13-apt-flow .h{font-size:32px;font-weight:800}.inl-diagram-day13-apt-flow .hsub{font-size:18px;fill:#9fb0c3}.inl-diagram-day13-apt-flow .t{font-size:23px;font-weight:800}.inl-diagram-day13-apt-flow .mono{font-family:ui-monospace,Menlo,Consolas,"Noto Sans Myanmar","Pyidaungsu",monospace;font-size:15px}.inl-diagram-day13-apt-flow .s{font-size:17px;fill:#9fb0c3}.inl-diagram-day13-apt-flow .pill{font-size:16px;font-weight:800}.inl-diagram-day13-apt-flow .ic{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<rect width="960" height="600" rx="24" fill="url(#diagram-day13-apt-flow--bg)"/>
+<rect width="960" height="600" rx="24" fill="url(#diagram-day13-apt-flow--dots)"/>
+<rect x="1" y="1" width="958" height="598" rx="23" fill="none" stroke="#243044" stroke-width="2"/>
+
+<text x="480" y="52" text-anchor="middle" class="h">apt update နဲ့ apt install ဘယ်လို အလုပ်လုပ်လဲ</text>
+<text x="480" y="84" text-anchor="middle" class="hsub">update = စာရင်း (index) အသစ်ယူ · install = .deb ဆွဲပြီး dpkg နဲ့ တပ်ဆင်</text>
+
+<!-- row 1 : update -->
+<rect x="48" y="122" width="252" height="132" rx="20" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="96" cy="166" r="27" fill="#082f49" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#7dd3fc" transform="translate(78 148) scale(1.5)">
+  <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/>
+</g>
+<text x="136" y="162" class="t">sources.list</text>
+<text x="136" y="190" class="s">/etc/apt/ အောက်မှာ</text>
+<text x="72" y="230" class="mono">deb … jammy main …</text>
+
+<path d="M308 188h52" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day13-apt-flow--arrB)"/>
+
+<rect x="368" y="122" width="252" height="132" rx="20" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="416" cy="166" r="27" fill="#06281c" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#6ee7b7" transform="translate(398 148) scale(1.5)">
+  <ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>
+</g>
+<text x="456" y="162" class="t">Repo Server</text>
+<text x="456" y="190" class="s">archive.ubuntu.com</text>
+<text x="392" y="230" class="mono">InRelease · Packages.gz</text>
+
+<path d="M628 188h52" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day13-apt-flow--arrG)"/>
+
+<rect x="688" y="122" width="224" height="132" rx="20" fill="#2a1e08" stroke="#fbbf24" stroke-opacity=".65" stroke-width="2"/>
+<circle cx="736" cy="166" r="27" fill="#3a2a08" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#fcd34d" transform="translate(718 148) scale(1.5)">
+  <path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>
+</g>
+<text x="776" y="162" class="t">Local index</text>
+<text x="776" y="190" class="s">ကိုယ့်စက် စာရင်း</text>
+<text x="712" y="230" class="mono">95 upgradable…</text>
+
+<!-- connector down -->
+<path d="M800 262v44" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day13-apt-flow--arrY)"/>
+<rect x="688" y="272" width="224" height="30" rx="15" fill="#2e2108" stroke="#fbbf24" stroke-opacity=".5"/>
+<text x="800" y="293" text-anchor="middle" class="pill" fill="#fcd34d">apt install unzip</text>
+
+<!-- row 2 : install, right to left -->
+<rect x="688" y="322" width="224" height="132" rx="20" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="736" cy="366" r="27" fill="#06281c" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#6ee7b7" transform="translate(718 348) scale(1.5)">
+  <path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/>
+</g>
+<text x="776" y="362" class="t">pool/…/.deb</text>
+<text x="776" y="390" class="s">dependency ပါ</text>
+<text x="712" y="430" class="mono">unzip_6.0-…_amd64.deb</text>
+
+<path d="M680 388h-52" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day13-apt-flow--arrG)"/>
+
+<rect x="368" y="322" width="252" height="132" rx="20" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="416" cy="366" r="27" fill="#082f49" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#7dd3fc" transform="translate(398 348) scale(1.5)">
+  <path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3z"/>
+</g>
+<text x="456" y="362" class="t">dpkg</text>
+<text x="456" y="390" class="s">low-level tool</text>
+<text x="392" y="430" class="mono">Unpacking → Setting up</text>
+
+<path d="M360 388h-52" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day13-apt-flow--arrB)"/>
+
+<rect x="48" y="322" width="252" height="132" rx="20" fill="#2a1e08" stroke="#fbbf24" stroke-opacity=".65" stroke-width="2"/>
+<circle cx="96" cy="366" r="27" fill="#3a2a08" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#fcd34d" transform="translate(78 348) scale(1.5)">
+  <path d="M4 17l6-6-6-6"/><path d="M12 19h8"/>
+</g>
+<text x="136" y="362" class="t">သုံးလို့ ရပြီ</text>
+<text x="136" y="390" class="s">binary · config · doc</text>
+<text x="72" y="430" class="mono">/usr/bin/unzip</text>
+
+<rect x="282" y="146" width="104" height="30" rx="15" fill="#082f49" stroke="#38bdf8" stroke-opacity=".5"/>
+<text x="334" y="167" text-anchor="middle" class="pill" fill="#7dd3fc">apt update</text>
+<rect x="602" y="146" width="104" height="30" rx="15" fill="#06281c" stroke="#34d399" stroke-opacity=".5"/>
+<text x="654" y="167" text-anchor="middle" class="pill" fill="#6ee7b7">index ဆွဲ</text>
+<rect x="578" y="346" width="104" height="30" rx="15" fill="#06281c" stroke="#34d399" stroke-opacity=".5"/>
+<text x="630" y="367" text-anchor="middle" class="pill" fill="#6ee7b7">download</text>
+<rect x="258" y="346" width="104" height="30" rx="15" fill="#082f49" stroke="#38bdf8" stroke-opacity=".5"/>
+<text x="310" y="367" text-anchor="middle" class="pill" fill="#7dd3fc">ဖြန့်ချ</text>
+<rect x="48" y="492" width="864" height="64" rx="16" fill="#0b1526" stroke="#243044" stroke-width="2"/>
+<text x="480" y="520" text-anchor="middle" class="s">update မလုပ်ဘဲ install လုပ်ရင် စာရင်းဟောင်းနဲ့ ရှာရလို့ version ဟောင်း ရနိုင် / package မတွေ့နိုင်တယ်</text>
+<text x="480" y="546" text-anchor="middle" class="s">upgrade ကမှ တပ်ပြီးသား package တွေကို version အသစ် တင်ပေးတာ</text>
+</svg>
   <figcaption>ပုံ ၁ — apt update က စာရင်း (index) ယူတယ်၊ apt install က .deb ဆွဲပြီး dpkg နဲ့ တပ်တယ် (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption>
 </figure>
 
@@ -385,5 +495,6 @@ if(ss){ss.addEventListener('input',function(){var q=ss.value.trim().toLowerCase(
 document.querySelectorAll('#sidebar a').forEach(function(a){a.style.display=(!q||a.textContent.toLowerCase().indexOf(q)>-1)?'':'none'});
 document.querySelectorAll('#sidebar details.side-group').forEach(function(d){if(q)d.open=true});});}
 </script>
+<script src="gif-pause.js"></script>
 </body>
 </html>
