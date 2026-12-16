@@ -6,6 +6,9 @@
 <title>Day 18 — Kubernetes components and workflow · DevOps Fundamentals မြန်မာ Notes</title>
 <meta name="description" content="Day 18 — Kubernetes components and workflow မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -139,24 +142,28 @@
 <div class="note"><strong>မှတ်ချက်:</strong> Component အချင်းချင်း တိုက်ရိုက် စကားမပြောကြဘူး။ အားလုံးက kube-apiserver ကိုပဲ ကြည့်ပြီး အလုပ်လုပ်ကြတယ်။ ဒါကြောင့် apiserver ကို “cluster ရဲ့ နှလုံး” လို့ ပြောလို့ရပြီး etcd ကတော့ “မှတ်ဉာဏ်” ဖြစ်တယ်။</div>
 
 <h2>3. Workflow — Deployment တစ်ခု create လုပ်ရင် ဘာဖြစ်သွားလဲ <a class="ts" href="https://www.youtube.com/watch?v=kp3EbKKzp6g&amp;t=400s" target="_blank" rel="noopener">[video 0:06:40–0:23:20 ဝန်းကျင် ↗]</a></h2>
-<figure><svg viewBox="0 0 820 400" style="width:100%;height:auto;display:block;border-radius:16px" role="img" aria-label="Kubernetes workflow diagram: kubectl to API server to etcd, controllers and scheduler watch, kubelet runs containers">
-<rect width="820" height="400" fill="#0d1526"/>
+<figure><svg viewBox="0 0 820 420" style="width:100%;height:auto;display:block;border-radius:16px" role="img" aria-label="Kubernetes workflow diagram: kubectl to API server to etcd, controllers and scheduler watch the API server, scheduler binds via API server, kubelet watches API server and runs containers">
+<rect width="820" height="420" fill="#0d1526"/>
 <defs><marker id="ah18" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#4ade80"/></marker></defs>
-<g font-family="monospace" font-size="14" fill="#e5edf7" text-anchor="middle">
-<rect x="30" y="160" width="130" height="64" rx="12" fill="#111827" stroke="#334155"/><text x="95" y="188">kubectl</text><text x="95" y="208" fill="#9fb0c3" font-size="11">apply -f</text>
-<rect x="250" y="160" width="160" height="64" rx="12" fill="#14532d" stroke="#4ade80" stroke-width="2"/><text x="330" y="188">kube-apiserver</text><text x="330" y="208" fill="#9fb0c3" font-size="11">HTTPS REST</text>
-<rect x="250" y="40" width="160" height="64" rx="12" fill="#111827" stroke="#fbbf24"/><text x="330" y="68">etcd</text><text x="330" y="88" fill="#9fb0c3" font-size="11">desired state</text>
-<rect x="500" y="40" width="170" height="64" rx="12" fill="#111827" stroke="#334155"/><text x="585" y="68">Controller Manager</text><text x="585" y="88" fill="#9fb0c3" font-size="11">watch + reconcile</text>
-<rect x="500" y="160" width="170" height="64" rx="12" fill="#111827" stroke="#334155"/><text x="585" y="188">Scheduler</text><text x="585" y="208" fill="#9fb0c3" font-size="11">assign nodeName</text>
-<rect x="500" y="290" width="290" height="80" rx="12" fill="#111827" stroke="#22d3ee"/><text x="645" y="318">Worker node: kubelet</text><text x="645" y="340" fill="#9fb0c3" font-size="11">containerd → runc → Pod containers</text>
-<line x1="160" y1="192" x2="244" y2="192" stroke="#4ade80" stroke-width="3" marker-end="url(#ah18)"/>
-<line x1="330" y1="160" x2="330" y2="110" stroke="#fbbf24" stroke-width="3" marker-end="url(#ah18)"/>
-<path d="M410 72 L494 72" stroke="#4ade80" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ah18)"/>
-<path d="M500 192 L416 192" stroke="#4ade80" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ah18)"/>
-<path d="M585 224 L585 284" stroke="#22d3ee" stroke-width="3" marker-end="url(#ah18)"/>
-<text x="202" y="178" fill="#9fb0c3" font-size="11">1</text><text x="342" y="140" fill="#9fb0c3" font-size="11">2 save</text>
-<text x="452" y="60" fill="#9fb0c3" font-size="11">3 watch</text><text x="452" y="180" fill="#9fb0c3" font-size="11">4 bind</text>
-<text x="600" y="258" fill="#9fb0c3" font-size="11">5 run</text>
+<g font-family="ui-monospace,Menlo,Consolas,monospace,'Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="14" fill="#e5edf7" text-anchor="middle">
+<rect x="30" y="170" width="130" height="64" rx="12" fill="#111827" stroke="#334155"/><text x="95" y="198">kubectl</text><text x="95" y="218" fill="#9fb0c3" font-size="11">apply -f</text>
+<rect x="250" y="170" width="160" height="64" rx="12" fill="#14532d" stroke="#4ade80" stroke-width="2"/><text x="330" y="198">kube-apiserver</text><text x="330" y="218" fill="#9fb0c3" font-size="11">HTTPS REST</text>
+<rect x="230" y="40" width="150" height="64" rx="12" fill="#111827" stroke="#fbbf24"/><text x="305" y="68">etcd</text><text x="305" y="88" fill="#9fb0c3" font-size="11">desired state</text>
+<rect x="520" y="40" width="190" height="64" rx="12" fill="#111827" stroke="#334155"/><text x="615" y="68">Controller Manager</text><text x="615" y="88" fill="#9fb0c3" font-size="11">watch + reconcile</text>
+<rect x="520" y="170" width="190" height="64" rx="12" fill="#111827" stroke="#334155"/><text x="615" y="198">Scheduler</text><text x="615" y="218" fill="#9fb0c3" font-size="11">assign nodeName</text>
+<rect x="470" y="310" width="320" height="80" rx="12" fill="#111827" stroke="#22d3ee"/><text x="630" y="342">Worker node: kubelet</text><text x="630" y="364" fill="#9fb0c3" font-size="11">containerd → runc → Pod containers</text>
+<line x1="160" y1="202" x2="244" y2="202" stroke="#4ade80" stroke-width="3" marker-end="url(#ah18)"/>
+<line x1="305" y1="170" x2="305" y2="110" stroke="#fbbf24" stroke-width="3" marker-end="url(#ah18)"/>
+<path d="M410 180 L445 180 L445 72 L514 72" fill="none" stroke="#4ade80" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ah18)"/>
+<line x1="410" y1="194" x2="514" y2="194" stroke="#4ade80" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ah18)"/>
+<line x1="520" y1="220" x2="416" y2="220" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ah18)"/>
+<path d="M330 234 L330 350 L464 350" fill="none" stroke="#22d3ee" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#ah18)"/>
+<text x="202" y="188" fill="#9fb0c3" font-size="11">1 apply</text>
+<text x="293" y="144" fill="#9fb0c3" font-size="11" text-anchor="end">2 save</text>
+<text x="452" y="132" fill="#9fb0c3" font-size="11" text-anchor="start">3 watch</text>
+<text x="488" y="186" fill="#9fb0c3" font-size="11">3 watch</text>
+<text x="468" y="244" fill="#9fb0c3" font-size="11">4 bind</text>
+<text x="402" y="336" fill="#9fb0c3" font-size="11">5 watch + run</text>
 </g></svg>
 <figcaption>ပုံ ၁ — Workflow အဆင့်ဆင့်: kubectl က apiserver ဆီ ပို့တယ်၊ apiserver က etcd မှာ သိမ်းတယ်၊ controller နဲ့ scheduler က watch လုပ်ပြီး တုံ့ပြန်တယ်၊ နောက်ဆုံး kubelet က node ပေါ်မှာ container တကယ် run တယ်။</figcaption></figure>
 <ol>

@@ -6,6 +6,9 @@
 <title>Day 19 — StatefulSet and DaemonSet · DevOps Fundamentals မြန်မာ Notes</title>
 <meta name="description" content="Day 19 — StatefulSet and DaemonSet မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -128,10 +131,10 @@
 <p><strong>StatefulSet</strong> က ဒီပြဿနာကို ဖြေရှင်းတယ် — Pod တွေကို အစဉ်လိုက် နံပါတ်တပ်ပေးတယ် (web-0, web-1, web-2)၊ အဲဒီ identity က Pod ပျက်ပြီး ပြန်လာလည်း မပြောင်းဘူး၊ Pod တစ်ခုချင်းစီအတွက် PVC တစ်ခုစီ ဆောက်ပေးပြီး ပြန်လာတဲ့ Pod က ကိုယ့် volume အဟောင်းကိုပဲ ပြန်ရတယ်။</p>
 
 <h2>2. StatefulSet ရဲ့ အာမခံချက်တွေ <a class="ts" href="https://www.youtube.com/watch?v=Q1Jbeytwv1M&amp;t=1000s" target="_blank" rel="noopener">[video 0:16:40–0:28:20 ဝန်းကျင် ↗]</a></h2>
-<figure><svg viewBox="0 0 820 360" style="width:100%;height:auto;display:block;border-radius:16px" role="img" aria-label="StatefulSet diagram: web-0 web-1 web-2 each with own PVC, headless service DNS">
-<rect width="820" height="360" fill="#0d1526"/>
+<figure><svg viewBox="0 0 820 372" style="width:100%;height:auto;display:block;border-radius:16px" role="img" aria-label="StatefulSet diagram: web-0 web-1 web-2 each with own PVC, headless service DNS">
+<rect width="820" height="372" fill="#0d1526"/>
 <defs><marker id="ah19" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#4ade80"/></marker></defs>
-<g font-family="monospace" font-size="14" fill="#e5edf7" text-anchor="middle">
+<g font-family="ui-monospace,Menlo,Consolas,monospace,'Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="14" fill="#e5edf7" text-anchor="middle">
 <rect x="260" y="30" width="300" height="56" rx="12" fill="#111827" stroke="#fbbf24"/><text x="410" y="54">Headless Service: nginx</text><text x="410" y="74" fill="#9fb0c3" font-size="11">clusterIP: None</text>
 <g>
 <rect x="60" y="150" width="180" height="70" rx="12" fill="#14532d" stroke="#4ade80" stroke-width="2"/><text x="150" y="180">web-0</text><text x="150" y="200" fill="#9fb0c3" font-size="11">web-0.nginx</text>
@@ -146,7 +149,7 @@
 <path d="M330 86 L170 144" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
 <line x1="410" y1="86" x2="410" y2="144" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
 <path d="M490 86 L650 144" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4"/>
-<text x="410" y="128" fill="#9fb0c3" font-size="11">create order: 0 → 1 → 2 · delete/restart order: 2 → 1 → 0</text>
+<text x="410" y="350" fill="#9fb0c3" font-size="11">create order: 0 → 1 → 2 · delete/restart order: 2 → 1 → 0</text>
 </g></g></svg>
 <figcaption>ပုံ ၁ — StatefulSet: Pod တစ်ခုချင်းစီမှာ stable နာမည်၊ ကိုယ်ပိုင် PVC နဲ့ headless Service ကတစ်ဆင့် DNS နာမည် ရှိတယ်။</figcaption></figure>
 <ul>

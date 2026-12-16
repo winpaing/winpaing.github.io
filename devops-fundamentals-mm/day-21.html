@@ -6,6 +6,9 @@
 <title>Day 21 — Secrets · DevOps Fundamentals မြန်မာ Notes</title>
 <meta name="description" content="Day 21 — Secrets မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -147,19 +150,21 @@ kubectl create secret generic db-creds --from-file=./password.txt</code></pre></
 <tr><td><code>kubernetes.io/service-account-token</code></td><td>ServiceAccount token (အများအားဖြင့် အလိုအလျောက်)</td><td>Kubernetes က စီမံပေးတယ်</td></tr></table>
 
 <h2>3. Private Registry နဲ့ imagePullSecrets <a class="ts" href="https://www.youtube.com/watch?v=8ZyTxIaLB_8&amp;t=900s" target="_blank" rel="noopener">[video 0:15:00–0:38:20 ဝန်းကျင် ↗]</a></h2>
-<figure><svg viewBox="0 0 820 340" style="width:100%;height:auto;display:block;border-radius:16px" role="img" aria-label="imagePullSecrets diagram: deployment references secret, kubelet pulls private image from registry">
-<rect width="820" height="340" fill="#0d1526"/>
+<figure><svg viewBox="0 0 820 360" style="width:100%;height:auto;display:block;border-radius:16px" role="img" aria-label="imagePullSecrets diagram: Pod spec references the Secret via imagePullSecrets, kubelet reads the credential and pulls the private image from the registry with auth">
+<rect width="820" height="360" fill="#0d1526"/>
 <defs><marker id="ah21" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#4ade80"/></marker></defs>
-<g font-family="monospace" font-size="14" fill="#e5edf7" text-anchor="middle">
-<rect x="40" y="60" width="220" height="80" rx="12" fill="#111827" stroke="#334155"/><text x="150" y="92">Deployment</text><text x="150" y="114" fill="#9fb0c3" font-size="11">image: myregistry/app</text>
-<rect x="40" y="200" width="220" height="80" rx="12" fill="#111827" stroke="#fbbf24"/><text x="150" y="232">Secret: private-registry</text><text x="150" y="254" fill="#9fb0c3" font-size="11">dockerconfigjson</text>
-<rect x="360" y="130" width="180" height="80" rx="12" fill="#14532d" stroke="#4ade80" stroke-width="2"/><text x="450" y="162">kubelet</text><text x="450" y="184" fill="#9fb0c3" font-size="11">pull image</text>
-<rect x="630" y="130" width="160" height="80" rx="12" fill="#111827" stroke="#22d3ee"/><text x="710" y="162">Private Registry</text><text x="710" y="184" fill="#9fb0c3" font-size="11">Docker Hub / Quay</text>
-<path d="M260 240 L354 190" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ah21)"/>
-<text x="300" y="238" fill="#9fb0c3" font-size="11">imagePullSecrets</text>
-<line x1="540" y1="170" x2="624" y2="170" stroke="#4ade80" stroke-width="3" marker-end="url(#ah21)"/>
-<text x="582" y="156" fill="#9fb0c3" font-size="11">auth</text>
-<text x="410" y="318" fill="#9fb0c3" font-size="12">Secret မရှိရင်: ErrImagePull / ImagePullBackOff</text>
+<g font-family="ui-monospace,Menlo,Consolas,monospace,'Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="14" fill="#e5edf7" text-anchor="middle">
+<rect x="40" y="50" width="240" height="84" rx="12" fill="#111827" stroke="#334155"/><text x="160" y="84">Deployment / Pod spec</text><text x="160" y="106" fill="#9fb0c3" font-size="11">image: myregistry/app</text>
+<rect x="40" y="210" width="240" height="84" rx="12" fill="#111827" stroke="#fbbf24"/><text x="160" y="244">Secret: private-registry</text><text x="160" y="266" fill="#9fb0c3" font-size="11">dockerconfigjson</text>
+<rect x="380" y="130" width="170" height="84" rx="12" fill="#14532d" stroke="#4ade80" stroke-width="2"/><text x="465" y="164">kubelet</text><text x="465" y="186" fill="#9fb0c3" font-size="11">pull image</text>
+<rect x="650" y="130" width="150" height="84" rx="12" fill="#111827" stroke="#22d3ee"/><text x="725" y="164">Private Registry</text><text x="725" y="186" fill="#9fb0c3" font-size="11">Docker Hub / Quay</text>
+<line x1="160" y1="134" x2="160" y2="204" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ah21)"/>
+<text x="172" y="174" fill="#9fb0c3" font-size="11" text-anchor="start">imagePullSecrets</text>
+<path d="M280 240 L374 188" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ah21)"/>
+<text x="342" y="268" fill="#9fb0c3" font-size="11">reads credential</text>
+<line x1="550" y1="172" x2="644" y2="172" stroke="#4ade80" stroke-width="3" marker-end="url(#ah21)"/>
+<text x="597" y="158" fill="#9fb0c3" font-size="11">pull + auth</text>
+<text x="410" y="332" fill="#9fb0c3" font-size="12" font-family="'Noto Sans','Noto Sans Myanmar',sans-serif">Secret မရှိရင်: ErrImagePull / ImagePullBackOff</text>
 </g></svg>
 <figcaption>ပုံ ၁ — Private image pull workflow: Pod spec က imagePullSecrets နဲ့ Secret ကို ညွှန်းတယ်၊ kubelet က အဲဒီ credential နဲ့ registry ကနေ image ဆွဲတယ်။</figcaption></figure>
 <p>Image က private registry မှာ ရှိရင် kubelet က credential မရှိဘဲ pull လို့ မရဘူး — Pod က <code>ErrImagePull</code> / <code>ImagePullBackOff</code> မှာ ရပ်နေမယ်။ ဖြေရှင်းနည်းက docker-registry Secret ဆောက်ပြီး Pod spec မှာ <code>imagePullSecrets</code> နဲ့ ညွှန်းပေးတာ ဖြစ်တယ်။</p>
