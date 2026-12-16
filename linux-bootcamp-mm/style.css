@@ -1,4 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap");
 :root{--bg:#0b0f17;--panel:#111827;--panel2:#0f172a;--line:#243044;--text:#e5edf7;--muted:#9fb0c3;--accent:#34d399;--accent2:#fbbf24;--green:#34d399;--amber:#fbbf24;--code:#0a0f1c;--radius:16px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(900px 500px at 85% -10%,rgba(52,211,153,.14),transparent 60%),radial-gradient(700px 450px at -10% 10%,rgba(129,140,248,.12),transparent 55%),var(--bg);color:var(--text);font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.9;font-size:16.5px}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
@@ -120,12 +119,6 @@ figure img{background:#0d1526}
   .nav-link.plain{display:none}
   h2 .ts{margin-left:0}
 }
-/* Myanmar glyphs render larger/higher than Latin at the same px size;
-   size-adjust shrinks only Myanmar-script glyphs so mixed lines align. */
-@font-face{font-family:"MyanmarAdj";font-weight:400;font-display:swap;size-adjust:87%;src:url(https://fonts.gstatic.com/s/notosansmyanmar/v27/AlZU_y1ZtY3ymOryg38hOCSdOnFq0FP9_gnYM_ME0QeqLzz8-kqmtY3KLEbEGTOZltU.ttf) format("truetype");unicode-range:U+1000-109F,U+200C-200D,U+25CC}
-@font-face{font-family:"MyanmarAdj";font-weight:700;font-display:swap;size-adjust:87%;src:url(https://fonts.gstatic.com/s/notosansmyanmar/v27/AlZU_y1ZtY3ymOryg38hOCSdOnFq0FP9_gnYM_ME0QeqLzz8-kqmtY3KLEbEGdSeltU.ttf) format("truetype");unicode-range:U+1000-109F,U+200C-200D,U+25CC}
-@font-face{font-family:"MyanmarAdj";font-weight:500 600;font-display:swap;size-adjust:87%;src:url(https://fonts.gstatic.com/s/notosansmyanmar/v27/AlZU_y1ZtY3ymOryg38hOCSdOnFq0FP9_gnYM_ME0QeqLzz8-kqmtY3KLEbEGTOZltU.ttf) format("truetype");unicode-range:U+1000-109F,U+200C-200D,U+25CC}
-body{font-family:"MyanmarAdj","Noto Sans","Noto Sans Myanmar","Pyidaungsu",system-ui,sans-serif}
 .brand span{background:none;-webkit-background-clip:initial;background-clip:initial;color:inherit}
 .brand-mark{background:linear-gradient(135deg,var(--accent),#6ee7b7);color:#06281c}
 .brand-sub{color:var(--muted)}
@@ -169,3 +162,23 @@ table{max-width:100%}
   .diagram-hint{display:block}
   .video-link a{display:block;text-align:center}
 }
+
+/* GIF pause toggle + mobile GIF/table scroll hints */
+.gif-wrap{position:relative;display:block}
+.gif-toggle{position:absolute;right:10px;bottom:10px;z-index:2;background:rgba(10,16,28,.82);color:#e8eef7;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 14px;font-size:13px;font-family:inherit;cursor:pointer;line-height:1.5}
+.gif-toggle:hover{background:rgba(10,16,28,.95)}
+.gif-toggle:focus-visible{outline:2px solid var(--accent,#7cc7ff);outline-offset:2px}
+.gif-figure{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:14px;max-width:100%}
+.gif-figure img{display:block;width:100%;height:auto}
+.gif-hint,.table-hint{display:none}
+@media(max-width:700px){
+  .gif-figure img{min-width:640px}
+  .gif-figure figcaption{position:sticky;left:0}
+  .gif-hint,.table-hint{display:block;font-size:12.5px;color:var(--muted);margin:-8px 2px 16px}
+}
+
+/* Inline diagrams (2026-12-16): diagram SVGs are inlined into the page so
+   the page webfont (Noto Sans Myanmar) shapes Burmese text; SVG loaded via
+   <img> is isolated from page fonts and fell back to poor system shaping. */
+figure>svg.inline-diagram,.diagram-figure>svg.inline-diagram{display:block;width:100%;height:auto;background:#0d1526;border:1px solid var(--line);border-radius:16px}
+@media(max-width:860px){figure>svg.inline-diagram,.diagram-figure>svg.inline-diagram{min-width:640px}}
