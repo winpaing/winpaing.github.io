@@ -62,3 +62,17 @@ code{line-height:1.9}
 .brand-logo{width:30px;height:30px;flex:none;display:block}
 .hero-logo{width:clamp(64px,14vw,84px);height:auto;display:block;margin:0 0 16px;filter:drop-shadow(0 6px 18px rgba(78,170,37,.4))}
 @media(max-width:860px){.brand-logo{width:28px;height:28px}.brand{gap:8px}}
+
+/* Mobile header fix: brand one line, no wrap, Burmese solid color (no gradient clip) */
+.topbar{flex-wrap:nowrap;min-height:57px}
+.brand{white-space:nowrap;line-height:1.5;min-width:0}
+.brand span{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--accent);padding:2px 0}
+.topbar>a:not(.brand){white-space:nowrap}
+.menu-btn{flex:none;line-height:1.4}
+@media(max-width:860px){
+  .topbar{gap:10px;padding:10px 14px}
+  .brand{font-size:16px;gap:8px;overflow:hidden;text-overflow:ellipsis}
+  .topbar>a:not(.brand){display:none}
+  .spacer{display:none}
+}
+@media(max-width:420px){.brand{font-size:15px}.brand-logo{width:26px;height:26px}}
