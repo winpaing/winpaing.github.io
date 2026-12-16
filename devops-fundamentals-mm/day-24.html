@@ -6,6 +6,9 @@
 <title>Day 24 — Ingress · DevOps Fundamentals မြန်မာ Notes</title>
 <meta name="description" content="Day 24 — Ingress မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -129,14 +132,14 @@
 <figure><svg viewBox="0 0 820 360" style="width:100%;height:auto;display:block;border-radius:16px" role="img" aria-label="Ingress routing diagram: one entry point routes by host and path to three services">
 <rect width="820" height="360" fill="#0d1526"/>
 <defs><marker id="ah24" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 Z" fill="#4ade80"/></marker></defs>
-<g font-family="monospace" font-size="14" fill="#e5edf7" text-anchor="middle">
+<g font-family="ui-monospace,Menlo,Consolas,monospace,'Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="14" fill="#e5edf7" text-anchor="middle">
 <rect x="30" y="140" width="150" height="76" rx="12" fill="#111827" stroke="#334155"/><text x="105" y="172">Client</text><text x="105" y="194" fill="#9fb0c3" font-size="11">browser / curl</text>
 <rect x="300" y="130" width="210" height="96" rx="12" fill="#14532d" stroke="#4ade80" stroke-width="2"/><text x="405" y="164">Ingress Controller</text><text x="405" y="186" fill="#9fb0c3" font-size="11">nginx / traefik / haproxy</text><text x="405" y="206" fill="#9fb0c3" font-size="11">reads Ingress rules</text>
 <rect x="620" y="40" width="175" height="62" rx="12" fill="#111827" stroke="#22d3ee"/><text x="707" y="66">app Service</text><text x="707" y="86" fill="#9fb0c3" font-size="11">app.example.com</text>
 <rect x="620" y="150" width="175" height="62" rx="12" fill="#111827" stroke="#22d3ee"/><text x="707" y="176">inventory Service</text><text x="707" y="196" fill="#9fb0c3" font-size="11">api.example.com/inventory</text>
 <rect x="620" y="260" width="175" height="62" rx="12" fill="#111827" stroke="#22d3ee"/><text x="707" y="286">payment Service</text><text x="707" y="306" fill="#9fb0c3" font-size="11">api.example.com/payment</text>
 <line x1="180" y1="178" x2="294" y2="178" stroke="#4ade80" stroke-width="3" marker-end="url(#ah24)"/>
-<text x="237" y="164" fill="#9fb0c3" font-size="11">one LB IP :80/:443</text>
+<text x="242" y="156" fill="#9fb0c3" font-size="10.5">one LB IP :80/:443</text>
 <path d="M510 155 L614 78" stroke="#22d3ee" stroke-width="3" marker-end="url(#ah24)"/>
 <line x1="510" y1="178" x2="614" y2="181" stroke="#22d3ee" stroke-width="3" marker-end="url(#ah24)"/>
 <path d="M510 205 L614 285" stroke="#22d3ee" stroke-width="3" marker-end="url(#ah24)"/>
