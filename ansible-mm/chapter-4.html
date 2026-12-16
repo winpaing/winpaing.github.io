@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 4 — Variables &amp; Facts | Ansible မြန်မာ Docs</title>
+<meta name="description" content="Ansible variables ထားတဲ့နေရာတွေ၊ precedence၊ register၊ set_fact၊ facts gathering၊ magic variables၊ debug နဲ့ lab — မြန်မာလို ရှင်းပြချက်။ RHCE EX294 objectives နဲ့ ကိုက်ညီအောင် စီထားတယ်။">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">Ansible <span>မြန်မာ</span> Docs</a>
+  <div class="spacer"></div>
+  <a href="../">Portfolio</a>
+  <a href="https://docs.ansible.com/" target="_blank" rel="noopener">Official Docs ↗</a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <h4>စတင်ရန်</h4>
+  <a href="./">မိတ်ဆက်</a>
+  <a href="chapter-1.html">Chapter 1 — Ansible အခြေခံ <span class="badge done">Ready</span></a>
+  <a href="chapter-2.html">Chapter 2 — Inventory <span class="badge done">Ready</span></a>
+  <a href="chapter-3.html">Chapter 3 — Playbooks &amp; Modules <span class="badge done">Ready</span></a>
+  <a href="chapter-4.html" class="active">Chapter 4 — Variables &amp; Facts <span class="badge done">Ready</span></a>
+  <h4>ဒီအခန်းထဲမှာ</h4>
+  <a href="#what">Variable ဆိုတာဘာလဲ</a>
+  <a href="#where">Variable ထားတဲ့နေရာများ</a>
+  <a href="#precedence">Precedence — ဘယ်သူ အနိုင်ရလဲ</a>
+  <a href="#naming">နာမည်ပေးနည်း + အမျိုးအစား</a>
+  <a href="#debug">debug Module</a>
+  <a href="#register">register + set_fact</a>
+  <a href="#facts">Facts Gathering</a>
+  <a href="#magic">Magic Variables</a>
+  <a href="#vault">Secret တွေဆိုရင် — Vault</a>
+  <a href="#lab">Lab — လက်တွေ့</a>
+  <a href="#errors">အမှားများ ဖြေရှင်းနည်း</a>
+  <a href="#quiz">Check Questions</a>
+  <h4>နောက်လာမည့် အခန်းများ</h4>
+  <a href="#">Chapter 5 — Conditionals, Loops &amp; Handlers <span class="badge">Soon</span></a>
+  <a href="#">Chapter 6 — Jinja2 Templates <span class="badge">Soon</span></a>
+  <a href="#">Chapter 7 — Roles <span class="badge">Soon</span></a>
+  <a href="#">Chapter 8 — Collections &amp; Galaxy <span class="badge">Soon</span></a>
+  <a href="#">Chapter 9 — Vault &amp; Security <span class="badge">Soon</span></a>
+  <a href="#">Chapter 10 — RHCSA Tasks Automation <span class="badge">Soon</span></a>
+  <a href="#">Chapter 11 — Git, VS Code &amp; Navigator <span class="badge">Soon</span></a>
+  <a href="#">Chapter 12 — RHCE Exam Lab Practice <span class="badge">Soon</span></a>
+</nav>
+<main>
+  <div class="eyebrow">Chapter 4 · Variables &amp; Facts · RHCE EX294</div>
+  <h1>Variables &amp; Facts</h1>
+  <p class="lead">Playbook တစ်ခုတည်းကို server တိုင်းမှာ မတူတဲ့ တန်ဖိုးတွေနဲ့ run နိုင်အောင် လုပ်ပေးတာ — တန်ဖိုးတွေကို code ထဲ တိုက်ရိုက်မရေးဘဲ variable အဖြစ် ခွဲထားမယ်၊ server ကိုယ်တိုင်ကလည်း သူ့အကြောင်း facts အဖြစ် ပြောပြလိမ့်မယ်။</p>
+  <div class="note"><strong>RHCE EX294:</strong> ဒီအခန်းက exam objectives ထဲက "core components (variables, facts)"၊ "create plays and playbooks — use variables to retrieve the results of running a command" (<code>register</code>) နဲ့ "configure Ansible" (<code>ansible.cfg</code>) ကို cover လုပ်တယ်။ Exam က လက်တွေ့ (hands-on) ဖြစ်ပြီး internet မရဘူး — ဒါကြောင့် <code>ansible-doc ansible.builtin.debug</code>၊ <code>ansible-doc ansible.builtin.set_fact</code>၊ <code>ansible-doc ansible.builtin.setup</code> ကို offline ဖတ်တတ်အောင် လေ့ကျင့်ထားပါ။ မူရင်းကို <a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_variables.html" target="_blank" rel="noopener">official variables guide</a> မှာ ဖတ်နိုင်တယ်။</div>
+
+  <h2 id="what">Variable ဆိုတာဘာလဲ</h2>
+  <p>Chapter 3 မှာ <code>name: nginx</code>၊ <code>http_port=8080</code> လို တန်ဖိုးတွေ တိုက်ရိုက် ရေးခဲ့တယ်။ ပြဿနာက port ကို 9090 ပြောင်းချင်ရင် ရေးထားတဲ့နေရာ <strong>အကုန်လုံး</strong> လိုက်ပြင်ရတယ် — တစ်နေရာ ကျန်ခဲ့ရင် bug ဖြစ်တယ်။</p>
+  <p><strong>Variable</strong> = တန်ဖိုးတစ်ခုကို နာမည်ပေးထားတာ။ <code>http_port: 8080</code> လို့ တစ်နေရာတည်း သတ်မှတ်ပြီး၊ သုံးတဲ့နေရာတိုင်းမှာ <code>{{ http_port }}</code> လို့ ခေါ်သုံးတယ်။ ပြောင်းချင်ရင် သတ်မှတ်ထားတဲ့ တစ်နေရာပဲ ပြင်ရတယ်။</p>
+  <p>နောက်အကျိုးတစ်ခုက <strong>host အလိုက် မတူအောင်</strong> လုပ်နိုင်တာ — playbook တစ်ခုတည်းကပဲ worker1 မှာ port 8080၊ worker2 မှာ port 80 သုံးနိုင်တယ်။ Playbook က "ဘာလုပ်ရမလဲ" ကို ပြောပြီး၊ variable က "ဘယ်တန်ဖိုးနဲ့လဲ" ကို ပြောတယ်။ ဒီနှစ်ခု ခွဲထားလို့ playbook ကို ပြန်သုံးလို့ရတာ ဖြစ်တယ်။</p>
+  <div class="codeblock"><div class="head"><span>variable သုံးပုံ</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">vars</span>:
+  <span class="tok-v">http_port</span>: 8080              <span class="tok-c"># သတ်မှတ်တာ (definition)</span>
+<span class="tok-k">tasks</span>:
+  <span class="tok-k">- name</span>: Port ကို ပြရန်
+    <span class="tok-k">ansible.builtin.debug</span>:
+      <span class="tok-v">msg</span>: <span class="tok-s">"Port က {{ http_port }} ပါ"</span>   <span class="tok-c"># ခေါ်သုံးတာ ({{ }} = Jinja2)</span></code></pre></div>
+  <div class="note"><strong><code>{{ }}</code> ဆိုတာ:</strong> Jinja2 template syntax — "ဒီနေရာမှာ variable တန်ဖိုး ထည့်ပါ" လို့ အဓိပ္ပာယ်ရတယ်။ Jinja2 အသေးစိတ်က Chapter 6 မှာ လာမယ်။ အခုတော့ <code>{{ variable_name }}</code> ပုံစံကို မှတ်ထားရင် ရပြီ။</div>
+
+  <h2 id="where">Variable ထားတဲ့နေရာများ</h2>
+  <p>Variable ကို နေရာ အများကြီးမှာ ထားလို့ရတယ်။ ဘယ်နေရာ ရွေးရမလဲ ဆိုတာ <strong>တန်ဖိုးက ဘယ်သူ့အတွက်လဲ</strong> ပေါ် မူတည်တယ် — group တစ်ခုလုံးအတွက်လား၊ host တစ်လုံးတည်းအတွက်လား၊ ဒီ play တစ်ခုတည်းအတွက်လား၊ ဒီ run တစ်ခုတည်းအတွက်လား။</p>
+  <table>
+    <tr><th>နေရာ</th><th>ဘယ်သူ့အတွက်လဲ</th><th>ဘယ်တော့ သုံးမလဲ</th></tr>
+    <tr><td><code>group_vars/&lt;group&gt;.yml</code></td><td>Group ထဲက host အားလုံး</td><td>အသုံးအများဆုံး။ ဥပမာ <code>group_vars/all.yml</code> = host တိုင်း၊ <code>group_vars/web.yml</code> = web group ပဲ။</td></tr>
+    <tr><td><code>host_vars/&lt;host&gt;.yml</code></td><td>Host တစ်လုံးတည်း</td><td>အဲဒီ host ပဲ ကွဲပြားတဲ့ တန်ဖိုး (port, IP သီးသန့်)။</td></tr>
+    <tr><td>Inventory ထဲ တိုက်ရိုက်</td><td>Group / host</td><td>Chapter 2 မှာ လုပ်ခဲ့တာ။ တန်ဖိုး နည်းနည်းပဲဆို အဆင်ပြေတယ်၊ များလာရင် group_vars/host_vars က သန့်တယ်။</td></tr>
+    <tr><td>Play ထဲ <code>vars:</code></td><td>အဲဒီ play တစ်ခု</td><td>Play အတွက် သီးသန့် တန်ဖိုး၊ တခြား play တွေ မလိုဘူးဆိုရင်။</td></tr>
+    <tr><td><code>vars_files:</code></td><td>Play တစ်ခု (file သပ်သပ်)</td><td>Variable များလို့ file ခွဲချင်ရင်၊ ဒါမှမဟုတ် file ကို OS အလိုက် ရွေးတင်ချင်ရင်။</td></tr>
+    <tr><td>Extra vars <code>-e</code></td><td>ဒီ run တစ်ခုတည်း</td><td>Command line က ပေးတာ။ ယာယီ override အတွက် — file တွေ မပြင်ဘဲ တန်ဖိုး ပြောင်းစမ်းချင်ရင်။</td></tr>
+    <tr><td><code>register</code> / <code>set_fact</code></td><td>Host တစ်လုံး (run နေစဉ်)</td><td>Task ရလဒ်ကနေ ဒါမှမဟုတ် တွက်ချက်မှုကနေ run နေတုန်း ဖန်တီးတာ။ အောက်မှာ အသေးစိတ်။</td></tr>
+  </table>
+
+  <h3>၁။ Play vars နဲ့ vars_files</h3>
+  <div class="codeblock"><div class="head"><span>site.yml</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">---</span>
+<span class="tok-k">- name</span>: Web server ပြင်ဆင်ရန်
+  <span class="tok-k">hosts</span>: workers
+  <span class="tok-k">vars</span>:                        <span class="tok-c"># play ထဲ တိုက်ရိုက်</span>
+    <span class="tok-v">web_package</span>: nginx
+    <span class="tok-v">web_port</span>: 8080
+  <span class="tok-k">vars_files</span>:                  <span class="tok-c"># သပ်သပ် file က တင်တာ</span>
+    - vars/common.yml
+  <span class="tok-k">tasks</span>:
+    <span class="tok-k">- name</span>: Package တင်ရန်
+      <span class="tok-k">ansible.builtin.package</span>:
+        <span class="tok-v">name</span>: <span class="tok-s">"{{ web_package }}"</span>
+        <span class="tok-v">state</span>: present</code></pre></div>
+  <div class="codeblock"><div class="head"><span>vars/common.yml</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">---</span>
+<span class="tok-v">app_name</span>: myapp
+<span class="tok-v">app_user</span>: webapp</code></pre></div>
+  <p><code>vars_files</code> ရဲ့ လမ်းကြောင်းက playbook file ရှိတဲ့နေရာကနေ စတွက်တယ်။ File မရှိရင် playbook က စစချင်း fail ဖြစ်မယ် — ဒါက ကောင်းတဲ့အချက်ပဲ၊ မှားနေတာ စောစော သိရတယ်။</p>
+
+  <h3>၂။ Inventory / group_vars / host_vars</h3>
+  <p>Chapter 2 မှာ ဆောက်ခဲ့တဲ့ folder structure ကိုပဲ ဆက်သုံးတယ်။ Inventory file နဲ့ တစ်တန်းတည်း (ဒါမှမဟုတ် playbook နဲ့ တစ်တန်းတည်း) ထားရင် Ansible က အလိုအလျောက် ဖတ်တယ် — ဘာမှ ကြေညာစရာ မလိုဘူး။</p>
+  <div class="codeblock"><div class="head"><span>project structure</span><button class="copy-btn">Copy</button></div><pre><code>ansible-lab/
+├── inventory.ini
+├── site.yml
+├── group_vars/
+│   ├── all.yml          <span class="tok-c"># host အားလုံး</span>
+│   └── workers.yml      <span class="tok-c"># workers group ပဲ</span>
+└── host_vars/
+    ├── worker1.yml      <span class="tok-c"># worker1 တစ်လုံးတည်း</span>
+    └── worker2.yml</code></pre></div>
+  <div class="codeblock"><div class="head"><span>group_vars/all.yml + host_vars/worker1.yml</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># group_vars/all.yml</span>
+<span class="tok-v">ansible_user</span>: vagrant
+<span class="tok-v">ntp_server</span>: ntp.example.com
+
+<span class="tok-c"># host_vars/worker1.yml</span>
+<span class="tok-v">http_port</span>: 8080</code></pre></div>
+  <div class="note warn"><strong>သတိ:</strong> File နာမည်က group/host နာမည်နဲ့ <strong>အတိအကျ</strong> တူရမယ် (<code>worker1.yml</code>)။ နာမည် မှားရင် Ansible က တိတ်တိတ်လေး ကျော်သွားပြီး variable က မရှိသလို ဖြစ်နေမယ် — error မပြဘူး။ <code>ansible-inventory -i inventory.ini --host worker1</code> နဲ့ တကယ် တင်မိလား အမြဲ စစ်ပါ။</div>
+
+  <h3>၃။ Extra vars (<code>-e</code>)</h3>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>ansible-playbook -i inventory.ini site.yml -e web_port=9090
+ansible-playbook -i inventory.ini site.yml -e <span class="tok-s">'{"web_port": 9090, "debug_mode": true}'</span>  <span class="tok-c"># JSON ပုံစံ — type အတိအကျ</span>
+ansible-playbook -i inventory.ini site.yml -e @vars/override.yml   <span class="tok-c"># file က တင်</span></code></pre></div>
+  <p><code>-e key=value</code> ပုံစံမှာ တန်ဖိုးက <strong>string</strong> အဖြစ် ဝင်တယ် (<code>-e web_port=9090</code> ဆို <code>"9090"</code> စာသား)။ နံပါတ်/boolean အတိအကျ လိုရင် JSON ပုံစံ သုံးပါ။ ဒါက exam မှာ လှည့်ကွက်အဖြစ် ပါတတ်တယ်။</p>
+
+  <h3>၄။ ansible.cfg — project default တွေ</h3>
+  <p>Variable မဟုတ်ပေမယ့် ဆက်စပ်နေတယ် — project folder ထဲက <code>ansible.cfg</code> က "ဒီ project ကို run တိုင်း ဒီ default တွေ သုံး" လို့ သတ်မှတ်တာ။ Chapter 2 မှာ inventory လမ်းကြောင်း ထည့်ခဲ့တာ မှတ်မိမှာပါ။</p>
+  <div class="codeblock"><div class="head"><span>ansible.cfg</span><button class="copy-btn">Copy</button></div><pre><code>[defaults]
+inventory = ./inventory.ini
+host_key_checking = False
+# gathering = smart   <span class="tok-c"># facts ကို cache သုံးပြီး မြန်အောင် (အောက် facts အခန်း)</span></code></pre></div>
+  <p>Ansible က <code>ansible.cfg</code> ကို လက်ရှိ folder → home folder → <code>/etc/ansible/ansible.cfg</code> အစဉ်နဲ့ ရှာတယ်။ ဘယ် config သုံးနေလဲ သေချာမသိရင် <code>ansible --version</code> ရဲ့ ပထမစာကြောင်း (<code>config file = ...</code>) ကို ကြည့်ပါ။</p>
+
+  <h2 id="precedence">Precedence — ဘယ်သူ အနိုင်ရလဲ</h2>
+  <p>Variable တစ်ခုတည်းကို နေရာအများကြီးမှာ သတ်မှတ်ထားရင် ဘယ်တန်ဖိုး ရမလဲ? Ansible မှာ စည်းမျဉ်း အတိအကျ ရှိတယ် — <strong>precedence</strong> လို့ ခေါ်တယ်။ Official list က အဆင့် ၂၂ ဆင့် ရှိပေမယ့် exam နဲ့ လက်တွေ့အတွက် အရေးကြီးတာက အောက်က အစဉ်ပဲ။ <strong>အောက်က အဆင့်က အပေါ်ကဟာကို override လုပ်တယ်</strong> (အနိုင်ရတယ်)။</p>
+  <img src="assets/variables-diagram.svg" alt="Variable precedence diagram — group_vars ကနေ extra vars အထိ အားကောင်းလာပုံ" style="width:100%;border-radius:14px;border:1px solid var(--line);margin:16px 0">
+  <table>
+    <tr><th>အဆင့် (အားနည်း → အားကောင်း)</th><th>မှတ်ချက်</th></tr>
+    <tr><td>Role defaults (<code>defaults/main.yml</code>)</td><td>အအားနည်းဆုံး — role သုံးသူက လွယ်လွယ် ပြောင်းနိုင်အောင် တမင် ဒီလိုထားတာ (Chapter 7)။</td></tr>
+    <tr><td>Inventory group vars / <code>group_vars/all</code> → <code>group_vars/&lt;group&gt;</code></td><td>Group ပိုတိကျလေ အားကောင်းလေ။ Child group က parent group ကို အနိုင်ရတယ်။</td></tr>
+    <tr><td>Inventory host vars / <code>host_vars/&lt;host&gt;</code></td><td>Host တစ်လုံးတည်း အတွက်မို့ group ထက် အားကောင်းတယ်။</td></tr>
+    <tr><td>Host facts</td><td>Server ကိုယ်တိုင်က ပြောတဲ့ အချက်အလက် (အောက် facts အခန်း)။</td></tr>
+    <tr><td>Play <code>vars:</code> → <code>vars_files:</code></td><td>Play ထဲ ရေးထားတာ inventory ထက် အားကောင်းတယ်။ <code>vars_files</code> က <code>vars</code> ထက် နောက်မှ တင်လို့ ပိုအားကောင်းတယ်။</td></tr>
+    <tr><td>Task vars</td><td>Task တစ်ခုတည်း အတွက် သတ်မှတ်တာ။</td></tr>
+    <tr><td><code>set_fact</code> / <code>register</code></td><td>Run နေစဉ် ဖန်တီးတာမို့ play vars ထက် အားကောင်းတယ်။</td></tr>
+    <tr><td><strong>Extra vars <code>-e</code></strong></td><td><strong>အအားကောင်းဆုံး — အားလုံးကို အနိုင်ရတယ်။</strong> ဘယ်နေရာမှာပဲ သတ်မှတ်ထား၊ <code>-e</code> နဲ့ ပေးရင် အဲဒါ ဖြစ်တယ်။</td></tr>
+  </table>
+  <p><strong>ဘာကြောင့် ဒီအစဉ် ဖြစ်ရတာလဲ:</strong> "ပိုတိကျတဲ့ ဆုံးဖြတ်ချက်က ပိုယေဘုယျ ဆုံးဖြတ်ချက်ကို အနိုင်ရသင့်တယ်" ဆိုတဲ့ သဘောပဲ။ Group အားလုံးအတွက် default ထားပြီး၊ host တစ်လုံးတည်းကို ကွဲချင်ရင် host_vars မှာ override — group default က ကျန်တဲ့ host တွေမှာ ဆက်အလုပ်လုပ်နေတယ်။ <code>-e</code> က run လုပ်တဲ့သူက "ဒီတစ်ခါ ဒီလိုလုပ်" လို့ တိုက်ရိုက် အမိန့်ပေးတာမို့ အအားကောင်းဆုံး ဖြစ်တာ သဘာဝကျတယ်။</p>
+  <div class="note"><strong>Exam tip:</strong> အဆင့် ၂၂ ခုလုံး အလွတ်ကျက်စရာ မလိုဘူး။ <code>group_vars &lt; host_vars &lt; play vars/vars_files &lt; set_fact/register &lt; -e</code> ဆိုတဲ့ ကျောရိုးကို မှတ်ထားပါ။ ပြီးတော့ <strong>variable တန်ဖိုး ထင်ထားတာနဲ့ မတူရင်</strong> အရင်ဆုံး သံသယဝင်ရမှာက တခြားနေရာတစ်ခုမှာ override လုပ်ထားလား ဆိုတာပဲ — <code>debug</code> နဲ့ တကယ့်တန်ဖိုးကို ထုတ်ကြည့်ပါ (နောက်အခန်း)။</div>
+
+  <h2 id="naming">နာမည်ပေးနည်း + အမျိုးအစား</h2>
+  <ul>
+    <li>အက္ခရာ၊ ဂဏန်း၊ underscore (<code>_</code>) ပဲ သုံးလို့ရတယ်။ <strong>Hyphen (<code>-</code>) မရဘူး</strong> — <code>web-port</code> ကို Jinja2 က "web အနှုတ် port" လို့ ဖတ်သွားမယ်။ <code>web_port</code> လို့ ရေးပါ။</li>
+    <li>အက္ခရာ ဒါမှမဟုတ် underscore နဲ့ စရမယ်။ ဂဏန်းနဲ့ စလို့မရဘူး။</li>
+    <li>Ansible ရဲ့ ကိုယ်ပိုင်နာမည်တွေ (<code>ansible_*</code>၊ magic variable တွေ) နဲ့ မတူအောင် ရှောင်ပါ။ ကိုယ့် project နာမည်ရှေ့ဆက် (<code>myapp_port</code>) ထည့်တဲ့ အလေ့အကျင့်က role တွေ ပေါင်းသုံးတဲ့အခါ နာမည်တိုက်တာ ကာကွယ်ပေးတယ်။</li>
+  </ul>
+  <p>Variable တန်ဖိုးက စာသားတစ်ခုတည်း မဟုတ်ဘူး — YAML အမျိုးအစားတွေ အကုန် ရတယ်:</p>
+  <div class="codeblock"><div class="head"><span>variable အမျိုးအစားများ</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-v">app_name</span>: myapp              <span class="tok-c"># string</span>
+<span class="tok-v">web_port</span>: 8080               <span class="tok-c"># integer (quote မပါ)</span>
+<span class="tok-v">debug_mode</span>: <span class="tok-s">true</span>             <span class="tok-c"># boolean</span>
+<span class="tok-v">packages</span>:                    <span class="tok-c"># list</span>
+  - nginx
+  - git
+<span class="tok-v">db</span>:                          <span class="tok-c"># dict (key-value အစု)</span>
+  <span class="tok-v">host</span>: db.example.com
+  <span class="tok-v">port</span>: 5432</code></pre></div>
+  <div class="codeblock"><div class="head"><span>list / dict က တန်ဖိုး ထုတ်နည်း</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-v">msg</span>: <span class="tok-s">"ပထမ package: {{ packages[0] }}"</span>        <span class="tok-c"># list index — 0 က စတယ်</span>
+<span class="tok-v">msg</span>: <span class="tok-s">"DB host: {{ db.host }}"</span>              <span class="tok-c"># dict dot notation</span>
+<span class="tok-v">msg</span>: <span class="tok-s">"DB port: {{ db['port'] }}"</span>           <span class="tok-c"># bracket notation — အတူတူပဲ</span></code></pre></div>
+  <p>Dot နဲ့ bracket နှစ်မျိုးလုံး ရတယ်။ Key နာမည်မှာ hyphen ပါရင် ဒါမှမဟုတ် key ကိုယ်တိုင်က variable ဖြစ်နေရင် bracket ပဲ သုံးလို့ရတယ် — ဒါကြောင့် bracket ပုံစံကို ပိုစိတ်ချရတယ်လို့ မှတ်ထားပါ။</p>
+  <div class="note warn"><strong>Quote စည်းမျဉ်း (အမှားအများဆုံး):</strong> တန်ဖိုးက <code>{{</code> နဲ့ <strong>စရင်</strong> quote ထည့်ရမယ် — <code>name: "{{ web_package }}"</code>။ Quote မပါရင် YAML က <code>{</code> ကို dict အစ လို့ ထင်ပြီး parse error တက်တယ်။ စာသားအလယ်မှာ <code>{{ }}</code> ပါရင်တော့ quote မလိုပေမယ့် ထည့်ထားတာ ပိုစိတ်ချရတယ်။</div>
+
+  <h2 id="debug">debug Module — တန်ဖိုး ထုတ်ကြည့်နည်း</h2>
+  <p>Variable တွေ မှန်လား စစ်ဖို့ အကောင်းဆုံး ကိရိယာက <code>ansible.builtin.debug</code> module ပဲ။ Server ကို ဘာမှ မပြောင်းဘူး၊ output မှာပဲ ပြတယ်။</p>
+  <div class="codeblock"><div class="head"><span>debug ဥပမာ</span><button class="copy-btn">Copy</button></div><pre><code>    <span class="tok-k">- name</span>: Port တန်ဖိုး ကြည့်ရန်
+      <span class="tok-k">ansible.builtin.debug</span>:
+        <span class="tok-v">msg</span>: <span class="tok-s">"{{ inventory_hostname }} ရဲ့ port က {{ web_port }}"</span>
+
+    <span class="tok-k">- name</span>: Variable တစ်ခုလုံး ကြည့်ရန်
+      <span class="tok-k">ansible.builtin.debug</span>:
+        <span class="tok-v">var</span>: db          <span class="tok-c"># {{ }} မထည့်ရ — နာမည်ပဲ ရေး</span></code></pre></div>
+  <ul>
+    <li><code>msg</code> — စာသား ပြတယ်။ <code>{{ }}</code> ထည့်လို့ရတယ်။</li>
+    <li><code>var</code> — variable တစ်ခုလုံးကို structure အတိုင်း ပြတယ် (dict/list စစ်ဖို့ ကောင်းတယ်)။ <code>{{ }}</code> <strong>မထည့်ရ</strong> — နာမည်ပဲ ရေးရတယ်။ ဒါက လူမှားများတဲ့ နေရာ။</li>
+    <li><code>verbosity: 1</code> ထည့်ရင် <code>-v</code> နဲ့ run မှ ပြတယ် — ပုံမှန် run မှာ output မရှုပ်အောင် debug task တွေ ထားခဲ့လို့ရတယ်။</li>
+  </ul>
+  <p>Playbook မရေးဘဲ variable တစ်ခု စစ်ချင်ရင် ad-hoc နဲ့လည်း ရတယ်:</p>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>ansible -i inventory.ini workers -m ansible.builtin.debug -a <span class="tok-s">"var=http_port"</span></code></pre></div>
+
+  <h2 id="register">register + set_fact — Run နေစဉ် Variable ဖန်တီးနည်း</h2>
+  <h3>register — task ရလဒ်ကို သိမ်းထားရန်</h3>
+  <p>တချို့ တန်ဖိုးတွေကို playbook ရေးတုန်းက မသိနိုင်ဘူး — command run ပြီးမှ သိရတာ။ ဥပမာ service run နေလား၊ disk ဘယ်လောက် ကျန်လဲ။ <code>register</code> က task ရဲ့ ရလဒ်တစ်ခုလုံးကို variable အဖြစ် သိမ်းပေးတယ်။</p>
+  <div class="codeblock"><div class="head"><span>register ဥပမာ</span><button class="copy-btn">Copy</button></div><pre><code>    <span class="tok-k">- name</span>: nginx service အခြေအနေ စစ်ရန်
+      <span class="tok-k">ansible.builtin.command</span>: systemctl is-active nginx
+      <span class="tok-k">register</span>: nginx_status     <span class="tok-c"># ရလဒ်ကို ဒီနာမည်နဲ့ သိမ်း</span>
+      <span class="tok-k">changed_when</span>: <span class="tok-s">false</span>        <span class="tok-c"># စစ်တာပဲ၊ ပြောင်းတာ မဟုတ်လို့ changed မပြနဲ့</span>
+
+    <span class="tok-k">- name</span>: ရလဒ် ပြရန်
+      <span class="tok-k">ansible.builtin.debug</span>:
+        <span class="tok-v">msg</span>: <span class="tok-s">"nginx: {{ nginx_status.stdout }} (rc={{ nginx_status.rc }})"</span></code></pre></div>
+  <table>
+    <tr><th>Register variable ထဲက field</th><th>အဓိပ္ပာယ်</th></tr>
+    <tr><td><code>.stdout</code></td><td>Command ရဲ့ output စာသား။</td></tr>
+    <tr><td><code>.stderr</code></td><td>Error output စာသား။</td></tr>
+    <tr><td><code>.rc</code></td><td>Return code — <code>0</code> ဆို အောင်မြင်၊ တခြားဂဏန်းဆို fail။</td></tr>
+    <tr><td><code>.changed</code></td><td>Task က တစ်ခုခု ပြောင်းခဲ့လား (true/false)။</td></tr>
+    <tr><td><code>.failed</code></td><td>Task fail ဖြစ်ခဲ့လား။</td></tr>
+  </table>
+  <p>Field အကုန် မမှတ်မိရင် <code>debug: var=nginx_status</code> နဲ့ တစ်ခုလုံး ထုတ်ကြည့်ပါ — exam မှာလည်း ဒီနည်းပဲ သုံးရတယ်။ Loop နဲ့ တွဲသုံးရင် ရလဒ်က <code>.results</code> list ထဲ ဝင်တယ် (Chapter 5)။</p>
+  <div class="note warn"><strong>သတိ:</strong> <code>register</code> က task နဲ့ တစ်တန်းတည်း (module နာမည်နဲ့ level တူ) ရေးရတယ် — module argument တွေရဲ့ အောက်မှာ indent ဝင်သွားရင် module က "မသိတဲ့ argument" လို့ error ပြမယ်။</div>
+
+  <h3>set_fact — ကိုယ်တိုင် တွက်ပြီး သတ်မှတ်ရန်</h3>
+  <p><code>ansible.builtin.set_fact</code> က run နေစဉ်မှာ variable အသစ် ဖန်တီးတာ ဒါမှမဟုတ် ရှိပြီးသားကို override လုပ်တာ။ တန်ဖိုးက တခြား variable/facts တွေကနေ တွက်ထုတ်တာ ဖြစ်နိုင်တယ်။</p>
+  <div class="codeblock"><div class="head"><span>set_fact ဥပမာ</span><button class="copy-btn">Copy</button></div><pre><code>    <span class="tok-k">- name</span>: Host အကျဉ်းချုပ် စာကြောင်း ဆောက်ရန်
+      <span class="tok-k">ansible.builtin.set_fact</span>:
+        <span class="tok-v">host_summary</span>: <span class="tok-s">"{{ inventory_hostname }} ({{ ansible_facts['distribution'] }})"</span>
+
+    <span class="tok-k">- name</span>: အကျဉ်းချုပ် ပြရန်
+      <span class="tok-k">ansible.builtin.debug</span>:
+        <span class="tok-v">var</span>: host_summary</code></pre></div>
+  <ul>
+    <li><code>set_fact</code> က <strong>host တစ်လုံးချင်းစီ</strong> အတွက် သပ်သပ် ဖြစ်တယ် — worker1 ရဲ့ <code>host_summary</code> နဲ့ worker2 ရဲ့ ဟာက မတူဘူး။</li>
+    <li>Playbook run တစ်ခုလုံး (နောက် play တွေအထိ) ဆက်ရှိနေတယ်။ Run ပြီးရင်တော့ ပျောက်သွားတယ် — file ထဲ သိမ်းတာ မဟုတ်ဘူး။</li>
+    <li>Precedence မှာ play vars ထက် အားကောင်းတယ် — ဒါကြောင့် play vars ကို run နေစဉ် override လုပ်ချင်ရင် သုံးတယ်။</li>
+  </ul>
+
+  <h2 id="facts">Facts Gathering — Server ကိုယ်တိုင်က ပြောပြတဲ့ အချက်အလက်</h2>
+  <p>Variable တွေက ကိုယ်က သတ်မှတ်ပေးတာ။ <strong>Facts</strong> က ပြောင်းပြန် — Ansible က play စစချင်းမှာ host တစ်လုံးချင်းစီကို "မင်း ဘာ OS လဲ၊ IP ဘာလဲ၊ RAM ဘယ်လောက်လဲ" လို့ မေးပြီး အဖြေတွေကို variable အဖြစ် သိမ်းပေးတာ။ Playbook output မှာ ပထမဆုံး task အဖြစ် <code>Gathering Facts</code> လို့ မြင်ရတာ ဒါပဲ။</p>
+  <p>ဘာကြောင့် လိုတာလဲ: playbook တစ်ခုတည်းကို Rocky မှာရော RHEL မှာရော Ubuntu မှာပါ run ချင်ရင် OS အလိုက် package နာမည်၊ service နာမည် ကွဲတယ်။ Facts ရှိလို့ playbook က "ဒီ host က RedHat family ဆို httpd၊ Debian family ဆို apache2" လို့ ကိုယ့်ဘာသာ ဆုံးဖြတ်နိုင်တာ ဖြစ်တယ်။</p>
+  <div class="codeblock"><div class="head"><span>facts သုံးပုံ</span><button class="copy-btn">Copy</button></div><pre><code>    <span class="tok-k">- name</span>: Host အချက်အလက် ပြရန်
+      <span class="tok-k">ansible.builtin.debug</span>:
+        <span class="tok-v">msg</span>: <span class="tok-s">>
+          {{ inventory_hostname }}:
+          {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}
+          (family: {{ ansible_facts['os_family'] }}),
+          RAM {{ ansible_facts['memtotal_mb'] }} MB,
+          IP {{ ansible_facts['default_ipv4']['address'] }}</span></code></pre></div>
+  <table>
+    <tr><th>Fact</th><th>ဥပမာ တန်ဖိုး</th><th>ဘာအတွက် သုံးလဲ</th></tr>
+    <tr><td><code>ansible_facts['os_family']</code></td><td><code>RedHat</code> / <code>Debian</code></td><td>OS family အလိုက် package/service ရွေးရန် — အသုံးအများဆုံး။</td></tr>
+    <tr><td><code>ansible_facts['distribution']</code></td><td><code>Rocky</code> / <code>RedHat</code> / <code>Ubuntu</code></td><td>Distro အတိအကျ ခွဲရန်။</td></tr>
+    <tr><td><code>ansible_facts['distribution_major_version']</code></td><td><code>9</code></td><td>Version အလိုက် config ကွဲရင်။</td></tr>
+    <tr><td><code>ansible_facts['memtotal_mb']</code></td><td><code>4096</code></td><td>RAM အလိုက် setting ညှိရန်။</td></tr>
+    <tr><td><code>ansible_facts['default_ipv4']['address']</code></td><td><code>192.168.56.11</code></td><td>Host ရဲ့ အဓိက IP။</td></tr>
+    <tr><td><code>ansible_facts['hostname']</code> / <code>['fqdn']</code></td><td><code>worker1</code></td><td>Server ကိုယ်တိုင်က သိတဲ့ သူ့နာမည်။</td></tr>
+    <tr><td><code>ansible_facts['processor_vcpus']</code></td><td><code>2</code></td><td>CPU အရေအတွက်။</td></tr>
+  </table>
+  <div class="note"><strong>ရေးပုံ နှစ်မျိုး:</strong> အဟောင်းပုံစံ <code>ansible_os_family</code> လို့လည်း ရေးလို့ရသေးတယ်။ ဒါပေမယ့် official docs က <code>ansible_facts['os_family']</code> ပုံစံကို အကြံပေးတယ် — ဘယ်ဟာက fact လဲ၊ ဘယ်ဟာက ကိုယ့် variable လဲ ရှင်းရှင်းလင်းလင်း ကွဲလို့ပဲ။ ဒီ site မှာ <code>ansible_facts[...]</code> ပုံစံကိုပဲ သုံးမယ်။</div>
+
+  <h3>setup module — facts ကို တိုက်ရိုက် ကြည့်ရန်</h3>
+  <p>Facts စုတာကို လုပ်ပေးတဲ့ module က <code>ansible.builtin.setup</code>။ Playbook မရေးဘဲ ad-hoc နဲ့ host ရဲ့ facts အကုန် ကြည့်လို့ရတယ်:</p>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>ansible -i inventory.ini worker1 -m ansible.builtin.setup                     <span class="tok-c"># facts အကုန် (အများကြီး!)</span>
+ansible -i inventory.ini worker1 -m ansible.builtin.setup -a <span class="tok-s">"filter=ansible_distribution*"</span>  <span class="tok-c"># လိုတာပဲ စစ်ထုတ်</span>
+ansible -i inventory.ini worker1 -m ansible.builtin.setup -a <span class="tok-s">"filter=ansible_memtotal_mb"</span></code></pre></div>
+  <p>Fact နာမည် မမှတ်မိရင် <code>filter</code> နဲ့ ရှာကြည့်ပါ — exam မှာ internet မရှိပေမယ့် ဒီ command က အမြဲ အလုပ်လုပ်တယ်။</p>
+
+  <h3>gather_facts: false — မလိုရင် ပိတ်ထားရန်</h3>
+  <div class="codeblock"><div class="head"><span>site.yml</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">- name</span>: Facts မလိုတဲ့ play
+  <span class="tok-k">hosts</span>: workers
+  <span class="tok-k">gather_facts</span>: <span class="tok-s">false</span>    <span class="tok-c"># Gathering Facts အဆင့်ကို ကျော်သွားမယ်</span>
+  <span class="tok-k">tasks</span>:
+    <span class="tok-c"># ... ဒီ play မှာ ansible_facts သုံးလို့ မရတော့ဘူး</span></code></pre></div>
+  <p>Facts စုတာက host တစ်လုံးကို စက္ကန့်အနည်းငယ် ကြာတယ်။ Host ရာချီ ရှိရင် သိသာတယ်။ Facts လုံးဝ မသုံးတဲ့ play ဆိုရင် <code>gather_facts: false</code> နဲ့ ပိတ်ထားတာ မြန်တယ်။ ဒါပေမယ့် ပိတ်ထားပြီး <code>ansible_facts</code> သုံးမိရင် "undefined variable" error တက်မယ် — လိုအပ်လာရင် play အလယ်မှာ <code>ansible.builtin.setup</code> task ထည့်ပြီး facts ကို အဲဒီအချိန်မှ စုလို့လည်း ရတယ်။</p>
+
+  <h2 id="magic">Magic Variables — Ansible က အလိုအလျောက် ပေးထားတာတွေ</h2>
+  <p>ကိုယ်လည်း မသတ်မှတ်၊ facts လည်း မဟုတ်ဘဲ Ansible က အမြဲ ပေးထားတဲ့ variable တွေကို <strong>magic variables</strong> လို့ ခေါ်တယ်။ Chapter 3 lab မှာ သုံးခဲ့တဲ့ <code>inventory_hostname</code> က ဒီအထဲကပဲ။</p>
+  <table>
+    <tr><th>Magic variable</th><th>အဓိပ္ပာယ်</th><th>ဥပမာ</th></tr>
+    <tr><td><code>inventory_hostname</code></td><td>Inventory ထဲက ဒီ host ရဲ့ နာမည်</td><td><code>worker1</code></td></tr>
+    <tr><td><code>groups</code></td><td>Group တိုင်းနဲ့ သူတို့ထဲက host စာရင်း (dict)</td><td><code>groups['workers']</code> → <code>['worker1', 'worker2']</code></td></tr>
+    <tr><td><code>group_names</code></td><td>ဒီ host ပါဝင်တဲ့ group စာရင်း</td><td><code>['workers', 'rhel_family']</code></td></tr>
+    <tr><td><code>hostvars</code></td><td>Host တိုင်းရဲ့ variable/facts အားလုံး (dict)</td><td><code>hostvars['worker2']['ansible_facts']['distribution']</code></td></tr>
+    <tr><td><code>play_hosts</code></td><td>ဒီ play မှာ run နေတဲ့ host စာရင်း</td><td><code>['worker1', 'worker2']</code></td></tr>
+  </table>
+  <p><code>hostvars</code> က အစွမ်းထက်ဆုံး — လက်ရှိ host ကနေ <strong>တခြား host</strong> ရဲ့ အချက်အလက်ကို ကြည့်လို့ရတယ်။ ဥပမာ web server config ထဲမှာ database server ရဲ့ IP ထည့်ချင်ရင် DB host ကို သွားမေးစရာ မလိုဘူး:</p>
+  <div class="codeblock"><div class="head"><span>hostvars ဥပမာ</span><button class="copy-btn">Copy</button></div><pre><code>    <span class="tok-k">- name</span>: တခြား host ရဲ့ IP ကို ပြရန်
+      <span class="tok-k">ansible.builtin.debug</span>:
+        <span class="tok-v">msg</span>: <span class="tok-s">"worker2 ရဲ့ IP: {{ hostvars['worker2']['ansible_host'] }}"</span></code></pre></div>
+  <div class="note warn"><strong>သတိ:</strong> <code>hostvars</code> နဲ့ တခြား host ရဲ့ <strong>facts</strong> ကို ကြည့်ချင်ရင် အဲဒီ host အတွက် facts စုပြီးသား ဖြစ်ရမယ် — play ရဲ့ <code>hosts:</code> ထဲ မပါတဲ့ host ဆိုရင် သူ့ facts က မရှိသေးဘူး။ Inventory variable (<code>ansible_host</code> လိုမျိုး) ကတော့ အမြဲ ရတယ်။</div>
+
+  <h2 id="vault">Secret တွေဆိုရင် — Vault (Chapter 9 အမြည်း)</h2>
+  <p>Password, API key လို secret တွေကို variable အဖြစ် ထားရတာ များတယ်။ ဒါပေမယ့် plain text နဲ့ <code>group_vars/all.yml</code> ထဲ ရေးပြီး Git ထဲ push လိုက်ရင် secret က လူတိုင်း မြင်ရသွားမယ်။</p>
+  <p>Ansible ရဲ့ အဖြေက <strong>Ansible Vault</strong> — variable file တွေကို encrypt လုပ်ထားပြီး run တဲ့အခါ password နဲ့ ဖွင့်တာ။ အသေးစိတ်က <strong>Chapter 9 — Vault &amp; Security</strong> မှာ လာမယ်။ အခုတော့ စည်းမျဉ်းတစ်ခုပဲ မှတ်ထားပါ: <strong>secret ကို plain text variable အဖြစ် Git ထဲ ဘယ်တော့မှ မထည့်ပါနဲ့။</strong></p>
+
+  <h2 id="lab">Lab — လက်တွေ့</h2>
+  <p>Lab topology: master Ubuntu 192.168.56.10 (control node)၊ worker1 Rocky 192.168.56.11၊ worker2 RHEL 192.168.56.12။ Chapter 2 inventory (<code>workers</code> group) ကို ဆက်သုံးမယ်။ ဒီ lab မှာ variable ထားတဲ့နေရာ သုံးမျိုး + facts + register + set_fact ကို တစ်ပြိုင်နက် သုံးပြီး OS အလိုက် web server တင်မယ် — worker နှစ်လုံးလုံးက RedHat family ဖြစ်လို့ package က <code>httpd</code> ဖြစ်ပေမယ့်၊ message file ထဲက အချက်အလက်တွေက host အလိုက် ကွဲသွားတာ မြင်ရမယ်။</p>
+
+  <h3>အဆင့် ၁ — Facts ကို အရင် ကြည့်မယ်</h3>
+  <div class="codeblock"><div class="head"><span>bash (master ပေါ်မှာ)</span><button class="copy-btn">Copy</button></div><pre><code>cd ~/ansible-lab
+ansible -i inventory.ini workers -m ansible.builtin.setup -a <span class="tok-s">"filter=ansible_distribution*"</span>
+ansible -i inventory.ini workers -m ansible.builtin.setup -a <span class="tok-s">"filter=ansible_os_family"</span></code></pre></div>
+  <p>worker1 က <code>Rocky</code>၊ worker2 က <code>RedHat</code> လို့ ပြပြီး၊ နှစ်လုံးလုံး <code>os_family</code> က <code>RedHat</code> ဖြစ်တာ သတိထားမိလား? ဒါကြောင့် package ရွေးတဲ့အခါ <code>distribution</code> ထက် <code>os_family</code> နဲ့ ခွဲတာ ပိုကောင်းတာ — Rocky/RHEL/CentOS အားလုံးကို တစ်ခါတည်း ကာမိတယ်။</p>
+
+  <h3>အဆင့် ၂ — Variable file တွေ ဆောက်မယ်</h3>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>mkdir -p group_vars host_vars vars</code></pre></div>
+  <div class="codeblock"><div class="head"><span>group_vars/all.yml — host အားလုံးအတွက်</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">---</span>
+<span class="tok-v">greeting</span>: <span class="tok-s">"Ansible မြန်မာ Docs lab"</span>
+<span class="tok-v">web_port</span>: 80</code></pre></div>
+  <div class="codeblock"><div class="head"><span>host_vars/worker1.yml + host_vars/worker2.yml — host အလိုက် ကွဲတာ</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># host_vars/worker1.yml</span>
+<span class="tok-v">server_role</span>: primary-web
+
+<span class="tok-c"># host_vars/worker2.yml</span>
+<span class="tok-v">server_role</span>: backup-web</code></pre></div>
+  <div class="codeblock"><div class="head"><span>vars/common.yml — vars_files နဲ့ တင်မယ့် file</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">---</span>
+<span class="tok-v">info_file</span>: /tmp/os-info.txt
+<span class="tok-c"># OS family အလိုက် package နာမည် — dict နဲ့ မြေပုံဆွဲထားတာ</span>
+<span class="tok-v">os_packages</span>:
+  <span class="tok-v">RedHat</span>: httpd
+  <span class="tok-v">Debian</span>: apache2</code></pre></div>
+
+  <h3>အဆင့် ၃ — Playbook ရေးမယ်</h3>
+  <div class="codeblock"><div class="head"><span>vars-lab.yml</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">---</span>
+<span class="tok-k">- name</span>: Variables &amp; Facts lab
+  <span class="tok-k">hosts</span>: workers
+  <span class="tok-k">become</span>: <span class="tok-s">true</span>
+  <span class="tok-k">vars_files</span>:
+    - vars/common.yml
+  <span class="tok-k">vars</span>:
+    <span class="tok-c"># facts ကနေ package နာမည်ကို ရွေးတာ — dict lookup</span>
+    <span class="tok-v">web_package</span>: <span class="tok-s">"{{ os_packages[ansible_facts['os_family']] }}"</span>
+  <span class="tok-k">tasks</span>:
+    <span class="tok-k">- name</span>: ဒီ host အတွက် ဆုံးဖြတ်ချက်တွေ ပြရန်
+      <span class="tok-k">ansible.builtin.debug</span>:
+        <span class="tok-v">msg</span>: <span class="tok-s">>
+          {{ inventory_hostname }} = {{ ansible_facts['distribution'] }}
+          {{ ansible_facts['distribution_major_version'] }},
+          role={{ server_role }}, package={{ web_package }}, port={{ web_port }}</span>
+
+    <span class="tok-k">- name</span>: OS အလိုက် web package တင်ရန်
+      <span class="tok-k">ansible.builtin.package</span>:
+        <span class="tok-v">name</span>: <span class="tok-s">"{{ web_package }}"</span>
+        <span class="tok-v">state</span>: present
+
+    <span class="tok-k">- name</span>: Web service စတင်ရန်
+      <span class="tok-k">ansible.builtin.service</span>:
+        <span class="tok-v">name</span>: <span class="tok-s">"{{ web_package }}"</span>
+        <span class="tok-v">state</span>: started
+        <span class="tok-v">enabled</span>: <span class="tok-s">true</span>
+
+    <span class="tok-k">- name</span>: Host အကျဉ်းချုပ် ဆောက်ရန် (set_fact)
+      <span class="tok-k">ansible.builtin.set_fact</span>:
+        <span class="tok-v">host_summary</span>: <span class="tok-s">>
+          {{ greeting }} | {{ inventory_hostname }} ({{ server_role }})
+          | {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}
+          | RAM {{ ansible_facts['memtotal_mb'] }} MB
+          | IP {{ ansible_facts['default_ipv4']['address'] }}</span>
+
+    <span class="tok-k">- name</span>: အကျဉ်းချုပ်ကို file ထဲ ရေးရန်
+      <span class="tok-k">ansible.builtin.copy</span>:
+        <span class="tok-v">content</span>: <span class="tok-s">"{{ host_summary }}\n"</span>
+        <span class="tok-v">dest</span>: <span class="tok-s">"{{ info_file }}"</span>
+        <span class="tok-v">mode</span>: <span class="tok-s">'0644'</span>
+
+    <span class="tok-k">- name</span>: Service အခြေအနေ စစ်ပြီး သိမ်းရန် (register)
+      <span class="tok-k">ansible.builtin.command</span>: <span class="tok-s">"systemctl is-active {{ web_package }}"</span>
+      <span class="tok-k">register</span>: web_status
+      <span class="tok-k">changed_when</span>: <span class="tok-s">false</span>
+
+    <span class="tok-k">- name</span>: နောက်ဆုံး ရလဒ် ပြရန်
+      <span class="tok-k">ansible.builtin.debug</span>:
+        <span class="tok-v">msg</span>: <span class="tok-s">"{{ inventory_hostname }}: {{ web_package }} = {{ web_status.stdout }}"</span></code></pre></div>
+  <p>သတိထားကြည့်ပါ — <code>web_package</code> ကို play vars ထဲမှာ facts နဲ့ တွက်ထားတယ်။ Playbook ကိုယ်တိုင်က "httpd တင်" လို့ မပြောဘူး၊ "ဒီ OS family အတွက် သင့်တော်တဲ့ package တင်" လို့ ပြောတာ။ Ubuntu worker တစ်လုံး ထပ်ထည့်လိုက်ရင် playbook ပြင်စရာ မလိုဘဲ <code>apache2</code> တင်သွားမယ်။ ဒါက variables + facts ရဲ့ အဓိက အကျိုးပဲ။</p>
+
+  <h3>အဆင့် ၄ — Run မယ်၊ ပြီးရင် override စမ်းမယ်</h3>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>ansible-playbook -i inventory.ini vars-lab.yml --syntax-check
+ansible-playbook -i inventory.ini vars-lab.yml
+ansible -i inventory.ini workers -m ansible.builtin.command -a <span class="tok-s">"cat /tmp/os-info.txt"</span></code></pre></div>
+  <p>worker1 နဲ့ worker2 ရဲ့ <code>os-info.txt</code> နှစ်ခု မတူတာ စစ်ကြည့်ပါ — role, distribution, IP တွေ ကွဲနေရမယ်။ ပြီးရင် extra vars နဲ့ <code>greeting</code> ကို override လုပ်ကြည့်ပါ:</p>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>ansible-playbook -i inventory.ini vars-lab.yml -e <span class="tok-s">"greeting='Extra vars က အနိုင်ရတယ်'"</span>
+ansible -i inventory.ini workers -m ansible.builtin.command -a <span class="tok-s">"cat /tmp/os-info.txt"</span></code></pre></div>
+  <p>File ထဲက greeting ပြောင်းသွားတာ တွေ့ရမယ် — <code>group_vars/all.yml</code> ကို လုံးဝ မထိဘဲနဲ့။ ဒါက precedence မှာ <code>-e</code> အအားကောင်းဆုံး ဆိုတာ ကိုယ်တိုင် မြင်ရတဲ့ အထောက်အထားပဲ။</p>
+
+  <h3>ထပ်လေ့ကျင့်ရန်</h3>
+  <ol>
+    <li><code>host_vars/worker1.yml</code> ထဲ <code>web_port: 8080</code> ထည့်ပြီး debug output မှာ worker1 ပဲ 8080 ဖြစ်သွားတာ စစ်ပါ။ ပြီးရင် <code>-e web_port=9090</code> နဲ့ run ကြည့် — နှစ်လုံးလုံး 9090 ဖြစ်သွားရမယ်။ ဘာကြောင့်လဲ ရှင်းပြနိုင်ရမယ်။</li>
+    <li>Play မှာ <code>gather_facts: false</code> ထည့်ပြီး run ကြည့်ပါ။ ဘယ် task မှာ ဘာ error တက်လဲ မှတ်ထားပါ — ဒီ error ပုံစံကို မှတ်မိထားရင် နောက်ပိုင်း debug လုပ်ရတာ မြန်တယ်။</li>
+    <li><code>debug</code> task တစ်ခု ထပ်ထည့်ပြီး <code>groups['workers']</code> နဲ့ <code>hostvars['worker2']['server_role']</code> ကို ထုတ်ကြည့်ပါ။</li>
+    <li><code>register</code> နဲ့ <code>uptime</code> command ရလဒ်ကို သိမ်းပြီး <code>debug: var=...</code> နဲ့ field အကုန် ထုတ်ကြည့်ပါ။ <code>.stdout</code> နဲ့ <code>.rc</code> ကို ခွဲပြနိုင်ရမယ်။</li>
+  </ol>
+
+  <h2 id="errors">အမှားများ ဖြေရှင်းနည်း</h2>
+  <table>
+    <tr><th>Error / လက္ခဏာ</th><th>အကြောင်းရင်း</th><th>ဖြေရှင်းနည်း</th></tr>
+    <tr><td><code>'web_port' is undefined</code></td><td>Variable ကို ဘယ်နေရာမှာမှ မသတ်မှတ်ထားဘူး၊ ဒါမှမဟုတ် <code>group_vars</code>/<code>host_vars</code> file နာမည် မှားနေလို့ မတင်မိဘူး၊ ဒါမှမဟုတ် <code>gather_facts: false</code> နဲ့ facts သုံးမိတယ်</td><td>သတ်မှတ်ထားတဲ့နေရာ စစ်။ <code>ansible-inventory --host &lt;host&gt;</code> နဲ့ တကယ် တင်မိလား ကြည့်။ မရှိလည်း ရတဲ့ variable ဆိုရင် <code>{{ web_port | default(80) }}</code> လို default ထည့်ပါ။</td></tr>
+    <tr><td>တန်ဖိုး ထင်ထားတာနဲ့ မတူဘူး (precedence surprise)</td><td>တခြားနေရာတစ်ခုမှာ override လုပ်ထားတာ — များသောအားဖြင့် <code>host_vars</code> ဒါမှမဟုတ် <code>-e</code> ကို မေ့နေတာ</td><td><code>debug: var=&lt;name&gt;</code> နဲ့ တကယ့်တန်ဖိုး ထုတ်ကြည့်။ ပြီးရင် precedence အစဉ်အတိုင်း နေရာတွေ လိုက်စစ် — <code>ansible-inventory --host</code> က inventory ဘက်က တန်ဖိုးတွေ ပြပေးတယ်။</td></tr>
+    <tr><td>YAML parse error (<code>{{</code> နားမှာ)</td><td>တန်ဖိုးက <code>{{</code> နဲ့ စပြီး quote မထည့်ထားဘူး</td><td><code>name: "{{ web_package }}"</code> လို quote ထည့်ပါ။</td></tr>
+    <tr><td><code>debug: var="{{ web_port }}"</code> က ထူးဆန်းတဲ့ output ပြတယ်</td><td><code>var</code> မှာ <code>{{ }}</code> ထည့်မိတာ — <code>var</code> က နာမည်ပဲ လက်ခံတယ်</td><td><code>var: web_port</code> လို့ ရေးပါ။ စာသားထဲ ထည့်ချင်ရင် <code>msg</code> သုံးပါ။</td></tr>
+    <tr><td><code>-e debug_mode=false</code> ပေးထားပေမယ့် true လို အလုပ်လုပ်နေတယ်</td><td><code>-e key=value</code> က string <code>"false"</code> အဖြစ် ဝင်တယ် — စာသားရှိရင် true လို့ သတ်မှတ်တယ်</td><td>JSON ပုံစံ သုံးပါ: <code>-e '{"debug_mode": false}'</code>။</td></tr>
+    <tr><td><code>ansible_facts['default_ipv4']</code> undefined</td><td>Host မှာ default route မရှိဘူး ဒါမှမဟုတ် facts subset ကန့်သတ်ထားတယ်</td><td><code>setup</code> module နဲ့ facts အကုန် ထုတ်ကြည့်ပြီး ရှိတဲ့ fact ကို သုံးပါ။ မသေချာတဲ့ fact ဆိုရင် <code>| default('...')</code> ခံထားပါ။</td></tr>
+    <tr><td>Variable နာမည်မှာ hyphen ပါလို့ တွက်ချက်မှု ဖြစ်သွားတယ်</td><td><code>{{ web-port }}</code> ကို "web အနှုတ် port" လို့ ဖတ်တယ်</td><td>Underscore သုံးပါ: <code>web_port</code>။</td></tr>
+  </table>
+
+  <h2 id="quiz">Check Questions</h2>
+  <details><summary>၁။ <code>group_vars/all.yml</code> မှာ <code>web_port: 80</code>၊ <code>host_vars/worker1.yml</code> မှာ <code>web_port: 8080</code> ထားတယ်။ worker1 နဲ့ worker2 မှာ ဘယ်တန်ဖိုး ရမလဲ?</summary><p>worker1 က <code>8080</code> (host_vars က group_vars ကို override လုပ်တယ်)၊ worker2 က <code>80</code> (group default အတိုင်း) ရပါမယ်။ ပိုတိကျတဲ့ သတ်မှတ်ချက်က ပိုယေဘုယျ ဟာကို အနိုင်ရတယ် ဆိုတဲ့ precedence သဘောပါ။</p></details>
+  <details><summary>၂။ <code>-e</code> extra vars က ဘာကြောင့် အအားကောင်းဆုံး ဖြစ်တာလဲ? ဘယ်အချိန် သုံးသင့်လဲ?</summary><p>Run လုပ်တဲ့သူက command line ကနေ တိုက်ရိုက် အမိန့်ပေးတာ ဖြစ်လို့ပါ — file တွေထဲက သတ်မှတ်ချက်အားလုံးကို override လုပ်တယ်။ ယာယီ စမ်းသပ်ဖို့၊ ဒီ run တစ်ခုတည်းအတွက် တန်ဖိုး ပြောင်းဖို့ သုံးသင့်တယ်။ အမြဲတမ်း တန်ဖိုးဆိုရင်တော့ group_vars/host_vars ထဲ ထည့်ထားသင့်တယ် — မဟုတ်ရင် နောက်လူ run တဲ့အခါ <code>-e</code> ထည့်ဖို့ မေ့သွားနိုင်တယ်။</p></details>
+  <details><summary>၃။ <code>register</code> နဲ့ <code>set_fact</code> ဘာကွာလဲ?</summary><p><code>register</code> က task ရဲ့ ရလဒ်ကို အလိုအလျောက် သိမ်းပေးတာ (<code>.stdout</code>, <code>.rc</code>, <code>.changed</code> စတဲ့ field တွေနဲ့)။ <code>set_fact</code> က ကိုယ်တိုင် တန်ဖိုး သတ်မှတ်တာ — တခြား variable/facts တွေကနေ တွက်ထုတ်ပြီး နာမည်အသစ် ပေးတာမျိုး။ နှစ်ခုလုံးက host တစ်လုံးချင်းစီအတွက် သပ်သပ် ဖြစ်ပြီး precedence မှာ play vars ထက် အားကောင်းတယ်။</p></details>
+  <details><summary>၄။ Play မှာ <code>gather_facts: false</code> ထားပြီး <code>ansible_facts['os_family']</code> သုံးရင် ဘာဖြစ်မလဲ? ဘယ်အချိန် ပိတ်သင့်လဲ?</summary><p>Facts မစုထားလို့ <code>ansible_facts</code> က undefined ဖြစ်ပြီး task fail ဖြစ်ပါမယ်။ Facts လုံးဝ မသုံးတဲ့ play မှာပဲ ပိတ်သင့်တယ် — host များရင် အချိန် သက်သာတယ်။ လိုအပ်လာရင် play အလယ်မှာ <code>ansible.builtin.setup</code> task ထည့်ပြီး အဲဒီအချိန်မှ စုလို့ရတယ်။</p></details>
+  <details><summary>၅။ <code>name: {{ web_package }}</code> လို့ quote မပါဘဲ ရေးရင် ဘာဖြစ်မလဲ? ဘယ်လို ပြင်ရမလဲ?</summary><p>YAML က <code>{</code> ကို dict အစလို့ ထင်ပြီး parse error တက်ပါမယ်။ တန်ဖိုးက <code>{{</code> နဲ့ စရင် quote ထည့်ရမယ် — <code>name: "{{ web_package }}"</code>။</p></details>
+
+  <div class="card">
+    <h3>နောက်အခန်း</h3>
+    <p>Chapter 5 — Conditionals, Loops &amp; Handlers ကို မကြာခင် တင်ပေးပါမယ်။</p>
+    <a class="btn ghost" href="chapter-3.html">← Chapter 3</a>
+    <a class="btn ghost" href="./">Roadmap ပြန်ကြည့်မယ်</a>
+  </div>
+  <p style="color:var(--muted);font-size:14px">မူရင်း: <a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_variables.html" target="_blank" rel="noopener">Using variables</a> · <a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_vars_facts.html" target="_blank" rel="noopener">Discovering variables: facts and magic variables</a> · <a href="https://docs.ansible.com/ansible/latest/reference_appendices/general_precedence.html" target="_blank" rel="noopener">Variable precedence</a> · <a href="https://docs.ansible.com/ansible/latest/reference_appendices/config.html" target="_blank" rel="noopener">Ansible configuration settings</a> (CC BY-SA 4.0)</p>
+</main>
+</div>
+<footer>Ansible မြန်မာ Docs — by <a href="../">Win Paing Soe</a> · Based on Ansible official documentation (CC BY-SA 4.0) · Unofficial community translation.</footer>
+<script src="app.js"></script>
+</body>
+</html>

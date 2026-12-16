@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" role="img" aria-label="Variable precedence diagram">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#818cf8"/></linearGradient>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker></defs>
+<rect width="900" height="380" rx="18" fill="#0f172a"/>
+<g font-family="Inter,system-ui,sans-serif" fill="#e5edf7">
+<text x="450" y="42" text-anchor="middle" font-size="20" font-weight="700">Variable Precedence — အားနည်းရာမှ အားကောင်းရာသို့</text>
+<rect x="40" y="80" width="150" height="150" rx="14" fill="#111827" stroke="#243044" stroke-width="2"/>
+<text x="115" y="125" text-anchor="middle" font-size="17" font-weight="700">group_vars</text>
+<text x="115" y="155" text-anchor="middle" font-size="14" fill="#9fb0c3">group အားလုံး</text>
+<text x="115" y="182" text-anchor="middle" font-size="14" fill="#9fb0c3">အခြေခံ တန်ဖိုး</text>
+<rect x="240" y="80" width="150" height="150" rx="14" fill="#111827" stroke="#243044" stroke-width="2"/>
+<text x="315" y="125" text-anchor="middle" font-size="17" font-weight="700">host_vars</text>
+<text x="315" y="155" text-anchor="middle" font-size="14" fill="#9fb0c3">host တစ်လုံးချင်း</text>
+<text x="315" y="182" text-anchor="middle" font-size="14" fill="#9fb0c3">group ကို override</text>
+<rect x="440" y="80" width="150" height="150" rx="14" fill="#111827" stroke="#243044" stroke-width="2"/>
+<text x="515" y="125" text-anchor="middle" font-size="17" font-weight="700">play vars</text>
+<text x="515" y="155" text-anchor="middle" font-size="14" fill="#9fb0c3">vars / vars_files</text>
+<text x="515" y="182" text-anchor="middle" font-size="14" fill="#9fb0c3">play အတွက်</text>
+<rect x="640" y="80" width="150" height="150" rx="14" fill="#111827" stroke="#243044" stroke-width="2"/>
+<text x="715" y="125" text-anchor="middle" font-size="17" font-weight="700">set_fact</text>
+<text x="715" y="155" text-anchor="middle" font-size="14" fill="#9fb0c3">register လည်း</text>
+<text x="715" y="182" text-anchor="middle" font-size="14" fill="#9fb0c3">run နေစဉ် ဖန်တီး</text>
+<path d="M192 155 H232" stroke="#38bdf8" stroke-width="3" marker-end="url(#arr)"/>
+<path d="M392 155 H432" stroke="#38bdf8" stroke-width="3" marker-end="url(#arr)"/>
+<path d="M592 155 H632" stroke="#38bdf8" stroke-width="3" marker-end="url(#arr)"/>
+<rect x="290" y="270" width="320" height="64" rx="14" fill="#111827" stroke="url(#g)" stroke-width="2"/>
+<text x="450" y="298" text-anchor="middle" font-size="18" font-weight="700">extra vars  -e  (အအားကောင်းဆုံး)</text>
+<text x="450" y="322" text-anchor="middle" font-size="14" fill="#9fb0c3">command line က ပေးတာ — အားလုံးကို အနိုင်ရတယ်</text>
+<path d="M715 232 C 715 275, 640 302, 618 302" fill="none" stroke="#38bdf8" stroke-width="3" marker-end="url(#arr)"/>
+</g></svg>
