@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>မိတ်ဆက် — Shell Scripting မြန်မာ Docs</title>
+<meta name="description" content="Bash shell scripting ကို မြန်မာလို လေ့လာနိုင်တဲ့ docs site — lab, လေ့ကျင့်ခန်း, check questions ပါတယ်။">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/svg+xml" href="assets/bash-logo.svg">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./"><img class="brand-logo" src="assets/bash-logo.svg" alt="GNU Bash logo" width="30" height="30">Shell Scripting <span>မြန်မာ</span> Docs</a>
+  <div class="spacer"></div>
+  <a href="../">Portfolio</a>
+  <a href="https://www.gnu.org/software/bash/manual/bash.html" target="_blank" rel="noopener">GNU Bash Manual ↗</a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+<h4>စတင်ရန်</h4>
+<a href="./" class="active">မိတ်ဆက် <span class="badge done">Ready</span></a>
+<a href="chapter-1.html">Chapter 1 — Shell ဆိုတာဘာလဲ + ပထမဆုံး Script <span class="badge done">Ready</span></a>
+<a href="chapter-2.html">Chapter 2 — Variables & Input <span class="badge">Soon</span></a>
+<a href="chapter-3.html">Chapter 3 — Conditionals — if နဲ့ ဆုံးဖြတ်ချက် <span class="badge">Soon</span></a>
+<a href="chapter-4.html">Chapter 4 — Loops — အထပ်ထပ် လုပ်ခြင်း <span class="badge">Soon</span></a>
+<a href="chapter-5.html">Chapter 5 — Functions & Arguments <span class="badge">Soon</span></a>
+<a href="chapter-6.html">Chapter 6 — Redirection & Pipes <span class="badge">Soon</span></a>
+<a href="chapter-7.html">Chapter 7 — Text Processing <span class="badge">Soon</span></a>
+<a href="chapter-8.html">Chapter 8 — Error Handling & Debugging <span class="badge">Soon</span></a>
+<a href="chapter-9.html">Chapter 9 — Cron & Automation <span class="badge">Soon</span></a>
+<a href="chapter-10.html">Chapter 10 — Real-World SysAdmin Scripts <span class="badge">Soon</span></a>
+</nav>
+<main>
+<img class="hero-logo" src="assets/bash-logo.svg" alt="GNU Bash logo" width="84" height="84">
+  <div class="eyebrow">Burmese Documentation + Hands-on Lab</div>
+  <h1>Shell Scripting ကို<br>မြန်မာလို လေ့လာကြမယ်</h1>
+  <p class="lead">Bash script ရေးနည်းကို အခြေခံကနေ real-world sysadmin script တွေအထိ မြန်မာလို ရှင်းပြထားတယ်။ အခန်းတိုင်းမှာ lab, လေ့ကျင့်ခန်းနဲ့ check questions ပါတယ်။</p>
+  <a class="btn" href="chapter-1.html">Chapter 1 စဖတ်မယ် →</a>
+  <a class="btn ghost" href="https://www.gnu.org/software/bash/manual/bash.html" target="_blank" rel="noopener">GNU Bash Manual ↗</a>
+
+  <h2>ဒီ site က ဘာအတွက်လဲ</h2>
+  <p>Linux admin အလုပ်မှာ အလုပ်တစ်ခုကို လက်နဲ့ ၂ ခါထက်ပို လုပ်ရရင် script ရေးသင့်ပြီ။ <strong>Shell scripting</strong> က server တိုင်းမှာ ပါပြီးသား Bash ကို သုံးပြီး backup, log စစ်, user ဆောက် စတဲ့ အလုပ်တွေကို အလိုအလျောက် လုပ်ပေးတယ်။ Copy-paste မဟုတ်ဘဲ <strong>ဘာကြောင့် ဒီလိုရေးရလဲ</strong> ဆိုတာပါ ရှင်းပြထားတယ်။</p>
+  <div class="grid">
+    <div class="card"><h3>မြန်မာလို ရှင်းပြချက်</h3><p>Technical term တွေကို English လိုပဲ ထားပြီး သဘောတရားကို မြန်မာလို လွယ်လွယ်ကူကူ ရှင်းပြထားပါတယ်။</p></div>
+    <div class="card"><h3>လက်တွေ့ Lab</h3><p>Ubuntu / Rocky VM ပေါ်မှာ script တွေ တကယ် ရေးပြီး run ကြည့်နိုင်ပါတယ်။</p></div>
+    <div class="card"><h3>Check Questions</h3><p>အခန်းတိုင်းရဲ့ အဆုံးမှာ ကိုယ့်ကိုယ်ကို စစ်နိုင်တဲ့ မေးခွန်းတွေ ပါပါတယ်။</p></div>
+  </div>
+
+  <h2>Roadmap — အခန်း ၁၀ ခန်း</h2>
+  <div class="grid">
+    <a class="chapter-card" href="chapter-1.html"><div class="no">CHAPTER 1 · READY</div><h3>Shell ဆိုတာဘာလဲ + ပထမဆုံး Script</h3><p>Shell vs terminal vs Bash, shebang, chmod +x, script run နည်း ၃ မျိုးနဲ့ lab။</p></a><a class="chapter-card soon" href="chapter-2.html"><div class="no">CHAPTER 2 · SOON</div><h3>Variables & Input</h3><p>NAME=win စည်းမျဉ်း, $1 $@ $# $?, read, quoting — အမှားအများဆုံး နေရာတွေ။</p></a><a class="chapter-card soon" href="chapter-3.html"><div class="no">CHAPTER 3 · SOON</div><h3>Conditionals — if နဲ့ ဆုံးဖြတ်ချက်</h3><p>if / test / [ ] / [[ ]], file/string/number စစ်နည်းနဲ့ lab။</p></a><a class="chapter-card soon" href="chapter-4.html"><div class="no">CHAPTER 4 · SOON</div><h3>Loops — အထပ်ထပ် လုပ်ခြင်း</h3><p>for / while / until, break / continue, file တွေအပေါ် loop ပတ်နည်း။</p></a><a class="chapter-card soon" href="chapter-5.html"><div class="no">CHAPTER 5 · SOON</div><h3>Functions & Arguments</h3><p>Function ရေးနည်း, local variable, return vs echo, argument စစ်နည်း။</p></a><a class="chapter-card soon" href="chapter-6.html"><div class="no">CHAPTER 6 · SOON</div><h3>Redirection & Pipes</h3><p>>, >>, 2>&1 အစဉ်, tee, /dev/null — output လမ်းကြောင်း ထိန်းနည်း။</p></a><a class="chapter-card soon" href="chapter-7.html"><div class="no">CHAPTER 7 · SOON</div><h3>Text Processing</h3><p>grep / sed / awk / cut / sort / uniq ကို script ထဲ သုံးနည်း။</p></a><a class="chapter-card soon" href="chapter-8.html"><div class="no">CHAPTER 8 · SOON</div><h3>Error Handling & Debugging</h3><p>set -euo pipefail, exit code, trap, set -x, shellcheck။</p></a><a class="chapter-card soon" href="chapter-9.html"><div class="no">CHAPTER 9 · SOON</div><h3>Cron & Automation</h3><p>crontab minute-first စည်းမျဉ်း, systemd timer, log rotation script။</p></a><a class="chapter-card soon" href="chapter-10.html"><div class="no">CHAPTER 10 · SOON</div><h3>Real-World SysAdmin Scripts</h3><p>Backup, disk alert, user creation, log analyzer capstone + exam/job tips။</p></a>
+  </div>
+
+  <h2>ဘယ်သူ့အတွက်လဲ</h2>
+  <ul>
+    <li>Linux command အခြေခံ သိပြီး automation ဘက် သွားချင်သူတွေ</li>
+    <li>RHCSA / DevOps အတွက် scripting အခြေခံ ခိုင်ချင်သူတွေ</li>
+    <li>Script ဖတ်တတ်ပေမယ့် ကိုယ်တိုင် မရေးရဲသေးသူတွေ</li>
+  </ul>
+  <div class="note"><strong>လိုအပ်ချက်:</strong> Linux terminal အခြေခံ (cd, ls, cat, nano/vim အနည်းငယ်) သိရင် လုံလောက်ပါတယ်။ Lab အတွက် Ubuntu ဒါမှမဟုတ် Rocky Linux VM တစ်လုံး ရှိရင် အကောင်းဆုံးပါ။</div>
+
+  <h2>Credit &amp; Sources</h2>
+  <p>Content ကို <a href="https://www.gnu.org/software/bash/manual/bash.html" target="_blank" rel="noopener">GNU Bash Reference Manual</a> ကို အခြေခံပြီး ကိုယ့်စကားနဲ့ ပြန်ရှင်းထားတာပါ။ အခန်းတိုင်းမှာ သက်ဆိုင်ရာ official manual link တွေ ထည့်ထားပါတယ်။ Logo: Simple Icons (CC0) GNU Bash mark။</p>
+</main>
+</div>
+<footer>Shell Scripting မြန်မာ Docs — by <a href="../">Win Paing Soe</a> · Based on the <a href="https://www.gnu.org/software/bash/manual/bash.html" target="_blank" rel="noopener">GNU Bash Manual</a> · Bash is a trademark of the Free Software Foundation. Unofficial study notes.</footer>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 1 — Shell ဆိုတာဘာလဲ + ပထမဆုံး Script — Shell Scripting မြန်မာ Docs</title>
+<meta name="description" content="Shell vs terminal vs Bash, shebang, chmod +x, script run နည်း ၃ မျိုးနဲ့ lab။">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/svg+xml" href="assets/bash-logo.svg">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./"><img class="brand-logo" src="assets/bash-logo.svg" alt="GNU Bash logo" width="30" height="30">Shell Scripting <span>မြန်မာ</span> Docs</a>
+  <div class="spacer"></div>
+  <a href="../">Portfolio</a>
+  <a href="https://www.gnu.org/software/bash/manual/bash.html" target="_blank" rel="noopener">GNU Bash Manual ↗</a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+<h4>စတင်ရန်</h4>
+<a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+<a href="chapter-1.html" class="active">Chapter 1 — Shell ဆိုတာဘာလဲ + ပထမဆုံး Script <span class="badge done">Ready</span></a>
+<a href="chapter-2.html">Chapter 2 — Variables & Input <span class="badge">Soon</span></a>
+<a href="chapter-3.html">Chapter 3 — Conditionals — if နဲ့ ဆုံးဖြတ်ချက် <span class="badge">Soon</span></a>
+<a href="chapter-4.html">Chapter 4 — Loops — အထပ်ထပ် လုပ်ခြင်း <span class="badge">Soon</span></a>
+<a href="chapter-5.html">Chapter 5 — Functions & Arguments <span class="badge">Soon</span></a>
+<a href="chapter-6.html">Chapter 6 — Redirection & Pipes <span class="badge">Soon</span></a>
+<a href="chapter-7.html">Chapter 7 — Text Processing <span class="badge">Soon</span></a>
+<a href="chapter-8.html">Chapter 8 — Error Handling & Debugging <span class="badge">Soon</span></a>
+<a href="chapter-9.html">Chapter 9 — Cron & Automation <span class="badge">Soon</span></a>
+<a href="chapter-10.html">Chapter 10 — Real-World SysAdmin Scripts <span class="badge">Soon</span></a>
+</nav>
+<main>
+<div class="eyebrow">Chapter 1 / 10</div>
+  <h1>Shell ဆိုတာဘာလဲ + ပထမဆုံး Script</h1>
+  <p class="lead">Shell vs terminal vs Bash, shebang, chmod +x, script run နည်း ၃ မျိုးနဲ့ lab။</p>
+  <figure style="margin:16px 0"><img src="assets/diagram-ch1.svg" alt="Chapter 1 diagram" style="width:100%;height:auto;border-radius:16px;display:block"></figure>
+  <h2>Shell ဆိုတာ ဘာလဲ</h2>
+  <p>Command ရိုက်ထည့်တဲ့ ပြတင်းပေါက်က <strong>terminal</strong>၊ အထဲမှာ command ကို နားလည်ပြီး run ပေးတာက <strong>shell</strong> ပါ။ Linux မှာ အသုံးအများဆုံး shell က <strong>Bash</strong> (Bourne Again SHell) ဖြစ်ပြီး Ubuntu, Rocky, RHEL အားလုံးမှာ ပါပြီးသားပါ။</p>
+  <table>
+    <tr><th>အရာ</th><th>ဘာလုပ်လဲ</th><th>ဥပမာ</th></tr>
+    <tr><td>Terminal</td><td>စာရိုက်ဖို့ ပြတင်းပေါက် (မျက်နှာပြင်)</td><td>GNOME Terminal, PuTTY</td></tr>
+    <tr><td>Shell (Bash)</td><td>Command ကို ဖတ်၊ အဓိပ္ပာယ်ဖော်၊ program run ပေး</td><td><code>ls</code>, <code>cd</code>, pipe, variable</td></tr>
+    <tr><td>Kernel</td><td>Hardware ကို တကယ် ထိန်းချုပ်</td><td>Process, file, network</td></tr>
+  </table>
+  <p><strong>Shell script</strong> ဆိုတာ command တွေကို file ထဲ အစဉ်လိုက် ရေးထားတာပါ။ လက်နဲ့ တစ်ကြောင်းချင်း ရိုက်မယ့်အစား file ကို run လိုက်ရင် Bash က အပေါ်ကနေ အောက်ကို တစ်ကြောင်းချင်း လုပ်သွားတယ်။</p>
+  <div class="note"><strong>ဘာကြောင့် script ရေးလဲ:</strong> အလုပ်တစ်ခုကို ထပ်ခါထပ်ခါ လုပ်ရရင် လက်နဲ့လုပ်တာ အမှားများပြီး အချိန်ကုန်တယ်။ Script က အမြဲ တူညီတဲ့ အစဉ်နဲ့ လုပ်ပေးပြီး၊ နောက်လူကိုလည်း မျှဝေလို့ရတယ်။</div>
+
+  <h2>ပထမဆုံး script</h2>
+  <div class="codeblock"><div class="head"><span>hello.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
+<span class="tok-c"># ဒါက comment — Bash က ကျော်သွားတယ်</span>
+echo <span class="tok-s">"Hello, SysAdmin!"</span>
+echo <span class="tok-s">"ဒီနေ့ ရက်စွဲ: $(date)"</span>
+echo <span class="tok-s">"လက်ရှိ user: $USER"</span></code></pre></div>
+  <h3>တစ်ကြောင်းချင်း ရှင်းပြချက်</h3>
+  <ul>
+    <li><code>#!/bin/bash</code> — <strong>shebang</strong> လို့ခေါ်တယ်။ ပထမဆုံး ကြောင်းမှာ ရေးရပြီး "ဒီ file ကို <code>/bin/bash</code> နဲ့ run ပါ" လို့ OS ကို ပြောတာပါ။ <code>#!</code> နောက်မှာ interpreter လမ်းကြောင်း အပြည့်အစုံ ရေးရတယ်။</li>
+    <li><code>#</code> နဲ့ စတဲ့ကြောင်း — comment၊ Bash က မလုပ်ဘဲ ကျော်တယ်။ နောက်လူ ဖတ်ဖို့နဲ့ ကိုယ်တိုင် ပြန်ဖတ်ဖို့ အရေးကြီးတယ်။</li>
+    <li><code>echo "..."</code> — စာသား ထုတ်ပြတဲ့ command။</li>
+    <li><code>$(date)</code> — <strong>command substitution</strong>။ အထဲက command ကို အရင် run ပြီး ရလဒ်ကို အဲဒီနေရာမှာ ထည့်တယ်။</li>
+    <li><code>$USER</code> — variable တန်ဖိုး ယူတာ (Chapter 2 မှာ အသေးစိတ်)။</li>
+  </ul>
+  <div class="note warn"><strong>Shebang ဘာကြောင့် လိုလဲ:</strong> Shebang မပါရင် script ကို ဘယ် shell နဲ့ run ရမလဲ OS က မသိဘူး။ ကိုယ့် terminal က Bash ဖြစ်နေလို့ အလုပ်ဖြစ်ချင် ဖြစ်နိုင်ပေမယ့် cron လို နေရာတွေမှာ <code>/bin/sh</code> နဲ့ run မိပြီး Bash feature တွေ ပျက်နိုင်တယ်။ Script တိုင်းမှာ shebang ထည့်ပါ။ ပိုသယ်ဆောင်လွယ်တဲ့ ပုံစံက <code>#!/usr/bin/env bash</code> ပါ။</div>
+
+  <h2>Script run နည်း ၃ မျိုး</h2>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># နည်း ၁ — execute permission ပေးပြီး တိုက်ရိုက် run (အသုံးအများဆုံး)</span>
+chmod +x hello.sh
+./hello.sh
+
+<span class="tok-c"># နည်း ၂ — bash ကို တိုက်ရိုက် ခေါ်ပေး (permission မလိုဘူး)</span>
+bash hello.sh
+
+<span class="tok-c"># နည်း ၃ — source လုပ်တာ (လက်ရှိ shell ထဲမှာပဲ run တယ်)</span>
+source hello.sh
+<span class="tok-c"># ဒါမှမဟုတ် အတိုကောက်</span>
+. hello.sh</code></pre></div>
+  <table>
+    <tr><th>နည်း</th><th>ဘာဖြစ်သွားလဲ</th><th>ဘယ်တော့ သုံးလဲ</th></tr>
+    <tr><td><code>./hello.sh</code></td><td>Shell အသစ် (subshell) ဖွင့်ပြီး run၊ ပြီးရင် ပိတ်သွား</td><td>ပုံမှန် script တွေ</td></tr>
+    <tr><td><code>bash hello.sh</code></td><td>အတူတူပဲ၊ shebang ကို လျစ်လျူရှုတယ်</td><td>Permission မပေးချင်သေးတဲ့အခါ၊ စမ်းတဲ့အခါ</td></tr>
+    <tr><td><code>source hello.sh</code></td><td>လက်ရှိ shell ထဲမှာပဲ run — variable တွေ ကျန်ခဲ့တယ်</td><td><code>.bashrc</code> လို config file တွေ</td></tr>
+  </table>
+  <p><code>./</code> ဘာကြောင့် ထည့်ရလဲ ဆိုတော့ လက်ရှိ folder ကို <code>PATH</code> ထဲမှာ မထည့်ထားလို့ပါ (လုံခြုံရေးအတွက်)။ <code>hello.sh</code> လို့ ရိုက်ရင် Bash က <code>PATH</code> folder တွေထဲမှာပဲ ရှာပြီး "command not found" ဖြစ်မယ်။</p>
+
+  <h2>File permission နဲ့ script</h2>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>ls -l hello.sh
+<span class="tok-c"># -rwxr-xr-x 1 win win 120 Dec 16 18:00 hello.sh</span>
+<span class="tok-c">#  ^^^ owner အတွက် rwx — x ရှိမှ run လို့ရတယ်</span></code></pre></div>
+  <p><code>chmod +x</code> က execute bit ထည့်ပေးတာပါ။ "Permission denied" တွေ့ရင် ပထမဆုံး ဒါကို စစ်ပါ။</p>
+
+  <h2>Lab — ကိုယ့် ပထမဆုံး script</h2>
+  <ol>
+    <li>VM (Ubuntu ဒါမှမဟုတ် Rocky) မှာ <code>mkdir -p ~/scripts &amp;&amp; cd ~/scripts</code> လုပ်ပါ။</li>
+    <li><code>nano sysinfo.sh</code> နဲ့ အောက်က script ကို ရေးပါ။</li>
+    <li><code>chmod +x sysinfo.sh</code> ပေးပြီး <code>./sysinfo.sh</code> run ကြည့်ပါ။</li>
+  </ol>
+  <div class="codeblock"><div class="head"><span>sysinfo.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
+<span class="tok-c"># Server အခြေခံ အချက်အလက် ပြတဲ့ script</span>
+echo <span class="tok-s">"===== System Info ====="</span>
+echo <span class="tok-s">"Hostname : $(hostname)"</span>
+echo <span class="tok-s">"User     : $USER"</span>
+echo <span class="tok-s">"Date     : $(date '+%Y-%m-%d %H:%M:%S')"</span>
+echo <span class="tok-s">"Uptime   : $(uptime -p)"</span>
+echo <span class="tok-s">"Disk /   : $(df -h / | awk 'NR==2 {print $5}') used"</span>
+echo <span class="tok-s">"Memory   : $(free -h | awk 'NR==2 {print $3 "/" $2}')"</span></code></pre></div>
+  <p>Output ထွက်လာရင် အောင်မြင်ပြီ။ <code>awk</code> အပိုင်းကို အခု နားမလည်သေးရင် ကိစ္စမရှိဘူး — Chapter 7 မှာ ရှင်းပြမယ်။ အရေးကြီးတာက shebang → ရေး → <code>chmod +x</code> → run ဆိုတဲ့ အစဉ်ကို လက်တွေ့ လုပ်ဖူးဖို့ပါ။</p>
+
+  <h2>လေ့ကျင့်ခန်း</h2>
+  <details><summary>၁။ ကိုယ့်နာမည်နဲ့ ဒီနေ့ ရက်စွဲ ထုတ်ပြတဲ့ <code>intro.sh</code> ရေးပါ</summary>
+  <div class="codeblock"><div class="head"><span>intro.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
+echo <span class="tok-s">"ကျွန်တော်က $USER ပါ"</span>
+echo <span class="tok-s">"ဒီနေ့က $(date '+%A %Y-%m-%d') ပါ"</span></code></pre></div></details>
+  <details><summary>၂။ Shebang ဖြုတ်ပြီး <code>./hello.sh</code> နဲ့ <code>bash hello.sh</code> နှစ်မျိုးလုံး စမ်းကြည့်ပါ — ဘာကွာလဲ</summary>
+  <p>နှစ်မျိုးလုံး အလုပ်ဖြစ်နိုင်တယ်၊ ဒါပေမယ့် <code>./hello.sh</code> က shell ကို ခန့်မှန်းပြီး run ရတာ ဖြစ်လို့ နေရာတိုင်းမှာ စိတ်မချရဘူး။ Shebang ထည့်တာက အမြဲ မှန်တဲ့ အကျင့်ပါ။</p></details>
+
+  <h2>အမှားများ</h2>
+  <table>
+    <tr><th>Error</th><th>အကြောင်းရင်း</th><th>ဖြေရှင်းနည်း</th></tr>
+    <tr><td><code>Permission denied</code></td><td>Execute bit မရှိဘူး</td><td><code>chmod +x script.sh</code></td></tr>
+    <tr><td><code>command not found</code></td><td><code>./</code> မထည့်ဘဲ run မိတာ</td><td><code>./script.sh</code> လို့ run ပါ</td></tr>
+    <tr><td><code>/bin/bash^M: bad interpreter</code></td><td>Windows မှာ ရေးထားလို့ CRLF line ending ပါနေတာ</td><td><code>dos2unix script.sh</code> ဒါမှမဟုတ် <code>sed -i 's/\r$//' script.sh</code></td></tr>
+    <tr><td><code>No such file or directory</code> (file ရှိရဲ့သားနဲ့)</td><td>Shebang လမ်းကြောင်း မှားနေတာ</td><td><code>which bash</code> နဲ့ စစ်ပြီး ပြင်ပါ</td></tr>
+  </table>
+
+  <h2>Check Questions</h2>
+  <details><summary>၁။ Terminal နဲ့ shell ဘာကွာလဲ?</summary><p>Terminal က ပြတင်းပေါက်၊ shell (Bash) က command ကို နားလည်ပြီး run ပေးတဲ့ program ပါ။</p></details>
+  <details><summary>၂။ Shebang က ဘာလုပ်ပေးလဲ?</summary><p>Script ကို ဘယ် interpreter နဲ့ run ရမလဲ OS ကို ပြောပေးတယ်။ ပထမဆုံး ကြောင်းမှာ <code>#!/bin/bash</code> လို့ ရေးရတယ်။</p></details>
+  <details><summary>၃။ <code>./script.sh</code> မှာ <code>./</code> ဘာကြောင့် လိုလဲ?</summary><p>လက်ရှိ folder က <code>PATH</code> ထဲမှာ မပါလို့ လမ်းကြောင်း တိုက်ရိုက် ညွှန်ပြရတာပါ။</p></details>
+  <details><summary>၄။ <code>source script.sh</code> နဲ့ <code>./script.sh</code> ဘာကွာလဲ?</summary><p>Source က လက်ရှိ shell ထဲမှာပဲ run လို့ variable တွေ ကျန်ခဲ့တယ်။ <code>./</code> က subshell အသစ်မှာ run လို့ ပြီးရင် အကုန် ပျောက်သွားတယ်။</p></details>
+  <details><summary>၅။ "Permission denied" တွေ့ရင် ဘာအရင် စစ်မလဲ?</summary><p><code>ls -l</code> နဲ့ execute bit ရှိမရှိ စစ်ပြီး မရှိရင် <code>chmod +x</code> ပေးရမယ်။</p></details>
+
+  <h2>Official Sources</h2>
+  <ul>
+    <li><a href="https://www.gnu.org/software/bash/manual/bash.html#What-is-Bash_003f" target="_blank" rel="noopener">GNU Bash Manual — What is Bash?</a></li>
+    <li><a href="https://www.gnu.org/software/bash/manual/bash.html#Shell-Scripts" target="_blank" rel="noopener">GNU Bash Manual — Shell Scripts</a></li>
+  </ul>
+
+  <div style="margin-top:44px"><a class="btn ghost" href="./">← မိတ်ဆက်</a> <a class="btn" href="chapter-2.html">Chapter 2 →</a></div>
+</main>
+</div>
+<footer>Shell Scripting မြန်မာ Docs — by <a href="../">Win Paing Soe</a> · Based on the <a href="https://www.gnu.org/software/bash/manual/bash.html" target="_blank" rel="noopener">GNU Bash Manual</a> · Bash is a trademark of the Free Software Foundation. Unofficial study notes.</footer>
+<script src="app.js"></script>
+</body>
+</html>
