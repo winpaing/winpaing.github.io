@@ -332,8 +332,8 @@
 
 
 
-<button id="fabToggle" class="mono" aria-label="Display settings">⚙️</button>
-<div id="fabBar">
+<button id="fabToggle" class="mono" type="button" aria-label="Display settings" aria-expanded="false" aria-controls="fabBar">⚙️</button>
+<div id="fabBar" role="group" aria-label="Display settings">
   <button id="matrixBtn" class="mono" aria-pressed="false" title="Toggle matrix rain">▦ matrix: off</button>
   <button id="animeBtn" class="mono" aria-pressed="false" title="Toggle sparkle effects">✨ sparkle: off</button>
   <button id="themeBtn" class="mono" aria-label="Switch theme">🎨 <span id="themeName">Green</span></button>

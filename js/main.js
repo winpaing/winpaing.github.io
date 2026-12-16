@@ -426,9 +426,21 @@
 
 ;
 
-document.getElementById("fabToggle").addEventListener("click",function(){
-  document.getElementById("fabBar").classList.toggle("open");
-});
+(function(){
+  var fabBtn=document.getElementById("fabToggle"),fabBar=document.getElementById("fabBar");
+  if(!fabBtn||!fabBar)return;
+  function setFab(open){
+    fabBar.classList.toggle("open",open);
+    fabBtn.setAttribute("aria-expanded",open?"true":"false");
+  }
+  fabBtn.addEventListener("click",function(){setFab(!fabBar.classList.contains("open"));});
+  document.addEventListener("click",function(e){
+    if(fabBar.classList.contains("open")&&!fabBar.contains(e.target)&&e.target!==fabBtn)setFab(false);
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&fabBar.classList.contains("open")){setFab(false);fabBtn.focus();}
+  });
+})();
 
 ;
 
