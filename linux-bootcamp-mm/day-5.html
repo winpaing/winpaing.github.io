@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Day 5 — Output Redirection နဲ့ String Filter Command များ | Linux Bootcamp မြန်မာ Notes</title>
 <meta name="description" content="Linux Bootcamp Day 5 မြန်မာ notes — Bash stdin/stdout/stderr, output/error/input redirection, noclobber, pipes, နဲ့ grep/cut/tr/wc/sort/comm/od/sed filter command များ။">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -86,7 +89,109 @@
 </table>
 <p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
 <figure>
-  <img loading="lazy" decoding="async" src="diagram-day5-redirection.svg" alt="stdin stdout stderr stream နဲ့ redirection operator များ diagram">
+  <svg class="inline-diagram inl-diagram-day5-redirection" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" role="img" aria-label="stdin stdout stderr stream နဲ့ redirection operator များ diagram" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<defs>
+  <linearGradient id="diagram-day5-redirection--bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#101a2e"/><stop offset="1" stop-color="#0a101d"/>
+  </linearGradient>
+  <pattern id="diagram-day5-redirection--dots" width="28" height="28" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity="0.05"/>
+  </pattern>
+  <marker id="diagram-day5-redirection--arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#38bdf8"/>
+  </marker>
+  <marker id="diagram-day5-redirection--arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#34d399"/>
+  </marker>
+  <marker id="diagram-day5-redirection--arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#f87171"/>
+  </marker>
+</defs>
+<style>.inl-diagram-day5-redirection text{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#e5edf7}.inl-diagram-day5-redirection .h{font-size:34px;font-weight:800}.inl-diagram-day5-redirection .hsub{font-size:20px;fill:#9fb0c3}.inl-diagram-day5-redirection .t{font-size:27px;font-weight:800}.inl-diagram-day5-redirection .s{font-size:19px;fill:#9fb0c3}.inl-diagram-day5-redirection .pill{font-size:18px;font-weight:800}.inl-diagram-day5-redirection .op{font-size:25px;font-weight:800}.inl-diagram-day5-redirection .ops{font-size:17px;fill:#9fb0c3}.inl-diagram-day5-redirection .ic{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<rect width="960" height="620" rx="24" fill="url(#diagram-day5-redirection--bg)"/>
+<rect width="960" height="620" rx="24" fill="url(#diagram-day5-redirection--dots)"/>
+<rect x="1" y="1" width="958" height="618" rx="23" fill="none" stroke="#243044" stroke-width="2"/>
+
+<text x="480" y="56" text-anchor="middle" class="h">Stream သုံးခုနဲ့ Redirection</text>
+<text x="480" y="90" text-anchor="middle" class="hsub">stdin (0) ဝင် · stdout (1) ထွက် · stderr (2) error</text>
+
+<!-- input -->
+<rect x="56" y="205" width="216" height="130" rx="20" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".55" stroke-width="2"/>
+<circle cx="112" cy="252" r="30" fill="#082f49" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#7dd3fc" transform="translate(92 232) scale(1.7)">
+  <rect x="2" y="6" width="20" height="12" rx="2"/>
+  <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"/>
+</g>
+<text x="156" y="246" class="t">Keyboard</text>
+<text x="156" y="276" class="s">file လည်း ရ</text>
+<text x="164" y="316" text-anchor="middle" class="pill" fill="#7dd3fc">stdin (0)</text>
+
+<path d="M282 270h78" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day5-redirection--arrB)"/>
+<rect x="286" y="228" width="72" height="30" rx="15" fill="#082f49" stroke="#38bdf8" stroke-opacity=".5"/>
+<text x="322" y="250" text-anchor="middle" class="pill" fill="#7dd3fc">&lt; file</text>
+
+<!-- command -->
+<rect x="372" y="190" width="216" height="160" rx="20" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".75" stroke-width="2.5"/>
+<circle cx="480" cy="242" r="34" fill="#06281c" stroke="#34d399" stroke-opacity=".7" stroke-width="2"/>
+<g class="ic" stroke="#6ee7b7" transform="translate(459 221) scale(1.75)">
+  <path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>
+</g>
+<text x="480" y="308" text-anchor="middle" class="t">Command</text>
+<text x="480" y="336" text-anchor="middle" class="s">bash က run ပေးတယ်</text>
+
+<!-- stdout -->
+<path d="M598 232h78" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day5-redirection--arrG)"/>
+<rect x="600" y="192" width="74" height="30" rx="15" fill="#0f2e22" stroke="#34d399" stroke-opacity=".5"/>
+<text x="637" y="214" text-anchor="middle" class="pill" fill="#6ee7b7">&gt; file</text>
+<rect x="688" y="172" width="216" height="118" rx="20" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".55" stroke-width="2"/>
+<circle cx="740" cy="216" r="28" fill="#06281c" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#6ee7b7" transform="translate(721 197) scale(1.6)">
+  <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+</g>
+<text x="782" y="212" class="t">stdout (1)</text>
+<text x="782" y="242" class="s">display / file</text>
+<text x="782" y="270" class="s">ပုံမှန် output</text>
+
+<!-- stderr -->
+<path d="M598 308h78" stroke="#f87171" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day5-redirection--arrR)"/>
+<rect x="596" y="318" width="82" height="30" rx="15" fill="#2e1215" stroke="#f87171" stroke-opacity=".5"/>
+<text x="637" y="340" text-anchor="middle" class="pill" fill="#fca5a5">2&gt; file</text>
+<rect x="688" y="298" width="216" height="118" rx="20" fill="#2a1215" stroke="#f87171" stroke-opacity=".55" stroke-width="2"/>
+<circle cx="740" cy="342" r="28" fill="#3a1518" stroke="#f87171" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#fca5a5" transform="translate(721 323) scale(1.6)">
+  <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+  <path d="M12 9v4M12 17h.01"/>
+</g>
+<text x="782" y="338" class="t">stderr (2)</text>
+<text x="782" y="368" class="s">display / file</text>
+<text x="782" y="396" class="s">error တွေ</text>
+
+<!-- operators row -->
+<g text-anchor="middle">
+  <rect x="56" y="452" width="160" height="104" rx="16" fill="#0f1c30" stroke="#243044" stroke-width="2"/>
+  <text x="136" y="498" class="op" fill="#6ee7b7">&gt;</text>
+  <text x="136" y="530" class="ops">overwrite</text>
+
+  <rect x="232" y="452" width="160" height="104" rx="16" fill="#0f1c30" stroke="#243044" stroke-width="2"/>
+  <text x="312" y="498" class="op" fill="#6ee7b7">&gt;&gt;</text>
+  <text x="312" y="530" class="ops">append</text>
+
+  <rect x="408" y="452" width="160" height="104" rx="16" fill="#0f1c30" stroke="#243044" stroke-width="2"/>
+  <text x="488" y="498" class="op" fill="#fcd34d">2&gt;&amp;1</text>
+  <text x="488" y="530" class="ops">နှစ်ခု ပေါင်း</text>
+
+  <rect x="584" y="452" width="160" height="104" rx="16" fill="#0f1c30" stroke="#243044" stroke-width="2"/>
+  <text x="664" y="498" class="op" fill="#fcd34d">&amp;&gt;</text>
+  <text x="664" y="530" class="ops">file တစ်ခုတည်း</text>
+
+  <rect x="760" y="452" width="144" height="104" rx="16" fill="#0f1c30" stroke="#243044" stroke-width="2"/>
+  <text x="832" y="498" class="op" fill="#7dd3fc">|</text>
+  <text x="832" y="530" class="ops">pipe</text>
+</g>
+
+<text x="480" y="596" text-anchor="middle" class="s">ပုံမှန်ဆို stdout နဲ့ stderr နှစ်ခုလုံး display ပေါ် ရောက်တယ် — redirection က လမ်းကြောင်း ပြောင်းပေးတာ</text>
+</svg>
   <figcaption>ပုံ ၁ — Stream သုံးခုနဲ့ အဓိက redirection operator များ (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption>
 </figure>
 <p>ရှုပ်စရာက stdout နဲ့ stderr နှစ်ခုလုံး display ပေါ် ရောက်နေတာပဲ — မျက်စိနဲ့ ကြည့်ရင် ဘယ်ဟာက ပုံမှန် output၊ ဘယ်ဟာက error ဆိုတာ ခွဲလို့ မရဘူး။ ဒါပေမဲ့ အတွင်းမှာတော့ လမ်းကြောင်း သပ်သပ်စီ ဖြစ်လို့ <strong>ခွဲပြီး လမ်းကြောင်းပြောင်း (redirect) လို့ ရတယ်</strong>။ ဥပမာ output ကို file ထဲ သိမ်းပြီး error ကိုတော့ screen ပေါ် ဆက်ပြထားတာမျိုး၊ ဒါမှမဟုတ် error တွေကို လုံးဝ ဖျောက်ပစ်တာမျိုး လုပ်နိုင်တယ်။ ဒီနေ့ တစ်နေ့လုံးက အဲဒီ လမ်းကြောင်းပြောင်းနည်းတွေပဲ။</p>
@@ -239,7 +344,93 @@ base64 &lt;&lt;&lt; "hello world!"</pre></div>
 <p><strong>Filter</strong> ဆိုတာ stdin ကနေ ဖတ်ပြီး ပြင်ဆင်စစ်ထုတ်ထားတဲ့ ရလဒ်ကို stdout ဆီ ထုတ်ပေးတဲ့ command တွေကို ခေါ်တာ။ Pipe နဲ့ ဆက်လိုက်ရင် အလုပ်တစ်ခုချင်းစီ လုပ်တဲ့ tool အသေးလေးတွေ ပေါင်းပြီး အလုပ်ကြီး လုပ်နိုင်တယ် — ဒါက Unix ရဲ့ အခြေခံ အတွေးအခေါ်ပဲ။</p>
 <p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
 <figure>
-  <img loading="lazy" decoding="async" src="diagram-day5-filters.svg" alt="grep cut sort wc filter pipeline diagram">
+  <svg class="inline-diagram inl-diagram-day5-filters" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" role="img" aria-label="grep cut sort wc filter pipeline diagram" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<defs>
+  <linearGradient id="diagram-day5-filters--bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#101a2e"/><stop offset="1" stop-color="#0a101d"/>
+  </linearGradient>
+  <pattern id="diagram-day5-filters--dots" width="28" height="28" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity="0.05"/>
+  </pattern>
+  <marker id="diagram-day5-filters--arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#34d399"/>
+  </marker>
+</defs>
+<style>.inl-diagram-day5-filters text{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#e5edf7}.inl-diagram-day5-filters .h{font-size:32px;font-weight:800}.inl-diagram-day5-filters .hsub{font-size:19px;fill:#9fb0c3}.inl-diagram-day5-filters .t{font-size:25px;font-weight:800}.inl-diagram-day5-filters .s{font-size:17px;fill:#9fb0c3}.inl-diagram-day5-filters .pill{font-size:20px;font-weight:800;fill:#6ee7b7}.inl-diagram-day5-filters .ic{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<rect width="960" height="460" rx="24" fill="url(#diagram-day5-filters--bg)"/>
+<rect width="960" height="460" rx="24" fill="url(#diagram-day5-filters--dots)"/>
+<rect x="1" y="1" width="958" height="458" rx="23" fill="none" stroke="#243044" stroke-width="2"/>
+
+<text x="480" y="54" text-anchor="middle" class="h">Filter တွေ Pipe နဲ့ ဆက်သုံးပုံ</text>
+<text x="480" y="86" text-anchor="middle" class="hsub">command တစ်ခုရဲ့ stdout က နောက် command ရဲ့ stdin ဖြစ်သွားတယ်</text>
+
+<g text-anchor="middle">
+  <!-- file -->
+  <rect x="40" y="150" width="140" height="128" rx="18" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".55" stroke-width="2"/>
+  <circle cx="110" cy="192" r="26" fill="#082f49" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+  <g class="ic" stroke="#7dd3fc" transform="translate(93 175) scale(1.45)">
+    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>
+    <path d="M9 13h6M9 17h6"/>
+  </g>
+  <text x="110" y="242" class="t">file</text>
+  <text x="110" y="266" class="s">/etc/passwd</text>
+
+  <rect x="186" y="182" width="32" height="30" rx="15" fill="#0f2e22" stroke="#34d399" stroke-opacity=".5"/><text x="202" y="206" class="pill">|</text>
+  <path d="M186 222h34" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day5-filters--arr)"/>
+
+  <!-- grep -->
+  <rect x="228" y="150" width="140" height="128" rx="18" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+  <circle cx="298" cy="192" r="26" fill="#06281c" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+  <g class="ic" stroke="#6ee7b7" transform="translate(281 175) scale(1.45)">
+    <circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>
+  </g>
+  <text x="298" y="242" class="t">grep</text>
+  <text x="298" y="266" class="s">line ရွေးတယ်</text>
+
+  <rect x="374" y="182" width="32" height="30" rx="15" fill="#0f2e22" stroke="#34d399" stroke-opacity=".5"/><text x="390" y="206" class="pill">|</text>
+  <path d="M374 222h34" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day5-filters--arr)"/>
+
+  <!-- cut -->
+  <rect x="416" y="150" width="140" height="128" rx="18" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+  <circle cx="486" cy="192" r="26" fill="#06281c" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+  <g class="ic" stroke="#6ee7b7" transform="translate(469 175) scale(1.45)">
+    <circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/>
+    <path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/>
+  </g>
+  <text x="486" y="242" class="t">cut</text>
+  <text x="486" y="266" class="s">column ရွေးတယ်</text>
+
+  <rect x="562" y="182" width="32" height="30" rx="15" fill="#0f2e22" stroke="#34d399" stroke-opacity=".5"/><text x="578" y="206" class="pill">|</text>
+  <path d="M562 222h34" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day5-filters--arr)"/>
+
+  <!-- sort -->
+  <rect x="604" y="150" width="140" height="128" rx="18" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+  <circle cx="674" cy="192" r="26" fill="#06281c" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+  <g class="ic" stroke="#6ee7b7" transform="translate(657 175) scale(1.45)">
+    <path d="m3 8 4-4 4 4"/><path d="M7 4v16"/><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/>
+  </g>
+  <text x="674" y="242" class="t">sort</text>
+  <text x="674" y="266" class="s">အစဉ် စီတယ်</text>
+
+  <rect x="750" y="182" width="32" height="30" rx="15" fill="#0f2e22" stroke="#34d399" stroke-opacity=".5"/><text x="766" y="206" class="pill">|</text>
+  <path d="M750 222h34" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day5-filters--arr)"/>
+
+  <!-- wc -->
+  <rect x="792" y="150" width="128" height="128" rx="18" fill="#2a1f08" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+  <circle cx="856" cy="192" r="26" fill="#3a2a0a" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+  <g class="ic" stroke="#fcd34d" transform="translate(839 175) scale(1.45)">
+    <path d="M4 6h16M4 12h16M4 18h10"/>
+  </g>
+  <text x="856" y="242" class="t">wc -l</text>
+  <text x="856" y="266" class="s">line ရေတယ်</text>
+</g>
+
+<rect x="180" y="322" width="600" height="52" rx="26" fill="#0f1c30" stroke="#243044" stroke-width="2"/>
+<text x="480" y="356" text-anchor="middle" class="s">tee ဆိုရင် ကြားထဲမှာ file ထဲပါ တစ်ပြိုင်နက် သိမ်းထားလို့ ရတယ်</text>
+
+<text x="480" y="420" text-anchor="middle" class="hsub">filter တစ်ခုချင်းစီက အလုပ်တစ်ခုပဲ လုပ်တယ် — pipe က ဆက်ပေးတယ်</text>
+</svg>
   <figcaption>ပုံ ၂ — Filter တွေ pipe နဲ့ ဆက်သုံးပုံ (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption>
 </figure>
 <h3>cat နဲ့ tee</h3>
@@ -462,5 +653,6 @@ if(ss){ss.addEventListener('input',function(){var q=ss.value.trim().toLowerCase(
 document.querySelectorAll('#sidebar a').forEach(function(a){a.style.display=(!q||a.textContent.toLowerCase().indexOf(q)>-1)?'':'none'});
 document.querySelectorAll('#sidebar details.side-group').forEach(function(d){if(q)d.open=true});});}
 </script>
+<script src="gif-pause.js"></script>
 </body>
 </html>

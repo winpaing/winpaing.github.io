@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Day 7 — VIM အဆင့်မြင့် အသုံးပြုနည်း နဲ့ File Permissions | Linux Bootcamp မြန်မာ Notes</title>
 <meta name="description" content="Linux Bootcamp Day 7 မြန်မာ notes — Vim abbreviations, key mappings, setting options, ~/.vimrc, textwidth, Visual Mode (v / V / Ctrl+V) block comment, file permissions rwx (user/group/others), chmod symbolic နဲ့ numeric (0640, 0764), chown ownership။">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -156,7 +159,66 @@ autocmd FileType yaml setlocal ai et ts=2 sw=2</code></pre></div>
 <p>Whiteboard မှာ ရေးပြခဲ့တဲ့ အတိုင်း Visual Mode က သုံးမျိုး ရှိတယ် — ကွာတာက <strong>ရွေးတဲ့ ပုံစံ</strong> ပဲ:</p>
 <p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
 <figure>
-  <img loading="lazy" decoding="async" src="diagram-day7-visual-modes.svg" alt="Vim visual, visual line, visual block ရွေးချယ်ပုံ diagram">
+  <svg class="inline-diagram inl-diagram-day7-visual-modes" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" role="img" aria-label="Vim visual, visual line, visual block ရွေးချယ်ပုံ diagram" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<defs>
+  <linearGradient id="diagram-day7-visual-modes--bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#101a2e"/><stop offset="1" stop-color="#0a101d"/>
+  </linearGradient>
+  <pattern id="diagram-day7-visual-modes--dots" width="28" height="28" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity="0.05"/>
+  </pattern>
+</defs>
+<style>.inl-diagram-day7-visual-modes text{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#e5edf7}.inl-diagram-day7-visual-modes .h{font-size:34px;font-weight:800}.inl-diagram-day7-visual-modes .hsub{font-size:20px;fill:#9fb0c3}.inl-diagram-day7-visual-modes .t{font-size:26px;font-weight:800}.inl-diagram-day7-visual-modes .s{font-size:18px;fill:#9fb0c3}.inl-diagram-day7-visual-modes .key{font-family:ui-monospace,Menlo,Consolas,"Noto Sans Myanmar","Pyidaungsu",monospace;font-size:24px;font-weight:800}.inl-diagram-day7-visual-modes .line{font-family:ui-monospace,Menlo,Consolas,"Noto Sans Myanmar","Pyidaungsu",monospace;font-size:19px;fill:#c7d3e4}
+</style>
+<rect width="960" height="560" rx="24" fill="url(#diagram-day7-visual-modes--bg)"/>
+<rect width="960" height="560" rx="24" fill="url(#diagram-day7-visual-modes--dots)"/>
+<rect x="1" y="1" width="958" height="558" rx="23" fill="none" stroke="#243044" stroke-width="2"/>
+
+<text x="480" y="54" text-anchor="middle" class="h">Vim Visual Mode သုံးမျိုး</text>
+<text x="480" y="88" text-anchor="middle" class="hsub">ရွေးတဲ့ ပုံစံ ကွာတယ် — ပြီးရင် y (copy) · d (delete) · I (block insert)</text>
+
+<!-- visual -->
+<rect x="56" y="118" width="272" height="330" rx="20" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<rect x="142" y="140" width="100" height="46" rx="12" fill="#06281c" stroke="#34d399" stroke-opacity=".7" stroke-width="2"/>
+<text x="192" y="171" text-anchor="middle" class="key" fill="#6ee7b7">v</text>
+<text x="192" y="222" text-anchor="middle" class="t">visual</text>
+<text x="192" y="250" text-anchor="middle" class="s">character အလိုက်</text>
+<rect x="86" y="278" width="212" height="128" rx="12" fill="#071120" stroke="#243044" stroke-width="2"/>
+<rect x="150" y="292" width="104" height="26" rx="5" fill="#34d399" opacity=".45"/>
+<rect x="98" y="326" width="156" height="26" rx="5" fill="#34d399" opacity=".45"/>
+<rect x="98" y="360" width="72" height="26" rx="5" fill="#34d399" opacity=".45"/>
+<text x="104" y="311" class="line">Hello world!</text>
+<text x="104" y="345" class="line">Hello world!</text>
+<text x="104" y="379" class="line">Hello world!</text>
+
+<!-- visual line -->
+<rect x="344" y="118" width="272" height="330" rx="20" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<rect x="420" y="140" width="120" height="46" rx="12" fill="#082f49" stroke="#38bdf8" stroke-opacity=".7" stroke-width="2"/>
+<text x="480" y="171" text-anchor="middle" class="key" fill="#7dd3fc">Shift+V</text>
+<text x="480" y="222" text-anchor="middle" class="t">visual line</text>
+<text x="480" y="250" text-anchor="middle" class="s">line တစ်ခုလုံး</text>
+<rect x="374" y="278" width="212" height="128" rx="12" fill="#071120" stroke="#243044" stroke-width="2"/>
+<rect x="382" y="292" width="196" height="26" rx="5" fill="#38bdf8" opacity=".4"/>
+<rect x="382" y="326" width="196" height="26" rx="5" fill="#38bdf8" opacity=".4"/>
+<text x="392" y="311" class="line">Hello world!</text>
+<text x="392" y="345" class="line">Hello world!</text>
+<text x="392" y="379" class="line">Hello world!</text>
+
+<!-- visual block -->
+<rect x="632" y="118" width="272" height="330" rx="20" fill="#2a2110" stroke="#f59e0b" stroke-opacity=".6" stroke-width="2"/>
+<rect x="700" y="140" width="136" height="46" rx="12" fill="#33270d" stroke="#f59e0b" stroke-opacity=".7" stroke-width="2"/>
+<text x="768" y="171" text-anchor="middle" class="key" fill="#fcd34d">Ctrl+V</text>
+<text x="768" y="222" text-anchor="middle" class="t">visual block</text>
+<text x="768" y="250" text-anchor="middle" class="s">ထောင့်မှန် block</text>
+<rect x="662" y="278" width="212" height="128" rx="12" fill="#071120" stroke="#243044" stroke-width="2"/>
+<rect x="662" y="288" width="30" height="104" rx="6" fill="#f59e0b" opacity=".5"/>
+<text x="670" y="311" class="line"># Hello world!</text>
+<text x="670" y="345" class="line"># Hello world!</text>
+<text x="670" y="379" class="line"># Hello world!</text>
+
+<text x="480" y="492" text-anchor="middle" class="s">Block comment: Ctrl+V → block ရွေး → Shift+I → # ရိုက် → Esc</text>
+<text x="480" y="526" text-anchor="middle" class="s">Esc နှိပ်မှ ရွေးထားတဲ့ line တိုင်းမှာ # ပေါ်လာတယ်</text>
+</svg>
   <figcaption>ပုံ ၁ — Visual Mode သုံးမျိုး ရွေးတဲ့ ပုံစံ (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption>
 </figure>
 <table>
@@ -202,7 +264,72 @@ total 4
 <p>အစဆုံး စာလုံး ၁၀ လုံးက permission ကို ပြောတာ။ ပထမ တစ်လုံးက <strong>file type</strong>၊ ကျန် ၉ လုံးက <strong>rwx သုံးစု</strong> ဖြစ်တယ်:</p>
 <p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
 <figure>
-  <img loading="lazy" decoding="async" src="diagram-day7-permissions.svg" alt="rwx permission bits user group others နဲ့ numeric တန်ဖိုး diagram">
+  <svg class="inline-diagram inl-diagram-day7-permissions" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" role="img" aria-label="rwx permission bits user group others နဲ့ numeric တန်ဖိုး diagram" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<defs>
+  <linearGradient id="diagram-day7-permissions--bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#101a2e"/><stop offset="1" stop-color="#0a101d"/>
+  </linearGradient>
+  <pattern id="diagram-day7-permissions--dots" width="28" height="28" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity="0.05"/>
+  </pattern>
+</defs>
+<style>.inl-diagram-day7-permissions text{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#e5edf7}.inl-diagram-day7-permissions .h{font-size:34px;font-weight:800}.inl-diagram-day7-permissions .hsub{font-size:20px;fill:#9fb0c3}.inl-diagram-day7-permissions .t{font-size:26px;font-weight:800}.inl-diagram-day7-permissions .s{font-size:18px;fill:#9fb0c3}.inl-diagram-day7-permissions .mono{font-family:ui-monospace,Menlo,Consolas,"Noto Sans Myanmar","Pyidaungsu",monospace;font-size:30px;font-weight:700}.inl-diagram-day7-permissions .bit{font-family:ui-monospace,Menlo,Consolas,"Noto Sans Myanmar","Pyidaungsu",monospace;font-size:34px;font-weight:800}.inl-diagram-day7-permissions .val{font-size:19px;font-weight:800}.inl-diagram-day7-permissions .ic{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<rect width="960" height="620" rx="24" fill="url(#diagram-day7-permissions--bg)"/>
+<rect width="960" height="620" rx="24" fill="url(#diagram-day7-permissions--dots)"/>
+<rect x="1" y="1" width="958" height="618" rx="23" fill="none" stroke="#243044" stroke-width="2"/>
+
+<text x="480" y="54" text-anchor="middle" class="h">File Permission — rwx သုံးစု</text>
+<text x="480" y="88" text-anchor="middle" class="hsub">user (u) · group (g) · others (o) — တစ်စုစီမှာ read / write / execute</text>
+
+<!-- ls -l line -->
+<rect x="150" y="112" width="660" height="64" rx="16" fill="#0f1c30" stroke="#243044" stroke-width="2"/>
+<text x="480" y="155" text-anchor="middle" class="mono"><tspan fill="#9fb0c3">- </tspan><tspan fill="#6ee7b7">rwx</tspan><tspan fill="#e5edf7"> </tspan><tspan fill="#7dd3fc">rw-</tspan><tspan fill="#e5edf7"> </tspan><tspan fill="#fcd34d">r--</tspan><tspan fill="#9fb0c3">  sysadm adm  test.txt</tspan></text>
+<text x="196" y="200" text-anchor="middle" class="s">file type</text>
+<text x="480" y="200" text-anchor="middle" class="s">ls -l output ရဲ့ ပထမ ၁၀ လုံး</text>
+
+<!-- three groups -->
+<g text-anchor="middle">
+  <rect x="56" y="222" width="272" height="238" rx="20" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+  <circle cx="192" cy="268" r="27" fill="#06281c" stroke="#34d399" stroke-opacity=".7" stroke-width="2"/>
+  <g class="ic" stroke="#6ee7b7" transform="translate(176 252) scale(1.35)">
+    <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>
+  </g>
+  <text x="192" y="330" class="t" fill="#6ee7b7">user (u)</text>
+  <text x="192" y="358" class="s">ပိုင်ရှင် တစ်ယောက်</text>
+  <text x="192" y="404" class="bit" fill="#6ee7b7">r w x</text>
+  <text x="192" y="434" class="val" fill="#9fb0c3">4 + 2 + 1 = 7</text>
+
+  <rect x="344" y="222" width="272" height="238" rx="20" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+  <circle cx="480" cy="268" r="27" fill="#082f49" stroke="#38bdf8" stroke-opacity=".7" stroke-width="2"/>
+  <g class="ic" stroke="#7dd3fc" transform="translate(464 252) scale(1.35)">
+    <circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 5.5a3.5 3.5 0 0 1 0 6.6M18.5 14.8c2 .7 3 2.4 3 5.2"/>
+  </g>
+  <text x="480" y="330" class="t" fill="#7dd3fc">group (g)</text>
+  <text x="480" y="358" class="s">group အဖွဲ့ဝင်တွေ</text>
+  <text x="480" y="404" class="bit" fill="#7dd3fc">r w -</text>
+  <text x="480" y="434" class="val" fill="#9fb0c3">4 + 2 + 0 = 6</text>
+
+  <rect x="632" y="222" width="272" height="238" rx="20" fill="#2a2110" stroke="#f59e0b" stroke-opacity=".6" stroke-width="2"/>
+  <circle cx="768" cy="268" r="27" fill="#33270d" stroke="#f59e0b" stroke-opacity=".7" stroke-width="2"/>
+  <g class="ic" stroke="#fcd34d" transform="translate(752 252) scale(1.35)">
+    <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4 5.7 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.7-4-9s1.3-6.4 4-9Z"/>
+  </g>
+  <text x="768" y="330" class="t" fill="#fcd34d">others (o)</text>
+  <text x="768" y="358" class="s">ကျန်တဲ့ အားလုံး</text>
+  <text x="768" y="404" class="bit" fill="#fcd34d">r - -</text>
+  <text x="768" y="434" class="val" fill="#9fb0c3">4 + 0 + 0 = 4</text>
+</g>
+
+<!-- bottom -->
+<rect x="56" y="486" width="416" height="84" rx="16" fill="#0f1c30" stroke="#243044" stroke-width="2"/>
+<text x="264" y="522" text-anchor="middle" class="mono" font-size="25" fill="#6ee7b7">chmod 0764 test.txt</text>
+<text x="264" y="550" text-anchor="middle" class="s">numeric — 7 · 6 · 4</text>
+
+<rect x="488" y="486" width="416" height="84" rx="16" fill="#0f1c30" stroke="#243044" stroke-width="2"/>
+<text x="696" y="522" text-anchor="middle" class="mono" font-size="25" fill="#7dd3fc">chmod g-w test.txt</text>
+<text x="696" y="550" text-anchor="middle" class="s">symbolic — ဘယ်သူ့ကို + / − / =</text>
+</svg>
   <figcaption>ပုံ ၂ — rwx သုံးစု (user/group/others) နဲ့ numeric တန်ဖိုး r=4, w=2, x=1 (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption>
 </figure>
 <table>
@@ -426,5 +553,6 @@ if(ss){ss.addEventListener('input',function(){var q=ss.value.trim().toLowerCase(
 document.querySelectorAll('#sidebar a').forEach(function(a){a.style.display=(!q||a.textContent.toLowerCase().indexOf(q)>-1)?'':'none'});
 document.querySelectorAll('#sidebar details.side-group').forEach(function(d){if(q)d.open=true});});}
 </script>
+<script src="gif-pause.js"></script>
 </body>
 </html>
