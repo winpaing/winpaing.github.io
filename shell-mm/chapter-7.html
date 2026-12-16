@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 7 — Text Processing — Shell Scripting မြန်မာ Docs</title>
+<meta name="description" content="grep / sed / awk / cut / sort / uniq ကို script ထဲ သုံးနည်း။">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/svg+xml" href="assets/bash-logo.svg">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./"><img class="brand-logo" src="assets/bash-logo.svg" alt="GNU Bash logo" width="30" height="30">Shell Scripting <span>မြန်မာ</span> Docs</a>
+  <div class="spacer"></div>
+  <a href="../">Portfolio</a>
+  <a href="https://www.gnu.org/software/bash/manual/bash.html" target="_blank" rel="noopener">GNU Bash Manual ↗</a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+<h4>စတင်ရန်</h4>
+<a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+<a href="chapter-1.html">Chapter 1 — Shell ဆိုတာဘာလဲ + ပထမဆုံး Script <span class="badge done">Ready</span></a>
+<a href="chapter-2.html">Chapter 2 — Variables & Input <span class="badge done">Ready</span></a>
+<a href="chapter-3.html">Chapter 3 — Conditionals — if နဲ့ ဆုံးဖြတ်ချက် <span class="badge done">Ready</span></a>
+<a href="chapter-4.html">Chapter 4 — Loops — အထပ်ထပ် လုပ်ခြင်း <span class="badge done">Ready</span></a>
+<a href="chapter-5.html">Chapter 5 — Functions & Arguments <span class="badge done">Ready</span></a>
+<a href="chapter-6.html">Chapter 6 — Redirection & Pipes <span class="badge done">Ready</span></a>
+<a href="chapter-7.html" class="active">Chapter 7 — Text Processing <span class="badge done">Ready</span></a>
+<a href="chapter-8.html">Chapter 8 — Error Handling & Debugging <span class="badge">Soon</span></a>
+<a href="chapter-9.html">Chapter 9 — Cron & Automation <span class="badge">Soon</span></a>
+<a href="chapter-10.html">Chapter 10 — Real-World SysAdmin Scripts <span class="badge">Soon</span></a>
+</nav>
+<main>
+<div class="eyebrow">Chapter 7 / 10</div>
+  <h1>Text Processing</h1>
+  <p class="lead">grep / sed / awk / cut / sort / uniq ကို script ထဲ သုံးနည်း။</p>
+  <figure style="margin:16px 0"><img src="assets/diagram-ch7.svg" alt="Chapter 7 diagram" style="width:100%;height:auto;border-radius:16px;display:block"></figure>
+  <h2>ဘာကြောင့် text processing လိုလဲ</h2>
+  <p>Linux မှာ အချက်အလက် အများစုက text file တွေပါ — log, config, <code>/etc/passwd</code>။ Script က အဲဒီ text ထဲက လိုတာကို ရှာ၊ ဖြတ်၊ ပြောင်း၊ ရေတွက်နိုင်မှ အသုံးဝင်တယ်။ Tool ၆ ခုက အလုပ်အများစုကို လုပ်ပေးနိုင်တယ်။</p>
+  <table>
+    <tr><th>Tool</th><th>အလုပ်</th></tr>
+    <tr><td><code>grep</code></td><td>ကိုက်ညီတဲ့ ကြောင်း ရှာ</td></tr>
+    <tr><td><code>cut</code> / <code>awk</code></td><td>Column ဖြတ်ထုတ်</td></tr>
+    <tr><td><code>sed</code></td><td>စာသား ရှာပြီး အစားထိုး</td></tr>
+    <tr><td><code>sort</code> / <code>uniq</code></td><td>အစဉ်စီ / ထပ်တာတွေ ရေတွက်</td></tr>
+    <tr><td><code>wc</code> / <code>head</code> / <code>tail</code></td><td>ရေတွက် / အစ / အဆုံး ကြည့်</td></tr>
+  </table>
+
+  <h2>grep — ကြောင်း ရှာခြင်း</h2>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>grep <span class="tok-s">"ERROR"</span> /var/log/syslog          <span class="tok-c"># ERROR ပါတဲ့ ကြောင်းတွေ</span>
+grep -i <span class="tok-s">"error"</span> app.log               <span class="tok-c"># အကြီးအသေး မခွဲ</span>
+grep -v <span class="tok-s">"DEBUG"</span> app.log              <span class="tok-c"># DEBUG မပါတာတွေ</span>
+grep -c <span class="tok-s">"ERROR"</span> app.log               <span class="tok-c"># အရေအတွက်ပဲ</span>
+grep -r <span class="tok-s">"TODO"</span> /etc/nginx/             <span class="tok-c"># folder အောက်က file အားလုံး</span>
+grep -E <span class="tok-s">"ERROR|WARN"</span> app.log         <span class="tok-c"># ERROR ဒါမှမဟုတ် WARN</span>
+
+<span class="tok-c"># Script ထဲမှာ — ရှိမရှိ စစ် (output မလိုဘူး)</span>
+if grep -q <span class="tok-s">"^PermitRootLogin no"</span> /etc/ssh/sshd_config; then
+    echo <span class="tok-s">"Root login ပိတ်ထားပြီ"</span>
+fi</code></pre></div>
+  <p><code>grep -q</code> က output မပြဘဲ exit code ပဲ ပေးတယ် — <code>if</code> နဲ့ တွဲသုံးဖို့ အကောင်းဆုံးပါ။</p>
+
+  <h2>cut နဲ့ awk — column ဖြတ်ခြင်း</h2>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># /etc/passwd က username တွေပဲ ( : နဲ့ ခွဲထားတယ်၊ ပထမ column)</span>
+cut -d: -f1 /etc/passwd
+
+<span class="tok-c"># awk — ပိုစွမ်းတယ်</span>
+awk -F: <span class="tok-s">'{print $1}'</span> /etc/passwd
+awk -F: <span class="tok-s">'{print $1, $7}'</span> /etc/passwd    <span class="tok-c"># username + shell</span>
+
+<span class="tok-c"># Disk သုံးနှုန်း ဂဏန်းပဲ ထုတ်တာ (Chapter 3 မှာ သုံးခဲ့တာ)</span>
+df / | awk <span class="tok-s">'NR==2 {gsub("%","",$5); print $5}'</span>
+
+<span class="tok-c"># Memory သုံးနှုန်း %</span>
+free | awk <span class="tok-s">'NR==2 {printf "%.0f%%\n", $3/$2*100}'</span></code></pre></div>
+  <ul>
+    <li><code>cut -d: -f1</code> — <code>-d</code> က ခွဲတဲ့ စာလုံး (delimiter)၊ <code>-f</code> က column နံပါတ်</li>
+    <li><code>awk '{print $1}'</code> — <code>$1 $2 ...</code> က column တွေ၊ <code>NR</code> က ကြောင်းနံပါတ်</li>
+    <li>awk ထဲမှာ single quote သုံးရတယ် — မဟုတ်ရင် shell က <code>$1</code> ကို သူ့ variable လို့ ယူသွားမယ်</li>
+  </ul>
+  <div class="note"><strong>cut vs awk:</strong> ခွဲတဲ့ စာလုံး တစ်ခုတည်းနဲ့ တိတိကျကျ ခွဲထားရင် <code>cut</code>၊ space အများကြီး ခြားထားတဲ့ output (<code>df</code>, <code>free</code>, <code>ps</code>) ဆိုရင် <code>awk</code> က ပိုအဆင်ပြေတယ် — awk က space အများကြီးကို တစ်ခုတည်းလို့ ယူဆလို့ပါ။</div>
+
+  <h2>sed — ရှာပြီး အစားထိုးခြင်း</h2>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># စာသား အစားထိုး (screen ပေါ်ပဲ ပြတယ်၊ file မပြောင်းဘူး)</span>
+sed <span class="tok-s">'s/old/new/'</span> file.txt
+
+<span class="tok-c"># ကြောင်းတိုင်းမှာ အားလုံး အစားထိုး (g = global)</span>
+sed <span class="tok-s">'s/old/new/g'</span> file.txt
+
+<span class="tok-c"># File ကို တိုက်ရိုက် ပြင် (-i) — backup အရင် ယူထားပါ!</span>
+cp /etc/ssh/sshd_config /etc/ssh/sshd_config.bak
+sed -i <span class="tok-s">'s/^#Port 22/Port 2222/'</span> /etc/ssh/sshd_config
+
+<span class="tok-c"># ကြောင်း ဖျက်</span>
+sed <span class="tok-s">'/^#/d'</span> config.txt     <span class="tok-c"># comment ကြောင်းတွေ ဖျက်</span>
+sed <span class="tok-s">'/^$/d'</span> config.txt     <span class="tok-c"># အလွတ်ကြောင်းတွေ ဖျက်</span></code></pre></div>
+  <div class="note warn"><strong>သတိ:</strong> <code>sed -i</code> က file ကို တိုက်ရိုက် ပြင်ပစ်တယ်။ Config file ပြင်မယ်ဆိုရင် အရင် backup ကူးထားပါ၊ ပြီးရင် <code>diff</code> နဲ့ ဘာပြောင်းသွားလဲ စစ်ပါ။</div>
+
+  <h2>sort + uniq — ရေတွက်ခြင်း</h2>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># Log ထဲက IP တွေ ဘယ်ဟာ အများဆုံး လာလဲ</span>
+awk <span class="tok-s">'{print $1}'</span> access.log | sort | uniq -c | sort -rn | head -10
+
+<span class="tok-c"># ရှင်းပြချက်:</span>
+<span class="tok-c"># awk '{print $1}'  → IP column ပဲ ထုတ်</span>
+<span class="tok-c"># sort              → တူတာတွေ ဘေးချင်းကပ် ဖြစ်အောင် စီ</span>
+<span class="tok-c"># uniq -c           → ထပ်တာတွေ ရေတွက်</span>
+<span class="tok-c"># sort -rn          → ဂဏန်း အကြီးကနေ အငယ် စီ</span>
+<span class="tok-c"># head -10          → ထိပ်ဆုံး ၁၀ ခု</span></code></pre></div>
+  <p><code>uniq</code> က ဘေးချင်းကပ်နေတဲ့ ထပ်တာတွေကိုပဲ ပေါင်းပေးလို့ <code>sort</code> အရင် လုပ်ရတယ်။ ဒီ pattern က log analysis ရဲ့ အခြေခံပါ။</p>
+
+  <h2>head / tail / wc</h2>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>head -20 app.log        <span class="tok-c"># ပထမ ၂၀ ကြောင်း</span>
+tail -50 app.log        <span class="tok-c"># နောက်ဆုံး ၅၀ ကြောင်း</span>
+tail -f app.log         <span class="tok-c"># အသစ်ဝင်လာတာ ဆက်ကြည့်နေ (Ctrl+C နဲ့ ရပ်)</span>
+wc -l app.log           <span class="tok-c"># ကြောင်း အရေအတွက်</span></code></pre></div>
+
+  <h2>Lab — log analyzer အသေး</h2>
+  <div class="codeblock"><div class="head"><span>log-report.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
+<span class="tok-c"># Log file တစ်ခု အကျဉ်းချုပ် ထုတ်မယ်</span>
+LOG=<span class="tok-s">"${1:-/var/log/syslog}"</span>
+
+if [[ ! -f <span class="tok-s">"$LOG"</span> ]]; then
+    echo <span class="tok-s">"ERROR: $LOG မရှိဘူး"</span> &gt;&amp;2
+    exit 1
+fi
+
+echo <span class="tok-s">"===== $LOG ====="</span>
+echo <span class="tok-s">"စုစုပေါင်း ကြောင်း : $(wc -l &lt; "$LOG")"</span>
+echo <span class="tok-s">"ERROR ကြောင်း     : $(grep -ci 'error' "$LOG")"</span>
+echo <span class="tok-s">"WARN ကြောင်း      : $(grep -ci 'warn' "$LOG")"</span>
+echo
+echo <span class="tok-s">"နောက်ဆုံး ERROR ၅ ကြောင်း:"</span>
+grep -i <span class="tok-s">'error'</span> <span class="tok-s">"$LOG"</span> | tail -5</code></pre></div>
+  <p>Rocky/RHEL မှာ log က <code>/var/log/messages</code> ဖြစ်တတ်တယ် — <code>./log-report.sh /var/log/messages</code> လို့ argument ပေးပြီး run ကြည့်ပါ။</p>
+
+  <h2>လေ့ကျင့်ခန်း</h2>
+  <details><summary>၁။ Login shell <code>/bin/bash</code> သုံးတဲ့ user စာရင်း ထုတ်ပါ</summary>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>grep <span class="tok-s">'/bin/bash$'</span> /etc/passwd | cut -d: -f1</code></pre></div></details>
+  <details><summary>၂။ Process တွေထဲက memory အများဆုံး သုံးတဲ့ ၅ ခု ပြပါ</summary>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>ps aux --sort=-%mem | head -6</code></pre></div></details>
+
+  <h2>အမှားများ</h2>
+  <table>
+    <tr><th>အမှား</th><th>အကြောင်းရင်း</th><th>ဖြေရှင်းနည်း</th></tr>
+    <tr><td>awk <code>$1</code> အလွတ် ထွက်တယ်</td><td>Double quote သုံးမိလို့ shell က ယူသွားတာ</td><td><code>awk '{print $1}'</code> single quote သုံးပါ</td></tr>
+    <tr><td><code>uniq</code> မပေါင်းပေးဘူး</td><td><code>sort</code> အရင် မလုပ်တာ</td><td><code>sort | uniq -c</code> အစဉ်နဲ့ သုံးပါ</td></tr>
+    <tr><td>sed ပြင်တာ အကုန် မပြောင်းဘူး</td><td><code>g</code> မထည့်တာ — ကြောင်းတိုင်းမှာ ပထမတစ်ခုပဲ ပြောင်းတယ်</td><td><code>s/old/new/g</code></td></tr>
+    <tr><td>Config ပျက်သွားတယ်</td><td><code>sed -i</code> backup မယူဘဲ ပြင်တာ</td><td>အရင် <code>cp file file.bak</code> လုပ်ပါ</td></tr>
+  </table>
+
+  <h2>Check Questions</h2>
+  <details><summary>၁။ <code>grep -q</code> ဘာအတွက် သုံးလဲ?</summary><p>Output မပြဘဲ exit code ပဲ ပေးလို့ <code>if</code> နဲ့ တွဲပြီး ရှိမရှိ စစ်ဖို့ပါ။</p></details>
+  <details><summary>၂။ awk မှာ single quote ဘာကြောင့် လိုလဲ?</summary><p>Double quote ဆိုရင် shell က <code>$1</code> ကို သူ့ argument လို့ ယူသွားပြီး awk ဆီ မရောက်တော့လို့ပါ။</p></details>
+  <details><summary>၃။ <code>sort | uniq -c</code> မှာ sort ဘာကြောင့် အရင် လိုလဲ?</summary><p><code>uniq</code> က ဘေးချင်းကပ်နေတဲ့ ထပ်တာတွေကိုပဲ ပေါင်းပေးလို့ပါ။</p></details>
+  <details><summary>၄။ <code>sed -i</code> မသုံးခင် ဘာအရင် လုပ်ရမလဲ?</summary><p>File backup ကူးထားရမယ် — တိုက်ရိုက် ပြင်ပစ်တာမို့ ပြန်ပြင်လို့ မရဘူး။</p></details>
+  <details><summary>၅။ <code>cut</code> နဲ့ <code>awk</code> ဘယ်တော့ ဘယ်ဟာ သုံးလဲ?</summary><p>Delimiter တိတိကျကျ ရှိရင် <code>cut</code>၊ space အများကြီး ခြားထားတဲ့ output ဆိုရင် <code>awk</code>။</p></details>
+
+  <h2>Official Sources</h2>
+  <ul>
+    <li><a href="https://www.gnu.org/software/grep/manual/grep.html" target="_blank" rel="noopener">GNU Grep Manual</a></li>
+    <li><a href="https://www.gnu.org/software/gawk/manual/gawk.html" target="_blank" rel="noopener">GNU Awk Manual</a></li>
+    <li><a href="https://www.gnu.org/software/sed/manual/sed.html" target="_blank" rel="noopener">GNU Sed Manual</a></li>
+  </ul>
+
+  <div style="margin-top:44px"><a class="btn ghost" href="chapter-6.html">← Chapter 6</a> <a class="btn" href="chapter-8.html">Chapter 8 →</a></div>
+</main>
+</div>
+<footer>Shell Scripting မြန်မာ Docs — by <a href="../">Win Paing Soe</a> · Based on the <a href="https://www.gnu.org/software/bash/manual/bash.html" target="_blank" rel="noopener">GNU Bash Manual</a> · Bash is a trademark of the Free Software Foundation. Unofficial study notes.</footer>
+<script src="app.js"></script>
+</body>
+</html>
