@@ -531,44 +531,33 @@ function restoreProgress(){
   },true);
 })();
 
-/* ===== Anki export (.tsv, Anki > Import) ===== */
+/* ===== Anki export (.apkg, Anki > Import) =====
+   Pre-generated .apkg files are embedded base64 in anki-data.js
+   (lazy-loaded on first export tap). Regenerate: kanji/anki/README.md */
 (function(){
-  function esc(s){
-    return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
-      .replace(/\t/g,' ').replace(/\r?\n/g,'<br>');
-  }
-  function buildTsv(entries){
-    var lines=['#separator:tab','#html:true','#tags column:3'];
-    entries.forEach(function(en){
-      var c=en.card;
-      var back='<b>'+esc(c.r)+'</b><br>'+esc(c.m)+(c.e?'<br>'+esc(c.e):'');
-      var tag='N2::'+en.deck.replace(/\s+/g,'');
-      lines.push(esc(c.w)+'\t'+back+'\t'+tag);
-    });
-    return '\ufeff'+lines.join('\n')+'\n';
-  }
-  function download(name,text){
-    var blob=new Blob([text],{type:'text/tab-separated-values;charset=utf-8'});
-    var a=document.createElement('a');
-    a.href=URL.createObjectURL(blob);a.download=name;
-    document.body.appendChild(a);a.click();
-    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
-  }
-  function exportScope(scope){
-    var entries=[];
-    if(scope==='All'){
-      DECK_NAMES.forEach(function(name){
-        DECKS[name].forEach(function(c){entries.push({deck:name,card:c});});
-      });
-      download('n2-kanji-all.tsv',buildTsv(entries));
-    }else{
-      var name=(typeof curDeck!=='undefined'&&curDeck&&curDeck!=='All')?curDeck:LATEST_DECK;
-      DECKS[name].forEach(function(c){entries.push({deck:name,card:c});});
-      download('n2-kanji-'+name.toLowerCase().replace(/\s+/g,'')+'.tsv',buildTsv(entries));
+  function downloadApkg(key){
+    function go(){
+      var b64=(typeof ANKI_APKG!=='undefined')&&ANKI_APKG[key];
+      if(!b64){alert('ဒီ deck အတွက် .apkg မရှိသေးဘူး bro');return;}
+      var bin=atob(b64),bytes=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+      var blob=new Blob([bytes],{type:'application/octet-stream'});
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);a.download='n2-kanji-'+key+'.apkg';
+      document.body.appendChild(a);a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
     }
+    if(typeof ANKI_APKG!=='undefined'){go();return;}
+    var sc=document.createElement('script');
+    sc.src='anki-data.js?v=12';sc.onload=go;
+    sc.onerror=function(){alert('.apkg file တင်မရဘူး bro — internet စစ်ပြီး ထပ်နှိပ်ကြည့်ပါ။');};
+    document.head.appendChild(sc);
   }
   var d=document.getElementById('ankiDeckBtn');
   var a=document.getElementById('ankiAllBtn');
-  if(d)d.addEventListener('click',function(){exportScope('deck');});
-  if(a)a.addEventListener('click',function(){exportScope('All');});
+  if(d)d.addEventListener('click',function(){
+    var name=(typeof curDeck!=='undefined'&&curDeck&&curDeck!=='All')?curDeck:LATEST_DECK;
+    downloadApkg('day'+String(name).replace(/\D/g,''));
+  });
+  if(a)a.addEventListener('click',function(){downloadApkg('all');});
 })();
