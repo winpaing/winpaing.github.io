@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="470" viewBox="0 0 1000 470" role="img" aria-label="Git VS Code Navigator workflow diagram">
+<rect width="1000" height="470" rx="18" fill="#0f172a"/>
+<text x="500" y="42" text-anchor="middle" fill="#e5edf7" font-family="sans-serif" font-size="24" font-weight="700">Playbook ရေးတာ → စစ်တာ → သိမ်းတာ → Run တာ</text>
+<g font-family="sans-serif">
+<rect x="20" y="85" width="205" height="250" rx="16" fill="#111827" stroke="#38bdf8" stroke-width="2"/>
+<text x="122" y="122" text-anchor="middle" fill="#7dd3fc" font-size="19" font-weight="700">VS Code</text>
+<text x="122" y="160" text-anchor="middle" fill="#d7e2ef" font-size="15">Ansible extension</text>
+<text x="122" y="192" text-anchor="middle" fill="#d7e2ef" font-size="15">syntax + autocomplete</text>
+<text x="122" y="224" text-anchor="middle" fill="#d7e2ef" font-size="15">YAML indent စစ်</text>
+<text x="122" y="264" text-anchor="middle" fill="#6ee7b7" font-size="14">ရေးနေတုန်း အမှားဖမ်း</text>
+<text x="122" y="300" text-anchor="middle" fill="#fca5a5" font-size="13">vault password မရေးရ</text>
+<text x="240" y="218" text-anchor="middle" fill="#38bdf8" font-size="28">→</text>
+<rect x="262" y="85" width="205" height="250" rx="16" fill="#111827" stroke="#fbbf24" stroke-width="2"/>
+<text x="364" y="122" text-anchor="middle" fill="#fcd34d" font-size="19" font-weight="700">Lint စစ်ဆေးမှု</text>
+<text x="364" y="160" text-anchor="middle" fill="#d7e2ef" font-size="15">yamllint</text>
+<text x="364" y="192" text-anchor="middle" fill="#d7e2ef" font-size="15">ansible-lint</text>
+<text x="364" y="224" text-anchor="middle" fill="#d7e2ef" font-size="15">FQCN · name · risky</text>
+<text x="364" y="264" text-anchor="middle" fill="#6ee7b7" font-size="14">run မလုပ်ခင် ပြင်</text>
+<text x="364" y="300" text-anchor="middle" fill="#d7e2ef" font-size="13">--syntax-check ပါ တွဲ</text>
+<text x="482" y="218" text-anchor="middle" fill="#38bdf8" font-size="28">→</text>
+<rect x="504" y="85" width="205" height="250" rx="16" fill="#111827" stroke="#f97316" stroke-width="2"/>
+<text x="606" y="122" text-anchor="middle" fill="#fdba74" font-size="19" font-weight="700">Git Repository</text>
+<text x="606" y="160" text-anchor="middle" fill="#d7e2ef" font-size="15">add → commit → push</text>
+<text x="606" y="192" text-anchor="middle" fill="#d7e2ef" font-size="15">branch နဲ့ စမ်း</text>
+<text x="606" y="224" text-anchor="middle" fill="#d7e2ef" font-size="15">.gitignore = secret ကာ</text>
+<text x="606" y="264" text-anchor="middle" fill="#6ee7b7" font-size="14">ဘယ်သူ ဘာပြင်လဲ သိ</text>
+<text x="606" y="300" text-anchor="middle" fill="#fca5a5" font-size="13">clone = control node ဆီ</text>
+<text x="724" y="218" text-anchor="middle" fill="#38bdf8" font-size="28">→</text>
+<rect x="746" y="70" width="234" height="280" rx="16" fill="#111827" stroke="#818cf8" stroke-width="2"/>
+<text x="863" y="108" text-anchor="middle" fill="#a5b4fc" font-size="19" font-weight="700">ansible-navigator</text>
+<text x="863" y="144" text-anchor="middle" fill="#d7e2ef" font-size="15">Execution Environment</text>
+<text x="863" y="176" text-anchor="middle" fill="#d7e2ef" font-size="14">(container image ထဲမှာ</text>
+<text x="863" y="200" text-anchor="middle" fill="#d7e2ef" font-size="14">ansible + collections)</text>
+<text x="863" y="240" text-anchor="middle" fill="#6ee7b7" font-size="15">worker1 Rocky .11</text>
+<text x="863" y="270" text-anchor="middle" fill="#6ee7b7" font-size="15">worker2 RHEL .12</text>
+<text x="863" y="312" text-anchor="middle" fill="#d7e2ef" font-size="13">စက်တိုင်းမှာ ရလဒ်တူ</text>
+<rect x="262" y="375" width="476" height="62" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="500" y="402" text-anchor="middle" fill="#6ee7b7" font-size="17" font-weight="700">ansible.cfg — project တစ်ခုလုံးရဲ့ setting အလယ်ဗဟို</text>
+<text x="500" y="426" text-anchor="middle" fill="#d7e2ef" font-size="14">inventory · roles_path · collections_path · forks · vault_password_file</text>
+</g>
+</svg>
