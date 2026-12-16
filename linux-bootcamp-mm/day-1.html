@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Day 1 — Linux ဆိုတာဘာလဲ၊ History နဲ့ Free/Open-Source Software | Linux Bootcamp မြန်မာ Notes</title>
 <meta name="description" content="Know Your Linux channel ရဲ့ Linux Bootcamp Day 1 video ကို အခြေခံထားတဲ့ မြန်မာ study notes: kernel, Unix/GNU/Linux history, free software နဲ့ open-source license တွေ။">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -101,7 +104,82 @@
 <p><strong>Kernel</strong> ဆိုတာ hardware နဲ့ application software ကြားမှာ ရှိတဲ့ software အလွှာ။ Application တစ်ခုက file ဖတ်ချင်တာ၊ network ပို့ချင်တာ၊ memory လိုချင်တာမျိုးရှိရင် hardware ကို တိုက်ရိုက် မခိုင်းဘဲ kernel ကို တောင်းရတယ်။ Kernel က process တွေ အလှည့်ကျ CPU သုံးအောင်၊ memory မရောအောင်၊ device တွေကို မှန်မှန်ကန်ကန် ထိန်းနိုင်အောင် စီမံပေးတယ်။</p>
 <p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
 <figure>
-  <img loading="lazy" decoding="async" src="diagram-kernel.svg" alt="Application software, Linux kernel နဲ့ hardware အလွှာပြ diagram">
+  <svg class="inline-diagram inl-diagram-kernel" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 660" role="img" aria-label="Application software, Linux kernel နဲ့ hardware အလွှာပြ diagram" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<defs>
+  <linearGradient id="diagram-kernel--bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#101a2e"/><stop offset="1" stop-color="#0a101d"/>
+  </linearGradient>
+  <pattern id="diagram-kernel--dots" width="28" height="28" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity="0.05"/>
+  </pattern>
+  <marker id="diagram-kernel--arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#34d399"/>
+  </marker>
+  <marker id="diagram-kernel--arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#fbbf24"/>
+  </marker>
+</defs>
+<style>.inl-diagram-kernel text{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#e5edf7}.inl-diagram-kernel .h{font-size:34px;font-weight:800}.inl-diagram-kernel .hsub{font-size:20px;fill:#9fb0c3}.inl-diagram-kernel .t{font-size:31px;font-weight:800}.inl-diagram-kernel .s{font-size:21px;fill:#9fb0c3}.inl-diagram-kernel .pill{font-size:17px;font-weight:700}.inl-diagram-kernel .note{font-size:23px;font-weight:700;fill:#6ee7b7}.inl-diagram-kernel .ic{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<rect width="960" height="660" rx="24" fill="url(#diagram-kernel--bg)"/>
+<rect width="960" height="660" rx="24" fill="url(#diagram-kernel--dots)"/>
+<rect x="1" y="1" width="958" height="658" rx="23" fill="none" stroke="#243044" stroke-width="2"/>
+
+<text x="480" y="58" text-anchor="middle" class="h">Kernel ဘယ်မှာရှိလဲ</text>
+<text x="480" y="92" text-anchor="middle" class="hsub">Application နဲ့ Hardware ကြားက အလွှာ သုံးခု</text>
+
+<!-- Layer 1: Application -->
+<rect x="130" y="122" width="700" height="122" rx="20" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".55" stroke-width="2"/>
+<circle cx="212" cy="183" r="40" fill="#082f49" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#7dd3fc" transform="translate(188 159) scale(2)">
+  <rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 8h20"/><path d="M6 6h.01M9 6h.01"/>
+</g>
+<circle cx="292" cy="183" r="40" fill="#082f49" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#7dd3fc" transform="translate(268 159) scale(2)">
+  <circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/>
+</g>
+<text x="372" y="178" class="t">Application</text>
+<text x="372" y="214" class="s">Browser · Web Server · Database · Shell</text>
+
+<path d="M480 244v34" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-kernel--arr)"/>
+<rect x="512" y="250" width="150" height="30" rx="15" fill="#0f2e22" stroke="#34d399" stroke-opacity=".5"/>
+<text x="587" y="272" text-anchor="middle" class="pill" fill="#6ee7b7">တောင်းဆိုတယ်</text>
+
+<!-- Layer 2: Kernel -->
+<rect x="130" y="292" width="700" height="122" rx="20" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".75" stroke-width="2.5"/>
+<circle cx="252" cy="353" r="44" fill="#06281c" stroke="#34d399" stroke-opacity=".7" stroke-width="2"/>
+<g class="ic" stroke="#6ee7b7" transform="translate(224 325) scale(2.35)">
+  <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>
+</g>
+<text x="372" y="348" class="t">Linux Kernel</text>
+<text x="372" y="384" class="s">Process · Memory · Network · Driver</text>
+
+<path d="M480 414v34" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-kernel--arr2)"/>
+<rect x="512" y="420" width="150" height="30" rx="15" fill="#2e2208" stroke="#fbbf24" stroke-opacity=".5"/>
+<text x="587" y="442" text-anchor="middle" class="pill" fill="#fcd34d">စီမံထိန်းချုပ်တယ်</text>
+
+<!-- Layer 3: Hardware -->
+<rect x="130" y="462" width="700" height="122" rx="20" fill="#2a1f08" stroke="#fbbf24" stroke-opacity=".55" stroke-width="2"/>
+<circle cx="196" cy="523" r="34" fill="#3a2a0a" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#fcd34d" transform="translate(176 503) scale(1.7)">
+  <rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/>
+  <path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/>
+</g>
+<circle cx="272" cy="523" r="34" fill="#3a2a0a" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#fcd34d" transform="translate(252 503) scale(1.7)">
+  <path d="M6 19v3M10 19v3M14 19v3M18 19v3"/><path d="M8 11V9M16 11V9M12 11V9"/><rect x="2" y="5" width="20" height="14" rx="2"/>
+</g>
+<circle cx="348" cy="523" r="34" fill="#3a2a0a" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#fcd34d" transform="translate(328 503) scale(1.7)">
+  <line x1="22" x2="2" y1="12" y2="12"/>
+  <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>
+  <line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/>
+</g>
+<text x="420" y="518" class="t">Hardware</text>
+<text x="420" y="554" class="s">CPU · RAM · Disk · Network Card</text>
+
+<text x="480" y="628" text-anchor="middle" class="note">Kernel က ကြားခံ စီမံပေးတယ်</text>
+</svg>
   <figcaption>ပုံ ၁ — Kernel က application နဲ့ hardware ကြားက ကြားခံ အလွှာ (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption>
 </figure>
 <p>ဒါဆို ကျွန်တော်တို့ သုံးနေတဲ့ Ubuntu, Debian, Rocky စတာတွေက ဘာလဲ? အဲဒါတွေက <strong>distribution (distro)</strong> တွေ။ Distro တစ်ခုမှာ Linux kernel အပြင် shell, command-line tools, package manager, installer စတာတွေ ပေါင်းထည့်ထားတယ်။ Kernel ချည်းပဲဆို သုံးလို့ မရသေးဘူး — ကားအင်ဂျင်ချည်းပဲ ရှိပြီး ကိုယ်ထည်၊ ဘီး၊ စတီယာရင် မရှိသလိုပဲ။</p>
@@ -110,7 +188,90 @@
 <h2><svg class="hicon" aria-hidden="true"><use href="#i-clock"/></svg>3. History — Unix ကနေ Linux အထိ <a class="ts" href="https://www.youtube.com/watch?v=JSjNmzd0EjU&t=1920s" target="_blank" rel="noopener">[video 32:00–1:14:00 ဝန်းကျင် ↗]</a></h2>
 <p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
 <figure>
-  <img loading="lazy" decoding="async" src="diagram-timeline.svg" alt="1969 Unix, 1983 GNU, 1987 MINIX, 1991 Linux timeline diagram">
+  <svg class="inline-diagram inl-diagram-timeline" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" role="img" aria-label="1969 Unix, 1983 GNU, 1987 MINIX, 1991 Linux timeline diagram" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<defs>
+  <linearGradient id="diagram-timeline--bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#101a2e"/><stop offset="1" stop-color="#0a101d"/>
+  </linearGradient>
+  <pattern id="diagram-timeline--dots" width="28" height="28" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity="0.05"/>
+  </pattern>
+</defs>
+<style>.inl-diagram-timeline text{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#e5edf7}.inl-diagram-timeline .h{font-size:34px;font-weight:800}.inl-diagram-timeline .hsub{font-size:20px;fill:#9fb0c3}.inl-diagram-timeline .y{font-size:21px;font-weight:800}.inl-diagram-timeline .t{font-size:28px;font-weight:800}.inl-diagram-timeline .s{font-size:20px;fill:#9fb0c3}.inl-diagram-timeline .note{font-size:22px;font-weight:700;fill:#6ee7b7}.inl-diagram-timeline .ic{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<rect width="960" height="560" rx="24" fill="url(#diagram-timeline--bg)"/>
+<rect width="960" height="560" rx="24" fill="url(#diagram-timeline--dots)"/>
+<rect x="1" y="1" width="958" height="558" rx="23" fill="none" stroke="#243044" stroke-width="2"/>
+
+<text x="480" y="58" text-anchor="middle" class="h">Unix ကနေ Linux အထိ</text>
+<text x="480" y="92" text-anchor="middle" class="hsub">နှစ် ၂၀ ကျော် ခရီးလမ်းကြောင်း အကျဉ်း</text>
+
+<line x1="80" y1="285" x2="852" y2="285" stroke="#243044" stroke-width="6" stroke-linecap="round"/>
+<path d="M842 268l24 17-24 17" fill="none" stroke="#475569" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+
+<!-- 1969 Unix : landmark -->
+<g>
+  <rect x="102" y="128" width="96" height="36" rx="18" fill="#082f49" stroke="#38bdf8" stroke-opacity=".6"/>
+  <text x="150" y="153" text-anchor="middle" class="y" fill="#7dd3fc">1969</text>
+  <text x="150" y="202" text-anchor="middle" class="t">Unix</text>
+  <circle cx="150" cy="285" r="56" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".65" stroke-width="2.5"/>
+  <g class="ic" stroke="#7dd3fc" transform="translate(120 255) scale(2.5)">
+    <line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/>
+    <line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/>
+    <polygon points="12 2 20 7 4 7"/>
+  </g>
+  <text x="150" y="386" text-anchor="middle" class="s">Bell Labs</text>
+  <text x="150" y="416" text-anchor="middle" class="s">အစပြုရာ</text>
+</g>
+
+<!-- 1983 GNU : wrench -->
+<g>
+  <rect x="322" y="128" width="96" height="36" rx="18" fill="#241243" stroke="#a78bfa" stroke-opacity=".6"/>
+  <text x="370" y="153" text-anchor="middle" class="y" fill="#c4b5fd">1983</text>
+  <text x="370" y="202" text-anchor="middle" class="t">GNU</text>
+  <circle cx="370" cy="285" r="56" fill="#1d1038" stroke="#a78bfa" stroke-opacity=".65" stroke-width="2.5"/>
+  <g class="ic" stroke="#c4b5fd" transform="translate(340 255) scale(2.5)">
+    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+  </g>
+  <text x="370" y="386" text-anchor="middle" class="s">Free Software</text>
+  <text x="370" y="416" text-anchor="middle" class="s">Tools တွေ</text>
+</g>
+
+<!-- 1987 MINIX : book-open -->
+<g>
+  <rect x="542" y="128" width="96" height="36" rx="18" fill="#2e2208" stroke="#fbbf24" stroke-opacity=".6"/>
+  <text x="590" y="153" text-anchor="middle" class="y" fill="#fcd34d">1987</text>
+  <text x="590" y="202" text-anchor="middle" class="t">MINIX</text>
+  <circle cx="590" cy="285" r="56" fill="#2a1f08" stroke="#fbbf24" stroke-opacity=".65" stroke-width="2.5"/>
+  <g class="ic" stroke="#fcd34d" transform="translate(560 255) scale(2.5)">
+    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+  </g>
+  <text x="590" y="386" text-anchor="middle" class="s">သင်ကြားရေးသုံး</text>
+  <text x="590" y="416" text-anchor="middle" class="s">Unix-like OS</text>
+</g>
+
+<!-- 1991 Linux : penguin -->
+<g>
+  <rect x="762" y="128" width="96" height="36" rx="18" fill="#06281c" stroke="#34d399" stroke-opacity=".7"/>
+  <text x="810" y="153" text-anchor="middle" class="y" fill="#6ee7b7">1991</text>
+  <text x="810" y="202" text-anchor="middle" class="t">Linux</text>
+  <circle cx="810" cy="285" r="60" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".8" stroke-width="3"/>
+  <g>
+    <ellipse cx="810" cy="290" rx="27" ry="38" fill="#0f172a" stroke="#e5edf7" stroke-opacity=".35" stroke-width="2"/>
+    <ellipse cx="810" cy="302" rx="16" ry="26" fill="#f8fafc"/>
+    <circle cx="800" cy="268" r="4.5" fill="#f8fafc"/>
+    <circle cx="820" cy="268" r="4.5" fill="#f8fafc"/>
+    <path d="M801 278h18l-9 10z" fill="#f59e0b"/>
+    <path d="M788 330q9-7 18 0M814 330q9-7 18 0" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <text x="810" y="386" text-anchor="middle" class="s">Linus Torvalds</text>
+  <text x="810" y="416" text-anchor="middle" class="s">Kernel အစ</text>
+</g>
+
+<rect x="230" y="466" width="500" height="52" rx="26" fill="#0f2e22" stroke="#34d399" stroke-opacity=".45"/>
+<text x="480" y="500" text-anchor="middle" class="note">Distro = Kernel + Tools + Package Manager</text>
+</svg>
   <figcaption>ပုံ ၂ — Linux ဖြစ်လာတဲ့ လမ်းကြောင်း အကျဉ်း (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption>
 </figure>
 <h3>Unix — အစပြုရာ</h3>
@@ -238,5 +399,6 @@ if(ss){ss.addEventListener('input',function(){var q=ss.value.trim().toLowerCase(
 document.querySelectorAll('#sidebar a').forEach(function(a){a.style.display=(!q||a.textContent.toLowerCase().indexOf(q)>-1)?'':'none'});
 document.querySelectorAll('#sidebar details.side-group').forEach(function(d){if(q)d.open=true});});}
 </script>
+<script src="gif-pause.js"></script>
 </body>
 </html>

@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Day 10 — su vs sudo နဲ့ Permissions & Ownership လက်တွေ့ | Linux Bootcamp မြန်မာ Notes</title>
 <meta name="description" content="Linux Bootcamp Day 10 မြန်မာ notes — su vs su -, environment အမွေဆက်ခံပုံ၊ Ubuntu root locked ဖြစ်နေပုံ၊ sudo -i/-s/-u, /var/log/auth.log, /etc/sudoers နဲ့ sudoers.d/custom, NOPASSWD command ကန့်သတ်ချက်၊ groupadd/usermod, /opt/shares finance 775 audit 770, chown :group, SGID နဲ့ sticky bit 3775။">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -180,7 +183,87 @@ sudo -u user01 -i
 </table>
 <p><code>su -</code> နဲ့ <code>sudo -i</code> ရဲ့ ဆက်နွယ်ပုံကို သတိထားမိလား — နှစ်ခုလုံး login shell ပဲ၊ ကွာတာက password ဘယ်သူ့ဟာ တောင်းလဲ ဆိုတာနဲ့ ခွင့်ပြုချက်ကို ဘယ်က စစ်လဲ ဆိုတာပဲ။ <code>sudo</code> ရဲ့ ခွင့်ပြုချက်ကို စစ်တဲ့နေရာက နောက်အပိုင်းရဲ့ <code>/etc/sudoers</code> ပဲ။</p>
 <p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
-<figure><img loading="lazy" decoding="async" src="diagram-day10-su-vs-sudo.svg" alt="su vs sudo diagram"><figcaption>ပုံ ၁ — su နဲ့ sudo ကွာခြားချက်: password ဘယ်သူ့ဟာ တောင်းလဲ၊ ခွင့်ပြုချက် ဘယ်က စစ်လဲ၊ log ဘယ်မှာ ကျန်လဲ (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption></figure>
+<figure><svg class="inline-diagram inl-diagram-day10-su-vs-sudo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" role="img" aria-label="su vs sudo diagram" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<defs>
+  <linearGradient id="diagram-day10-su-vs-sudo--bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#101a2e"/><stop offset="1" stop-color="#0a101d"/>
+  </linearGradient>
+  <pattern id="diagram-day10-su-vs-sudo--dots" width="28" height="28" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity="0.05"/>
+  </pattern>
+  <marker id="diagram-day10-su-vs-sudo--arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#38bdf8"/>
+  </marker>
+  <marker id="diagram-day10-su-vs-sudo--arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#34d399"/>
+  </marker>
+</defs>
+<style>.inl-diagram-day10-su-vs-sudo text{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#e5edf7}.inl-diagram-day10-su-vs-sudo .h{font-size:33px;font-weight:800}.inl-diagram-day10-su-vs-sudo .hsub{font-size:19px;fill:#9fb0c3}.inl-diagram-day10-su-vs-sudo .t{font-size:27px;font-weight:800}.inl-diagram-day10-su-vs-sudo .mono{font-family:ui-monospace,Menlo,Consolas,"Noto Sans Myanmar","Pyidaungsu",monospace;font-size:20px}.inl-diagram-day10-su-vs-sudo .s{font-size:19px;fill:#9fb0c3}.inl-diagram-day10-su-vs-sudo .pill{font-size:17px;font-weight:800}.inl-diagram-day10-su-vs-sudo .ic{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<rect width="960" height="620" rx="24" fill="url(#diagram-day10-su-vs-sudo--bg)"/>
+<rect width="960" height="620" rx="24" fill="url(#diagram-day10-su-vs-sudo--dots)"/>
+<rect x="1" y="1" width="958" height="618" rx="23" fill="none" stroke="#243044" stroke-width="2"/>
+
+<text x="480" y="54" text-anchor="middle" class="h">su vs sudo — password ဘယ်သူ့ဟာလဲ</text>
+<text x="480" y="86" text-anchor="middle" class="hsub">su က တစ်ဖက်လူ password · sudo က ကိုယ့် password + sudoers စည်းမျဉ်း</text>
+
+<!-- sysadm center top -->
+<rect x="380" y="112" width="200" height="74" rx="18" fill="#16233a" stroke="#64748b" stroke-opacity=".7" stroke-width="2"/>
+<circle cx="424" cy="149" r="24" fill="#1e293b" stroke="#94a3b8" stroke-opacity=".7" stroke-width="2"/>
+<g class="ic" stroke="#cbd5e1" transform="translate(408 133) scale(1.35)">
+  <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>
+</g>
+<text x="458" y="144" class="t">sysadm</text>
+<text x="458" y="170" class="s">ကိုယ့် shell</text>
+
+<!-- su box -->
+<rect x="56" y="248" width="400" height="196" rx="20" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="110" cy="298" r="28" fill="#082f49" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#7dd3fc" transform="translate(91 279) scale(1.6)">
+  <path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>
+</g>
+<text x="152" y="294" class="t">su user01</text>
+<text x="84" y="338" class="mono">su - user01  → login shell</text>
+<text x="84" y="372" class="s">user01 ရဲ့ password တောင်းတယ်</text>
+<text x="84" y="402" class="s">shell တစ်ခုလုံး ပြောင်းဝင်တယ်</text>
+<rect x="84" y="412" width="196" height="0" fill="none"/>
+
+<!-- sudo box -->
+<rect x="504" y="248" width="400" height="196" rx="20" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="558" cy="298" r="28" fill="#06281c" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#6ee7b7" transform="translate(539 279) scale(1.6)">
+  <path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 11.5 2 2 4-4"/>
+</g>
+<text x="600" y="294" class="t">sudo command</text>
+<text x="532" y="338" class="mono">sudo -i / -s / -u user01</text>
+<text x="532" y="372" class="s">ကိုယ့် password တောင်းတယ်</text>
+<text x="532" y="402" class="s">/etc/sudoers rule စစ်ပြီးမှ ခွင့်ပြု</text>
+
+<!-- arrows from sysadm -->
+<path d="M420 190 C 340 215, 280 225, 256 244" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day10-su-vs-sudo--arrB)"/>
+<path d="M540 190 C 620 215, 680 225, 704 244" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day10-su-vs-sudo--arrG)"/>
+<rect x="268" y="196" width="150" height="32" rx="16" fill="#082f49" stroke="#38bdf8" stroke-opacity=".5"/>
+<text x="343" y="218" text-anchor="middle" class="pill" fill="#7dd3fc">သူ့ password</text>
+<rect x="542" y="196" width="150" height="32" rx="16" fill="#06281c" stroke="#34d399" stroke-opacity=".5"/>
+<text x="617" y="218" text-anchor="middle" class="pill" fill="#6ee7b7">ကိုယ့် password</text>
+
+<!-- bottom: root locked + log -->
+<rect x="56" y="478" width="400" height="104" rx="20" fill="#2a1e08" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="106" cy="530" r="26" fill="#3a2a08" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#fcd34d" transform="translate(88 512) scale(1.5)">
+  <rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+</g>
+<text x="146" y="524" class="t">root locked</text>
+<text x="146" y="554" class="mono">root:*:...  →  su မရ</text>
+
+<rect x="504" y="478" width="400" height="104" rx="20" fill="#1e1b3a" stroke="#a78bfa" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="554" cy="530" r="26" fill="#2a2456" stroke="#a78bfa" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#c4b5fd" transform="translate(536 512) scale(1.5)">
+  <path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/>
+</g>
+<text x="594" y="524" class="t">auth.log</text>
+<text x="594" y="554" class="s">ဘယ်သူ ဘာ run သွားလဲ မှတ်တမ်း</text>
+</svg><figcaption>ပုံ ၁ — su နဲ့ sudo ကွာခြားချက်: password ဘယ်သူ့ဟာ တောင်းလဲ၊ ခွင့်ပြုချက် ဘယ်က စစ်လဲ၊ log ဘယ်မှာ ကျန်လဲ (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption></figure>
 
 <h2><svg class="hicon" aria-hidden="true"><use href="#i-shield"/></svg>6. /etc/sudoers — ဘယ်သူ ဘာ run ခွင့်ရှိလဲ <a class="ts" href="https://www.youtube.com/watch?v=skfFdqMgghY&amp;t=2610s" target="_blank" rel="noopener">[video 0:43:30–0:50:00 ဝန်းကျင် ↗]</a></h2>
 <p><code>sudo cat /etc/sudoers</code> နဲ့ file ကို ဖတ်ကြည့်တယ်။ Comment တွေ ဖယ်လိုက်ရင် အဓိက rule သုံးကြောင်းနဲ့ include တစ်ကြောင်းပဲ ရှိတယ်:</p>
@@ -371,5 +454,6 @@ if(ss){ss.addEventListener('input',function(){var q=ss.value.trim().toLowerCase(
 document.querySelectorAll('#sidebar a').forEach(function(a){a.style.display=(!q||a.textContent.toLowerCase().indexOf(q)>-1)?'':'none'});
 document.querySelectorAll('#sidebar details.side-group').forEach(function(d){if(q)d.open=true});});}
 </script>
+<script src="gif-pause.js"></script>
 </body>
 </html>
