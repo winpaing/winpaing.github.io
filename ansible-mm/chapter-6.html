@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 6 — Jinja2 Templates | Ansible မြန်မာ Docs</title>
+<meta name="description" content="Ansible Jinja2 templates — template module, variables နဲ့ facts ထည့်နည်း, filters, template ထဲက conditionals/loops, whitespace control, validate, handler notify နဲ့ lab — မြန်မာလို ရှင်းပြချက်။ RHCE EX294 objectives နဲ့ ကိုက်ညီအောင် စီထားတယ်။">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">Ansible <span>မြန်မာ</span> Docs</a>
+  <div class="spacer"></div>
+  <a href="../">Portfolio</a>
+  <a href="https://docs.ansible.com/" target="_blank" rel="noopener">Official Docs ↗</a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <h4>စတင်ရန်</h4>
+  <a href="./">မိတ်ဆက်</a>
+  <a href="chapter-1.html">Chapter 1 — Ansible အခြေခံ <span class="badge done">Ready</span></a>
+  <a href="chapter-2.html">Chapter 2 — Inventory <span class="badge done">Ready</span></a>
+  <a href="chapter-3.html">Chapter 3 — Playbooks &amp; Modules <span class="badge done">Ready</span></a>
+  <a href="chapter-4.html">Chapter 4 — Variables &amp; Facts <span class="badge done">Ready</span></a>
+  <a href="chapter-5.html">Chapter 5 — Conditionals, Loops &amp; Handlers <span class="badge done">Ready</span></a>
+  <a href="chapter-6.html" class="active">Chapter 6 — Jinja2 Templates <span class="badge done">Ready</span></a>
+  <h4>ဒီအခန်းထဲမှာ</h4>
+  <a href="#why">ဘာကြောင့် လိုတာလဲ</a>
+  <a href="#module">template module</a>
+  <a href="#vars">Variable / Fact ထည့်နည်း</a>
+  <a href="#filters">Filters</a>
+  <a href="#logic">Template ထဲက if / for</a>
+  <a href="#whitespace">Whitespace control</a>
+  <a href="#copy">template vs copy</a>
+  <a href="#validate">validate + handler</a>
+  <a href="#lab">Lab — လက်တွေ့</a>
+  <a href="#errors">အမှားများ ဖြေရှင်းနည်း</a>
+  <a href="#quiz">Check Questions</a>
+  <h4>နောက်လာမည့် အခန်းများ</h4>
+  <a href="#">Chapter 7 — Roles <span class="badge">Soon</span></a>
+  <a href="#">Chapter 8 — Collections &amp; Galaxy <span class="badge">Soon</span></a>
+  <a href="#">Chapter 9 — Vault &amp; Security <span class="badge">Soon</span></a>
+  <a href="#">Chapter 10 — RHCSA Tasks Automation <span class="badge">Soon</span></a>
+  <a href="#">Chapter 11 — Git, VS Code &amp; Navigator <span class="badge">Soon</span></a>
+  <a href="#">Chapter 12 — RHCE Exam Lab Practice <span class="badge">Soon</span></a>
+</nav>
+<main>
+  <div class="eyebrow">Chapter 6 · Jinja2 Templates · RHCE EX294</div>
+  <h1>Jinja2 Templates</h1>
+  <p class="lead">Server နှစ်လုံးမှာ config file က ပုံစံ အတူတူပဲ၊ ဒါပေမယ့် hostname၊ IP၊ OS နာမည်၊ port တွေက host အလိုက် ကွဲတယ်။ File နှစ်ခုကို သပ်သပ် ထိန်းရင် တစ်ခုပြင်ပြီး တစ်ခု မေ့သွားမယ်။ <strong>Template</strong> က ပုံစံခွက် တစ်ခုတည်း ရေးထားပြီး host အလိုက် တန်ဖိုးတွေ ထည့်ကာ file ထုတ်ပေးတယ် — Chapter 4 က variable/fact တွေကို file ထဲ ရောက်အောင် ပို့ပေးတဲ့ တံတားပါ။</p>
+  <div class="note"><strong>RHCE EX294:</strong> ဒီအခန်းက exam objectives ထဲက "manage content — use Jinja2 templates to create customized configuration files" ကို cover လုပ်တယ်။ Exam မှာ <code>/etc/motd</code>၊ web server config လို file တွေကို template နဲ့ ထုတ်ခိုင်းတာ ပုံမှန်ပဲ။ Internet မရတဲ့ exam မှာ <code>ansible-doc ansible.builtin.template</code> နဲ့ filter တွေကို <code>ansible-doc -t filter -l</code> လို့ offline ရှာတတ်အောင် လေ့ကျင့်ထားပါ။ မူရင်းကို <a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_templating.html" target="_blank" rel="noopener">official templating guide</a> မှာ ဖတ်နိုင်တယ်။</div>
+
+  <h2 id="why">ဘာကြောင့် လိုတာလဲ</h2>
+  <p>Chapter 5 lab မှာ web page ကို <code>copy</code> module ရဲ့ <code>content</code> ထဲ စာတစ်ကြောင်း ရေးချခဲ့တယ်။ စာတစ်ကြောင်းဆို အဆင်ပြေပေမယ့် တကယ့် config file က ကြောင်းပေါင်း ဆယ်ချီ ရာချီ ရှိပြီး host အလိုက် တန်ဖိုးတွေ ပါနေတယ်။ Playbook YAML ထဲမှာ config တစ်ခုလုံးကို <code>content: |</code> နဲ့ မြှုပ်ထားရင် —</p>
+  <ul>
+    <li><strong>ဖတ်ရခက်တယ်</strong> — YAML indentation နဲ့ config indentation ရောသွားပြီး ဘယ်ဟာ ဘယ်ဟာမှန်း မကွဲတော့ဘူး။</li>
+    <li><strong>ပြန်သုံးရခက်တယ်</strong> — config ပုံစံကို playbook တစ်ခုကနေ နောက်တစ်ခု ကူးချင်ရင် YAML ထဲက နှိုက်ထုတ်ရတယ်။</li>
+    <li><strong>အခြေအနေ ထည့်ရခက်တယ်</strong> — "RedHat ဆိုရင် ဒီအကြောင်း ပါ၊ Debian ဆိုရင် မပါ" လို logic ကို string ထဲ ထည့်လို့ မရဘူး။</li>
+  </ul>
+  <p>Template က ဒီသုံးခုလုံးကို ဖြေရှင်းတယ်။ Config ကို သူ့ဖိုင် သပ်သပ် (<code>.j2</code> ဖိုင်) ရေးတယ်၊ တန်ဖိုးထည့်မယ့်နေရာမှာ <code>{{ variable }}</code> လို့ မှတ်ထားတယ်၊ Ansible က host တစ်လုံးချင်းစီအတွက် တန်ဖိုးအမှန်တွေ ထည့်ပြီး (render လုပ်ပြီး) file ထုတ်ပေးတယ်။ ပုံစံခွက် တစ်ခုတည်း၊ ရလဒ်က host အလိုက် ကွဲတယ်။</p>
+  <img src="assets/templates-diagram.svg" alt="Jinja2 template rendering diagram" style="width:100%;border-radius:14px;border:1px solid var(--line);margin:16px 0">
+  <p>Jinja2 ဆိုတာ Python လောကမှာ အသုံးများတဲ့ template engine ပါ။ Ansible ရဲ့ <code>{{ }}</code> syntax အားလုံး — playbook ထဲက variable သုံးတဲ့နေရာတွေ အပါအဝင် — Jinja2 ပဲ။ ဒီအခန်းမှာ အဲဒီ syntax ကို file တစ်ခုလုံးစာ သုံးနည်းကို သင်မယ်။</p>
+  <table>
+    <tr><th>Syntax</th><th>အဓိပ္ပာယ်</th><th>ဥပမာ</th></tr>
+    <tr><td><code>{{ ... }}</code></td><td>တန်ဖိုး ထည့်ပြရန် (expression)</td><td><code>{{ inventory_hostname }}</code></td></tr>
+    <tr><td><code>{% ... %}</code></td><td>Logic — if / for စသည် (output မထွက်)</td><td><code>{% if enable_ssl %}...{% endif %}</code></td></tr>
+    <tr><td><code>{# ... #}</code></td><td>Comment — ရလဒ် file ထဲ မပါ</td><td><code>{# ဒီနေရာ ပြင်ရန် #}</code></td></tr>
+  </table>
+
+  <h2 id="module">template module</h2>
+  <p>Template file ကို deploy လုပ်တာက <code>ansible.builtin.template</code> module ပါ။ အခြေခံ ပုံစံက <code>copy</code> နဲ့ ဆင်တယ် — <code>src</code> က control node ပေါ်က <code>.j2</code> ဖိုင်၊ <code>dest</code> က managed node ပေါ် ရောက်သွားမယ့် file လမ်းကြောင်း။</p>
+  <div class="codeblock"><div class="head"><span>playbook ထဲက task</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">- name</span>: MOTD deploy လုပ်ရန်
+  <span class="tok-k">ansible.builtin.template</span>:
+    <span class="tok-v">src</span>: motd.j2
+    <span class="tok-v">dest</span>: /etc/motd
+    <span class="tok-v">owner</span>: root
+    <span class="tok-v">group</span>: root
+    <span class="tok-v">mode</span>: <span class="tok-s">"0644"</span>
+  <span class="tok-k">notify</span>: Restart web service</code></pre></div>
+  <table>
+    <tr><th>Parameter</th><th>အဓိပ္ပာယ်</th><th>မှတ်ချက်</th></tr>
+    <tr><td><code>src</code></td><td>Control node ပေါ်က template ဖိုင်</td><td>ပုံမှန်အားဖြင့် <code>templates/</code> folder ထဲ ထားတယ် (အောက်မှာ ရှင်းမယ်)</td></tr>
+    <tr><td><code>dest</code></td><td>Managed node ပေါ်က ရလဒ် file</td><td>Absolute path သုံးပါ။ Folder ဖြစ်နေရင် src နာမည်နဲ့ အဲဒီ folder ထဲ ချတယ်</td></tr>
+    <tr><td><code>owner</code> / <code>group</code></td><td>File ပိုင်ရှင်</td><td>မပေးရင် လက်ရှိ ပိုင်ရှင်အတိုင်း / task run တဲ့ user</td></tr>
+    <tr><td><code>mode</code></td><td>Permission</td><td><code>"0644"</code> လို quote နဲ့ ရေးပါ — quote မပါရင် YAML က octal number လို့ ဖတ်ပြီး ရှုပ်နိုင်တယ်</td></tr>
+    <tr><td><code>backup</code></td><td><code>true</code> ဆိုရင် မပြောင်းခင် backup ယူထားတယ်</td><td>အရေးကြီး config တွေမှာ အသုံးဝင်တယ်</td></tr>
+    <tr><td><code>validate</code></td><td>မချခင် စစ်တဲ့ command</td><td>အောက်မှာ သပ်သပ် ရှင်းမယ်</td></tr>
+    <tr><td><code>force</code></td><td>Default <code>true</code> — dest ရှိပြီးသားဆိုလည်း အစားထိုးတယ်</td><td><code>false</code> ဆိုရင် dest မရှိမှသာ ချတယ်</td></tr>
+  </table>
+  <h3>templates/ folder နဲ့ src လမ်းကြောင်း</h3>
+  <p>Playbook နဲ့ တစ်နေရာတည်းမှာ <code>templates/</code> ဆိုတဲ့ folder ရှိရင် Ansible က <code>src</code> ကို အဲဒီ folder ထဲမှာ အရင် ရှာတယ်။ ဒါကြောင့် <code>src: motd.j2</code> လို့ နာမည်ပဲ ရေးရုံနဲ့ <code>templates/motd.j2</code> ကို တွေ့တယ်။ Folder မသုံးချင်ရင် <code>src: templates/motd.j2</code> လို့ လမ်းကြောင်း အပြည့်လည်း ရေးနိုင်တယ်။ Role တွေထဲမှာလည်း (Chapter 7) role ရဲ့ <code>templates/</code> folder ကို ဒီလိုပဲ ရှာတယ် — အကျင့်က အတူတူပဲ။</p>
+  <div class="codeblock"><div class="head"><span>project ဖွဲ့စည်းပုံ</span><button class="copy-btn">Copy</button></div><pre><code>ansible-lab/
+├── inventory.ini
+├── template-lab.yml
+└── templates/
+    ├── motd.j2
+    ├── index.html.j2
+    └── vhost.conf.j2</code></pre></div>
+  <div class="note"><strong>အရေးကြီးတဲ့ အချက် — render လုပ်တာ control node ပေါ်မှာ:</strong> Template ကို တန်ဖိုးထည့်ပြီး file ထုတ်တဲ့ အလုပ်ကို Ansible က <strong>control node</strong> (master) ပေါ်မှာ လုပ်တယ်၊ ပြီးမှ ရလဒ် file ကို managed node ဆီ ပို့တယ်။ ဒါကြောင့် template ထဲမှာ သုံးတဲ့ variable/fact အားလုံးက အဲဒီ host အတွက် စုထားပြီးသား တန်ဖိုးတွေ ဖြစ်ရမယ်။ <code>.j2</code> ဖိုင်ကိုယ်တိုင် managed node ပေါ် ဘယ်တော့မှ မရောက်ဘူး — ရလဒ် file ပဲ ရောက်တယ်။</div>
+  <p>နောက်ပြီး template module က <strong>idempotent</strong> ပါ — render လုပ်ထားတဲ့ ရလဒ်က dest မှာရှိပြီးသား file နဲ့ တူနေရင် <code>ok</code> ပြပြီး မပြောင်းဘူး။ ကွဲမှသာ <code>changed</code> ပြတယ်။ ဒါကြောင့် Chapter 5 က handler + notify နဲ့ တွဲသုံးဖို့ အတိအကျ ကိုက်တယ် — config တကယ် ပြောင်းမှသာ service restart ဖြစ်မယ်။</p>
+
+  <h2 id="vars">Variable / Fact ထည့်နည်း</h2>
+  <p>Template ထဲမှာ Chapter 4 က variable အမျိုးအစား အားလုံးကို သုံးနိုင်တယ် — play <code>vars</code>၊ inventory host/group vars၊ <code>set_fact</code>၊ facts၊ magic variables အားလုံး။ Host တစ်လုံးချင်းစီအတွက် render လုပ်တာမို့ တန်ဖိုးတွေက အဲဒီ host ရဲ့ တန်ဖိုးတွေ ဖြစ်တယ်။</p>
+  <div class="codeblock"><div class="head"><span>templates/motd.j2</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">{# Ansible က ထုတ်ပေးတဲ့ file — လက်နဲ့ မပြင်ပါနဲ့ #}</span>
+==================================================
+  Welcome to {{ inventory_hostname }}
+  OS       : {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}
+  IP       : {{ ansible_facts['default_ipv4']['address'] }}
+  Site     : {{ site_title }}
+  Admin    : {{ admin_email }}
+==================================================</code></pre></div>
+  <ul>
+    <li><code>inventory_hostname</code> — magic variable၊ host အလိုက် ကွဲတယ်။ ဒါကြောင့် file တစ်ခုတည်းကနေ worker1 အတွက် "Welcome to worker1"၊ worker2 အတွက် "Welcome to worker2" ထွက်လာတယ်။</li>
+    <li><code>ansible_facts[...]</code> — Chapter 4 က facts တွေ။ OS နာမည်၊ IP စတာတွေ host ကိုယ်တိုင်ဆီက လာတာ။</li>
+    <li><code>site_title</code>၊ <code>admin_email</code> — ကိုယ်သတ်မှတ်ထားတဲ့ variable တွေ။ Group vars မှာထားရင် group တစ်ခုလုံး တူမယ်၊ host vars မှာထားရင် host အလိုက် ကွဲမယ်။</li>
+  </ul>
+  <div class="note warn"><strong>Undefined variable — အမှားအများဆုံး:</strong> Template ထဲမှာ မသတ်မှတ်ထားတဲ့ variable သုံးမိရင် Ansible က <code>'site_title' is undefined</code> လို့ error ပြပြီး task fail ဖြစ်တယ်။ ဒါက ကောင်းတဲ့အချက်ပါ — တိတ်တိတ်လေး ဗလာ file ထွက်သွားတာထက် error ပြတာ ပိုကောင်းတယ်။ Variable ရှိချင်မှ ရှိမယ်ဆိုရင် အောက်က <code>default</code> filter နဲ့ ကာကွယ်ပါ။</div>
+  <h3>အခြား host ရဲ့ တန်ဖိုး လိုချင်ရင် — hostvars</h3>
+  <p>တစ်ခါတလေ host တစ်ခုရဲ့ config ထဲမှာ အခြား host တွေရဲ့ IP လိုတယ် — ဥပမာ load balancer config ထဲမှာ backend server တွေ စာရင်းထည့်တာ။ အဲဒီအခါ <code>hostvars</code> နဲ့ <code>groups</code> magic variable တွေကို သုံးတယ်။</p>
+  <div class="codeblock"><div class="head"><span>templates/backends.conf.j2 (အပိုင်းအစ)</span><button class="copy-btn">Copy</button></div><pre><code>{% for host in groups['workers'] %}
+server {{ hostvars[host]['ansible_facts']['default_ipv4']['address'] }};
+{% endfor %}</code></pre></div>
+  <p><code>groups['workers']</code> က workers group ထဲက host နာမည်တွေ စာရင်း၊ <code>hostvars[host]</code> က အဲဒီ host ရဲ့ variable/fact အားလုံး။ ဒါပေမယ့် သတိထားပါ — အခြား host ရဲ့ facts ကို သုံးချင်ရင် အဲဒီ host တွေရဲ့ facts ကို အရင် စုထားပြီးသား ဖြစ်ရမယ် (play က <code>hosts: all</code> ဖြစ်တာ၊ ဒါမှမဟုတ် fact caching ဖွင့်ထားတာ)။ မစုရသေးရင် undefined error တက်မယ်။</p>
+
+  <h2 id="filters">Filters</h2>
+  <p>Filter ဆိုတာ တန်ဖိုးတစ်ခုကို ပုံစံပြောင်းပေးတဲ့ function ပါ။ <code>{{ တန်ဖိုး | filter }}</code> လို့ pipe (<code>|</code>) နဲ့ ချိတ်ရေးတယ်။ Unix command တွေကို pipe နဲ့ ဆက်သလိုပဲ — filter တွေ အဆင့်ဆင့် ဆက်နိုင်တယ်။ Playbook ထဲမှာလည်း သုံးနိုင်တယ်၊ template ထဲမှာလည်း သုံးနိုင်တယ်။</p>
+  <table>
+    <tr><th>Filter</th><th>ဘာလုပ်လဲ</th><th>ဥပမာ → ရလဒ်</th></tr>
+    <tr><td><code>default</code></td><td>Variable မရှိရင် အစားထိုး တန်ဖိုး</td><td><code>{{ web_port | default(80) }}</code> → 80</td></tr>
+    <tr><td><code>upper</code> / <code>lower</code></td><td>စာလုံးကြီး / စာလုံးသေး</td><td><code>{{ 'rocky' | upper }}</code> → ROCKY</td></tr>
+    <tr><td><code>title</code> / <code>capitalize</code></td><td>စကားလုံးတိုင်း အကြီး / ပထမလုံးပဲ အကြီး</td><td><code>{{ 'lab server' | title }}</code> → Lab Server</td></tr>
+    <tr><td><code>join</code></td><td>List ကို စာသားတစ်ခုတည်း ဆက်ရန်</td><td><code>{{ admins | join(', ') }}</code> → alice, bob</td></tr>
+    <tr><td><code>length</code></td><td>List / စာသား အရှည်</td><td><code>{{ admins | length }}</code> → 2</td></tr>
+    <tr><td><code>replace</code></td><td>စာသား အစားထိုးရန်</td><td><code>{{ path | replace('/old', '/new') }}</code></td></tr>
+    <tr><td><code>ternary</code></td><td>အခြေအနေအလိုက် တန်ဖိုး ရွေးရန်</td><td><code>{{ enable_ssl | ternary('443', '80') }}</code></td></tr>
+    <tr><td><code>ipaddr</code></td><td>IP address စစ်/ခွဲရန်</td><td><code>{{ ip | ansible.utils.ipaddr('address') }}</code></td></tr>
+  </table>
+  <h3>default — အရေးအကြီးဆုံး filter</h3>
+  <p>Variable တစ်ခုက ရှိချင်မှ ရှိမယ်၊ ဒါပေမယ့် မရှိရင်လည်း template က ဆက်အလုပ်လုပ်စေချင်တယ် — အဲဒီအခါ <code>default</code> သုံးတယ်။</p>
+  <div class="codeblock"><div class="head"><span>default filter</span><button class="copy-btn">Copy</button></div><pre><code>Listen {{ web_port | default(80) }}
+ServerAdmin {{ admin_email | default('root@localhost') }}</code></pre></div>
+  <p>သတိထားစရာ တစ်ခုရှိတယ် — <code>default</code> က variable <strong>မရှိမှသာ</strong> (undefined) အလုပ်လုပ်တယ်။ Variable က ရှိပေမယ့် ဗလာ (<code>''</code>) ဒါမှမဟုတ် <code>false</code> ဖြစ်နေရင် default က မကယ်ဘူး။ ဗလာဖြစ်ရင်ပါ အစားထိုးချင်ရင် ဒုတိယ argument <code>true</code> ထည့်ပါ — <code>{{ admin_email | default('root@localhost', true) }}</code>။</p>
+  <h3>ternary — တစ်ကြောင်းတည်း အခြေအနေ</h3>
+  <p><code>ternary</code> က "မှန်ရင် ဒါ၊ မှားရင် ဟိုဒါ" ကို တစ်ကြောင်းတည်းနဲ့ ရွေးပေးတယ်။ Chapter 5 မှာ သုံးခဲ့တဲ့ <code>{{ 'httpd' if ... else 'apache2' }}</code> ပုံစံနဲ့ အဓိပ္ပာယ် အတူတူပဲ၊ ဖတ်ရတာ ပိုရှင်းတဲ့ ပုံစံပါ။</p>
+  <div class="codeblock"><div class="head"><span>ternary filter</span><button class="copy-btn">Copy</button></div><pre><code>Listen {{ enable_ssl | default(false) | ternary(443, 80) }}
+Environment: {{ is_production | default(false) | ternary('PRODUCTION', 'LAB') }}</code></pre></div>
+  <h3>ipaddr — မိတ်ဆက်</h3>
+  <p>IP address တွေကို စစ်တာ၊ network အပိုင်းခွဲတာတွေ လုပ်ချင်ရင် <code>ansible.utils</code> collection ထဲက <code>ipaddr</code> filter ကို သုံးတယ်။ ဥပမာ facts က ရလာတဲ့ address က တကယ် IP ဟုတ်မဟုတ် စစ်တာ၊ CIDR ကနေ network address ထုတ်တာမျိုးပါ။</p>
+  <div class="codeblock"><div class="head"><span>ipaddr filter</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">{# 192.168.56.11/24 ကနေ IP သီးသန့် ထုတ်ရန် #}</span>
+Address: {{ '192.168.56.11/24' | ansible.utils.ipaddr('address') }}
+<span class="tok-c">{# network address ထုတ်ရန် → 192.168.56.0/24 #}</span>
+Network: {{ '192.168.56.11/24' | ansible.utils.ipaddr('network/prefix') }}</code></pre></div>
+  <div class="note"><strong>မှတ်ချက်:</strong> <code>ipaddr</code> က Ansible core ထဲမှာ မပါဘူး — <code>ansible.utils</code> collection ထဲမှာ ရှိတယ် (Chapter 8 မှာ collection တွေ သင်မယ်)။ Control node မှာ အဲဒီ collection တင်ထားပြီး Python <code>netaddr</code> library ရှိမှ အလုပ်လုပ်တယ်။ Exam မှာ လိုရင် <code>ansible-doc -t filter ansible.utils.ipaddr</code> နဲ့ စစ်ကြည့်ပါ။</div>
+  <p>Filter တွေ အဆင့်ဆင့် ဆက်နိုင်တယ် — ဘယ်ကနေ ညာကို အစဉ်လိုက် အလုပ်လုပ်တယ်။ ဥပမာ <code>{{ admins | sort | join(', ') }}</code> ဆိုရင် အရင် စီပြီးမှ ဆက်တယ်။ ဒါပေမယ့် ဆက်တာ များလာရင် ဖတ်ရခက်လာတယ် — သုံးဆင့်ထက် ပိုရင် variable ခွဲထုတ်တာ ပိုကောင်းတယ်။</p>
+
+  <h2 id="logic">Template ထဲက if / for</h2>
+  <p>Template ရဲ့ တကယ့် အားက <code>{% %}</code> logic ပဲ — config file ထဲမှာတင် အခြေအနေနဲ့ loop တွေ ရေးနိုင်တယ်။ Playbook က <code>when</code>/<code>loop</code> က task တစ်ခုလုံးကို ထိန်းတာ၊ template ထဲက <code>if</code>/<code>for</code> က file ထဲက အကြောင်းတွေကို ထိန်းတာ — အဆင့် မတူဘူး။</p>
+  <h3>if / elif / else</h3>
+  <div class="codeblock"><div class="head"><span>templates/vhost.conf.j2 (အပိုင်းအစ)</span><button class="copy-btn">Copy</button></div><pre><code>{% if enable_ssl | default(false) %}
+Listen 443 https
+SSLEngine on
+SSLCertificateFile {{ ssl_cert }}
+{% else %}
+Listen 80
+{% endif %}
+
+{% if ansible_facts['os_family'] == 'RedHat' %}
+<span class="tok-c"># RedHat family အတွက် သီးသန့် setting</span>
+IncludeOptional conf.d/*.conf
+{% endif %}</code></pre></div>
+  <p>အခြေအနေ မမှန်ရင် အဲဒီ အပိုင်းက ရလဒ် file ထဲ လုံးဝ မပါလာဘူး။ ဒါကြောင့် config တစ်ခုတည်းကနေ SSL ဖွင့်တဲ့ host နဲ့ မဖွင့်တဲ့ host အတွက် file မတူတာတွေ ထွက်လာတယ်။</p>
+  <h3>for loop</h3>
+  <p>List တစ်ခုကို config အကြောင်းတွေ အဖြစ် ပြောင်းဖို့ <code>for</code> loop သုံးတယ် — virtual host တွေ၊ user တွေ၊ allowed IP တွေ စသဖြင့်ပါ။</p>
+  <div class="codeblock"><div class="head"><span>templates/index.html.j2 (အပိုင်းအစ)</span><button class="copy-btn">Copy</button></div><pre><code>&lt;h2&gt;Admins ({{ admins | length }} ယောက်)&lt;/h2&gt;
+&lt;ul&gt;
+{% for admin in admins %}
+  &lt;li&gt;{{ loop.index }}. {{ admin.name }} — {{ admin.role }}&lt;/li&gt;
+{% endfor %}
+&lt;/ul&gt;</code></pre></div>
+  <ul>
+    <li><code>loop.index</code> — ၁ ကနေ စတဲ့ အစဉ်နံပါတ်။ <code>loop.first</code> / <code>loop.last</code> က ပထမ/နောက်ဆုံး ဟုတ်မဟုတ်၊ <code>loop.length</code> က စုစုပေါင်း အရေအတွက်။</li>
+    <li>List ဗလာ ဖြစ်နေရင် ဘာမှ မထွက်ဘူး။ ဗလာအခါ စာတစ်ကြောင်း ပြချင်ရင် <code>{% else %}</code> ကို <code>for</code> နဲ့ တွဲသုံးနိုင်တယ်။</li>
+    <li>Loop ထဲမှာ <code>if</code> ထပ်ထည့်နိုင်တယ် — ဥပမာ <code>admin.active</code> ဖြစ်တဲ့သူတွေပဲ ပြတာမျိုး။</li>
+  </ul>
+  <div class="note warn"><strong>Logic ကို template ထဲ အများကြီး မထည့်ပါနဲ့:</strong> Template က file ပုံစံထုတ်ဖို့ပဲ။ ဆုံးဖြတ်ချက်ကြီးတွေ — ဘယ် package တင်မလဲ၊ ဘယ် service ဖွင့်မလဲ — က playbook ထဲမှာ ရှိသင့်တယ်။ Template ထဲမှာ if/for တွေ အထပ်ထပ် ဖြစ်လာရင် နောက်လူ (ကိုယ်အပါအဝင်) ဖတ်ရခက်ပြီး bug ရှာရခက်တယ်။ စည်းမျဉ်း ရိုးရိုးလေး — <strong>playbook က ဆုံးဖြတ်၊ template က ပုံဖော်</strong>။</div>
+
+  <h2 id="whitespace">Whitespace control</h2>
+  <p>Template စရေးတဲ့သူတိုင်း ကြုံရတဲ့ ပြဿနာ — ရလဒ် file ထဲမှာ ဗလာကြောင်းတွေ အများကြီး ပါနေတာ။ အကြောင်းရင်းက <code>{% if %}</code> တစ်ကြောင်းလုံး ကိုယ်တိုင်က output မထုတ်ပေမယ့် သူ့နောက်က newline (ကြောင်းဆင်း) က ကျန်နေခဲ့လို့ပါ။</p>
+  <div class="codeblock"><div class="head"><span>ဗလာကြောင်း ပါလာတဲ့ ပုံစံ</span><button class="copy-btn">Copy</button></div><pre><code>{% for admin in admins %}
+Admin: {{ admin.name }}
+{% endfor %}</code></pre></div>
+  <p>Admin နှစ်ယောက်ဆိုရင် ရလဒ်က ဒီလိုဖြစ်မယ် — ကြားမှာ ဗလာကြောင်းတွေ ပါနေတယ်။</p>
+  <div class="codeblock"><div class="head"><span>ရလဒ် file</span><button class="copy-btn">Copy</button></div><pre><code>Admin: alice
+
+Admin: bob
+</code></pre></div>
+  <p>ဖြေရှင်းနည်း သုံးခု ရှိတယ်။</p>
+  <h3>၁။ Minus sign နဲ့ ဖြတ်ရန် — {%- -%}</h3>
+  <p><code>{%-</code> က သူ့ရှေ့က whitespace (space, newline) ကို ဖြတ်တယ်၊ <code>-%}</code> က သူ့နောက်က whitespace ကို ဖြတ်တယ်။ <code>{{- -}}</code> လည်း အတူတူပဲ။</p>
+  <div class="codeblock"><div class="head"><span>whitespace ဖြတ်ထားတဲ့ ပုံစံ</span><button class="copy-btn">Copy</button></div><pre><code>{% for admin in admins -%}
+Admin: {{ admin.name }}
+{% endfor %}</code></pre></div>
+  <p>ဒါဆိုရင် <code>for</code> ကြောင်းနောက်က newline ပျောက်သွားပြီး ရလဒ်က သန့်သွားမယ်။</p>
+  <h3>၂။ trim_blocks / lstrip_blocks</h3>
+  <p>Template module မှာ option နှစ်ခု ရှိတယ် — <code>trim_blocks: true</code> ဆိုရင် <code>{% %}</code> နောက်က ပထမ newline ကို အလိုအလျောက် ဖြတ်ပေးတယ်၊ <code>lstrip_blocks: true</code> ဆိုရင် <code>{% %}</code> ရှေ့က space တွေကို ဖြတ်ပေးတယ်။ Ansible မှာ default က နှစ်ခုလုံး <code>false</code> ပါ။ Template တစ်ခုလုံးအတွက် တစ်ခါတည်း သတ်မှတ်ချင်ရင် ဒါက အဆင်ပြေတယ်၊ ဒါပေမယ့် file တိုင်းမှာ အကျင့်တူအောင် သုံးမှ ရလဒ် ခန့်မှန်းရ လွယ်မယ်။</p>
+  <h3>၃။ Logic ကို အကြောင်းဆုံးမှာ ထားရန်</h3>
+  <p>အလွယ်ဆုံး အကျင့်က <code>{% %}</code> ကို သူ့ကြောင်းနဲ့သူ ထားပြီး ဗလာကြောင်း တစ်ကြောင်းစ ပါတာကို လက်ခံတာပါ။ Config file အများစုမှာ ဗလာကြောင်း ပါတာ ပြဿနာ မဟုတ်ဘူး။ ဒါပေမယ့် file ကို အတိအကျ စစ်တဲ့ နေရာတွေ — ဥပမာ checksum တွက်တာ၊ diff ကြည့်တာ — မှာတော့ whitespace က <code>changed</code> အမြဲ ပြစေနိုင်လို့ သတိထားပါ။</p>
+  <div class="note"><strong>အထူး syntax နှစ်ခု:</strong> <code>{# comment #}</code> က ရလဒ်ထဲ မပါတဲ့ မှတ်ချက်။ <code>{% raw %}...{% endraw %}</code> က အထဲက <code>{{ }}</code> ကို Jinja2 အဖြစ် မဖတ်ဘဲ ဒီအတိုင်း ထုတ်ပေးတယ် — config ကိုယ်တိုင်မှာ <code>{{ }}</code> ပုံစံ ပါနေရင် (ဥပမာ အခြား system ရဲ့ template syntax) သုံးတယ်။</div>
+
+  <h2 id="copy">template vs copy</h2>
+  <table>
+    <tr><th></th><th>copy</th><th>template</th></tr>
+    <tr><td>ဖိုင် အကြောင်းအရာ</td><td>ဒီအတိုင်း ကူးချတယ်</td><td>Jinja2 render လုပ်ပြီးမှ ချတယ်</td></tr>
+    <tr><td>Variable ထည့်လို့ ရလား</td><td><code>content</code> ထဲမှာပဲ ရတယ်၊ <code>src</code> ဖိုင်ထဲမှာ မရ</td><td>ဖိုင်တစ်ခုလုံးမှာ ရတယ်</td></tr>
+    <tr><td>if / for logic</td><td>မရ</td><td>ရတယ်</td></tr>
+    <tr><td>ဘယ်အခါ သုံးလဲ</td><td>Host တိုင်းမှာ အတူတူဖြစ်တဲ့ file — script, certificate, static page</td><td>Host အလိုက် ကွဲတဲ့ config file</td></tr>
+  </table>
+  <p>စည်းမျဉ်းက ရိုးရှင်းတယ် — <strong>file က host အလိုက် ကွဲရင် template၊ မကွဲရင် copy</strong>။ Script တစ်ခုကို template နဲ့ ချမိရင် script ထဲက <code>{{ }}</code> ဒါမှမဟုတ် <code>{% %}</code> နဲ့ တူတဲ့ စာသားတွေက Jinja2 အဖြစ် အဖတ်ခံရပြီး error တက် ဒါမှမဟုတ် တိတ်တိတ်လေး ပျက်သွားနိုင်တယ်။ ပြောင်းပြန်အနေနဲ့ config ကို copy နဲ့ ချရင် host အလိုက် တန်ဖိုး ထည့်လို့ မရဘူး။</p>
+
+  <h2 id="validate">validate + handler notify</h2>
+  <h3>validate — မချခင် စစ်ရန်</h3>
+  <p>Config file မှားချမိရင် service က နောက်တစ်ခါ restart လုပ်တဲ့အခါ တက်မလာတော့ဘူး — အဲဒီအခါမှ သိရရင် နောက်ကျနေပြီ။ <code>validate</code> option က render လုပ်ထားတဲ့ file ကို dest ဆီ မချခင် စစ်တဲ့ command တစ်ခု run ပေးတယ်။ Command fail ဖြစ်ရင် file ကို မချဘဲ task fail ဖြစ်တယ် — မူလ file ကောင်းကောင်းလေး ကျန်နေတယ်။</p>
+  <div class="codeblock"><div class="head"><span>validate ဥပမာများ</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">- name</span>: SSH config deploy (မချခင် စစ်မယ်)
+  <span class="tok-k">ansible.builtin.template</span>:
+    <span class="tok-v">src</span>: sshd_config.j2
+    <span class="tok-v">dest</span>: /etc/ssh/sshd_config
+    <span class="tok-v">owner</span>: root
+    <span class="tok-v">group</span>: root
+    <span class="tok-v">mode</span>: <span class="tok-s">"0600"</span>
+    <span class="tok-v">validate</span>: /usr/sbin/sshd -t -f %s
+  <span class="tok-k">notify</span>: Restart sshd</code></pre></div>
+  <ul>
+    <li><code>%s</code> က render လုပ်ထားတဲ့ ယာယီ file ရဲ့ လမ်းကြောင်း — validate command ထဲမှာ မဖြစ်မနေ ပါရမယ်။</li>
+    <li>အသုံးများတဲ့ validate တွေ — sudoers အတွက် <code>visudo -cf %s</code>၊ nginx အတွက် <code>nginx -t -c %s</code>၊ sshd အတွက် <code>sshd -t -f %s</code>။</li>
+    <li>Validate command က <strong>managed node ပေါ်မှာ</strong> run တယ် (render က control node၊ validate က managed node)။ ဒါကြောင့် အဲဒီ command က managed node မှာ ရှိရမယ်။</li>
+    <li>သတိထားပါ — တချို့ config တွေက ဖိုင်တစ်ခုတည်း စစ်လို့ မရဘူး၊ အခြား file တွေကို include လုပ်ထားရင် ယာယီ file တစ်ခုတည်းနဲ့ စစ်တာ fail ဖြစ်နိုင်တယ်။ အဲဒီအခါ validate ကို သတိနဲ့ သုံးပါ။</li>
+  </ul>
+  <h3>Handler notify — ပြောင်းမှ restart</h3>
+  <p>Chapter 5 က handler ကို template နဲ့ တွဲသုံးတာက Ansible ရဲ့ အသုံးအများဆုံး ပုံစံပဲ။ Template task မှာ <code>notify</code> ထည့်ထားရင် render ရလဒ် ပြောင်းမှသာ (<code>changed</code>) handler run ပြီး service restart ဖြစ်တယ်။ မပြောင်းရင် ဘာမှ မဖြစ်ဘူး — မလိုအပ်တဲ့ restart/downtime မရှိဘူး။</p>
+  <div class="codeblock"><div class="head"><span>template + handler</span><button class="copy-btn">Copy</button></div><pre><code>  <span class="tok-k">tasks</span>:
+    <span class="tok-k">- name</span>: Vhost config deploy လုပ်ရန်
+      <span class="tok-k">ansible.builtin.template</span>:
+        <span class="tok-v">src</span>: vhost.conf.j2
+        <span class="tok-v">dest</span>: /etc/httpd/conf.d/lab.conf
+        <span class="tok-v">mode</span>: <span class="tok-s">"0644"</span>
+      <span class="tok-k">notify</span>: Restart httpd
+
+  <span class="tok-k">handlers</span>:
+    <span class="tok-k">- name</span>: Restart httpd
+      <span class="tok-k">ansible.builtin.service</span>:
+        <span class="tok-v">name</span>: httpd
+        <span class="tok-v">state</span>: restarted</code></pre></div>
+  <p>ဒီနေရာမှာ အရေးကြီးတဲ့ အတွေးအခေါ် တစ်ခုရှိတယ် — template က <code>changed</code> ပြဖို့ render ရလဒ်က တည်ငြိမ်နေရမယ်။ Template ထဲမှာ အချိန် (<code>ansible_facts['date_time']</code>) လို run တိုင်း ပြောင်းနေတဲ့ တန်ဖိုး ထည့်ထားရင် run တိုင်း <code>changed</code> ပြပြီး handler က run တိုင်း restart လုပ်နေမယ် — idempotency ပျက်သွားတယ်။ အဲဒီလို တန်ဖိုးတွေ template ထဲ မထည့်ပါနဲ့။</p>
+
+  <h2 id="lab">Lab — လက်တွေ့</h2>
+  <p>Lab topology: master Ubuntu 192.168.56.10 (control node)၊ worker1 Rocky 192.168.56.11၊ worker2 RHEL 192.168.56.12။ Chapter 2 inventory (<code>workers</code> group) ကို ဆက်သုံးမယ်။ ဒီ lab မှာ template သုံးခု deploy လုပ်မယ် — <code>/etc/motd</code> (hostname + OS + admin စာရင်း loop)၊ web index page (per-host တန်ဖိုးတွေ)၊ httpd vhost config (if နဲ့ SSL ရွေးချယ်ခွင့်)။ Config ပြောင်းရင် handler နဲ့ httpd restart လုပ်မယ်။ ပြီးရင် host နှစ်လုံးက ရလဒ် file တွေကို ယှဉ်ကြည့်ပြီး တကယ် ကွဲမကွဲ စစ်မယ်။</p>
+
+  <h3>အဆင့် ၁ — Template ဖိုင်တွေ ရေးမယ်</h3>
+  <p>Master ပေါ်က project folder ထဲမှာ <code>templates/</code> folder ဆောက်ပြီး ဖိုင်သုံးခု ရေးပါ။</p>
+  <div class="codeblock"><div class="head"><span>terminal (master)</span><button class="copy-btn">Copy</button></div><pre><code>mkdir -p ~/ansible-lab/templates
+cd ~/ansible-lab</code></pre></div>
+  <div class="codeblock"><div class="head"><span>templates/motd.j2</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">{# Ansible က ထုတ်ပေးတဲ့ file — လက်နဲ့ မပြင်ပါနဲ့ #}</span>
+==================================================
+  {{ site_title | upper }}
+  Host : {{ inventory_hostname }}
+  OS   : {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}
+  IP   : {{ ansible_facts['default_ipv4']['address'] }}
+  Env  : {{ is_production | default(false) | ternary('PRODUCTION', 'LAB') }}
+  Admins ({{ admins | length }}):
+{% for admin in admins %}
+    - {{ admin.name }} ({{ admin.role }})
+{% endfor %}
+==================================================</code></pre></div>
+  <div class="codeblock"><div class="head"><span>templates/index.html.j2</span><button class="copy-btn">Copy</button></div><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;&lt;title&gt;{{ site_title }} — {{ inventory_hostname }}&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;h1&gt;{{ site_title }}&lt;/h1&gt;
+&lt;p&gt;Host: {{ inventory_hostname }} ({{ ansible_facts['distribution'] }})&lt;/p&gt;
+&lt;p&gt;Admin: {{ admin_email | default('root@localhost') }}&lt;/p&gt;
+&lt;h2&gt;Team&lt;/h2&gt;
+&lt;ul&gt;
+{% for admin in admins %}
+  &lt;li&gt;{{ loop.index }}. {{ admin.name }} — {{ admin.role }}&lt;/li&gt;
+{% endfor %}
+&lt;/ul&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+  <div class="codeblock"><div class="head"><span>templates/vhost.conf.j2</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># {{ inventory_hostname }} အတွက် vhost — Ansible က ထုတ်ပေးသည်</span>
+&lt;VirtualHost *:{{ web_port | default(80) }}&gt;
+    ServerName {{ inventory_hostname }}.lab.local
+    ServerAdmin {{ admin_email | default('root@localhost') }}
+    DocumentRoot /var/www/html
+{% if enable_ssl | default(false) %}
+    SSLEngine on
+    SSLCertificateFile {{ ssl_cert }}
+{% endif %}
+    ErrorLog /var/log/httpd/{{ inventory_hostname }}-error.log
+    CustomLog /var/log/httpd/{{ inventory_hostname }}-access.log combined
+&lt;/VirtualHost&gt;</code></pre></div>
+
+  <h3>အဆင့် ၂ — Playbook ရေးမယ်</h3>
+  <div class="codeblock"><div class="head"><span>template-lab.yml</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">---</span>
+<span class="tok-k">- name</span>: Jinja2 Templates lab
+  <span class="tok-k">hosts</span>: workers
+  <span class="tok-k">become</span>: <span class="tok-s">true</span>
+  <span class="tok-k">vars</span>:
+    <span class="tok-v">site_title</span>: Lab Server
+    <span class="tok-v">admin_email</span>: admin@lab.local
+    <span class="tok-v">web_port</span>: 80
+    <span class="tok-v">enable_ssl</span>: <span class="tok-s">false</span>
+    <span class="tok-v">admins</span>:
+      - { <span class="tok-v">name</span>: alice, <span class="tok-v">role</span>: Admin }
+      - { <span class="tok-v">name</span>: bob, <span class="tok-v">role</span>: Dev }
+      - { <span class="tok-v">name</span>: carol, <span class="tok-v">role</span>: Ops }
+
+  <span class="tok-k">tasks</span>:
+    <span class="tok-k">- name</span>: httpd တင်ရန်
+      <span class="tok-k">ansible.builtin.dnf</span>:
+        <span class="tok-v">name</span>: httpd
+        <span class="tok-v">state</span>: present
+
+    <span class="tok-k">- name</span>: MOTD deploy လုပ်ရန်
+      <span class="tok-k">ansible.builtin.template</span>:
+        <span class="tok-v">src</span>: motd.j2
+        <span class="tok-v">dest</span>: /etc/motd
+        <span class="tok-v">owner</span>: root
+        <span class="tok-v">group</span>: root
+        <span class="tok-v">mode</span>: <span class="tok-s">"0644"</span>
+
+    <span class="tok-k">- name</span>: Web index page deploy လုပ်ရန်
+      <span class="tok-k">ansible.builtin.template</span>:
+        <span class="tok-v">src</span>: index.html.j2
+        <span class="tok-v">dest</span>: /var/www/html/index.html
+        <span class="tok-v">mode</span>: <span class="tok-s">"0644"</span>
+      <span class="tok-k">notify</span>: Restart httpd
+
+    <span class="tok-k">- name</span>: Vhost config deploy လုပ်ရန်
+      <span class="tok-k">ansible.builtin.template</span>:
+        <span class="tok-v">src</span>: vhost.conf.j2
+        <span class="tok-v">dest</span>: /etc/httpd/conf.d/lab.conf
+        <span class="tok-v">mode</span>: <span class="tok-s">"0644"</span>
+      <span class="tok-k">notify</span>: Restart httpd
+
+    <span class="tok-k">- name</span>: httpd ဖွင့်ထားရန်
+      <span class="tok-k">ansible.builtin.service</span>:
+        <span class="tok-v">name</span>: httpd
+        <span class="tok-v">state</span>: started
+        <span class="tok-v">enabled</span>: <span class="tok-s">true</span>
+
+  <span class="tok-k">handlers</span>:
+    <span class="tok-k">- name</span>: Restart httpd
+      <span class="tok-k">ansible.builtin.service</span>:
+        <span class="tok-v">name</span>: httpd
+        <span class="tok-v">state</span>: restarted</code></pre></div>
+  <p>မှတ်ချက်များ — worker နှစ်လုံးလုံးက RedHat family (Rocky + RHEL) မို့ <code>dnf</code> + <code>httpd</code> က နှစ်လုံးလုံး အလုပ်လုပ်တယ်။ <code>src</code> မှာ နာမည်ပဲ ရေးထားတာ သတိထားပါ — Ansible က <code>templates/</code> folder ထဲ အလိုအလျောက် ရှာတယ်။ Firewall မှာ http port မဖွင့်ရသေးရင် curl စစ်တဲ့အခါ မရနိုင်ဘူး — Chapter 10 မှာ firewall module သင်မယ်၊ အခုတော့ လိုရင် worker တွေမှာ <code>sudo firewall-cmd --add-service=http --permanent &amp;&amp; sudo firewall-cmd --reload</code> လက်နဲ့ ဖွင့်ထားပါ။</p>
+
+  <h3>အဆင့် ၃ — Check mode + diff နဲ့ အရင် ကြည့်မယ်</h3>
+  <p>Template deploy မလုပ်ခင် ဘာတွေ ပြောင်းမလဲ အရင် ကြည့်တာ အကျင့်ကောင်းပါ။ <code>--check --diff</code> က တကယ် မပြောင်းဘဲ ရလဒ် file အကြောင်းအရာကို diff ပုံစံ ပြပေးတယ် — render ရလဒ်ကို host အလိုက် မြင်ရတယ်။</p>
+  <div class="codeblock"><div class="head"><span>terminal (master)</span><button class="copy-btn">Copy</button></div><pre><code>ansible-playbook -i inventory.ini template-lab.yml --check --diff</code></pre></div>
+  <p>Output မှာ worker1 နဲ့ worker2 အတွက် diff တွေ သပ်သပ် ထွက်လာပြီး hostname/OS/IP တွေ ကွဲနေတာ မြင်ရမယ်။ ဒါက template ရဲ့ အနှစ်သာရပဲ — ပုံစံခွက် တစ်ခုတည်းကနေ ရလဒ် နှစ်မျိုး။</p>
+
+  <h3>အဆင့် ၄ — တကယ် run မယ်၊ ပြီးရင် ထပ်� run မယ်</h3>
+  <div class="codeblock"><div class="head"><span>terminal (master)</span><button class="copy-btn">Copy</button></div><pre><code>ansible-playbook -i inventory.ini template-lab.yml
+<span class="tok-c"># ဒုတိယအကြိမ် — အားလုံး ok ဖြစ်ပြီး handler မ run ရဘူး</span>
+ansible-playbook -i inventory.ini template-lab.yml</code></pre></div>
+  <p>ပထမအကြိမ်မှာ template task တွေ <code>changed</code> ပြပြီး handler က httpd ကို restart လုပ်မယ်။ ဒုတိယအကြိမ်မှာ အားလုံး <code>ok</code> — render ရလဒ် မပြောင်းလို့ handler လည်း မ run ဘူး။ ဒါက idempotency ကို ကိုယ်တိုင် စစ်တာပါ။</p>
+
+  <h3>အဆင့် ၅ — ရလဒ်ကို စစ်မယ်</h3>
+  <div class="codeblock"><div class="head"><span>terminal (master)</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># host နှစ်လုံးက motd ကို ယှဉ်ကြည့်ရန်</span>
+ansible -i inventory.ini workers -a "cat /etc/motd"
+<span class="tok-c"># vhost config စစ်ရန်</span>
+ansible -i inventory.ini workers -b -a "cat /etc/httpd/conf.d/lab.conf"
+<span class="tok-c"># web page စစ်ရန် (firewall ဖွင့်ထားမှ)</span>
+curl http://192.168.56.11
+curl http://192.168.56.12</code></pre></div>
+  <p>စစ်ရမယ့် အချက်တွေ — motd ထဲမှာ hostname/OS/IP က host အလိုက် မှန်နေလား၊ admin သုံးယောက် စာရင်း loop ကနေ ထွက်လာလား၊ <code>LAB SERVER</code> လို့ <code>upper</code> filter အလုပ်လုပ်လား၊ vhost ထဲမှာ SSL အပိုင်း မပါဘူးလား (<code>enable_ssl: false</code> မို့)၊ web page မှာ host နာမည် ကွဲနေလား။</p>
+
+  <h3>အဆင့် ၆ — Variable ပြောင်းပြီး handler ကို မြင်မယ်</h3>
+  <p><code>site_title</code> ကို <code>Production Server</code> လို့ ပြောင်းပြီး <code>is_production: true</code> ထည့်ကာ ပြန် run ပါ။ Template task တွေ <code>changed</code> ပြပြီး handler run တာ မြင်ရမယ်။ ပြီးရင် <code>--diff</code> နဲ့ တွဲ run ကြည့်ပါ — ဘယ်အကြောင်းတွေ ပြောင်းသွားလဲ အတိအကျ မြင်ရမယ်။ စမ်းပြီးရင် မူလတန်ဖိုးတွေ ပြန်ထားပါ။</p>
+
+  <h3>ထပ်လေ့ကျင့်ရန်</h3>
+  <ol>
+    <li><code>admins</code> ထဲ admin တစ်ယောက် ထပ်တိုးပြီး run ကြည့်ပါ — motd နဲ့ index page နှစ်ခုလုံးမှာ စာရင်း တိုးလာပြီး အရေအတွက်ပါ ပြောင်းသွားရမယ်။</li>
+    <li>Inventory မှာ worker1 အတွက်ပဲ <code>site_title</code> ကို host variable အဖြစ် သပ်သပ် သတ်မှတ်ကြည့်ပါ — host နှစ်လုံးက page တွေ title ကွဲသွားရမယ်။</li>
+    <li>Template ထဲက variable နာမည်တစ်ခုကို တမင် လွဲအောင် ရေးပြီး run ကြည့်ပါ — <code>is undefined</code> error ကို ဖတ်ပြီး <code>default</code> filter နဲ့ ကာကွယ်ကြည့်ပါ။</li>
+    <li><code>motd.j2</code> ထဲက <code>for</code> loop မှာ <code>{%-</code> / <code>-%}</code> ထည့်ပြီး ရလဒ် file က ဗလာကြောင်းတွေ ပျောက်သွားလား စစ်ကြည့်ပါ။</li>
+    <li>SSH config template တစ်ခု ရေးပြီး <code>validate: /usr/sbin/sshd -t -f %s</code> ထည့်စမ်းကြည့်ပါ — တမင် syntax မှားအောင် ရေးရင် file မချဘဲ fail ဖြစ်တာ မြင်ရမယ်။ (Lab VM မှာပဲ စမ်းပါ၊ တကယ့် server မှာ မစမ်းပါနဲ့။)</li>
+  </ol>
+
+  <h2 id="errors">အမှားများ ဖြေရှင်းနည်း</h2>
+  <table>
+    <tr><th>Error / လက္ခဏာ</th><th>အကြောင်းရင်း</th><th>ဖြေရှင်းနည်း</th></tr>
+    <tr><td><code>'site_title' is undefined</code></td><td>Template ထဲက variable ကို ဘယ်နေရာမှာမှ မသတ်မှတ်ထားဘူး၊ ဒါမှမဟုတ် နာမည် စာလုံးပေါင်း လွဲနေတယ်</td><td>Variable သတ်မှတ်ထားတဲ့နေရာ (vars / group_vars / host_vars) စစ်ပါ။ ရှိချင်မှ ရှိမယ်ဆိုရင် <code>{{ site_title | default('Lab') }}</code> သုံးပါ။</td></tr>
+    <tr><td><code>Could not find or access 'motd.j2'</code></td><td>Template ဖိုင် မရှိဘူး၊ ဒါမှမဟုတ် <code>templates/</code> folder ထဲ မဟုတ်ဘဲ အခြားနေရာမှာ ရှိနေတယ်</td><td>ဖိုင်က playbook နဲ့ တစ်နေရာတည်းက <code>templates/</code> folder ထဲမှာ ရှိလား စစ်ပါ။ Error message ထဲမှာ Ansible ရှာခဲ့တဲ့ လမ်းကြောင်းတွေ ပြထားတယ် — အဲဒါကို ဖတ်ပါ။</td></tr>
+    <tr><td>YAML error — <code>mapping values are not allowed here</code></td><td>Playbook ထဲမှာ <code>{{ variable }}</code> ကို quote မပါဘဲ ရေးမိတာ — YAML က <code>{</code> ကို dict အစ လို့ ဖတ်တယ်</td><td><code>name: "{{ item.name }}"</code> လို quote ထည့်ပါ။ အထူးသဖြင့် value က <code>{{</code> နဲ့ စရင် quote မဖြစ်မနေ လိုတယ်။</td></tr>
+    <tr><td>ရလဒ် file ထဲ ဗလာကြောင်းတွေ အများကြီး</td><td><code>{% if %}</code> / <code>{% for %}</code> ကြောင်းတွေနောက်က newline တွေ ကျန်နေခဲ့တာ</td><td><code>{%- -%}</code> minus sign သုံးပါ၊ ဒါမှမဟုတ် <code>trim_blocks: true</code> သတ်မှတ်ပါ။</td></tr>
+    <tr><td>Run တိုင်း <code>changed</code> ပြပြီး handler အမြဲ restart လုပ်နေတယ်</td><td>Template ထဲမှာ run တိုင်း ပြောင်းတဲ့ တန်ဖိုး (အချိန်၊ random) ပါနေတယ်၊ ဒါမှမဟုတ် dest file ကို အခြားတစ်ခုခုက ပြန်ပြင်နေတယ်</td><td>အချိန်လို တန်ဖိုးတွေ template က ဖြုတ်ပါ။ <code>--diff</code> နဲ့ run ပြီး ဘယ်အကြောင်း ပြောင်းနေလဲ ကြည့်ပါ။</td></tr>
+    <tr><td><code>validate</code> fail ဖြစ်ပြီး file မချဘူး</td><td>Render ရလဒ်မှာ syntax အမှား ရှိတယ်၊ ဒါမှမဟုတ် validate command က managed node မှာ မရှိဘူး</td><td>ဒါက validate ရဲ့ အလုပ်ပဲ — မူလ file မပျက်ဘူး။ <code>--check --diff</code> နဲ့ ရလဒ်ကို အရင် ကြည့်ပြီး ပြင်ပါ။ Command လမ်းကြောင်း အပြည့်အစုံ (<code>/usr/sbin/sshd</code>) သုံးထားလား စစ်ပါ။</td></tr>
+    <tr><td>Script ဖိုင် ပျက်သွားတယ် / Jinja2 error တက်တယ်</td><td>Variable မလိုတဲ့ script ကို <code>template</code> နဲ့ ချမိလို့ script ထဲက <code>{{ }}</code> ပုံစံတွေကို Jinja2 က ဖတ်သွားတာ</td><td>Host အလိုက် မကွဲတဲ့ file ကို <code>copy</code> နဲ့ ချပါ။ Template သုံးရမယ်ဆိုရင် အဲဒီအပိုင်းကို <code>{% raw %}...{% endraw %}</code> နဲ့ ကာပါ။</td></tr>
+    <tr><td><code>default</code> ထားပေမယ့် ဗလာပဲ ထွက်လာတယ်</td><td>Variable က ရှိပေမယ့် တန်ဖိုး ဗလာ (<code>''</code>) ဖြစ်နေတာ — <code>default</code> က undefined မှာပဲ အလုပ်လုပ်တယ်</td><td><code>{{ admin_email | default('root@localhost', true) }}</code> လို့ ဒုတိယ argument <code>true</code> ထည့်ပါ။</td></tr>
+  </table>
+
+  <h2 id="quiz">Check Questions</h2>
+  <details><summary>၁။ Template ကို render လုပ်တာ control node ပေါ်မှာလား၊ managed node ပေါ်မှာလား? ဘာကြောင့် အရေးကြီးလဲ?</summary><p>Control node (master) ပေါ်မှာပါ။ Ansible က host တစ်လုံးချင်းစီအတွက် variable/fact တွေ ထည့်ပြီး file ထုတ်ပြီးမှ ရလဒ်ကို managed node ဆီ ပို့တယ်။ ဒါကြောင့် template ထဲမှာ သုံးတဲ့ တန်ဖိုးအားလုံးက control node မှာ စုထားပြီးသား ဖြစ်ရမယ် — အခြား host ရဲ့ facts ဆိုရင် အရင် စုထားမှ ရတယ်။ <code>.j2</code> ဖိုင်ကိုယ်တိုင် managed node ပေါ် မရောက်ပါဘူး။</p></details>
+  <details><summary>၂။ <code>{{ web_port | default(80) }}</code> ထားတယ်။ <code>web_port: ''</code> လို့ သတ်မှတ်ထားရင် ဘာထွက်လာမလဲ?</summary><p>ဗလာပဲ ထွက်လာပါမယ်။ <code>default</code> filter က variable <strong>မရှိမှသာ</strong> (undefined) အစားထိုးပေးတာ။ Variable က ရှိပေမယ့် ဗလာဖြစ်နေရင် မကယ်ဘူး။ ဗလာဖြစ်ရင်ပါ အစားထိုးချင်ရင် <code>default(80, true)</code> လို့ ဒုတိယ argument ထည့်ရပါမယ်။</p></details>
+  <details><summary>၃။ Config file တစ်ခုကို <code>copy</code> နဲ့ ချမလား၊ <code>template</code> နဲ့ ချမလား ဘယ်လို ဆုံးဖြတ်မလဲ?</summary><p>File က host အလိုက် ကွဲရင် template၊ host တိုင်းမှာ အတူတူဆိုရင် copy ပါ။ Script/certificate လို မကွဲတဲ့ file ကို template နဲ့ ချရင် အထဲက <code>{{ }}</code> ပုံစံတွေကို Jinja2 က ဖတ်ပြီး ပျက်နိုင်တယ်။ Config ကို copy နဲ့ ချရင် hostname/IP လို host အလိုက် တန်ဖိုး ထည့်လို့ မရဘူး။</p></details>
+  <details><summary>၄။ <code>validate: /usr/sbin/sshd -t -f %s</code> ထဲက <code>%s</code> က ဘာလဲ? Validate fail ဖြစ်ရင် ဘာဖြစ်မလဲ?</summary><p><code>%s</code> က render လုပ်ထားတဲ့ ယာယီ file ရဲ့ လမ်းကြောင်းပါ — Ansible က အဲဒီနေရာမှာ အစားထိုးပေးတယ်။ Validate command fail ဖြစ်ရင် file ကို dest ဆီ <strong>မချဘဲ</strong> task fail ဖြစ်တယ်။ မူလ config ကောင်းကောင်းလေး ကျန်နေလို့ service မပျက်ဘူး — ဒါက validate ရဲ့ ရည်ရွယ်ချက်ပါ။</p></details>
+  <details><summary>၅။ Template task က run တိုင်း <code>changed</code> ပြပြီး handler က httpd ကို အမြဲ restart လုပ်နေတယ်။ ဖြစ်နိုင်တဲ့ အကြောင်းရင်းက ဘာလဲ?</summary><p>အများဆုံး ဖြစ်နိုင်တာက template ထဲမှာ run တိုင်း ပြောင်းနေတဲ့ တန်ဖိုး — ဥပမာ လက်ရှိအချိန် <code>ansible_facts['date_time']</code> — ပါနေတာပါ။ Render ရလဒ် run တိုင်း ကွဲနေလို့ <code>changed</code> အမြဲ ပြပြီး handler အမြဲ run တယ်။ <code>--diff</code> နဲ့ run ကြည့်ရင် ဘယ်အကြောင်း ပြောင်းနေလဲ မြင်ရမယ်။ အဲဒီလို တန်ဖိုးကို template က ဖြုတ်လိုက်ရင် idempotency ပြန်ရပါမယ်။</p></details>
+
+  <div class="card">
+    <h3>နောက်အခန်း</h3>
+    <p>Chapter 7 — Roles ကို မကြာခင် တင်ပေးပါမယ်။</p>
+    <a class="btn ghost" href="chapter-5.html">← Chapter 5</a>
+    <a class="btn ghost" href="./">Roadmap ပြန်ကြည့်မယ်</a>
+  </div>
+  <p style="color:var(--muted);font-size:14px">မူရင်း: <a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_templating.html" target="_blank" rel="noopener">Templating (Jinja2)</a> · <a href="https://docs.ansible.com/ansible/latest/collections/ansible/builtin/template_module.html" target="_blank" rel="noopener">template module</a> · <a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_filters.html" target="_blank" rel="noopener">Filters</a> (CC BY-SA 4.0)</p>
+</main>
+</div>
+<footer>Ansible မြန်မာ Docs — by <a href="../">Win Paing Soe</a> · Based on Ansible official documentation (CC BY-SA 4.0) · Unofficial community translation.</footer>
+<script src="app.js"></script>
+</body>
+</html>
