@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Kanji N2 Flashcards</title>
 <meta name="theme-color" content="#08080f">
-<link rel="stylesheet" href="kanji.css?v=6">
+<link rel="stylesheet" href="kanji.css?v=7">
 <link rel="manifest" href="manifest.json">
 </head>
 <body>
@@ -65,56 +65,56 @@
   <div id="sheetBg"></div>
   <div id="sheet">
     <div class="sheethead">
-      <strong>☰ Menu</strong>
-      <span class="chip mint" id="streak">🔥 0 day streak</span>
-      <button class="tool" id="sheetClose">✕ ပိတ်မယ်</button>
+      <strong>Menu</strong>
+      <span class="chip mint" id="streak">0 day streak</span>
+      <button class="tool closebtn" id="sheetClose" aria-label="Close">✕</button>
     </div>
 
-    <p class="sheetlabel">📚 Deck ရွေးပါ</p>
-    <div class="tools wrap-tools" id="deckPicker"></div>
+    <p class="sheetlabel">Deck ရွေးပါ</p>
+    <div class="tools grid3" id="deckPicker"></div>
 
-    <p class="sheetlabel">🎮 Mode</p>
-    <div class="tools wrap-tools">
-      <button class="tool" id="modeCards">📇 Cards</button>
-      <button class="tool" id="modeQuiz">🎯 Quiz</button>
-      <button class="tool" id="modeWrong">❌ မှားတာပဲ</button>
-      <span class="chip" id="dueChip">🧠 SRS due: 0</span>
+    <p class="sheetlabel">Mode</p>
+    <div class="tools grid3">
+      <button class="tool" id="modeCards">Cards</button>
+      <button class="tool" id="modeQuiz">Quiz</button>
+      <button class="tool" id="modeWrong">မှားတာပဲ</button>
+    </div>
+    <span class="chip duechip" id="dueChip">SRS due: 0</span>
+
+    <p class="sheetlabel">အသံ / စီစဉ်တာ</p>
+    <div class="tools grid2">
+      <button class="tool" id="speakBtn">အသံထွက်</button>
+      <button class="tool" id="autoBtn">Auto: ON</button>
+      <button class="tool" id="shuffleBtn">Shuffle</button>
+      <button class="tool" id="resetBtn">အစက ပြန်စ</button>
     </div>
 
-    <p class="sheetlabel">🔊 အသံ / စီစဉ်တာ</p>
-    <div class="tools wrap-tools">
-      <button class="tool" id="speakBtn">🔊 အသံထွက်</button>
-      <button class="tool" id="autoBtn">🔊 Auto: ON</button>
-      <button class="tool" id="shuffleBtn">🔀 Shuffle</button>
-      <button class="tool" id="resetBtn">↺ အစက ပြန်စ</button>
-    </div>
-
-    <p class="sheetlabel">🔍 ရှာမယ်</p>
-    <button class="tool wide" id="searchToggle">🔍 Search ဖွင့်မယ်</button>
+    <p class="sheetlabel">ရှာမယ်</p>
+    <button class="tool wide" id="searchToggle">Search ဖွင့်မယ်</button>
     <div id="searchSection" style="display:none">
       <input id="searchBox" placeholder="Kanji / reading / meaning ရှာပါ">
       <select id="filterSel">
         <option value="all">အကုန်</option>
-        <option value="known">✅ ရပြီး</option>
-        <option value="unknown">❌ မရသေး</option>
+        <option value="known">ရပြီး</option>
+        <option value="unknown">မရသေး</option>
       </select>
       <ul id="searchList"></ul>
     </div>
 
-    <p class="sheetlabel">🔐 Account</p>
-    <button class="tool wide" id="authToggle">🔐 Login</button>
+    <p class="sheetlabel">Account</p>
+    <button class="tool wide" id="authToggle">Login</button>
     <div id="authBox" style="display:none">
       <div id="authLoggedOut">
         <strong>Login ဝင်ရင် progress sync ဖြစ်မယ်</strong>
         <input id="authEmail" type="email" placeholder="Email" autocomplete="email">
         <input id="authPass" type="password" placeholder="Password (6+)" autocomplete="current-password">
-        <div class="tools">
-          <button class="tool" id="authLogin" style="flex:1">Login</button>
-          <button class="tool" id="authSignup" style="flex:1">Sign up</button>
+        <div class="tools grid2">
+          <button class="tool primary" id="authLogin">Login</button>
+          <button class="tool" id="authSignup">Sign up</button>
         </div>
       </div>
       <div id="authLoggedIn" style="display:none">
-        <span>✅ <span id="authWho"></span></span>
+        <span id="authWho"></span>
         <button class="tool" id="authLogout">Logout</button>
       </div>
       <p id="authMsg"></p>
@@ -124,6 +124,6 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="kanji.js?v=6"></script>
+<script src="kanji.js?v=7"></script>
 </body>
 </html>

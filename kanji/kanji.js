@@ -11,7 +11,7 @@ function streak(){
     n=(last===y)?n+1:1;
     localStorage.setItem('km_last',today);localStorage.setItem('km_streak',String(n));
   }
-  document.getElementById('streak').textContent='🔥 '+n+' day streak';
+  document.getElementById('streak').textContent=n+' day streak';
 }
 function show(){
   if(!queue.length){finish();return}
@@ -69,7 +69,7 @@ Object.keys(DECKS).concat(['All']).forEach(function(name){
 });
 var autoSpeak=localStorage.getItem('km_auto')!=='0';
 var autoBtn=document.getElementById('autoBtn');
-function paintAuto(){autoBtn.textContent=autoSpeak?'🔊 Auto: ON':'🔇 Auto: OFF'}
+function paintAuto(){autoBtn.textContent=autoSpeak?'Auto: ON':'Auto: OFF';autoBtn.classList.toggle('on',autoSpeak)}
 paintAuto();
 autoBtn.addEventListener('click',function(){
   autoSpeak=!autoSpeak;localStorage.setItem('km_auto',autoSpeak?'1':'0');paintAuto();
@@ -164,7 +164,7 @@ function restoreProgress(){
   function dueCount(){
     var now=Date.now(),n=0;
     CARDS.forEach(function(c){if(!srs[c.w]||srs[c.w].due<=now)n++});
-    document.getElementById('dueChip').textContent='🧠 SRS due: '+n;
+    document.getElementById('dueChip').textContent='SRS due: '+n;
   }
   var _ans=answer;
   answer=function(ok){
@@ -364,6 +364,22 @@ function restoreProgress(){
     document.getElementById(id).addEventListener('click',function(){actions.style.display='flex';});
   });
   /* AI button sits on the card back — don't flip the card when tapping it */
+  /* Active highlight: current deck + mode */
+  function paintOn(container,btn){
+    container.querySelectorAll('.tool').forEach(function(b){b.classList.toggle('on',b===btn);});
+  }
+  var picker=document.getElementById('deckPicker');
+  picker.querySelectorAll('.tool').forEach(function(b){
+    if(b.textContent==='Day 5')b.classList.add('on');
+    b.addEventListener('click',function(){paintOn(picker,b);});
+  });
+  var modeBtns=['modeCards','modeQuiz','modeWrong'].map(function(id){return document.getElementById(id);});
+  modeBtns[0].classList.add('on');
+  modeBtns.forEach(function(b){
+    b.addEventListener('click',function(){
+      modeBtns.forEach(function(x){x.classList.toggle('on',x===b);});
+    });
+  });
   var ai=document.getElementById('aiBtn');
   if(ai)ai.addEventListener('click',function(e){e.stopPropagation();},true);
 })();
