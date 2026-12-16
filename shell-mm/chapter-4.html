@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 4 — Loops — အထပ်ထပ် လုပ်ခြင်း — Shell Scripting မြန်မာ Docs</title>
+<meta name="description" content="for / while / until, break / continue, file တွေအပေါ် loop ပတ်နည်း။">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/svg+xml" href="assets/bash-logo.svg">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./"><img class="brand-logo" src="assets/bash-logo.svg" alt="GNU Bash logo" width="30" height="30">Shell Scripting <span>မြန်မာ</span> Docs</a>
+  <div class="spacer"></div>
+  <a href="../">Portfolio</a>
+  <a href="https://www.gnu.org/software/bash/manual/bash.html" target="_blank" rel="noopener">GNU Bash Manual ↗</a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+<h4>စတင်ရန်</h4>
+<a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+<a href="chapter-1.html">Chapter 1 — Shell ဆိုတာဘာလဲ + ပထမဆုံး Script <span class="badge done">Ready</span></a>
+<a href="chapter-2.html">Chapter 2 — Variables & Input <span class="badge done">Ready</span></a>
+<a href="chapter-3.html">Chapter 3 — Conditionals — if နဲ့ ဆုံးဖြတ်ချက် <span class="badge done">Ready</span></a>
+<a href="chapter-4.html" class="active">Chapter 4 — Loops — အထပ်ထပ် လုပ်ခြင်း <span class="badge done">Ready</span></a>
+<a href="chapter-5.html">Chapter 5 — Functions & Arguments <span class="badge">Soon</span></a>
+<a href="chapter-6.html">Chapter 6 — Redirection & Pipes <span class="badge">Soon</span></a>
+<a href="chapter-7.html">Chapter 7 — Text Processing <span class="badge">Soon</span></a>
+<a href="chapter-8.html">Chapter 8 — Error Handling & Debugging <span class="badge">Soon</span></a>
+<a href="chapter-9.html">Chapter 9 — Cron & Automation <span class="badge">Soon</span></a>
+<a href="chapter-10.html">Chapter 10 — Real-World SysAdmin Scripts <span class="badge">Soon</span></a>
+</nav>
+<main>
+<div class="eyebrow">Chapter 4 / 10</div>
+  <h1>Loops — အထပ်ထပ် လုပ်ခြင်း</h1>
+  <p class="lead">for / while / until, break / continue, file တွေအပေါ် loop ပတ်နည်း။</p>
+  <figure style="margin:16px 0"><img src="assets/diagram-ch4.svg" alt="Chapter 4 diagram" style="width:100%;height:auto;border-radius:16px;display:block"></figure>
+  <h2>ဘာကြောင့် loop လိုလဲ</h2>
+  <p>Server ၁၀ လုံးကို ping စစ်တာ၊ log file ၅၀ ကို ချုံ့တာ၊ user ၂၀ ဆောက်တာ — အလုပ်က တူတူပဲ၊ အရေအတွက်ပဲ များတာ။ Loop က အဲဒီ ထပ်ခါထပ်ခါ လုပ်ရတဲ့ အလုပ်ကို တစ်ခါရေးပြီး အကုန်လုံးအတွက် run ပေးတယ်။</p>
+
+  <h2>for loop — စာရင်းပေါ် ပတ်ခြင်း</h2>
+  <div class="codeblock"><div class="head"><span>ping-all.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
+for HOST in master worker1 worker2; do
+    echo <span class="tok-s">"--- $HOST ---"</span>
+    ping -c1 -W2 <span class="tok-s">"$HOST"</span> &gt;/dev/null &amp;&amp; echo <span class="tok-s">"OK"</span> || echo <span class="tok-s">"DOWN"</span>
+done</code></pre></div>
+  <ul>
+    <li><code>for VAR in စာရင်း; do ... done</code> — စာရင်းထဲက တစ်ခုချင်းစီကို VAR ထဲ ထည့်ပြီး အထဲက command တွေ run တယ်</li>
+    <li>စာရင်း ကုန်ရင် loop ရပ်တယ်</li>
+  </ul>
+  <h3>File တွေအပေါ် loop</h3>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># Log file အားလုံးကို ချုံ့မယ်</span>
+for LOG in /var/log/*.log; do
+    echo <span class="tok-s">"Compressing $LOG"</span>
+    gzip <span class="tok-s">"$LOG"</span>
+done
+
+<span class="tok-c"># Argument အားလုံးအပေါ် ပတ်မယ်</span>
+for ARG in <span class="tok-s">"$@"</span>; do
+    echo <span class="tok-s">"Argument: $ARG"</span>
+done</code></pre></div>
+  <div class="note warn"><strong><code>ls</code> ကို loop မပတ်ပါနဲ့:</strong> <code>for f in $(ls)</code> က space ပါတဲ့ filename တွေမှာ ကွဲသွားတယ်။ <code>for f in *.log</code> လို glob သုံးပါ၊ <code>"$f"</code> quote အမြဲ ထည့်ပါ။</div>
+  <h3>ဂဏန်း အစဉ်လိုက်</h3>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>for I in {1..5}; do
+    echo <span class="tok-s">"အကြိမ် $I"</span>
+done
+
+<span class="tok-c"># C ပုံစံ</span>
+for ((I=1; I&lt;=5; I++)); do
+    echo <span class="tok-s">"Count: $I"</span>
+done</code></pre></div>
+
+  <h2>while loop — အခြေအနေ မှန်နေသရွေ့</h2>
+  <div class="codeblock"><div class="head"><span>wait-service.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
+<span class="tok-c"># Service တက်လာတဲ့အထိ စောင့်မယ် (အများဆုံး ၁၀ ကြိမ်)</span>
+COUNT=0
+while ! systemctl is-active --quiet nginx; do
+    COUNT=$((COUNT + 1))
+    echo <span class="tok-s">"nginx မတက်သေးဘူး... ($COUNT)"</span>
+    if [[ <span class="tok-s">"$COUNT"</span> -ge 10 ]]; then
+        echo <span class="tok-s">"ERROR: nginx မတက်လာဘူး"</span>
+        exit 1
+    fi
+    sleep 2
+done
+echo <span class="tok-s">"nginx တက်လာပြီ"</span></code></pre></div>
+  <ul>
+    <li><code>while အခြေအနေ; do ... done</code> — အခြေအနေ မှန်နေသရွေ့ ဆက်ပတ်တယ်</li>
+    <li><code>COUNT=$((COUNT + 1))</code> — ဂဏန်း တွက်ချက်ခြင်း <code>$(( ))</code></li>
+    <li>အကြိမ်ရေ ကန့်သတ်ထားတာ အရေးကြီးတယ် — မဟုတ်ရင် <strong>infinite loop</strong> ဖြစ်ပြီး script ဘယ်တော့မှ မပြီးဘူး</li>
+  </ul>
+  <h3>File ကို တစ်ကြောင်းချင်း ဖတ်ခြင်း</h3>
+  <div class="codeblock"><div class="head"><span>read-users.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
+while IFS= read -r LINE; do
+    echo <span class="tok-s">"User: $LINE"</span>
+done &lt; users.txt</code></pre></div>
+  <p><code>IFS= read -r</code> က ရှေ့နောက် space တွေ မပျောက်အောင်နဲ့ backslash ကို အထူး မယူဆအောင် လုပ်ပေးတဲ့ စံနည်းပါ။ ဒီပုံစံကို မှတ်ထားပါ။</p>
+
+  <h2>until loop — မှန်လာတဲ့အထိ</h2>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># File ရောက်လာတဲ့အထိ စောင့်မယ်</span>
+until [[ -f /tmp/ready.flag ]]; do
+    echo <span class="tok-s">"စောင့်နေတယ်..."</span>
+    sleep 5
+done
+echo <span class="tok-s">"File ရောက်လာပြီ"</span></code></pre></div>
+  <p><code>until</code> က <code>while</code> ရဲ့ ပြောင်းပြန်ပါ — အခြေအနေ <em>မှားနေသရွေ့</em> ပတ်ပြီး မှန်လာရင် ရပ်တယ်။</p>
+
+  <h2>break နဲ့ continue</h2>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>for HOST in master worker1 worker2; do
+    if [[ <span class="tok-s">"$HOST"</span> == <span class="tok-s">"worker1"</span> ]]; then
+        continue    <span class="tok-c"># ဒီတစ်ခု ကျော်ပြီး နောက်တစ်ခု ဆက်သွား</span>
+    fi
+    echo <span class="tok-s">"Checking $HOST"</span>
+done
+
+for I in {1..100}; do
+    if [[ <span class="tok-s">"$I"</span> -gt 3 ]]; then
+        break       <span class="tok-c"># loop ကနေ လုံးဝ ထွက်သွား</span>
+    fi
+    echo <span class="tok-s">"$I"</span>
+done</code></pre></div>
+  <table>
+    <tr><th>Command</th><th>ဘာဖြစ်သွားလဲ</th></tr>
+    <tr><td><code>continue</code></td><td>လက်ရှိ အကြိမ်ကို ကျော်ပြီး နောက်အကြိမ် ဆက်ပတ်</td></tr>
+    <tr><td><code>break</code></td><td>Loop ကနေ ချက်ချင်း ထွက်</td></tr>
+  </table>
+
+  <h2>Lab — server စစ် script</h2>
+  <div class="codeblock"><div class="head"><span>check-servers.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
+<span class="tok-c"># Server စာရင်းကို တစ်ခုချင်း စစ်ပြီး အကျဉ်းချုပ် ပြမယ်</span>
+SERVERS=<span class="tok-s">"192.168.56.10 192.168.56.11 192.168.56.12"</span>
+OK=0
+DOWN=0
+
+for IP in $SERVERS; do
+    if ping -c1 -W2 <span class="tok-s">"$IP"</span> &gt;/dev/null 2&gt;&amp;1; then
+        echo <span class="tok-s">"[OK]   $IP"</span>
+        OK=$((OK + 1))
+    else
+        echo <span class="tok-s">"[DOWN] $IP"</span>
+        DOWN=$((DOWN + 1))
+    fi
+done
+
+echo <span class="tok-s">"----------------"</span>
+echo <span class="tok-s">"OK: $OK / DOWN: $DOWN"</span>
+[[ <span class="tok-s">"$DOWN"</span> -eq 0 ]] || exit 1</code></pre></div>
+  <p>VM တွေ မဖွင့်ထားရင် DOWN ပြပြီး exit code 1 ထွက်မယ် — အဲဒါ မှန်တဲ့ အပြုအမူပါ။ <code>echo $?</code> နဲ့ စစ်ကြည့်ပါ။</p>
+
+  <h2>လေ့ကျင့်ခန်း</h2>
+  <details><summary>၁။ <code>.txt</code> file အားလုံးကို <code>.bak</code> ထပ်ထည့်ပြီး copy ကူးတဲ့ loop ရေးပါ</summary>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>for F in *.txt; do
+    cp <span class="tok-s">"$F"</span> <span class="tok-s">"${F}.bak"</span>
+    echo <span class="tok-s">"Copied $F"</span>
+done</code></pre></div></details>
+  <details><summary>၂။ ၁ ကနေ ၁၀ အထိ ပေါင်းလဒ် တွက်တဲ့ script ရေးပါ</summary>
+  <div class="codeblock"><div class="head"><span>sum.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
+TOTAL=0
+for I in {1..10}; do
+    TOTAL=$((TOTAL + I))
+done
+echo <span class="tok-s">"ပေါင်းလဒ်: $TOTAL"</span>   <span class="tok-c"># 55</span></code></pre></div></details>
+
+  <h2>အမှားများ</h2>
+  <table>
+    <tr><th>အမှား</th><th>အကြောင်းရင်း</th><th>ဖြေရှင်းနည်း</th></tr>
+    <tr><td>Loop မရပ်ဘူး</td><td>အခြေအနေ ဘယ်တော့မှ မပြောင်းတာ</td><td>Counter နဲ့ အကြိမ်ရေ ကန့်သတ်ပါ၊ <code>Ctrl+C</code> နဲ့ ရပ်ပါ</td></tr>
+    <tr><td>Space ပါတဲ့ filename ကွဲသွားတယ်</td><td>Quote မထည့်တာ / <code>$(ls)</code> သုံးတာ</td><td><code>for f in *.log; do ... "$f" ...</code></td></tr>
+    <tr><td><code>syntax error near done</code></td><td><code>do</code> ကျန်ခဲ့တာ</td><td><code>for ...; do</code> အစဉ် စစ်ပါ</td></tr>
+    <tr><td>Variable တန်ဖိုး loop အပြင်မှာ ပျောက်သွားတယ်</td><td>Pipe နဲ့ while သုံးမိလို့ subshell ဖြစ်သွားတာ</td><td><code>done &lt; file</code> ပုံစံ သုံးပါ</td></tr>
+  </table>
+
+  <h2>Check Questions</h2>
+  <details><summary>၁။ <code>for</code> နဲ့ <code>while</code> ဘယ်တော့ ဘယ်ဟာ သုံးလဲ?</summary><p>စာရင်း သိပြီးသားဆိုရင် <code>for</code>၊ အခြေအနေပေါ် မူတည်ပြီး အကြိမ်ရေ မသိရင် <code>while</code>။</p></details>
+  <details><summary>၂။ <code>break</code> နဲ့ <code>continue</code> ဘာကွာလဲ?</summary><p><code>break</code> က loop ကနေ ထွက်သွားတယ်၊ <code>continue</code> က လက်ရှိ အကြိမ်ကိုပဲ ကျော်တယ်။</p></details>
+  <details><summary>၃။ File စာရင်းကို loop ပတ်တဲ့ မှန်တဲ့နည်း ဘာလဲ?</summary><p><code>for f in *.log; do ... "$f" ...; done</code> — <code>$(ls)</code> မသုံးရဘူး။</p></details>
+  <details><summary>၄။ Infinite loop ကို ဘယ်လို ကာကွယ်လဲ?</summary><p>Counter ထားပြီး အကြိမ်ရေ အများဆုံး ကန့်သတ်ထားပါ။</p></details>
+  <details><summary>၅။ <code>$((COUNT + 1))</code> က ဘာလဲ?</summary><p>ဂဏန်း တွက်ချက်ခြင်း (arithmetic expansion) ပါ။</p></details>
+
+  <h2>Official Sources</h2>
+  <ul>
+    <li><a href="https://www.gnu.org/software/bash/manual/bash.html#Looping-Constructs" target="_blank" rel="noopener">GNU Bash Manual — Looping Constructs</a></li>
+    <li><a href="https://www.gnu.org/software/bash/manual/bash.html#Shell-Arithmetic" target="_blank" rel="noopener">GNU Bash Manual — Shell Arithmetic</a></li>
+  </ul>
+
+  <div style="margin-top:44px"><a class="btn ghost" href="chapter-3.html">← Chapter 3</a> <a class="btn" href="chapter-5.html">Chapter 5 →</a></div>
+</main>
+</div>
+<footer>Shell Scripting မြန်မာ Docs — by <a href="../">Win Paing Soe</a> · Based on the <a href="https://www.gnu.org/software/bash/manual/bash.html" target="_blank" rel="noopener">GNU Bash Manual</a> · Bash is a trademark of the Free Software Foundation. Unofficial study notes.</footer>
+<script src="app.js"></script>
+</body>
+</html>
