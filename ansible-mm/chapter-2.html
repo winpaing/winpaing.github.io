@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chapter 2 — Inventory | Ansible မြန်မာ Docs</title>
 <meta name="description" content="Ansible inventory အသေးစိတ် — host, group, children group, host/group variables, patterns, dynamic inventory နဲ့ lab — မြန်မာလို ရှင်းပြချက်။">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" type="image/svg+xml" href="assets/ansible-logo.svg">
 </head>
@@ -116,7 +119,72 @@ rhel_family</code></pre></div>
   <p>ဒီအခန်းမှာတော့ INI နဲ့ပဲ ဆက်သွားမယ်။ ဒါပေမဲ့ YAML ကိုလည်း သိထားဖို့ လိုတယ် — တခြား project တွေမှာ တွေ့ရမှာ သေချာတယ်။</p>
 
   <h2 id="groups">Hosts နဲ့ Groups</h2>
-  <figure class="diagram-figure"><img loading="lazy" decoding="async" src="assets/inventory-diagram.svg" alt="Inventory group ဖွဲ့စည်းပုံ diagram"></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
+  <figure class="diagram-figure"><svg class="inline-diagram inl-inventory-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 492" role="img" aria-label="Inventory group ဖွဲ့စည်းပုံ diagram" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+  <defs>
+    <linearGradient id="inventory-diagram--g1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#818cf8"/>
+    </linearGradient>
+    <marker id="inventory-diagram--arrSky" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="inventory-diagram--arrPurple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#818cf8"/>
+    </marker>
+    <marker id="inventory-diagram--arrGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#34d399"/>
+    </marker>
+  </defs>
+  <rect width="720" height="492" rx="18" fill="#0b0f17"/>
+  <text x="360" y="38" text-anchor="middle" fill="#e2e8f0" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="19" font-weight="700">Inventory — Host နဲ့ Group ဖွဲ့စည်းပုံ</text>
+
+  <!-- arrows first, boxes on top; all solid, arrowhead color matches line -->
+  <!-- all -> workers / web (two separate branches) -->
+  <path d="M318 104 L212 130" stroke="#38bdf8" stroke-width="2.5" fill="none" marker-end="url(#inventory-diagram--arrSky)"/>
+  <path d="M402 104 L508 222" stroke="#38bdf8" stroke-width="2.5" fill="none" marker-end="url(#inventory-diagram--arrSky)"/>
+  <!-- workers -> rhel_family (its only child group) -->
+  <path d="M185 190 L185 222" stroke="#818cf8" stroke-width="2.5" fill="none" marker-end="url(#inventory-diagram--arrPurple)"/>
+  <!-- rhel_family -> worker1 / worker2 -->
+  <path d="M130 282 L130 338" stroke="#818cf8" stroke-width="2.5" fill="none" marker-end="url(#inventory-diagram--arrPurple)"/>
+  <path d="M240 282 L315 338" stroke="#818cf8" stroke-width="2.5" fill="none" marker-end="url(#inventory-diagram--arrPurple)"/>
+  <!-- web -> worker2 / master (web is NOT under workers) -->
+  <path d="M500 282 L405 338" stroke="#34d399" stroke-width="2.5" fill="none" marker-end="url(#inventory-diagram--arrGreen)"/>
+  <path d="M590 282 L590 338" stroke="#34d399" stroke-width="2.5" fill="none" marker-end="url(#inventory-diagram--arrGreen)"/>
+
+  <!-- all -->
+  <rect x="285" y="56" width="150" height="48" rx="12" fill="url(#inventory-diagram--g1)"/>
+  <text x="360" y="87" text-anchor="middle" fill="#06121f" font-family="ui-monospace,Menlo,Consolas,'Noto Sans Myanmar','Pyidaungsu',monospace" font-size="18" font-weight="700">all</text>
+
+  <!-- workers: group name is the main label, [workers:children] is syntax -->
+  <rect x="35" y="132" width="300" height="58" rx="12" fill="#111827" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="185" y="158" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace,Menlo,Consolas,'Noto Sans Myanmar','Pyidaungsu',monospace" font-size="18" font-weight="700">workers</text>
+  <text x="185" y="179" text-anchor="middle" fill="#a8b3c7" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="12">[workers:children] · child group တွေ စုထားတာ</text>
+
+  <!-- rhel_family: only child of workers -->
+  <rect x="35" y="224" width="300" height="58" rx="12" fill="#111827" stroke="#818cf8" stroke-width="1.5"/>
+  <text x="185" y="250" text-anchor="middle" fill="#a5b4fc" font-family="ui-monospace,Menlo,Consolas,'Noto Sans Myanmar','Pyidaungsu',monospace" font-size="17" font-weight="700">rhel_family</text>
+  <text x="185" y="271" text-anchor="middle" fill="#a8b3c7" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="13">[rhel_family] · Rocky + RHEL</text>
+
+  <!-- web: separate group, sibling branch from all -->
+  <rect x="395" y="224" width="280" height="58" rx="12" fill="#111827" stroke="#34d399" stroke-width="1.5"/>
+  <text x="535" y="250" text-anchor="middle" fill="#6ee7b7" font-family="ui-monospace,Menlo,Consolas,'Noto Sans Myanmar','Pyidaungsu',monospace" font-size="17" font-weight="700">web</text>
+  <text x="535" y="271" text-anchor="middle" fill="#a8b3c7" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="12">[web] · အသုံးပြုပုံအလိုက် ခွဲထားတဲ့ group</text>
+
+  <!-- hosts -->
+  <rect x="40" y="340" width="180" height="64" rx="12" fill="#0f172a" stroke="#334155"/>
+  <text x="130" y="367" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace,Menlo,Consolas,'Noto Sans Myanmar','Pyidaungsu',monospace" font-size="16" font-weight="700">worker1</text>
+  <text x="130" y="390" text-anchor="middle" fill="#a8b3c7" font-family="ui-monospace,Menlo,Consolas,'Noto Sans Myanmar','Pyidaungsu',monospace" font-size="13">Rocky · .11</text>
+
+  <rect x="270" y="340" width="180" height="64" rx="12" fill="#0f172a" stroke="#334155"/>
+  <text x="360" y="367" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace,Menlo,Consolas,'Noto Sans Myanmar','Pyidaungsu',monospace" font-size="16" font-weight="700">worker2</text>
+  <text x="360" y="390" text-anchor="middle" fill="#a8b3c7" font-family="ui-monospace,Menlo,Consolas,'Noto Sans Myanmar','Pyidaungsu',monospace" font-size="13">RHEL · .12</text>
+
+  <rect x="500" y="340" width="180" height="64" rx="12" fill="#0f172a" stroke="#334155"/>
+  <text x="590" y="367" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace,Menlo,Consolas,'Noto Sans Myanmar','Pyidaungsu',monospace" font-size="16" font-weight="700">master</text>
+  <text x="590" y="390" text-anchor="middle" fill="#a8b3c7" font-family="ui-monospace,Menlo,Consolas,'Noto Sans Myanmar','Pyidaungsu',monospace" font-size="13">Ubuntu · .10</text>
+
+  <text x="360" y="438" text-anchor="middle" fill="#cbd5e1" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="14.5">Host တစ်လုံးက group တစ်ခုထက်ပိုပြီး ပါလို့ရတယ်။</text>
+  <text x="360" y="464" text-anchor="middle" fill="#cbd5e1" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="14.5">ဥပမာ worker2 က rhel_family နဲ့ web နှစ်ခုလုံးမှာ ပါတယ်။</text>
+</svg></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
   <ul>
     <li><strong>Host</strong> — server တစ်လုံး။ နာမည်က ကိုယ်ပေးချင်တာ ပေးလို့ရတယ် (<code>worker1</code> လိုပေါ့)၊ တကယ့် IP ကိုတော့ <code>ansible_host</code> နဲ့ သတ်မှတ်တာ။</li>
     <li><strong>Group</strong> — host အစုအဝေး။ ဥပမာ <code>[web]</code> ဆို web server တွေ၊ <code>[rhel_family]</code> ဆို Rocky/RHEL တွေ။ ခွဲထားတဲ့ အကြောင်းက "web server တွေမှာပဲ nginx တင်ပါ" လိုမျိုး group လိုက် ခိုင်းလို့ရအောင်ပဲ။</li>

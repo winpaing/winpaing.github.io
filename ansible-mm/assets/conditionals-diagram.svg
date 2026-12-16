@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="360" viewBox="0 0 1000 360" role="img" aria-label="when loop handler flow diagram">
+<svg font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" xmlns="http://www.w3.org/2000/svg" width="1000" height="360" viewBox="0 0 1000 360" role="img" aria-label="when loop handler flow diagram">
 <rect width="1000" height="360" rx="18" fill="#0f172a"/>
-<text x="500" y="42" text-anchor="middle" fill="#e5edf7" font-family="sans-serif" font-size="24" font-weight="700">Playbook က ဆုံးဖြတ်တတ်လာပြီ</text>
-<g font-family="sans-serif">
+<text x="500" y="42" text-anchor="middle" fill="#e5edf7" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="24" font-weight="700">Playbook က ဆုံးဖြတ်တတ်လာပြီ</text>
+<g font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
 <rect x="40" y="90" width="260" height="180" rx="16" fill="#111827" stroke="#38bdf8" stroke-width="2"/>
 <text x="170" y="135" text-anchor="middle" fill="#7dd3fc" font-size="24" font-weight="700">when</text>
 <text x="170" y="172" text-anchor="middle" fill="#d7e2ef" font-size="18">အခြေအနေ မှန်မှ run</text>

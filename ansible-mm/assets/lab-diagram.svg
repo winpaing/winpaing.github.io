@@ -1,44 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 452" role="img" aria-label="Ansible lab diagram">
+<svg font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 452" role="img" aria-label="Ansible lab diagram">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1020"/><stop offset="1" stop-color="#111827"/></linearGradient>
     <linearGradient id="acc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient>
     <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2dd4bf"/></marker>
   </defs>
   <rect width="720" height="452" rx="24" fill="url(#bg)"/>
-  <text x="36" y="48" font-family="system-ui,'Noto Sans Myanmar',sans-serif" font-size="22" font-weight="700" fill="#f8fafc">Ansible Lab</text>
-  <text x="36" y="76" font-family="system-ui,'Noto Sans Myanmar',sans-serif" font-size="15" fill="#a8b3c7">Playbook တစ်ခုတည်းနဲ့ OS မတူတဲ့ worker တွေကို ထိန်းတယ်</text>
+  <text x="36" y="48" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="22" font-weight="700" fill="#f8fafc">Ansible Lab</text>
+  <text x="36" y="76" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="15" fill="#a8b3c7">Playbook တစ်ခုတည်းနဲ့ OS မတူတဲ့ worker တွေကို ထိန်းတယ်</text>
 
   <!-- arrows (drawn first so boxes sit on top of line ends) -->
   <path d="M276 152 C 340 132, 420 118, 482 117" fill="none" stroke="#2dd4bf" stroke-width="3" marker-end="url(#arr)"/>
   <path d="M276 268 C 340 288, 420 302, 482 303" fill="none" stroke="#2dd4bf" stroke-width="3" marker-end="url(#arr)"/>
   <!-- SSH labels, centered symmetrically on both arrows -->
   <rect x="334" y="112" width="92" height="32" rx="16" fill="#042f2e" stroke="#134e4a"/>
-  <text x="380" y="133" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#5eead4">SSH</text>
+  <text x="380" y="133" text-anchor="middle" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="14" font-weight="700" fill="#5eead4">SSH</text>
   <rect x="334" y="276" width="92" height="32" rx="16" fill="#042f2e" stroke="#134e4a"/>
-  <text x="380" y="297" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#5eead4">SSH</text>
+  <text x="380" y="297" text-anchor="middle" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="14" font-weight="700" fill="#5eead4">SSH</text>
 
   <!-- master / control node: playbook lives inside this box -->
   <rect x="36" y="108" width="240" height="218" rx="18" fill="#1e1b4b" stroke="url(#acc)" stroke-width="2"/>
-  <text x="156" y="146" text-anchor="middle" font-family="system-ui,sans-serif" font-size="24" font-weight="700" fill="#fff">master</text>
-  <text x="156" y="174" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" fill="#c7d2fe">Ubuntu 24.04</text>
-  <text x="156" y="200" text-anchor="middle" font-family="ui-monospace,monospace" font-size="15" fill="#a5b4fc">192.168.56.10</text>
+  <text x="156" y="146" text-anchor="middle" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="24" font-weight="700" fill="#fff">master</text>
+  <text x="156" y="174" text-anchor="middle" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="16" fill="#c7d2fe">Ubuntu 24.04</text>
+  <text x="156" y="200" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,'Noto Sans Myanmar','Pyidaungsu',monospace" font-size="15" fill="#a5b4fc">192.168.56.10</text>
   <rect x="66" y="216" width="180" height="32" rx="16" fill="#1e293b" stroke="#475569"/>
-  <text x="156" y="237" text-anchor="middle" font-family="ui-monospace,monospace" font-size="13.5" fill="#e2e8f0">site.yml · playbook</text>
+  <text x="156" y="237" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,'Noto Sans Myanmar','Pyidaungsu',monospace" font-size="13.5" fill="#e2e8f0">site.yml · playbook</text>
   <rect x="61" y="262" width="190" height="34" rx="17" fill="#312e81"/>
-  <text x="156" y="284" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13.5" font-weight="600" fill="#e0e7ff">Control Node · Ansible</text>
+  <text x="156" y="284" text-anchor="middle" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="13.5" font-weight="600" fill="#e0e7ff">Control Node · Ansible</text>
 
   <!-- worker1 -->
   <rect x="484" y="58" width="200" height="118" rx="18" fill="#172554" stroke="#3b82f6" stroke-width="1.5"/>
-  <text x="584" y="94" text-anchor="middle" font-family="system-ui,sans-serif" font-size="22" font-weight="700" fill="#fff">worker1</text>
-  <text x="584" y="120" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" fill="#bfdbfe">Rocky Linux 9</text>
-  <text x="584" y="146" text-anchor="middle" font-family="ui-monospace,monospace" font-size="15" fill="#93c5fd">192.168.56.11</text>
+  <text x="584" y="94" text-anchor="middle" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="22" font-weight="700" fill="#fff">worker1</text>
+  <text x="584" y="120" text-anchor="middle" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="16" fill="#bfdbfe">Rocky Linux 9</text>
+  <text x="584" y="146" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,'Noto Sans Myanmar','Pyidaungsu',monospace" font-size="15" fill="#93c5fd">192.168.56.11</text>
 
   <!-- worker2: same blue family as worker1 (Rocky/RHEL), lighter shade -->
   <rect x="484" y="244" width="200" height="118" rx="18" fill="#1e3a5f" stroke="#60a5fa" stroke-width="1.5"/>
-  <text x="584" y="280" text-anchor="middle" font-family="system-ui,sans-serif" font-size="22" font-weight="700" fill="#fff">worker2</text>
-  <text x="584" y="306" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" fill="#dbeafe">RHEL 9</text>
-  <text x="584" y="332" text-anchor="middle" font-family="ui-monospace,monospace" font-size="15" fill="#93c5fd">192.168.56.12</text>
+  <text x="584" y="280" text-anchor="middle" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="22" font-weight="700" fill="#fff">worker2</text>
+  <text x="584" y="306" text-anchor="middle" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="16" fill="#dbeafe">RHEL 9</text>
+  <text x="584" y="332" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,'Noto Sans Myanmar','Pyidaungsu',monospace" font-size="15" fill="#93c5fd">192.168.56.12</text>
 
-  <text x="36" y="396" font-family="system-ui,'Noto Sans Myanmar',sans-serif" font-size="15" fill="#cbd5e1">Managed node တွေမှာ Ansible agent တင်စရာမလိုဘူး။</text>
-  <text x="36" y="422" font-family="system-ui,'Noto Sans Myanmar',sans-serif" font-size="15" fill="#cbd5e1">SSH ချိတ်လို့ရဖို့၊ Python နဲ့ လိုအပ်တဲ့ permission တွေ ရှိဖို့လိုတယ်။</text>
+  <text x="36" y="396" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="15" fill="#cbd5e1">Managed node တွေမှာ Ansible agent တင်စရာမလိုဘူး။</text>
+  <text x="36" y="422" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="15" fill="#cbd5e1">SSH ချိတ်လို့ရဖို့၊ Python နဲ့ လိုအပ်တဲ့ permission တွေ ရှိဖို့လိုတယ်။</text>
 </svg>

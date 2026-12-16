@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chapter 10 — RHCSA Tasks Automation | Ansible မြန်မာ Docs</title>
 <meta name="description" content="RHCSA Tasks Automation — user/group/authorized_key, dnf/yum_repository, systemd service, ansible.posix.firewalld (permanent+immediate), SELinux (selinux/seboolean/sefcontext+restorecon), storage (parted/lvg/lvol/filesystem/mount), cron, hostname, timezone, archive, ACL, sudoers validate visudo တို့ကို Ansible module နဲ့ automate လုပ်နည်း မြန်မာလို ရှင်းပြချက် + lab။ RHCE EX294 objectives နဲ့ ကိုက်ညီအောင် စီထားတယ်။">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" type="image/svg+xml" href="assets/ansible-logo.svg">
 </head>
@@ -83,7 +86,41 @@
     <tr><td><code>tar czf</code></td><td><code>archive</code></td><td>community.general</td></tr>
     <tr><td><code>chmod/chown</code> / <code>setfacl</code></td><td><code>file</code> / <code>acl</code></td><td>ansible.builtin / ansible.posix</td></tr>
   </table></div>
-  <figure class="diagram-figure"><img loading="lazy" decoding="async" src="assets/rhcsa-diagram.svg" alt="RHCSA tasks automation diagram"></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
+  <figure class="diagram-figure"><svg class="inline-diagram inl-rhcsa-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 450" role="img" aria-label="RHCSA tasks automation diagram" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<rect width="1000" height="450" rx="18" fill="#0f172a"/>
+<text x="500" y="42" text-anchor="middle" fill="#e5edf7" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="24" font-weight="700">RHCSA လက်လုပ်အလုပ်တွေ → Ansible module တွေ</text>
+<g font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<rect x="25" y="85" width="270" height="300" rx="16" fill="#111827" stroke="#fbbf24" stroke-width="2"/>
+<text x="160" y="122" text-anchor="middle" fill="#fcd34d" font-size="19" font-weight="700">လက်နဲ့ လုပ်ခဲ့တာ (RHCSA)</text>
+<text x="160" y="162" text-anchor="middle" fill="#d7e2ef" font-size="16">useradd / usermod</text>
+<text x="160" y="196" text-anchor="middle" fill="#d7e2ef" font-size="16">dnf install httpd</text>
+<text x="160" y="230" text-anchor="middle" fill="#d7e2ef" font-size="16">systemctl enable --now</text>
+<text x="160" y="264" text-anchor="middle" fill="#d7e2ef" font-size="16">firewall-cmd --permanent</text>
+<text x="160" y="298" text-anchor="middle" fill="#d7e2ef" font-size="16">setsebool -P / semanage</text>
+<text x="160" y="332" text-anchor="middle" fill="#d7e2ef" font-size="16">vgcreate / lvcreate / mkfs</text>
+<text x="160" y="362" text-anchor="middle" fill="#fca5a5" font-size="14">စက်များရင် တစ်လုံးချင်း လိုက်လုပ်ရ</text>
+<text x="322" y="240" text-anchor="middle" fill="#38bdf8" font-size="30">→</text>
+<rect x="350" y="70" width="300" height="330" rx="16" fill="#111827" stroke="#818cf8" stroke-width="2"/>
+<text x="500" y="108" text-anchor="middle" fill="#a5b4fc" font-size="19" font-weight="700">rhcsa-tasks.yml (master .10)</text>
+<text x="500" y="148" text-anchor="middle" fill="#d7e2ef" font-size="16">user / group / authorized_key</text>
+<text x="500" y="182" text-anchor="middle" fill="#d7e2ef" font-size="16">dnf / yum_repository</text>
+<text x="500" y="216" text-anchor="middle" fill="#d7e2ef" font-size="16">systemd / firewalld</text>
+<text x="500" y="250" text-anchor="middle" fill="#d7e2ef" font-size="16">selinux / seboolean / sefcontext</text>
+<text x="500" y="284" text-anchor="middle" fill="#d7e2ef" font-size="16">parted / lvg / lvol / mount</text>
+<text x="500" y="318" text-anchor="middle" fill="#d7e2ef" font-size="16">cron / hostname / timezone</text>
+<text x="500" y="360" text-anchor="middle" fill="#6ee7b7" font-size="15">desired state ကို ကြေညာတာ</text>
+<text x="677" y="240" text-anchor="middle" fill="#38bdf8" font-size="30">→</text>
+<rect x="705" y="95" width="270" height="130" rx="16" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="840" y="140" text-anchor="middle" fill="#6ee7b7" font-size="19" font-weight="700">worker1 Rocky .11</text>
+<text x="840" y="175" text-anchor="middle" fill="#d7e2ef" font-size="15">httpd + firewall http ဖွင့်</text>
+<text x="840" y="200" text-anchor="middle" fill="#9fb0c3" font-size="14">deploy user + cron + timezone</text>
+<rect x="705" y="245" width="270" height="130" rx="16" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="840" y="290" text-anchor="middle" fill="#6ee7b7" font-size="19" font-weight="700">worker2 RHEL .12</text>
+<text x="840" y="325" text-anchor="middle" fill="#d7e2ef" font-size="15">အတူတူပဲ — တစ်ခါတည်း</text>
+<text x="840" y="350" text-anchor="middle" fill="#9fb0c3" font-size="14">ဒုတိယအကြိမ် run = changed 0</text>
+</g>
+<text x="500" y="428" text-anchor="middle" fill="#9fb0c3" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" font-size="16">Command ကို မကူးဘူး — နောက်ဆုံးအခြေအနေ (desired state) ကို module နဲ့ ကြေညာတယ်၊ idempotent ဖြစ်တယ်</text>
+</svg></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
   <p>ဒီနေရာမှာ အတွေးပြောင်းရမယ်။ လက်နဲ့လုပ်တုန်းကတော့ "ဒီ command ကို run လိုက်" လို့ စဉ်းစားခဲ့တာ။ Ansible မှာကျတော့ "<strong>နောက်ဆုံး အခြေအနေက ဒီလိုဖြစ်နေရမယ်</strong>" လို့ ပြောထားတာ။ <code>dnf install httpd</code> လို့ မရေးဘူး၊ <code>state: present</code> — httpd ရှိနေရမယ်လို့ ရေးတယ်။ Module က အရင် စစ်ကြည့်တယ်။ ရှိနေပြီးသားဆို ဘာမှ မလုပ်ဘဲ <code>ok</code> ပြတယ်၊ လိုမှပြင်တယ်။ အဲဒါ <strong>idempotency</strong> ပဲ။ ဒါကြောင့် <code>command</code>/<code>shell</code> နဲ့ <code>useradd</code> တွေ <code>dnf install</code> တွေ တိုက်ရိုက် run တာက <strong>နည်းလမ်းမှား</strong>တယ် — run တိုင်း <code>changed</code> ပြမယ်၊ user ရှိနေပြီးသားဆို error တောင် တက်နိုင်တယ်။ Module ရှိရင် module ပဲ သုံး။</p>
   <div class="note warn"><strong>Collection လိုအပ်ချက်:</strong> <code>ansible.posix</code> နဲ့ <code>community.general</code> က ansible-core ထဲ မပါဘူး။ Master မှာ <code>ansible-galaxy collection install ansible.posix community.general</code> နဲ့ တင်ထားရမယ် (Chapter 8)။ <code>couldn't resolve module/action</code> ဆိုတဲ့ error တက်လာရင် တခြားဘာမှ မစစ်ခင် collection တင်ထားလားပဲ အရင်ကြည့်။ Exam စက်မှာတော့ လိုတာတွေ ကြိုတင်ပေးထားတတ်တယ် — <code>ansible-doc -l | grep firewalld</code> လိုမျိုးနဲ့ စစ်တတ်ဖို့တော့ လိုတယ်။</div>
 
