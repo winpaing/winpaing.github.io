@@ -240,6 +240,10 @@ worker2 : ok=4  changed=0  unreachable=0  failed=0  skipped=1</code></pre></div>
 
   <h2 id="lab">Lab — Vagrant နဲ့ လက်တွေ့</h2>
   <p>VM ၃ လုံး lab ဆောက်မယ်။ RAM စုစုပေါင်း ~12GB (မလောက်ရင် VM တစ်ခုကို 2048 ထား)။</p>
+  <div class="note warn"><strong>⚠️ HCP Vagrant ပိတ်တော့မယ်:</strong> Box တွေ download ပေးတဲ့ HCP Vagrant registry က <strong>2026-12-31</strong> မှာ ပိတ်မယ် (<a href="https://www.hashicorp.com/en/blog/hcp-vagrant-deprecation-important-dates-and-migration-guidance" target="_blank" rel="noopener">HashiCorp ကြေညာချက်</a>)။ အဲဒီမတိုင်ခင် box ၃ ခုလုံး ကြိုဆွဲထားပါ — ပိတ်ပြီးမှ <code>vagrant up</code> လုပ်ရင် download မရဘဲ lab စလို့မရ ဖြစ်နိုင်တယ်။
+  <div class="codeblock"><div class="head"><span>bash — box ကြိုဆွဲထားရန်</span><button class="copy-btn">Copy</button></div><pre><code>vagrant box add bento/ubuntu-24.04 --provider virtualbox
+vagrant box add bento/rockylinux-9 --provider virtualbox
+vagrant box add generic/rhel9 --provider virtualbox</code></pre></div></div>
   <h3>အဆင့် ၁ — Vagrantfile ဆောက်မယ်</h3>
   <p>Folder အသစ်တစ်ခု ဆောက်ပြီး <code>Vagrantfile</code> ရေးပါ:</p>
   <div class="codeblock"><div class="head"><span>Vagrantfile</span><button class="copy-btn">Copy</button></div><pre><code>Vagrant.configure(<span class="tok-s">"2"</span>) <span class="tok-k">do</span> |config|
