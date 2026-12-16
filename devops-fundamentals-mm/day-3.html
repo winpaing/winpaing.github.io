@@ -6,6 +6,9 @@
 <title>Day 3 — GitLab · DevOps Fundamentals မြန်မာ Notes</title>
 <meta name="description" content="Day 3 — GitLab မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -143,17 +146,21 @@ git commit -m "add About.md"
 git status        # Your branch is ahead of 'origin/main' by 1 commit
 git push origin main</code></pre></div>
 <p>“Ahead by 1 commit” ဆိုတာ local မှာ commit တစ်ခု ပိုနေပြီး remote ကို မပို့ရသေးဘူးလို့ ဆိုလိုတယ်။ Push လုပ်တဲ့အခါ HTTPS ဆိုရင် username နဲ့ password/token မေးတယ်။ GitLab မှာ account password ကို တိုက်ရိုက် သုံးလို့ မရတော့ဘူး — <strong>personal/project access token</strong> ထုတ်ပြီး password နေရာမှာ ထည့်ရတယ်။ Token ထုတ်တဲ့အခါ scope (ဥပမာ <code>read_repository</code>, <code>write_repository</code>, <code>api</code>) နဲ့ expiration date သတ်မှတ်ရတယ်။ Scope ကို လိုသလောက်ပဲ ပေးပါ — push အတွက်ဆို <code>write_repository</code> လောက်ဆို ရတယ်။</p>
-<figure><svg viewBox="0 0 880 300" role="img" aria-label="GitLab collaboration diagram" style="width:100%;height:auto;background:#0d1526;border:1px solid #26334d;border-radius:14px">
-<defs><marker id="ah3" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="#34d399"/></marker></defs>
-<g font-family="monospace" font-size="15" fill="#e5edf7" text-anchor="middle">
-<text x="440" y="42" font-size="19" font-weight="bold" fill="#34d399">GitLab — local ကနေ team အထိ</text>
-<rect x="30" y="95" width="180" height="90" rx="14" fill="#111827" stroke="#334155"/><text x="120" y="135">Developer</text><text x="120" y="160" font-size="13" fill="#22d3ee">local repo</text>
-<rect x="300" y="95" width="220" height="90" rx="14" fill="#063c2c" stroke="#34d399"/><text x="410" y="135">GitLab Project</text><text x="410" y="160" font-size="13" fill="#22d3ee">repo + MR + CI/CD</text>
-<rect x="620" y="95" width="220" height="90" rx="14" fill="#111827" stroke="#334155"/><text x="730" y="135">Team</text><text x="730" y="160" font-size="13" fill="#22d3ee">review / approve</text>
-<line x1="212" y1="125" x2="295" y2="125" stroke="#34d399" stroke-width="3" marker-end="url(#ah3)"/><text x="253" y="112" font-size="13" fill="#fbbf24">push branch</text>
-<line x1="522" y1="125" x2="615" y2="125" stroke="#34d399" stroke-width="3" marker-end="url(#ah3)"/><text x="568" y="112" font-size="13" fill="#fbbf24">MR review</text>
-<line x1="615" y1="165" x2="215" y2="165" stroke="#22d3ee" stroke-width="3" marker-end="url(#ah3)"/><text x="420" y="210" font-size="13" fill="#22d3ee">merge ပြီးရင် အားလုံး pull လုပ်ပြီး sync ဖြစ်တယ်</text>
-<text x="440" y="260" font-size="14" fill="#9fb0c3">Protected main + MR + CI = main အမြဲ တည်ငြိမ်တယ်</text>
+<figure><svg viewBox="0 0 820 340" role="img" aria-label="GitLab collaboration diagram" style="width:100%;height:auto;background:#0d1526;border:1px solid #243044;border-radius:16px">
+<defs><marker id="ah3" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="12" refX="12" refY="6" orient="auto"><path d="M0,0 L15,6 L0,12 z" fill="#34d399"/></marker>
+<marker id="ah3c" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="12" refX="12" refY="6" orient="auto"><path d="M0,0 L15,6 L0,12 z" fill="#22d3ee"/></marker></defs>
+<g font-family="'Noto Sans','Noto Sans Myanmar',sans-serif" font-size="15" fill="#e5edf7" text-anchor="middle">
+<text x="410" y="42" font-size="19" font-weight="bold" fill="#34d399">GitLab — local ကနေ team အထိ</text>
+<rect x="20" y="96" width="170" height="92" rx="14" fill="#111827" stroke="#334155"/><text x="105" y="138">Developer</text><text x="105" y="164" font-size="13" fill="#22d3ee">local repo</text>
+<rect x="285" y="88" width="250" height="108" rx="14" fill="#063c2c" stroke="#34d399"/><text x="410" y="120">GitLab Project</text><text x="410" y="142" font-size="13" fill="#22d3ee">repo + MR + CI/CD</text>
+<rect x="330" y="154" width="160" height="28" rx="14" fill="#713f12" stroke="#fbbf24"/><text x="410" y="173" font-size="12.5" fill="#fbbf24">MR merged → main</text>
+<rect x="630" y="96" width="170" height="92" rx="14" fill="#111827" stroke="#334155"/><text x="715" y="138">Team</text><text x="715" y="164" font-size="13" fill="#22d3ee">review / approve</text>
+<line x1="192" y1="122" x2="280" y2="122" stroke="#34d399" stroke-width="3" marker-end="url(#ah3)"/><text x="236" y="108" font-size="12" fill="#fbbf24">push branch</text>
+<line x1="628" y1="122" x2="540" y2="122" stroke="#34d399" stroke-width="3" marker-end="url(#ah3)"/><text x="584" y="108" font-size="11.5" fill="#fbbf24">review/approve</text>
+<path d="M360 196 V228 H105 V192" fill="none" stroke="#22d3ee" stroke-width="3" marker-end="url(#ah3c)"/>
+<text x="232" y="220" font-size="13" fill="#22d3ee">pull / sync</text>
+<text x="410" y="266" font-size="13.5" fill="#22d3ee">merge ပြီးရင် အားလုံး pull လုပ်ပြီး sync ဖြစ်တယ်</text>
+<text x="410" y="300" font-size="14" fill="#9fb0c3">Protected main + MR + CI = main အမြဲ တည်ငြိမ်တယ်</text>
 </g></svg>
 <figcaption>ပုံ — Developer က branch push လုပ်၊ GitLab မှာ Merge Request ဖွင့်၊ team က review လုပ်ပြီး merge လုပ်ပုံ။ Main ကို တိုက်ရိုက် မထိတာကြောင့် တည်ငြိမ်မှု ထိန်းနိုင်တယ်။</figcaption></figure>
 
