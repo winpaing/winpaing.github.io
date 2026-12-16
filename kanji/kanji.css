@@ -284,3 +284,15 @@ body{
 }
 #quizOpts .tool.skeleton{opacity:.45;animation:quizPulse 1.2s ease-in-out infinite;pointer-events:none}
 @keyframes quizPulse{0%,100%{opacity:.3}50%{opacity:.6}}
+
+/* Compact scalable deck picker: All + week-grouped day chips */
+#deckPicker{display:block}
+.tool.deckall{width:100%;min-height:50px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:16px;margin-bottom:10px}
+.tool.deckall .decknum{font-size:16px;font-weight:700}
+.deckcount{font-size:11.5px;font-weight:600;opacity:.62;line-height:1}
+.tool.on .deckcount{opacity:.85}
+.deckgroup{color:var(--faint);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin:12px 2px 7px}
+.deckgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.tool.deckchip{min-height:50px;padding:7px 2px;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.tool.deckchip .decknum{font-size:17px;font-weight:750;line-height:1.1}
+@media (max-width:380px){.deckgrid{gap:6px}.tool.deckchip{min-height:48px;border-radius:13px}.tool.deckchip .decknum{font-size:16px}}
