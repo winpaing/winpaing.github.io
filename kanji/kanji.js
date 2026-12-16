@@ -466,3 +466,109 @@ function restoreProgress(){
   var ai=document.getElementById('aiBtn');
   if(ai)ai.addEventListener('click',function(e){e.stopPropagation();},true);
 })();
+
+/* ===== Radical + mnemonic (AI via /api/kanji-mnemonic, cached) ===== */
+(function(){
+  var btn=document.getElementById('radBtn');
+  var box=document.getElementById('radBox');
+  var listEl=document.getElementById('radList');
+  var mnEl=document.getElementById('radMnemonic');
+  if(!btn||!box)return;
+  var cache={};
+  try{cache=JSON.parse(localStorage.getItem('km_mnemonic')||'{}');}catch(e){cache={};}
+  function hide(){box.style.display='none';}
+  function showMsg(msg){
+    box.style.display='block';
+    listEl.innerHTML='';mnEl.textContent=msg;
+  }
+  function showResult(d){
+    box.style.display='block';
+    listEl.innerHTML='';
+    (d.radicals||[]).forEach(function(r){
+      var chip=document.createElement('span');chip.className='radchip';
+      var b=document.createElement('b');b.textContent=r.char;
+      var s=document.createElement('span');s.textContent=r.meaning||'';
+      chip.appendChild(b);chip.appendChild(s);listEl.appendChild(chip);
+    });
+    mnEl.textContent=d.mnemonic||'';
+  }
+  ['knowBtn','againBtn','shuffleBtn','resetBtn','deckPicker'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el)el.addEventListener('click',hide);
+  });
+  btn.addEventListener('click',function(e){
+    e.stopPropagation();
+    if(!current)return;
+    var card=current;
+    if(cache[card.w]){showResult(cache[card.w]);return;}
+    btn.disabled=true;
+    showMsg('AI စဉ်းစားနေတယ်… ခဏစောင့်နော် bro');
+    fetch('/api/kanji-mnemonic',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({word:card.w,reading:card.r,meaning:card.m})
+    }).then(function(res){
+      return res.json().catch(function(){return null;}).then(function(data){
+        return {ok:res.ok,status:res.status,data:data};
+      });
+    }).then(function(r){
+      btn.disabled=false;
+      if(r.ok&&r.data&&(r.data.mnemonic||(r.data.radicals||[]).length)){
+        cache[card.w]=r.data;
+        try{localStorage.setItem('km_mnemonic',JSON.stringify(cache));}catch(e){}
+        if(current===card)showResult(r.data);
+      }else if(r.data&&r.data.error==='key_not_configured'){
+        showMsg('AI key မထည့်ရသေးဘူး bro — Cloudflare မှာ NVIDIA_API_KEY secret ထည့်ပြီးမှ အလုပ်လုပ်မယ်။');
+      }else if(r.status===429||(r.data&&r.data.error==='rate_limited')){
+        showMsg('AI limit ပြည့်သွားပြီ bro — တစ်မိနစ်လောက် စောင့်ပြီး ထပ်နှိပ်ကြည့်။');
+      }else{
+        showMsg('Radical မှတ်နည်း မရဘူး bro — winpaing.pages.dev ကနေ ဝင်ပြီး ထပ်နှိပ်ကြည့်ပါ။');
+      }
+    }).catch(function(){
+      btn.disabled=false;
+      showMsg('Radical မှတ်နည်း မရဘူး bro — winpaing.pages.dev ကနေ ဝင်ပြီး ထပ်နှိပ်ကြည့်ပါ။');
+    });
+  },true);
+})();
+
+/* ===== Anki export (.tsv, Anki > Import) ===== */
+(function(){
+  function esc(s){
+    return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/\t/g,' ').replace(/\r?\n/g,'<br>');
+  }
+  function buildTsv(entries){
+    var lines=['#separator:tab','#html:true','#tags column:3'];
+    entries.forEach(function(en){
+      var c=en.card;
+      var back='<b>'+esc(c.r)+'</b><br>'+esc(c.m)+(c.e?'<br>'+esc(c.e):'');
+      var tag='N2::'+en.deck.replace(/\s+/g,'');
+      lines.push(esc(c.w)+'\t'+back+'\t'+tag);
+    });
+    return '\ufeff'+lines.join('\n')+'\n';
+  }
+  function download(name,text){
+    var blob=new Blob([text],{type:'text/tab-separated-values;charset=utf-8'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download=name;
+    document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+  }
+  function exportScope(scope){
+    var entries=[];
+    if(scope==='All'){
+      DECK_NAMES.forEach(function(name){
+        DECKS[name].forEach(function(c){entries.push({deck:name,card:c});});
+      });
+      download('n2-kanji-all.tsv',buildTsv(entries));
+    }else{
+      var name=(typeof curDeck!=='undefined'&&curDeck&&curDeck!=='All')?curDeck:LATEST_DECK;
+      DECKS[name].forEach(function(c){entries.push({deck:name,card:c});});
+      download('n2-kanji-'+name.toLowerCase().replace(/\s+/g,'')+'.tsv',buildTsv(entries));
+    }
+  }
+  var d=document.getElementById('ankiDeckBtn');
+  var a=document.getElementById('ankiAllBtn');
+  if(d)d.addEventListener('click',function(){exportScope('deck');});
+  if(a)a.addEventListener('click',function(){exportScope('All');});
+})();

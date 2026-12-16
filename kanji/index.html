@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Kanji N2 Flashcards</title>
 <meta name="theme-color" content="#08080f">
-<link rel="stylesheet" href="kanji.css?v=10">
+<link rel="stylesheet" href="kanji.css?v=11">
 <link rel="manifest" href="manifest.json">
 </head>
 <body>
@@ -36,7 +36,10 @@
           <div class="reading" id="reading"></div>
           <div class="meaning" id="meaning"></div>
           <div class="en" id="en"></div>
+          <div class="cardbtns">
           <button class="tool aibtn" id="aiBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4l1.7 4.3L17 10l-4.3 1.7L11 16l-1.7-4.3L5 10l4.3-1.7z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>AI 例文</span></button>
+          <button class="tool aibtn" id="radBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg><span>Radical · မှတ်နည်း</span></button>
+          </div>
         </div>
       </div>
     </div>
@@ -45,6 +48,11 @@
       <div id="aiSentence"></div>
       <div id="aiReading"></div>
       <div id="aiTranslation"></div>
+    </div>
+
+    <div id="radBox" style="display:none">
+      <div id="radList"></div>
+      <div id="radMnemonic"></div>
     </div>
 
     <div class="actions" id="actions">
@@ -101,6 +109,14 @@
       <ul id="searchList"></ul>
     </div>
 
+
+    <p class="sheetlabel"><svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg><span>Anki Export</span></p>
+    <div class="tools grid2">
+      <button class="tool" id="ankiDeckBtn"><svg class="ic ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg><span>ဒီ Deck (.tsv)</span></button>
+      <button class="tool" id="ankiAllBtn"><svg class="ic ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg><span>All · အကုန် (.tsv)</span></button>
+    </div>
+    <p class="hintline">Anki app &gt; Import &gt; ဒီ file ရွေးပါ။ စာသားပဲ ပါမယ်၊ အသံ မပါဘူး။</p>
+
     <p class="sheetlabel"><svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-3.8 4-6 8-6s7.2 2.2 8 6"/></svg><span>Account</span></p>
     <button class="tool wide" id="authToggle"><span class="wlabel"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-3.8 4-6 8-6s7.2 2.2 8 6"/></svg><span id="authToggleLabel">Login</span></span><svg class="ic chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
     <div id="authBox" style="display:none">
@@ -124,6 +140,6 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="kanji.js?v=10"></script>
+<script src="kanji.js?v=11"></script>
 </body>
 </html>

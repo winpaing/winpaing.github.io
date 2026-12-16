@@ -314,3 +314,22 @@ body{
 #searchList .ic{width:16px;height:16px;vertical-align:-2px}
 #searchList .ok{color:#6ee7b7}#searchList .bad{color:#fda4af}
 #savedMsg{display:flex;align-items:center;gap:7px}
+
+/* Card back buttons row + radical box + anki hint */
+.cardbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.cardbtns .aibtn{margin-top:0}
+#radBox{
+  margin-top:14px;padding:16px 18px;text-align:left;border-radius:20px;
+  background:var(--glass);border:1px solid var(--line);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  animation:fadeUp .35s ease;max-height:38dvh;overflow-y:auto;
+}
+#radList{display:flex;flex-wrap:wrap;gap:8px}
+.radchip{
+  display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;
+  background:rgba(129,140,248,.14);border:1px solid rgba(165,180,252,.30);
+  font-size:15px;line-height:1.6;color:#d6d6e4;
+}
+.radchip b{font-size:20px;color:#c7d2fe}
+#radMnemonic{margin-top:12px;font-size:16px;line-height:1.85;color:#e6e6f2}
+.hintline{color:var(--muted);font-size:13.5px;line-height:1.7;margin:10px 2px 0}
