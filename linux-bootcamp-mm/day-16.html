@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Day 16 — Port Forwarding (iptables DNAT) နဲ့ NFTables အခြေခံ | Linux Bootcamp မြန်မာ Notes</title>
 <meta name="description" content="Linux Bootcamp Day 16 မြန်မာ notes — iptables port forwarding: nat PREROUTING DNAT 80 → 127.0.0.1:8000, INPUT allow, route_localnet sysctl, packet flow, conntrack, load balancing အခြေခံနဲ့ nftables (family/table/base chain/hook/rule, jump vs goto, nft script, server/router ruleset နမူနာ)။">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -132,7 +135,92 @@ sudo sysctl net.ipv4.conf.all.route_localnet</code></pre></div>
 </table>
 <p>Whiteboard ပုံမှာ အကျဉ်းချုပ် ပြန်ဆွဲပြတယ် — အပြင်က <code>enp0s8:80</code> ကို ဝင်လာတယ်၊ netfilter/iptables ရဲ့ PREROUTING က <code>80 → 127.0.0.1:8000</code> ပြင်ရေးတယ်၊ <code>route_localnet</code> က အဲဒီ packet ကို local အဖြစ် လက်ခံပေးတယ်၊ INPUT က <code>allow 127.0.0.1:8000</code> နဲ့ ခွင့်ပြုတယ်၊ နောက်ဆုံး <code>web:8000</code> ဆီ ရောက်တယ်။ အပိုင်းတစ်ခုခု ပျောက်နေရင် လမ်းကြောင်း ပြတ်တယ် — ဒါ port forwarding troubleshooting ရဲ့ အခြေခံပဲ။</p>
 <p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
-<figure><img loading="lazy" decoding="async" src="diagram-day16-port-forward.svg" alt="Port 80 ကနေ 127.0.0.1:8000 ဆီ DNAT port forwarding flow diagram"><figcaption>ပုံ ၁ — enp0s8:80 → PREROUTING DNAT → route_localnet + INPUT allow → web:8000 (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption></figure>
+<figure><svg class="inline-diagram inl-diagram-day16-port-forward" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" role="img" aria-label="Port 80 ကနေ 127.0.0.1:8000 ဆီ DNAT port forwarding flow diagram" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<defs>
+  <linearGradient id="diagram-day16-port-forward--bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#101a2e"/><stop offset="1" stop-color="#0a101d"/>
+  </linearGradient>
+  <pattern id="diagram-day16-port-forward--dots" width="28" height="28" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity="0.05"/>
+  </pattern>
+  <marker id="diagram-day16-port-forward--arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#38bdf8"/>
+  </marker>
+  <marker id="diagram-day16-port-forward--arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#34d399"/>
+  </marker>
+  <marker id="diagram-day16-port-forward--arrY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#fbbf24"/>
+  </marker>
+</defs>
+<style>.inl-diagram-day16-port-forward text{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#e5edf7}.inl-diagram-day16-port-forward .h{font-size:31px;font-weight:800}.inl-diagram-day16-port-forward .hsub{font-size:18px;fill:#9fb0c3}.inl-diagram-day16-port-forward .t{font-size:22px;font-weight:800}.inl-diagram-day16-port-forward .mono{font-family:ui-monospace,Menlo,Consolas,"Noto Sans Myanmar","Pyidaungsu",monospace;font-size:16px}.inl-diagram-day16-port-forward .s{font-size:17px;fill:#9fb0c3}.inl-diagram-day16-port-forward .pill{font-size:16px;font-weight:800}.inl-diagram-day16-port-forward .ic{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<rect width="960" height="560" rx="24" fill="url(#diagram-day16-port-forward--bg)"/>
+<rect width="960" height="560" rx="24" fill="url(#diagram-day16-port-forward--dots)"/>
+<rect x="1" y="1" width="958" height="558" rx="23" fill="none" stroke="#243044" stroke-width="2"/>
+
+<text x="480" y="52" text-anchor="middle" class="h">Port 80 → 127.0.0.1:8000 (DNAT)</text>
+<text x="480" y="84" text-anchor="middle" class="hsub">အပြင်က port 80 ကို ခေါ်ရင် အတွင်းက web:8000 ဆီ ပို့ပေးတယ်</text>
+
+<!-- client -->
+<rect x="42" y="150" width="196" height="150" rx="20" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="88" cy="196" r="26" fill="#082f49" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#7dd3fc" transform="translate(70 178) scale(1.5)">
+  <rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/>
+</g>
+<text x="124" y="192" class="t">Client</text>
+<text x="124" y="220" class="s">အခြားစက်</text>
+<text x="64" y="266" class="mono">curl …:80</text>
+
+<path d="M246 225h44" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day16-port-forward--arrB)"/>
+
+<!-- prerouting -->
+<rect x="298" y="150" width="220" height="150" rx="20" fill="#241a3d" stroke="#a78bfa" stroke-opacity=".65" stroke-width="2"/>
+<circle cx="344" cy="196" r="26" fill="#2e1065" stroke="#a78bfa" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#c4b5fd" transform="translate(326 178) scale(1.5)">
+  <path d="M4 7h13"/><path d="m13 3 4 4-4 4"/><path d="M20 17H7"/><path d="m11 13-4 4 4 4"/>
+</g>
+<text x="378" y="192" class="t" style="font-size:19px">PREROUTING</text>
+<text x="380" y="220" class="s">nat table · DNAT</text>
+<text x="320" y="266" class="mono">80 → 127.0.0.1:8000</text>
+
+<path d="M526 225h44" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day16-port-forward--arrG)"/>
+
+<!-- input -->
+<rect x="578" y="150" width="168" height="150" rx="20" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="620" cy="196" r="26" fill="#06281c" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#6ee7b7" transform="translate(602 178) scale(1.5)">
+  <path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z"/><path d="m9 12 2 2 4-4"/>
+</g>
+<text x="654" y="192" class="t">INPUT</text>
+<text x="654" y="220" class="s">filter table</text>
+<text x="596" y="266" class="mono">allow :8000</text>
+
+<path d="M754 225h40" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day16-port-forward--arrY)"/>
+
+<!-- web -->
+<rect x="802" y="150" width="120" height="150" rx="20" fill="#2a1e08" stroke="#fbbf24" stroke-opacity=".65" stroke-width="2"/>
+<circle cx="862" cy="196" r="26" fill="#3a2a08" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#fcd34d" transform="translate(844 178) scale(1.5)">
+  <circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>
+</g>
+<text x="862" y="252" text-anchor="middle" class="t">web</text>
+<text x="862" y="280" text-anchor="middle" class="mono">:8000</text>
+
+<!-- bottom notes -->
+<rect x="42" y="344" width="430" height="118" rx="18" fill="#0f172a" stroke="#fbbf24" stroke-opacity=".55" stroke-width="2"/>
+<text x="66" y="384" class="t">route_localnet = 1 လိုတယ်</text>
+<text x="66" y="416" class="s">127.0.0.1 destination ကို enp0s8 က</text>
+<text x="66" y="444" class="s">ဝင်လာတဲ့ packet အဖြစ် လက်ခံဖို့</text>
+
+<rect x="500" y="344" width="422" height="118" rx="18" fill="#0f172a" stroke="#38bdf8" stroke-opacity=".5" stroke-width="2"/>
+<text x="524" y="384" class="t">INPUT policy = DROP ဆိုရင်</text>
+<text x="524" y="416" class="s">DNAT တစ်ခုတည်းနဲ့ မလုံလောက်ဘူး —</text>
+<text x="524" y="444" class="s">8000 ကို INPUT မှာ allow ထပ်လိုတယ်</text>
+
+<rect x="330" y="488" width="300" height="40" rx="20" fill="#082f49" stroke="#38bdf8" stroke-opacity=".55"/>
+<text x="480" y="514" text-anchor="middle" class="pill">enp0s8 :80 → web :8000</text>
+</svg><figcaption>ပုံ ၁ — enp0s8:80 → PREROUTING DNAT → route_localnet + INPUT allow → web:8000 (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption></figure>
 <div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> <code>conf.all</code> က interface အားလုံးအတွက် ဖွင့်ပေးတာမို့ လိုတာထက် ပိုကျယ်တယ်။ ပိုပြီး ကန့်သတ်ချင်ရင် interface တစ်ခုတည်းအတွက်ပဲ ဖွင့်လို့ရတယ် — ဥပမာ <code>net.ipv4.conf.enp0s8.route_localnet=1</code>။ ပြီးတော့ sysctl file ထဲ ရေးပြီးရင် reboot မစောင့်ဘဲ ချက်ချင်း သက်ရောက်အောင် <code>sudo sysctl --system</code> (သို့) <code>sudo sysctl -p /etc/sysctl.d/99-sysctl.conf</code> run ပေးရတယ် — file ထဲ ရေးထားရုံနဲ့ runtime တန်ဖိုး မပြောင်းသေးဘူး။</div>
 <div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက် (persistence):</strong> iptables rule တွေကလည်း runtime ပဲ ရှိတယ် — reboot လုပ်ရင် ပျောက်ကုန်တယ်။ Video ထဲမှာ persistence အပိုင်းကို မလုပ်ပြခဲ့ဘူး။ Ubuntu မှာ ပုံမှန် နည်းလမ်းက <code>iptables-persistent</code> package တပ်ပြီး <code>sudo netfilter-persistent save</code> လုပ်ထားတာပဲ (rule တွေကို <code>/etc/iptables/rules.v4</code> မှာ သိမ်းပြီး boot မှာ ပြန်တင်ပေးတယ်)။ Lab မှာတော့ reboot မလုပ်ခင် rule တွေ ပျောက်မယ်ဆိုတာ သိထားရင် လုံလောက်တယ်။</div>
 
@@ -159,7 +247,87 @@ iptables -t nat -A PREROUTING -i eth0 -p tcp --dport 443 -m state --state NEW -m
 <h2><svg class="hicon" aria-hidden="true"><use href="#i-layers"/></svg>5. NFTables — family / table / chain / rule <a class="ts" href="https://www.youtube.com/watch?v=QhTY6A1x6NA&amp;t=2745s" target="_blank" rel="noopener">[video 0:45:45–1:11:00 ဝန်းကျင် ↗]</a></h2>
 <p>နေ့ရဲ့ ဒုတိယတစ်ဝက်က <strong>nftables</strong> ကို လေ့လာတာ — netfilter ရဲ့ packet classification framework အသစ်ဖြစ်ပြီး <code>iptables</code>, <code>ip6tables</code>, <code>arptables</code>, <code>ebtables</code> အားလုံးရဲ့ ဆက်ခံသူ ဖြစ်တယ်။ Kernel ထဲက hook infrastructure, conntrack, NAT စတာတွေကိုတော့ အရင်အတိုင်း ပြန်သုံးတယ်၊ ပြောင်းသွားတာက userspace tool (<code>nft</code>) နဲ့ rule ရေးတဲ့ syntax ပဲ။ Video ထဲမှာ nftables wiki ကို ဖွင့်ပြီး စာမျက်နှာ တစ်ခုချင်း လိုက်ဖတ်ပြတယ်။</p>
 <p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
-<figure><img loading="lazy" decoding="async" src="diagram-day16-nft-structure.svg" alt="nftables family table chain rule တည်ဆောက်ပုံ diagram"><figcaption>ပုံ ၂ — nftables: family → table → chain (hook) → rule (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption></figure>
+<figure><svg class="inline-diagram inl-diagram-day16-nft-structure" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="nftables family table chain rule တည်ဆောက်ပုံ diagram" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">
+<defs>
+  <linearGradient id="diagram-day16-nft-structure--bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#101a2e"/><stop offset="1" stop-color="#0a101d"/>
+  </linearGradient>
+  <pattern id="diagram-day16-nft-structure--dots" width="28" height="28" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity="0.05"/>
+  </pattern>
+  <marker id="diagram-day16-nft-structure--arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#34d399"/>
+  </marker>
+</defs>
+<style>.inl-diagram-day16-nft-structure text{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#e5edf7}.inl-diagram-day16-nft-structure .h{font-size:31px;font-weight:800}.inl-diagram-day16-nft-structure .hsub{font-size:18px;fill:#9fb0c3}.inl-diagram-day16-nft-structure .t{font-size:23px;font-weight:800}.inl-diagram-day16-nft-structure .mono{font-family:ui-monospace,Menlo,Consolas,"Noto Sans Myanmar","Pyidaungsu",monospace;font-size:16px}.inl-diagram-day16-nft-structure .s{font-size:17px;fill:#9fb0c3}.inl-diagram-day16-nft-structure .ic{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<rect width="960" height="540" rx="24" fill="url(#diagram-day16-nft-structure--bg)"/>
+<rect width="960" height="540" rx="24" fill="url(#diagram-day16-nft-structure--dots)"/>
+<rect x="1" y="1" width="958" height="538" rx="23" fill="none" stroke="#243044" stroke-width="2"/>
+
+<text x="480" y="52" text-anchor="middle" class="h">nftables တည်ဆောက်ပုံ</text>
+<text x="480" y="84" text-anchor="middle" class="hsub">family → table → chain (hook) → rule</text>
+
+<!-- family -->
+<rect x="42" y="140" width="196" height="160" rx="20" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="88" cy="188" r="26" fill="#082f49" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#7dd3fc" transform="translate(70 170) scale(1.5)">
+  <path d="M12 3v18"/><path d="M12 8c-3 0-6 2-6 5M12 8c3 0 6 2 6 5"/><circle cx="12" cy="4" r="1.6"/><circle cx="6" cy="14" r="1.6"/><circle cx="18" cy="14" r="1.6"/>
+</g>
+<text x="124" y="184" class="t">family</text>
+<text x="124" y="212" class="s">traffic အမျိုး</text>
+<text x="62" y="258" class="mono">ip · ip6 · inet</text>
+<text x="62" y="284" class="mono">arp · bridge</text>
+
+<path d="M246 220h38" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day16-nft-structure--arr)"/>
+
+<!-- table -->
+<rect x="292" y="140" width="196" height="160" rx="20" fill="#241a3d" stroke="#a78bfa" stroke-opacity=".65" stroke-width="2"/>
+<circle cx="338" cy="188" r="26" fill="#2e1065" stroke="#a78bfa" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#c4b5fd" transform="translate(320 170) scale(1.5)">
+  <ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>
+</g>
+<text x="374" y="184" class="t">table</text>
+<text x="374" y="212" class="s">ကိုယ်တိုင် ဆောက်</text>
+<text x="312" y="258" class="mono">table ip foo</text>
+<text x="312" y="284" class="mono">table inet fw</text>
+
+<path d="M496 220h38" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day16-nft-structure--arr)"/>
+
+<!-- chain -->
+<rect x="542" y="140" width="196" height="160" rx="20" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="588" cy="188" r="26" fill="#06281c" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#6ee7b7" transform="translate(570 170) scale(1.5)">
+  <path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 1 0-6-6l-1.5 1.5"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 1 0 6 6l1.5-1.5"/>
+</g>
+<text x="624" y="184" class="t">chain</text>
+<text x="624" y="212" class="s">hook မှာ ချိတ်</text>
+<text x="562" y="258" class="mono">type filter</text>
+<text x="562" y="284" class="mono">hook input</text>
+
+<path d="M746 220h38" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#diagram-day16-nft-structure--arr)"/>
+
+<!-- rule -->
+<rect x="792" y="140" width="128" height="160" rx="20" fill="#2a1e08" stroke="#fbbf24" stroke-opacity=".65" stroke-width="2"/>
+<circle cx="856" cy="188" r="26" fill="#3a2a08" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#fcd34d" transform="translate(838 170) scale(1.5)">
+  <path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>
+</g>
+<text x="856" y="246" text-anchor="middle" class="t">rule</text>
+<text x="856" y="276" text-anchor="middle" class="mono">tcp dport</text>
+<text x="856" y="298" text-anchor="middle" class="mono">22 accept</text>
+
+<!-- bottom -->
+<rect x="42" y="344" width="430" height="124" rx="18" fill="#0f172a" stroke="#a78bfa" stroke-opacity=".55" stroke-width="2"/>
+<text x="66" y="386" class="t">iptables နဲ့ ကွာတာ</text>
+<text x="66" y="418" class="s">INPUT / OUTPUT chain အသင့်မပါဘူး —</text>
+<text x="66" y="446" class="s">base chain ကို ကိုယ်တိုင် ဆောက်ရတယ်</text>
+
+<rect x="500" y="344" width="420" height="124" rx="18" fill="#0f172a" stroke="#34d399" stroke-opacity=".55" stroke-width="2"/>
+<text x="524" y="386" class="t">inet = IPv4 + IPv6</text>
+<text x="524" y="418" class="s">table တစ်ခုတည်းမှာ နှစ်မျိုးလုံး</text>
+<text x="524" y="446" class="s">rule တစ်ခုတည်းနဲ့ ကိုင်တွယ်နိုင်တယ်</text>
+</svg><figcaption>ပုံ ၂ — nftables: family → table → chain (hook) → rule (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption></figure>
 <p><strong>Family</strong> ဆိုတာ traffic အမျိုးအစားပဲ။ iptables ခေတ်မှာ IPv4 အတွက် <code>iptables</code>, IPv6 အတွက် <code>ip6tables</code> ဆိုပြီး tool ခွဲသုံးရတယ်။ nftables မှာတော့ tool တစ်ခုတည်း (<code>nft</code>) က family တွေကို ကိုင်တွယ်တယ်:</p>
 <table>
   <tr><th>Family</th><th>မြင်ရတဲ့ traffic</th></tr>
@@ -360,5 +528,6 @@ if(ss){ss.addEventListener('input',function(){var q=ss.value.trim().toLowerCase(
 document.querySelectorAll('#sidebar a').forEach(function(a){a.style.display=(!q||a.textContent.toLowerCase().indexOf(q)>-1)?'':'none'});
 document.querySelectorAll('#sidebar details.side-group').forEach(function(d){if(q)d.open=true});});}
 </script>
+<script src="gif-pause.js"></script>
 </body>
 </html>
