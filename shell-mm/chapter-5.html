@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 5 — Functions & Arguments — Shell Scripting မြန်မာ Docs</title>
+<meta name="description" content="Function ရေးနည်း, local variable, return vs echo, argument စစ်နည်း။">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/svg+xml" href="assets/bash-logo.svg">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./"><img class="brand-logo" src="assets/bash-logo.svg" alt="GNU Bash logo" width="30" height="30">Shell Scripting <span>မြန်မာ</span> Docs</a>
+  <div class="spacer"></div>
+  <a href="../">Portfolio</a>
+  <a href="https://www.gnu.org/software/bash/manual/bash.html" target="_blank" rel="noopener">GNU Bash Manual ↗</a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+<h4>စတင်ရန်</h4>
+<a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+<a href="chapter-1.html">Chapter 1 — Shell ဆိုတာဘာလဲ + ပထမဆုံး Script <span class="badge done">Ready</span></a>
+<a href="chapter-2.html">Chapter 2 — Variables & Input <span class="badge done">Ready</span></a>
+<a href="chapter-3.html">Chapter 3 — Conditionals — if နဲ့ ဆုံးဖြတ်ချက် <span class="badge done">Ready</span></a>
+<a href="chapter-4.html">Chapter 4 — Loops — အထပ်ထပ် လုပ်ခြင်း <span class="badge done">Ready</span></a>
+<a href="chapter-5.html" class="active">Chapter 5 — Functions & Arguments <span class="badge done">Ready</span></a>
+<a href="chapter-6.html">Chapter 6 — Redirection & Pipes <span class="badge">Soon</span></a>
+<a href="chapter-7.html">Chapter 7 — Text Processing <span class="badge">Soon</span></a>
+<a href="chapter-8.html">Chapter 8 — Error Handling & Debugging <span class="badge">Soon</span></a>
+<a href="chapter-9.html">Chapter 9 — Cron & Automation <span class="badge">Soon</span></a>
+<a href="chapter-10.html">Chapter 10 — Real-World SysAdmin Scripts <span class="badge">Soon</span></a>
+</nav>
+<main>
+<div class="eyebrow">Chapter 5 / 10</div>
+  <h1>Functions & Arguments</h1>
+  <p class="lead">Function ရေးနည်း, local variable, return vs echo, argument စစ်နည်း။</p>
+  <figure style="margin:16px 0"><img src="assets/diagram-ch5.svg" alt="Chapter 5 diagram" style="width:100%;height:auto;border-radius:16px;display:block"></figure>
+  <h2>ဘာကြောင့် function လိုလဲ</h2>
+  <p>Code အပိုင်းတစ်ခုကို နေရာ ၃ နေရာမှာ ထပ်ရေးရရင် ပြင်တဲ့အခါ ၃ နေရာလုံး ပြင်ရပြီး တစ်ခုခု ကျန်ခဲ့တတ်တယ်။ <strong>Function</strong> က အဲဒီ code ကို နာမည်ပေးပြီး တစ်နေရာတည်းမှာ ထားပေးတယ် — ခေါ်သုံးရုံပဲ။</p>
+  <div class="codeblock"><div class="head"><span>func.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
+
+log_info() {
+    echo <span class="tok-s">"[INFO] $(date '+%H:%M:%S') $1"</span>
+}
+
+log_error() {
+    echo <span class="tok-s">"[ERROR] $(date '+%H:%M:%S') $1"</span> &gt;&amp;2
+}
+
+log_info <span class="tok-s">"Script စပါပြီ"</span>
+log_info <span class="tok-s">"Backup လုပ်နေတယ်"</span>
+log_error <span class="tok-s">"File မတွေ့ဘူး"</span>
+log_info <span class="tok-s">"ပြီးပါပြီ"</span></code></pre></div>
+  <ul>
+    <li><code>name() { ... }</code> — function သတ်မှတ်တာ။ <strong>ခေါ်မသုံးခင် အရင် သတ်မှတ်ရတယ်</strong> (script က အပေါ်ကနေ အောက် ဖတ်လို့)</li>
+    <li><code>log_info "စာသား"</code> — command လိုပဲ ခေါ်တယ်၊ ကွင်း မလိုဘူး</li>
+    <li>Function ထဲမှာ <code>$1</code> က function ကို ပေးတဲ့ argument ပါ (script argument မဟုတ်ဘူး)</li>
+    <li><code>&gt;&amp;2</code> — error message ကို stderr ဆီ ပို့တာ (Chapter 6)</li>
+  </ul>
+
+  <h2>Function argument တွေ</h2>
+  <div class="codeblock"><div class="head"><span>check-host.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
+
+check_host() {
+    local HOST=<span class="tok-s">"$1"</span>
+    local TIMEOUT=<span class="tok-s">"${2:-2}"</span>
+    echo <span class="tok-s">"Checking $HOST (timeout ${TIMEOUT}s, args: $#)"</span>
+    ping -c1 -W<span class="tok-s">"$TIMEOUT"</span> <span class="tok-s">"$HOST"</span> &gt;/dev/null 2&gt;&amp;1
+}
+
+check_host 192.168.56.11
+check_host 192.168.56.12 5</code></pre></div>
+  <p>Function ထဲမှာလည်း <code>$1 $2 $# $@</code> အကုန် အလုပ်လုပ်တယ် — ဒါပေမယ့် function ကို ပေးတဲ့ argument တွေအတွက်ပဲ။</p>
+
+  <h2>local variable — အရေးကြီးတယ်</h2>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>NAME=<span class="tok-s">"win"</span>
+
+bad() {
+    NAME=<span class="tok-s">"changed"</span>     <span class="tok-c"># အပြင်က NAME ကိုပါ ပြောင်းသွားတယ်!</span>
+}
+
+good() {
+    local NAME=<span class="tok-s">"inside"</span>  <span class="tok-c"># function ထဲမှာပဲ သက်ရောက်တယ်</span>
+    echo <span class="tok-s">"Inside: $NAME"</span>
+}
+
+bad
+echo <span class="tok-s">"After bad: $NAME"</span>    <span class="tok-c"># changed ← bug!</span>
+good
+echo <span class="tok-s">"After good: $NAME"</span>   <span class="tok-c"># changed (good က မထိဘူး)</span></code></pre></div>
+  <div class="note warn"><strong>အကျင့်ကောင်း:</strong> Function ထဲက variable တိုင်းကို <code>local</code> ထည့်ပါ။ မထည့်ရင် အပြင်က တူညီတဲ့ နာမည်ရှိတဲ့ variable ကို မသိမသာ ပြောင်းပစ်ပြီး ရှာရခက်တဲ့ bug ဖြစ်တတ်တယ်။</div>
+
+  <h2>return vs echo — ရလဒ် ပြန်ပေးနည်း</h2>
+  <p>ဒါက စသင်သူတွေ အမှားအများဆုံး နေရာပါ။ Bash function မှာ ရလဒ် ပြန်ပေးနည်း ၂ မျိုး ရှိတယ်:</p>
+  <table>
+    <tr><th>နည်း</th><th>ဘာပြန်ပေးလဲ</th><th>ဘယ်လိုယူလဲ</th></tr>
+    <tr><td><code>return N</code></td><td>Exit code (0–255 ဂဏန်းပဲ)</td><td><code>$?</code> ဒါမှမဟုတ် <code>if func; then</code></td></tr>
+    <tr><td><code>echo တန်ဖိုး</code></td><td>စာသား ဘာဖြစ်ဖြစ်</td><td><code>RESULT=$(func)</code></td></tr>
+  </table>
+  <div class="codeblock"><div class="head"><span>return-demo.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
+
+<span class="tok-c"># နည်း ၁ — return: အောင်မြင်/မအောင်မြင် ပဲ ပြန်ပေး</span>
+is_root() {
+    [[ <span class="tok-s">"$EUID"</span> -eq 0 ]]
+}
+
+if is_root; then
+    echo <span class="tok-s">"Root ဖြစ်တယ်"</span>
+else
+    echo <span class="tok-s">"Root မဟုတ်ဘူး"</span>
+fi
+
+<span class="tok-c"># နည်း ၂ — echo: တန်ဖိုး ပြန်ပေး</span>
+get_disk_use() {
+    df / | awk <span class="tok-s">'NR==2 {gsub("%","",$5); print $5}'</span>
+}
+
+USE=$(get_disk_use)
+echo <span class="tok-s">"Disk: ${USE}%"</span></code></pre></div>
+  <div class="note"><strong>မှတ်ထားပါ:</strong> <code>return</code> က Python လို တန်ဖိုး ပြန်ပေးတာ မဟုတ်ဘူး — exit code ပဲ။ စာသား လိုချင်ရင် <code>echo</code> လုပ်ပြီး <code>$( )</code> နဲ့ ဖမ်းယူရတယ်။ ဒါပေမယ့် function ထဲမှာ debug <code>echo</code> တွေ ပါနေရင် ရလဒ်ထဲ ရောသွားမယ် — debug ကို <code>&gt;&amp;2</code> နဲ့ stderr ဆီ ပို့ပါ။</div>
+
+  <h2>Argument စစ်ခြင်း — usage ပြနည်း</h2>
+  <div class="codeblock"><div class="head"><span>deploy.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
+
+usage() {
+    echo <span class="tok-s">"Usage: $0 &lt;hostname&gt; [port]"</span> &gt;&amp;2
+    echo <span class="tok-s">"Example: $0 web01 8080"</span> &gt;&amp;2
+    exit 1
+}
+
+<span class="tok-c"># Argument အနည်းဆုံး ၁ ခု လိုတယ်</span>
+[[ <span class="tok-s">"$#"</span> -ge 1 ]] || usage
+
+HOST=<span class="tok-s">"$1"</span>
+PORT=<span class="tok-s">"${2:-80}"</span>
+echo <span class="tok-s">"Deploy to $HOST:$PORT"</span></code></pre></div>
+  <p>Script ကို မှားသုံးရင် ဘာမှားလဲ ရှင်းရှင်းလင်းလင်း ပြပြီး exit 1 ထွက်တာက ကောင်းတဲ့ အကျင့်ပါ။</p>
+
+  <h2>Lab — log function ပါတဲ့ script</h2>
+  <div class="codeblock"><div class="head"><span>health-check.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
+<span class="tok-c"># Server health စစ် script — function တွေ သုံးထားတယ်</span>
+
+log()  { echo <span class="tok-s">"[$(date '+%H:%M:%S')] $*"</span>; }
+fail() { echo <span class="tok-s">"[FAIL] $*"</span> &gt;&amp;2; }
+
+check_disk() {
+    local USE
+    USE=$(df / | awk <span class="tok-s">'NR==2 {gsub("%","",$5); print $5}'</span>)
+    log <span class="tok-s">"Disk / : ${USE}%"</span>
+    [[ <span class="tok-s">"$USE"</span> -lt 90 ]]
+}
+
+check_service() {
+    local SVC=<span class="tok-s">"$1"</span>
+    if systemctl is-active --quiet <span class="tok-s">"$SVC"</span>; then
+        log <span class="tok-s">"$SVC: running"</span>
+        return 0
+    else
+        fail <span class="tok-s">"$SVC: not running"</span>
+        return 1
+    fi
+}
+
+ERRORS=0
+check_disk || ERRORS=$((ERRORS + 1))
+check_service ssh || check_service sshd || ERRORS=$((ERRORS + 1))
+
+if [[ <span class="tok-s">"$ERRORS"</span> -eq 0 ]]; then
+    log <span class="tok-s">"Health check အားလုံး OK"</span>
+    exit 0
+else
+    fail <span class="tok-s">"ပြဿနာ $ERRORS ခု တွေ့တယ်"</span>
+    exit 1
+fi</code></pre></div>
+  <p><code>$*</code> က argument အားလုံးကို စာသားတစ်ခုတည်း အဖြစ် ပေါင်းပေးတယ် — log message အတွက် အဆင်ပြေတယ်။</p>
+
+  <h2>လေ့ကျင့်ခန်း</h2>
+  <details><summary>၁။ File ရှိမရှိ စစ်ပြီး ရှိရင် အရွယ်အစား ပြတဲ့ function ရေးပါ</summary>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>check_file() {
+    local F=<span class="tok-s">"$1"</span>
+    if [[ -f <span class="tok-s">"$F"</span> ]]; then
+        echo <span class="tok-s">"$F — $(du -h "$F" | cut -f1)"</span>
+        return 0
+    else
+        echo <span class="tok-s">"$F — မရှိဘူး"</span> &gt;&amp;2
+        return 1
+    fi
+}
+
+check_file /etc/hosts
+check_file /etc/notfound</code></pre></div></details>
+  <details><summary>၂။ ဂဏန်း ၂ ခု ပေါင်းပြီး ရလဒ် echo ပြန်ပေးတဲ့ function ရေးပါ</summary>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>add() {
+    echo $(( $1 + $2 ))
+}
+
+RESULT=$(add 10 32)
+echo <span class="tok-s">"Result: $RESULT"</span>   <span class="tok-c"># 42</span></code></pre></div></details>
+
+  <h2>အမှားများ</h2>
+  <table>
+    <tr><th>အမှား</th><th>အကြောင်းရင်း</th><th>ဖြေရှင်းနည်း</th></tr>
+    <tr><td><code>command not found</code> (function)</td><td>ခေါ်သုံးပြီးမှ သတ်မှတ်ထားတာ</td><td>Function တွေကို script အပေါ်ပိုင်းမှာ ထားပါ</td></tr>
+    <tr><td>အပြင် variable ပြောင်းသွားတယ်</td><td><code>local</code> မထည့်တာ</td><td>Function variable တိုင်း <code>local</code> ထည့်ပါ</td></tr>
+    <tr><td><code>return "text"</code> error</td><td>Return က ဂဏန်းပဲ ရတယ်</td><td>စာသားဆို <code>echo</code> + <code>$( )</code> သုံးပါ</td></tr>
+    <tr><td>ရလဒ်ထဲ debug စာတွေ ရောနေတယ်</td><td>Function ထဲ <code>echo</code> အပိုတွေ ပါနေတာ</td><td>Debug ကို <code>&gt;&amp;2</code> ပို့ပါ</td></tr>
+  </table>
+
+  <h2>Check Questions</h2>
+  <details><summary>၁။ Function ကို ဘယ်နေရာမှာ သတ်မှတ်ရလဲ?</summary><p>ခေါ်မသုံးခင် — ပုံမှန်အားဖြင့် script အပေါ်ပိုင်းမှာ။</p></details>
+  <details><summary>၂။ <code>local</code> ဘာကြောင့် လိုလဲ?</summary><p>Function ထဲက variable က အပြင်က တူညီတဲ့ နာမည်ကို မပြောင်းပစ်အောင် ကာကွယ်ဖို့ပါ။</p></details>
+  <details><summary>၃။ <code>return</code> နဲ့ <code>echo</code> ဘာကွာလဲ?</summary><p><code>return</code> က exit code (0–255) ပဲ၊ <code>echo</code> က စာသား တန်ဖိုး ပြန်ပေးပြီး <code>$( )</code> နဲ့ ဖမ်းရတယ်။</p></details>
+  <details><summary>၄။ Function ထဲက <code>$1</code> က ဘာလဲ?</summary><p>Function ကို ပေးလိုက်တဲ့ ပထမ argument ပါ၊ script argument မဟုတ်ဘူး။</p></details>
+  <details><summary>၅။ Usage message ကို ဘာကြောင့် stderr ဆီ ပို့လဲ?</summary><p>Error message တွေက stderr ဆီ သွားရမယ် — stdout က ပုံမှန် output အတွက် သီးသန့်ထားဖို့ပါ။</p></details>
+
+  <h2>Official Sources</h2>
+  <ul>
+    <li><a href="https://www.gnu.org/software/bash/manual/bash.html#Shell-Functions" target="_blank" rel="noopener">GNU Bash Manual — Shell Functions</a></li>
+    <li><a href="https://www.gnu.org/software/bash/manual/bash.html#Bourne-Shell-Builtins" target="_blank" rel="noopener">GNU Bash Manual — Bourne Shell Builtins (local, return)</a></li>
+  </ul>
+
+  <div style="margin-top:44px"><a class="btn ghost" href="chapter-4.html">← Chapter 4</a> <a class="btn" href="chapter-6.html">Chapter 6 →</a></div>
+</main>
+</div>
+<footer>Shell Scripting မြန်မာ Docs — by <a href="../">Win Paing Soe</a> · Based on the <a href="https://www.gnu.org/software/bash/manual/bash.html" target="_blank" rel="noopener">GNU Bash Manual</a> · Bash is a trademark of the Free Software Foundation. Unofficial study notes.</footer>
+<script src="app.js"></script>
+</body>
+</html>
