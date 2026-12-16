@@ -62,7 +62,7 @@ Object.keys(DECKS).concat(['All']).forEach(function(name){
   b.addEventListener('click',function(){
     CARDS=name==='All'?Object.values(DECKS).flat():DECKS[name];
     total=CARDS.length;
-    document.getElementById('deckName').textContent='N2 · '+name+' ('+total+')';
+    document.getElementById('deckName').textContent=name+' · '+total;
     start(true);
   });
   picker.appendChild(b);
@@ -86,7 +86,7 @@ document.getElementById('speakBtn').addEventListener('click',speakCurrent);
 var _show=show;
 show=function(){_show();if(autoSpeak&&current)setTimeout(speakCurrent,250);};
 flipEl.addEventListener('click',function(){if(autoSpeak&&flipEl.classList.contains('flipped'))speakCurrent();});
-document.getElementById('deckName').textContent='N2 · Day 5 ('+total+')';
+document.getElementById('deckName').textContent='Day 5 · '+total;
 streak();start(true);
 
 ;

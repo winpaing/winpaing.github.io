@@ -12,12 +12,12 @@ body{
 .wrap{max-width:520px;margin:0 auto;display:flex;flex-direction:column;height:calc(100vh - 26px);height:calc(100dvh - 26px);min-height:560px}
 
 /* Top bar */
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px 10px}
-.title{font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 2px 8px}
+.title{font-size:17px;letter-spacing:.02em;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .title .pink{color:#22c55e}
 .decklabel{font-size:13px;color:#8aa893;font-weight:600}
 .menubtn{
-  flex:0 0 auto;width:52px;height:52px;border-radius:14px;cursor:pointer;
+  flex:0 0 auto;width:48px;height:48px;border-radius:14px;cursor:pointer;
   background:#0d1510;border:1px solid #1e3a26;color:#22c55e;
   font-size:24px;font-family:inherit;
 }
