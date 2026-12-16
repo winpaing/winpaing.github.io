@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 6 — Redirection & Pipes — Shell Scripting မြန်မာ Docs</title>
+<meta name="description" content=">, >>, 2>&1 အစဉ်, tee, /dev/null — output လမ်းကြောင်း ထိန်းနည်း။">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/svg+xml" href="assets/bash-logo.svg">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./"><img class="brand-logo" src="assets/bash-logo.svg" alt="GNU Bash logo" width="30" height="30">Shell Scripting <span>မြန်မာ</span> Docs</a>
+  <div class="spacer"></div>
+  <a href="../">Portfolio</a>
+  <a href="https://www.gnu.org/software/bash/manual/bash.html" target="_blank" rel="noopener">GNU Bash Manual ↗</a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+<h4>စတင်ရန်</h4>
+<a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+<a href="chapter-1.html">Chapter 1 — Shell ဆိုတာဘာလဲ + ပထမဆုံး Script <span class="badge done">Ready</span></a>
+<a href="chapter-2.html">Chapter 2 — Variables & Input <span class="badge done">Ready</span></a>
+<a href="chapter-3.html">Chapter 3 — Conditionals — if နဲ့ ဆုံးဖြတ်ချက် <span class="badge done">Ready</span></a>
+<a href="chapter-4.html">Chapter 4 — Loops — အထပ်ထပ် လုပ်ခြင်း <span class="badge done">Ready</span></a>
+<a href="chapter-5.html">Chapter 5 — Functions & Arguments <span class="badge done">Ready</span></a>
+<a href="chapter-6.html" class="active">Chapter 6 — Redirection & Pipes <span class="badge done">Ready</span></a>
+<a href="chapter-7.html">Chapter 7 — Text Processing <span class="badge">Soon</span></a>
+<a href="chapter-8.html">Chapter 8 — Error Handling & Debugging <span class="badge">Soon</span></a>
+<a href="chapter-9.html">Chapter 9 — Cron & Automation <span class="badge">Soon</span></a>
+<a href="chapter-10.html">Chapter 10 — Real-World SysAdmin Scripts <span class="badge">Soon</span></a>
+</nav>
+<main>
+<div class="eyebrow">Chapter 6 / 10</div>
+  <h1>Redirection & Pipes</h1>
+  <p class="lead">>, >>, 2>&1 အစဉ်, tee, /dev/null — output လမ်းကြောင်း ထိန်းနည်း။</p>
+  <figure style="margin:16px 0"><img src="assets/diagram-ch6.svg" alt="Chapter 6 diagram" style="width:100%;height:auto;border-radius:16px;display:block"></figure>
+  <h2>Output လမ်းကြောင်း ၃ ခု</h2>
+  <p>Program တိုင်းမှာ ဆက်သွယ်ရေး လမ်းကြောင်း ၃ ခု ရှိတယ်။ နံပါတ်တွေက file descriptor တွေပါ:</p>
+  <table>
+    <tr><th>နံပါတ်</th><th>နာမည်</th><th>ဘာအတွက်</th><th>ပုံမှန် ဘယ်သွားလဲ</th></tr>
+    <tr><td>0</td><td>stdin</td><td>Input ဝင်လာတာ</td><td>Keyboard</td></tr>
+    <tr><td>1</td><td>stdout</td><td>ပုံမှန် output</td><td>Screen</td></tr>
+    <tr><td>2</td><td>stderr</td><td>Error message</td><td>Screen</td></tr>
+  </table>
+  <p><strong>Redirection</strong> ဆိုတာ ဒီလမ်းကြောင်းတွေကို screen အစား file ဆီ လွှဲပေးတာပါ။ Log သိမ်းတာ၊ error ခွဲတာ၊ output ဖျောက်တာတွေ အကုန် ဒီကနေ လာတယ်။</p>
+
+  <h2>&gt; နဲ့ &gt;&gt; — file ဆီ ရေးခြင်း</h2>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># > က file ကို အသစ် ရေးတယ် (အဟောင်း ပျောက်သွားတယ်!)</span>
+echo <span class="tok-s">"first line"</span> &gt; out.txt
+echo <span class="tok-s">"second line"</span> &gt; out.txt    <span class="tok-c"># first line ပျောက်ပြီ</span>
+
+<span class="tok-c"># >> က အောက်က ဆက်ထည့်တယ် (append)</span>
+echo <span class="tok-s">"first line"</span> &gt; out.txt
+echo <span class="tok-s">"second line"</span> &gt;&gt; out.txt   <span class="tok-c"># နှစ်ကြောင်းလုံး ရှိတယ်</span>
+cat out.txt</code></pre></div>
+  <div class="note warn"><strong>သတိ:</strong> <code>&gt;</code> က file ကို အရင် အလွတ်ဖြစ်အောင် ရှင်းပြီးမှ ရေးတယ်။ <code>sort file.txt &gt; file.txt</code> လို့ ရေးမိရင် file အလွတ် ဖြစ်သွားမယ် — command မ� run ခင် file က ပျောက်သွားလို့ပါ။</div>
+
+  <h2>stderr ခွဲခြင်း</h2>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># stdout ပဲ file ဆီ၊ error က screen ပေါ် ဆက်ပြတယ်</span>
+ls /tmp /nonexistent &gt; out.txt
+
+<span class="tok-c"># stderr ပဲ file ဆီ (2&gt;)</span>
+ls /tmp /nonexistent 2&gt; error.txt
+
+<span class="tok-c"># နှစ်ခုလုံး file တစ်ခုတည်းဆီ</span>
+ls /tmp /nonexistent &gt; all.txt 2&gt;&amp;1
+
+<span class="tok-c"># နှစ်ခုလုံး သီးခြား file ဆီ</span>
+ls /tmp /nonexistent &gt; out.txt 2&gt; error.txt</code></pre></div>
+
+  <h2>အရေးအကြီးဆုံး — 2&gt;&amp;1 အစဉ်</h2>
+  <p>ဒါက လူတိုင်း တစ်ခါတော့ မှားတဲ့ နေရာပါ။ Bash က redirection ကို <strong>ဘယ်ကနေ ညာကို အစဉ်လိုက်</strong> လုပ်တယ်။</p>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># ✅ မှန် — အရင် stdout ကို log ဆီ လွှဲ၊ ပြီးမှ stderr ကို stdout နေရာဆီ လွှဲ</span>
+./backup.sh &gt; backup.log 2&gt;&amp;1
+
+<span class="tok-c"># ❌ မှား — stderr ကို screen (လက်ရှိ stdout) ဆီ အရင် လွှဲမိပြီး</span>
+<span class="tok-c">#    stdout ကိုပဲ log ဆီ လွှဲတယ် → error တွေ log ထဲ မဝင်ဘူး</span>
+./backup.sh 2&gt;&amp;1 &gt; backup.log</code></pre></div>
+  <div class="note"><strong>မှတ်နည်း:</strong> "အရင် လမ်းခင်း၊ ပြီးမှ လွှဲ" — <code>&gt; log</code> အရင် ရေး၊ <code>2&gt;&amp;1</code> နောက်မှ ရေး။ <code>2&gt;&amp;1</code> ရဲ့ အဓိပ္ပာယ်က "stderr ကို stdout <em>အခုလက်ရှိ</em> သွားနေတဲ့နေရာဆီ ပို့ပါ" ဖြစ်လို့ အစဉ် ပြောင်းရင် ရလဒ် ပြောင်းတယ်။ အတိုကောက် <code>&amp;&gt; backup.log</code> လို့လည်း ရေးလို့ရတယ် (Bash သီးသန့်)။</div>
+
+  <h2>/dev/null — အမှိုက်ပုံး</h2>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># Output မလိုချင်ရင် /dev/null ဆီ ပစ်လိုက်</span>
+ping -c1 192.168.56.11 &gt; /dev/null
+echo <span class="tok-s">"Exit code: $?"</span>    <span class="tok-c"># output မမြင်ရပေမယ့် exit code ရတယ်</span>
+
+<span class="tok-c"># Error ပဲ ဖျောက်ချင်ရင်</span>
+find / -name <span class="tok-s">"*.conf"</span> 2&gt; /dev/null
+
+<span class="tok-c"># နှစ်ခုလုံး ဖျောက်</span>
+command &gt; /dev/null 2&gt;&amp;1</code></pre></div>
+  <p><code>/dev/null</code> က ဘာထည့်ထည့် ပျောက်သွားတဲ့ အထူး file ပါ။ Script မှာ output မလိုဘဲ exit code ပဲ လိုတဲ့အခါ သုံးတယ်။</p>
+
+  <h2>Pipe | — command တွေ ဆက်ခြင်း</h2>
+  <p>Pipe က command တစ်ခုရဲ့ stdout ကို နောက် command ရဲ့ stdin အဖြစ် ဆက်ပေးတယ်။ Unix ရဲ့ အဓိက အတွေးအခေါ်ပါ — သေးငယ်တဲ့ tool တွေကို ဆက်ပြီး အလုပ်ကြီး လုပ်တာ။</p>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># Log ထဲက ERROR ကြောင်း အရေအတွက်</span>
+cat /var/log/syslog | grep ERROR | wc -l
+
+<span class="tok-c"># Disk အများဆုံး သုံးတဲ့ folder ၅ ခု</span>
+du -sh /var/* 2&gt;/dev/null | sort -rh | head -5
+
+<span class="tok-c"># Process ရှာ</span>
+ps aux | grep nginx | grep -v grep</code></pre></div>
+  <div class="note"><strong>မှတ်ချက်:</strong> <code>cat file | grep</code> အစား <code>grep ERROR file</code> လို့ တိုက်ရိုက် ရေးလို့ရတယ်။ ဒါပေမယ့် pipe အစဉ်ကို ဖတ်ရလွယ်အောင် ရေးတာက အရေးကြီးဆုံးပါ။</div>
+
+  <h2>tee — screen ရော file ရော</h2>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># Output ကို screen မှာလည်း မြင်ရ၊ file ထဲလည်း သိမ်းရ</span>
+./backup.sh 2&gt;&amp;1 | tee backup.log
+
+<span class="tok-c"># Append လုပ်ချင်ရင် -a</span>
+./backup.sh 2&gt;&amp;1 | tee -a backup.log</code></pre></div>
+  <p>Script run နေတာ ကြည့်လည်းကြည့်ချင်၊ log လည်း သိမ်းချင်ရင် <code>tee</code> သုံးပါ။</p>
+
+  <h2>Input redirection &lt; နဲ့ here-doc</h2>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># File ကနေ input ယူ</span>
+wc -l &lt; /etc/passwd
+
+<span class="tok-c"># Here-doc — script ထဲမှာပဲ စာသား အများကြီး ရေးနည်း</span>
+cat &gt; /tmp/config.txt &lt;&lt;EOF
+server_name=web01
+port=8080
+date=$(date)
+EOF
+cat /tmp/config.txt</code></pre></div>
+  <p>Here-doc က config file ဆောက်တဲ့ script တွေမှာ အရမ်း အသုံးဝင်တယ်။ <code>&lt;&lt;'EOF'</code> လို့ quote ထည့်ရင် variable တွေ အလုပ်မလုပ်ဘဲ စာသားအတိုင်း ထွက်တယ်။</p>
+
+  <h2>Lab — log နဲ့ run တဲ့ script</h2>
+  <div class="codeblock"><div class="head"><span>run-backup.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
+LOG=<span class="tok-s">"/tmp/backup-$(date +%Y%m%d).log"</span>
+
+echo <span class="tok-s">"=== Backup စပါပြီ $(date) ==="</span> | tee -a <span class="tok-s">"$LOG"</span>
+
+<span class="tok-c"># stdout + stderr နှစ်ခုလုံး log ထဲ (အစဉ် မှန်အောင်!)</span>
+tar -czf /tmp/etc-backup.tar.gz /etc &gt;&gt; <span class="tok-s">"$LOG"</span> 2&gt;&amp;1
+CODE=$?
+
+if [[ <span class="tok-s">"$CODE"</span> -eq 0 ]]; then
+    echo <span class="tok-s">"Backup အောင်မြင်တယ်"</span> | tee -a <span class="tok-s">"$LOG"</span>
+else
+    echo <span class="tok-s">"Backup မအောင်မြင်ဘူး (exit $CODE) — $LOG ကြည့်ပါ"</span> | tee -a <span class="tok-s">"$LOG"</span>
+fi
+exit <span class="tok-s">"$CODE"</span></code></pre></div>
+
+  <h2>လေ့ကျင့်ခန်း</h2>
+  <details><summary>၁။ Command တစ်ခုရဲ့ output အားလုံး (stdout+stderr) ကို log ထဲ ထည့်ပြီး screen မှာလည်း ပြတဲ့ ကြောင်း ရေးပါ</summary>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>./script.sh &gt; run.log 2&gt;&amp;1     <span class="tok-c"># log ပဲ</span>
+./script.sh 2&gt;&amp;1 | tee run.log  <span class="tok-c"># screen + log</span></code></pre></div></details>
+  <details><summary>၂။ အောက်က ကြောင်းမှာ ဘာမှားနေလဲ</summary>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>./deploy.sh 2&gt;&amp;1 &gt; deploy.log</code></pre></div>
+  <p>အစဉ် မှားနေတယ် — error တွေ screen ပေါ် သွားပြီး log ထဲ မဝင်ဘူး။ မှန်တာက <code>./deploy.sh &gt; deploy.log 2&gt;&amp;1</code> ပါ။</p></details>
+
+  <h2>အမှားများ</h2>
+  <table>
+    <tr><th>အမှား</th><th>အကြောင်းရင်း</th><th>ဖြေရှင်းနည်း</th></tr>
+    <tr><td>Error log ထဲ မဝင်ဘူး</td><td><code>2&gt;&amp;1</code> ကို အရင် ရေးမိတာ</td><td><code>&gt; log 2&gt;&amp;1</code> အစဉ်နဲ့ ရေးပါ</td></tr>
+    <tr><td>File အလွတ် ဖြစ်သွားတယ်</td><td><code>cmd file &gt; file</code> တူညီတဲ့ file</td><td>Temp file သုံးပါ ဒါမှမဟုတ် <code>sponge</code></td></tr>
+    <tr><td>Log အဟောင်း ပျောက်သွားတယ်</td><td><code>&gt;</code> သုံးမိတာ</td><td>ဆက်ထည့်ချင်ရင် <code>&gt;&gt;</code></td></tr>
+    <tr><td><code>Permission denied</code> (log)</td><td>Folder မှာ ရေးခွင့် မရှိတာ</td><td><code>/tmp</code> သုံးပါ ဒါမှမဟုတ် permission စစ်ပါ</td></tr>
+  </table>
+
+  <h2>Check Questions</h2>
+  <details><summary>၁။ stdout နဲ့ stderr နံပါတ် ဘယ်လောက်လဲ?</summary><p>stdout က 1၊ stderr က 2၊ stdin က 0 ပါ။</p></details>
+  <details><summary>၂။ <code>&gt;</code> နဲ့ <code>&gt;&gt;</code> ဘာကွာလဲ?</summary><p><code>&gt;</code> က အသစ် ရေးပြီး အဟောင်း ပျောက်တယ်။ <code>&gt;&gt;</code> က အောက်က ဆက်ထည့်တယ်။</p></details>
+  <details><summary>၃။ <code>&gt; log 2&gt;&amp;1</code> နဲ့ <code>2&gt;&amp;1 &gt; log</code> ဘာကွာလဲ?</summary><p>ပထမတစ်ခုက stdout+stderr နှစ်ခုလုံး log ထဲ ဝင်တယ်။ ဒုတိယက stderr က screen ပေါ် သွားတယ် — Bash က ဘယ်ကနေ ညာ အစဉ်လိုက် လုပ်လို့ပါ။</p></details>
+  <details><summary>၄။ Output ဖျောက်ချင်ရင် ဘယ်ဆီ ပို့လဲ?</summary><p><code>/dev/null</code> ဆီ ပို့ရတယ်။</p></details>
+  <details><summary>၅။ Screen ရော file ရော လိုချင်ရင် ဘာသုံးလဲ?</summary><p><code>tee</code> သုံးရတယ် — <code>cmd 2&gt;&amp;1 | tee log.txt</code>။</p></details>
+
+  <h2>Official Sources</h2>
+  <ul>
+    <li><a href="https://www.gnu.org/software/bash/manual/bash.html#Redirections" target="_blank" rel="noopener">GNU Bash Manual — Redirections</a></li>
+    <li><a href="https://www.gnu.org/software/bash/manual/bash.html#Pipelines" target="_blank" rel="noopener">GNU Bash Manual — Pipelines</a></li>
+  </ul>
+
+  <div style="margin-top:44px"><a class="btn ghost" href="chapter-5.html">← Chapter 5</a> <a class="btn" href="chapter-7.html">Chapter 7 →</a></div>
+</main>
+</div>
+<footer>Shell Scripting မြန်မာ Docs — by <a href="../">Win Paing Soe</a> · Based on the <a href="https://www.gnu.org/software/bash/manual/bash.html" target="_blank" rel="noopener">GNU Bash Manual</a> · Bash is a trademark of the Free Software Foundation. Unofficial study notes.</footer>
+<script src="app.js"></script>
+</body>
+</html>
