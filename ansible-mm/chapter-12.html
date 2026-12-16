@@ -18,21 +18,31 @@
 </header>
 <div class="layout">
 <nav class="sidebar" id="sidebar">
-  <h4>စတင်ရန်</h4>
-  <a href="./">မိတ်ဆက်</a>
+  <input class="sidebar-search" id="sidebarSearch" type="search" placeholder="Chapter ရှာရန်…" aria-label="Chapter ရှာရန်">
+  <details class="nav-group"><summary>စတင်ရန်</summary>
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  </details>
+  <details class="nav-group"><summary>အခြေခံ</summary>
   <a href="chapter-1.html">Chapter 1 — Ansible အခြေခံ <span class="badge done">Ready</span></a>
   <a href="chapter-2.html">Chapter 2 — Inventory <span class="badge done">Ready</span></a>
   <a href="chapter-3.html">Chapter 3 — Playbooks &amp; Modules <span class="badge done">Ready</span></a>
+  </details>
+  <details class="nav-group"><summary>Playbook ကျွမ်းကျင်မှု</summary>
   <a href="chapter-4.html">Chapter 4 — Variables &amp; Facts <span class="badge done">Ready</span></a>
   <a href="chapter-5.html">Chapter 5 — Conditionals, Loops &amp; Handlers <span class="badge done">Ready</span></a>
   <a href="chapter-6.html">Chapter 6 — Jinja2 Templates <span class="badge done">Ready</span></a>
+  </details>
+  <details class="nav-group"><summary>Roles, Collections &amp; Security</summary>
   <a href="chapter-7.html">Chapter 7 — Roles <span class="badge done">Ready</span></a>
   <a href="chapter-8.html">Chapter 8 — Collections &amp; Galaxy <span class="badge done">Ready</span></a>
   <a href="chapter-9.html">Chapter 9 — Vault &amp; Security <span class="badge done">Ready</span></a>
+  </details>
+  <details class="nav-group" open><summary>လက်တွေ့နဲ့ Exam</summary>
   <a href="chapter-10.html">Chapter 10 — RHCSA Tasks Automation <span class="badge done">Ready</span></a>
   <a href="chapter-11.html">Chapter 11 — Git, VS Code &amp; Navigator <span class="badge done">Ready</span></a>
   <a href="chapter-12.html" class="active">Chapter 12 — RHCE Exam Lab Practice <span class="badge done">Ready</span></a>
-  <h4>ဒီအခန်းထဲမှာ</h4>
+  </details>
+  <details class="nav-group" open><summary>ဒီအခန်းထဲမှာ</summary>
   <a href="#format">EX294 Exam ပုံစံ</a>
   <a href="#strategy">ဖြေဆိုနည်း Strategy</a>
   <a href="#ansibledoc">ansible-doc Workflow</a>
@@ -41,6 +51,7 @@
   <a href="#grading">Grading Checklist</a>
   <a href="#traps">အမှားများတဲ့ ထောင်ချောက်များ</a>
   <a href="#quiz">Check Questions</a>
+  </details>
 </nav>
 <main>
   <div class="eyebrow">Chapter 12 · RHCE Exam Lab Practice · RHCE EX294</div>
@@ -57,7 +68,7 @@
     <li><strong>Reboot ပြီးရင်လည်း ကျန်ရမယ်။</strong> Grading က system ကို reboot လုပ်ပြီးမှ စစ်တာ ဖြစ်နိုင်တယ်။ ဒါကြောင့် service ဆိုရင် <code>enabled: true</code> ပါရမယ်၊ firewall ဆိုရင် <code>permanent: true</code> ပါရမယ်၊ mount ဆိုရင် <code>/etc/fstab</code> ထဲ ရောက်ရမယ်။ "အခုတော့ အလုပ်လုပ်နေတယ်" ဆိုတာ မလုံလောက်ဘူး။</li>
     <li><strong>Task တွေက တစ်ခုနဲ့ တစ်ခု ဆက်နေတတ်တယ်။</strong> ပထမ task က inventory ဆောက်ခိုင်းတာ၊ နောက် task တွေက အဲဒီ inventory ကို သုံးခိုင်းတာမျိုးပါ။ ဒါကြောင့် အခြေခံ task (cfg, inventory) ကို မှားထားရင် နောက်က task အားလုံး ထိခိုက်တယ်။ အခြေခံကို အချိန်ပေး သေချာ လုပ်ပါ။</li>
   </ul>
-  <figure class="diagram-figure"><img src="assets/exam-workflow-diagram.svg" alt="RHCE EX294 exam workflow diagram"></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
+  <figure class="diagram-figure"><img loading="lazy" decoding="async" src="assets/exam-workflow-diagram.svg" alt="RHCE EX294 exam workflow diagram"></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
   <p>ပုံထဲက အစီအစဉ်က task တိုင်းအတွက် သုံးရမယ့် ပုံသေ လုပ်ထုံးပါ — <strong>ဖတ် (နှစ်ခေါက်) → ansible-doc နဲ့ စစ် → ရေး + run → verify → ထပ် run ပြီး changed=0 စစ်</strong>။ ဒီအစီအစဉ်ကို လက်ကျင့် ဖြစ်သွားအောင် ဒီအခန်းက task တွေမှာ ထပ်ခါထပ်ခါ သုံးပါ။</p>
 
   <h2 id="strategy">ဖြေဆိုနည်း Strategy — အမှတ် မဆုံးရှုံးအောင်</h2>
@@ -66,12 +77,12 @@
   <h3>အရင် အားလုံး တစ်ခေါက် ကြည့်၊ လွယ်တာ အရင် လုပ်</h3>
   <p>Task တွေက အခက်အလွယ် မတူဘူး၊ အမှတ်လည်း မတူဘူး။ အစမှာ task အားလုံးကို မြန်မြန် တစ်ခေါက် ဖတ်ပြီး ဘယ်ဟာ လွယ်လဲ၊ ဘယ်ဟာ ခက်လဲ၊ ဘယ်ဟာတွေက တစ်ခုပေါ် တစ်ခု မှီခိုနေလဲ မြင်အောင် ကြည့်ပါ။ ပြီးရင် <strong>လွယ်ပြီး သေချာတာတွေ အရင် လုပ်</strong>။ အမှတ် အရင် စုထားတာက စိတ်လည်း တည်ငြိမ်စေတယ်။ ခက်တဲ့ task တစ်ခုမှာ မိနစ် ၃၀ ကျော် ပိတ်မိနေရင် <strong>မှတ်ထားပြီး ကျော်သွားပါ</strong> — အဲဒီအချိန်နဲ့ လွယ်တဲ့ task နှစ်ခု ပြီးနိုင်တယ်။ နောက်မှ အချိန် ကျန်ရင် ပြန်လာပါ။</p>
   <h3>အချိန် စီမံတာ</h3>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>အပိုင်း</th><th>အချိန်</th><th>ဘာလုပ်မလဲ</th></tr>
     <tr><td>အစ</td><td>၁၀ မိနစ်</td><td>Task အားလုံး တစ်ခေါက် ဖတ်၊ လွယ်/ခက် ခွဲ၊ မှီခိုမှု မှတ်</td></tr>
     <tr><td>အလယ်</td><td>အများဆုံး</td><td>လွယ်တာ → အလယ်အလတ် → ခက်တာ အစဉ်နဲ့ လုပ်၊ ပိတ်မိရင် ကျော်</td></tr>
     <tr><td>အဆုံး</td><td>နောက်ဆုံး ၃၀ မိနစ်</td><td>Task အသစ် မစတော့ဘူး — verify အားလုံး ပြန်စစ်၊ changed=0 စစ်၊ reboot persistence စစ်</td></tr>
-  </table>
+  </table></div>
   <p>နောက်ဆုံး ၃၀ မိနစ်ကို verify အတွက် သီးသန့် ချန်ထားတာ အရမ်း အရေးကြီးတယ်။ အဲဒီအချိန်မှာ တွေ့တဲ့ အမှား တစ်ခုချင်းက ပြင်ဖို့ အချိန် ရှိသေးတဲ့ အမှား။ Exam ပြီးမှ တွေ့ရင်တော့ အမှတ် ဆုံးရှုံးပြီးသား အမှားပါ။</p>
   <h3>Verify လုပ်တာ — ကိုယ့်ကိုယ်ကို အမှတ်ပေးသူ နေရာက စစ်ပါ</h3>
   <p>Playbook run လို့ <code>failed=0</code> ထွက်တာနဲ့ task ပြီးတာ မဟုတ်ဘူး။ Grading က စစ်မယ့်အရာကို ကိုယ်တိုင် အရင် စစ်ပါ။ Service တကယ် run နေလား (<code>systemctl is-active</code>)။ Port တကယ် ပွင့်နေလား (<code>curl</code> / <code>ss -tlnp</code>)။ ဖိုင် ရှိပြီး content မှန်လား (<code>cat</code>)။ User ရှိပြီး group မှန်လား (<code>id</code>)။ Verify ကို <strong>ad-hoc command</strong> နဲ့ လုပ်တာ အမြန်ဆုံးပါ — <code>ansible workers -m command -a "systemctl is-active httpd"</code> လိုမျိုးပေါ့။</p>
@@ -711,7 +722,7 @@ git log --oneline</code></pre></div>
 
   <h2 id="grading">Grading Checklist — ကိုယ့်ကိုယ်ကို အမှတ်ပေးပါ</h2>
   <p>Task အားလုံး ပြီးရင် အောက်က checklist နဲ့ တစ်ခုချင်း စစ်ပါ။ ဒါက exam grading က စစ်မယ့် ပုံစံအတိုင်းပဲ။ Command တွေ run ကြည့်ပြီး ရလဒ်ကို ကြည့်ပါ — "လုပ်ခဲ့တယ်" ဆိုတဲ့ မှတ်ဉာဏ်ကို မယုံနဲ့။</p>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Task</th><th>Verify command</th><th>မျှော်လင့်ရလဒ်</th></tr>
     <tr><td>1. cfg + inventory</td><td><code>ansible --version | head -2</code><br><code>ansible-inventory --graph</code><br><code>ansible workers -m ping</code></td><td>cfg က project ထဲက ဖိုင်၊ group သုံးခု မှန်၊ ping SUCCESS နှစ်လုံး</td></tr>
     <tr><td>2. Ad-hoc</td><td><code>ansible workers -m command -a "cat /etc/motd"</code><br><code>ansible webservers -m command -a "rpm -q httpd"</code></td><td>motd မှာ စာသား ရှိ၊ httpd တင်ပြီး</td></tr>
@@ -723,7 +734,7 @@ git log --oneline</code></pre></div>
     <tr><td>8. Users</td><td><code>ansible workers -m command -a "id alice"</code><br><code>ansible workers -m command -a "id bob"</code></td><td>alice က devops + wheel နှစ်ခုလုံး၊ bob က devops</td></tr>
     <tr><td>9. Storage/cron</td><td><code>ansible workers -b -m command -a "crontab -l -u root"</code><br><code>ansible workers -m command -a "grep /data /etc/fstab"</code></td><td>cron job နှစ်ခု မှန်တဲ့ အချိန်နဲ့၊ fstab မှာ /data (VG ရှိရင်)</td></tr>
     <tr><td>10. Git</td><td><code>git log --oneline</code><br><code>git status</code></td><td>commit နှစ်ခု၊ working tree သန့်၊ secret မပါ</td></tr>
-  </table>
+  </table></div>
   <h3>နောက်ဆုံး စစ်ဆေးမှု သုံးခု (အရေးအကြီးဆုံး)</h3>
   <ol>
     <li><strong>Idempotent။</strong> Playbook တိုင်းကို ဒုတိယ အကြိမ် run ပါ — <code>changed=0</code> ဖြစ်ရမယ်။ တစ်ခုခုမှာ changed ထွက်နေရင် အကြောင်းရင်း ရှာပြီး ပြင်ပါ။</li>
@@ -741,7 +752,7 @@ ansible workers -m command -a "df -h /data"</code></pre></div>
   <p><strong>အမှတ် တွက်နည်း။</strong> Task တစ်ခုချင်းကို အပြည့် / တစ်ဝက် / သုည ပေးပါ။ အပြည့် ရတာ ၈ ခုနဲ့ အထက်ဆိုရင် exam အတွက် အဆင်သင့် ဖြစ်နေပြီ။ ၅ ခုအောက်ဆိုရင်တော့ မရတဲ့ task တွေရဲ့ chapter တွေကို ပြန်ဖတ်ပြီး ဒီ practice ကို နောက်တစ်ပတ်မှာ ထပ်လုပ်ပါ။ ဒုတိယ အကြိမ်မှာ အချိန် ပိုမြန်လာရမယ်။</p>
 
   <h2 id="traps">အမှားများတဲ့ ထောင်ချောက်များ</h2>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>ထောင်ချောက်</th><th>ဘာဖြစ်မလဲ</th><th>မှန်တဲ့ နည်း</th></tr>
     <tr><td><code>shell</code>/<code>command</code> module ကို module ရှိရက်နဲ့ သုံးတာ</td><td>Idempotent မဖြစ်ဘူး။ Run တိုင်း <code>changed</code> ထွက်တယ်၊ grading က playbook ထပ် run ရင် အမှတ် လျော့တယ်</td><td>Module အရင် ရှာပါ (<code>ansible-doc -l | grep keyword</code>)။ Shell က နောက်ဆုံး ရွေးချယ်မှုပဲ — သုံးရင် <code>changed_when</code>/<code>creates</code> ထည့်ပါ</td></tr>
     <tr><td>Firewall မှာ <code>permanent</code> ပဲ (သို့) <code>immediate</code> ပဲ ထည့်တာ</td><td>Permanent ပဲဆို အခု မပွင့်ဘူး။ Immediate ပဲဆို reboot နောက် ပျောက်တယ်</td><td><code>permanent: true</code> + <code>immediate: true</code> နှစ်ခုလုံး ထည့်ပါ</td></tr>
@@ -755,7 +766,7 @@ ansible workers -m command -a "df -h /data"</code></pre></div>
     <tr><td>Requirement ကို တစ်ခေါက်ပဲ ဖတ်တာ</td><td>Group/ဖိုင်နာမည်/port လွဲပြီး လုပ်မိတယ် — အမှတ် အပြည့် ဆုံးရှုံးတယ်</td><td>နှစ်ခေါက် ဖတ်၊ အတိအကျ တန်ဖိုးတွေ စာရင်းချ၊ ပြီးရင် ပြန်တိုက်ပါ</td></tr>
     <tr><td>ခက်တဲ့ task တစ်ခုမှာ အချိန် အကုန် သုံးပစ်တာ</td><td>လွယ်တဲ့ task တွေ လုပ်ဖို့ အချိန် မကျန်ဘူး</td><td>မိနစ် ၂၀–၃၀ ပိတ်မိရင် မှတ်ထားပြီး ကျော်ပါ၊ နောက်မှ ပြန်လာပါ</td></tr>
     <tr><td>Verify မလုပ်ဘဲ "ပြီးပြီ" လို့ ထင်တာ</td><td>အမှားကို exam ပြီးမှ သိရတယ်</td><td>Task တိုင်း ad-hoc နဲ့ verify လုပ်ပါ၊ နောက်ဆုံး ၃၀ မိနစ် verify သီးသန့် ချန်ထားပါ</td></tr>
-  </table>
+  </table></div>
   <div class="note"><strong>Exam tip:</strong> Error တက်ရင် မကြောက်နဲ့ — error message ကို အဆုံးထိ ဖတ်ပါ။ Ansible error က ဘယ် task၊ ဘယ် host၊ ဘာကြောင့်ဆိုတာ ပြောပြတတ်တယ်။ မရှင်းရင် <code>-v</code> (ဒါမှမဟုတ် <code>-vvv</code>) နဲ့ ထပ် run ကြည့်ပါ။ Module option မှားနေတယ်လို့ ထင်ရင် <code>ansible-doc -s &lt;module&gt;</code> နဲ့ ပုံစံ ပြန်ကြည့်ပါ။</div>
 
   <h2 id="quiz">Check Questions</h2>
@@ -774,7 +785,7 @@ ansible workers -m command -a "df -h /data"</code></pre></div>
   <p style="color:var(--muted);font-size:14px">မူရင်း: <a href="https://www.redhat.com/en/services/training/ex294-red-hat-certified-engineer-rhce-exam-red-hat-enterprise-linux-8?section=Objectives" target="_blank" rel="noopener">Red Hat EX294 Official Objectives</a> · <a href="https://docs.ansible.com/ansible/latest/cli/ansible-doc.html" target="_blank" rel="noopener">ansible-doc Documentation</a> · <a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_intro.html" target="_blank" rel="noopener">Ansible Playbooks</a> · <a href="https://docs.ansible.com/ansible/latest/collections/ansible/posix/firewalld_module.html" target="_blank" rel="noopener">ansible.posix.firewalld Module</a> · <a href="https://docs.ansible.com/ansible/latest/collections/ansible/posix/seboolean_module.html" target="_blank" rel="noopener">ansible.posix.seboolean Module</a> · <a href="https://docs.ansible.com/ansible/latest/vault_guide/index.html" target="_blank" rel="noopener">Ansible Vault</a></p>
 </main>
 </div>
-<footer>Ansible မြန်မာ Docs — by <a href="../">Win Paing Soe</a></footer>
+<footer>Ansible မြန်မာ Docs</footer>
 <script src="app.js"></script>
 </body>
 </html>

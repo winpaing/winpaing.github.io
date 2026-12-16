@@ -88,3 +88,32 @@ code{line-height:1.9}
   .diagram-figure img{min-width:640px}
   .diagram-hint{display:block;font-size:12.5px;color:var(--muted);margin:-8px 2px 16px}
 }
+
+/* Owner treatment v2: sidebar search + collapsible groups, table scroll,
+   mobile typography, no page-level horizontal overflow. */
+.sidebar-search{width:100%;box-sizing:border-box;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px 12px;font-size:15px;margin:0 0 14px;font-family:inherit}
+.sidebar-search::placeholder{color:var(--muted)}
+.sidebar-search:focus{outline:2px solid var(--accent);outline-offset:1px}
+.sidebar details.nav-group{background:none;border:none;border-radius:0;padding:0;margin:0 0 6px}
+.sidebar details.nav-group>summary{cursor:pointer;list-style:none;margin:14px 8px 6px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;line-height:1.7}
+.sidebar details.nav-group>summary::-webkit-details-marker{display:none}
+.sidebar details.nav-group>summary::after{content:" ▸";letter-spacing:0}
+.sidebar details.nav-group[open]>summary::after{content:" ▾"}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0;border-radius:12px;max-width:100%}
+.table-wrap table{margin:0}
+main{min-width:0}
+main img{max-width:100%}
+p,li,td,th{overflow-wrap:break-word}
+p code,li code,td code{overflow-wrap:anywhere}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+.codeblock{max-width:100%}
+@media(max-width:700px){
+  body{font-size:16.5px;line-height:1.85}
+  h1{font-size:28px}
+  h2{font-size:23px}
+  .lead{font-size:17px}
+  .codeblock code{font-size:13.5px}
+  .table-wrap table{min-width:540px}
+  table{font-size:14.5px}
+  .card{padding:16px}
+}

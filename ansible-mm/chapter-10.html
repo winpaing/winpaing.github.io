@@ -18,20 +18,31 @@
 </header>
 <div class="layout">
 <nav class="sidebar" id="sidebar">
-  <h4>စတင်ရန်</h4>
-  <a href="./">မိတ်ဆက်</a>
+  <input class="sidebar-search" id="sidebarSearch" type="search" placeholder="Chapter ရှာရန်…" aria-label="Chapter ရှာရန်">
+  <details class="nav-group"><summary>စတင်ရန်</summary>
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  </details>
+  <details class="nav-group"><summary>အခြေခံ</summary>
   <a href="chapter-1.html">Chapter 1 — Ansible အခြေခံ <span class="badge done">Ready</span></a>
   <a href="chapter-2.html">Chapter 2 — Inventory <span class="badge done">Ready</span></a>
   <a href="chapter-3.html">Chapter 3 — Playbooks &amp; Modules <span class="badge done">Ready</span></a>
+  </details>
+  <details class="nav-group"><summary>Playbook ကျွမ်းကျင်မှု</summary>
   <a href="chapter-4.html">Chapter 4 — Variables &amp; Facts <span class="badge done">Ready</span></a>
   <a href="chapter-5.html">Chapter 5 — Conditionals, Loops &amp; Handlers <span class="badge done">Ready</span></a>
   <a href="chapter-6.html">Chapter 6 — Jinja2 Templates <span class="badge done">Ready</span></a>
+  </details>
+  <details class="nav-group"><summary>Roles, Collections &amp; Security</summary>
   <a href="chapter-7.html">Chapter 7 — Roles <span class="badge done">Ready</span></a>
   <a href="chapter-8.html">Chapter 8 — Collections &amp; Galaxy <span class="badge done">Ready</span></a>
   <a href="chapter-9.html">Chapter 9 — Vault &amp; Security <span class="badge done">Ready</span></a>
+  </details>
+  <details class="nav-group" open><summary>လက်တွေ့နဲ့ Exam</summary>
   <a href="chapter-10.html" class="active">Chapter 10 — RHCSA Tasks Automation <span class="badge done">Ready</span></a>
   <a href="chapter-11.html">Chapter 11 — Git, VS Code &amp; Navigator <span class="badge done">Ready</span></a>
-  <h4>ဒီအခန်းထဲမှာ</h4>
+  <a href="chapter-12.html">Chapter 12 — RHCE Exam Lab Practice <span class="badge done">Ready</span></a>
+  </details>
+  <details class="nav-group" open><summary>ဒီအခန်းထဲမှာ</summary>
   <a href="#map">RHCSA → Module မြေပုံ</a>
   <a href="#users">Users, Groups, SSH key, sudoers</a>
   <a href="#packages">Packages &amp; Repositories</a>
@@ -43,8 +54,7 @@
   <a href="#lab">Lab — လက်တွေ့</a>
   <a href="#errors">အမှားများ ဖြေရှင်းနည်း</a>
   <a href="#quiz">Check Questions</a>
-  <h4>နောက်လာမည့် အခန်းများ</h4>
-  <a href="#">Chapter 12 — RHCE Exam Lab Practice <span class="badge">Soon</span></a>
+  </details>
 </nav>
 <main>
   <div class="eyebrow">Chapter 10 · RHCSA Tasks Automation · RHCE EX294</div>
@@ -54,7 +64,7 @@
 
   <h2 id="map">RHCSA → Module မြေပုံ</h2>
   <p>အရင် မြေပုံတစ်ခုလုံး ကြည့်ထားရအောင်။ Module အများစုက <code>ansible.builtin</code> — ansible-core ထဲ ပါပြီးသား။ ကျန်တာတွေကတော့ Chapter 8 တုန်းက တင်ခဲ့တဲ့ <code>ansible.posix</code> နဲ့ <code>community.general</code> collection တွေထဲမှာ ရှိတယ်။</p>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>RHCSA လက်လုပ်အလုပ်</th><th>Ansible module</th><th>Collection</th></tr>
     <tr><td><code>groupadd</code> / <code>useradd</code> / <code>usermod</code></td><td><code>group</code> / <code>user</code></td><td>ansible.builtin</td></tr>
     <tr><td><code>~/.ssh/authorized_keys</code> ထဲ key ထည့်တာ</td><td><code>authorized_key</code></td><td>ansible.posix</td></tr>
@@ -72,8 +82,8 @@
     <tr><td><code>timedatectl set-timezone</code></td><td><code>timezone</code></td><td>community.general</td></tr>
     <tr><td><code>tar czf</code></td><td><code>archive</code></td><td>community.general</td></tr>
     <tr><td><code>chmod/chown</code> / <code>setfacl</code></td><td><code>file</code> / <code>acl</code></td><td>ansible.builtin / ansible.posix</td></tr>
-  </table>
-  <figure class="diagram-figure"><img src="assets/rhcsa-diagram.svg" alt="RHCSA tasks automation diagram"></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
+  </table></div>
+  <figure class="diagram-figure"><img loading="lazy" decoding="async" src="assets/rhcsa-diagram.svg" alt="RHCSA tasks automation diagram"></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
   <p>ဒီနေရာမှာ အတွေးပြောင်းရမယ်။ လက်နဲ့လုပ်တုန်းကတော့ "ဒီ command ကို run လိုက်" လို့ စဉ်းစားခဲ့တာ။ Ansible မှာကျတော့ "<strong>နောက်ဆုံး အခြေအနေက ဒီလိုဖြစ်နေရမယ်</strong>" လို့ ပြောထားတာ။ <code>dnf install httpd</code> လို့ မရေးဘူး၊ <code>state: present</code> — httpd ရှိနေရမယ်လို့ ရေးတယ်။ Module က အရင် စစ်ကြည့်တယ်။ ရှိနေပြီးသားဆို ဘာမှ မလုပ်ဘဲ <code>ok</code> ပြတယ်၊ လိုမှပြင်တယ်။ အဲဒါ <strong>idempotency</strong> ပဲ။ ဒါကြောင့် <code>command</code>/<code>shell</code> နဲ့ <code>useradd</code> တွေ <code>dnf install</code> တွေ တိုက်ရိုက် run တာက <strong>နည်းလမ်းမှား</strong>တယ် — run တိုင်း <code>changed</code> ပြမယ်၊ user ရှိနေပြီးသားဆို error တောင် တက်နိုင်တယ်။ Module ရှိရင် module ပဲ သုံး။</p>
   <div class="note warn"><strong>Collection လိုအပ်ချက်:</strong> <code>ansible.posix</code> နဲ့ <code>community.general</code> က ansible-core ထဲ မပါဘူး။ Master မှာ <code>ansible-galaxy collection install ansible.posix community.general</code> နဲ့ တင်ထားရမယ် (Chapter 8)။ <code>couldn't resolve module/action</code> ဆိုတဲ့ error တက်လာရင် တခြားဘာမှ မစစ်ခင် collection တင်ထားလားပဲ အရင်ကြည့်။ Exam စက်မှာတော့ လိုတာတွေ ကြိုတင်ပေးထားတတ်တယ် — <code>ansible-doc -l | grep firewalld</code> လိုမျိုးနဲ့ စစ်တတ်ဖို့တော့ လိုတယ်။</div>
 
@@ -93,7 +103,8 @@
     <span class="tok-v">comment</span>: <span class="tok-s">"Deployment user"</span>
     <span class="tok-v">shell</span>: /bin/bash
     <span class="tok-v">groups</span>: devops
-    <span class="tok-v">append</span>: <span class="tok-s">true</span>        <span class="tok-c"># ရှိပြီးသား group တွေ မဖြုတ်ဘဲ ထပ်ထည့်တာ</span>
+    <span class="tok-c"># ရှိပြီးသား group တွေ မဖြုတ်ဘဲ ထပ်ထည့်တာ</span>
+    <span class="tok-v">append</span>: <span class="tok-s">true</span>
     <span class="tok-v">create_home</span>: <span class="tok-s">true</span>
     <span class="tok-v">state</span>: present</code></pre></div>
   <ul>
@@ -111,7 +122,8 @@
     <span class="tok-v">state</span>: present
     <span class="tok-c"># lookup က master ပေါ်က ဖိုင်ကို ဖတ်တာ — control node ဘက်မှာ အလုပ်လုပ်တယ်</span>
     <span class="tok-v">key</span>: <span class="tok-s">"{{ lookup('ansible.builtin.file', '~/.ssh/id_ed25519.pub') }}"</span>
-    <span class="tok-v">exclusive</span>: <span class="tok-s">false</span>   <span class="tok-c"># true ဆိုရင် ဒီ key ကလွဲပြီး ကျန်တာအကုန် ဖြုတ်ပစ်မယ်</span></code></pre></div>
+    <span class="tok-c"># true ဆိုရင် ဒီ key ကလွဲပြီး ကျန်တာအကုန် ဖြုတ်ပစ်မယ်</span></code>
+    <span class="tok-v">exclusive</span>: <span class="tok-s">false</span></pre></div>
   <ul>
     <li>ကောင်းတာက permission ကို module ကိုယ်တိုင် မှန်အောင် လုပ်ပေးတယ် — <code>~/.ssh</code> က 700၊ <code>authorized_keys</code> က 600။ လက်နဲ့လုပ်တုန်းက permission မှားပြီး SSH key အလုပ်မလုပ်တဲ့ ဒုက္ခ ဒီမှာ မရှိတော့ဘူး။</li>
     <li><code>exclusive: true</code> ကိုတော့ သတိထား။ သတ်မှတ်ထားတဲ့ key ကလွဲပြီး ကျန်တာ အကုန် ဖြုတ်ပစ်တာ။ "ဒီ key တွေပဲ ရှိရမယ်" လို့ အတိအကျ ထိန်းချင်မှ သုံး။ မဟုတ်ရင် တခြားသူရဲ့ key တွေ ပျောက်ပြီး login ဝင်မရတဲ့ အဖြစ်မျိုး ကြုံနိုင်တယ်။</li>
@@ -178,15 +190,18 @@
   <div class="codeblock"><div class="head"><span>services.yml — httpd ကို start + enable</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">- name</span>: Start httpd and enable it at boot
   <span class="tok-k">ansible.builtin.systemd</span>:
     <span class="tok-v">name</span>: httpd
-    <span class="tok-v">state</span>: started      <span class="tok-c"># အခု run နေရမယ် (= systemctl start)</span>
-    <span class="tok-v">enabled</span>: <span class="tok-s">true</span>        <span class="tok-c"># boot မှာ စရမယ် (= systemctl enable)</span>
+    <span class="tok-c"># အခု run နေရမယ် (= systemctl start)</span>
+    <span class="tok-v">state</span>: started
+    <span class="tok-c"># boot မှာ စရမယ် (= systemctl enable)</span>
+    <span class="tok-v">enabled</span>: <span class="tok-s">true</span>
 
 <span class="tok-k">- name</span>: Stop and disable unneeded service
   <span class="tok-k">ansible.builtin.systemd</span>:
     <span class="tok-v">name</span>: cups
     <span class="tok-v">state</span>: stopped
     <span class="tok-v">enabled</span>: <span class="tok-s">false</span>
-    <span class="tok-v">masked</span>: <span class="tok-s">true</span>         <span class="tok-c"># လုံးဝ စလို့မရအောင် mask လုပ်တာ (လိုမှသာ)</span></code></pre></div>
+    <span class="tok-c"># လုံးဝ စလို့မရအောင် mask လုပ်တာ (လိုမှသာ)</span></code>
+    <span class="tok-v">masked</span>: <span class="tok-s">true</span></pre></div>
   <ul>
     <li><code>state</code> က <code>started</code>, <code>stopped</code>, <code>restarted</code>, <code>reloaded</code> ရတယ်။ သတိထားရမှာက <strong><code>restarted</code> နဲ့ <code>reloaded</code> က idempotent မဟုတ်ဘူး</strong> — run တိုင်း restart/reload လုပ်မှာမို့ changed အမြဲ ပြမယ်။ ဒါကြောင့် restart ကို handler (Chapter 5) ထဲ ထည့်ရတာ၊ config ပြောင်းမှသာ run အောင်။ ပုံမှန် task အနေနဲ့ မထားနဲ့။</li>
     <li>Unit ဖိုင်အသစ် ချလိုက်ရင် (ဥပမာ <code>/etc/systemd/system/myapp.service</code>) <code>daemon_reload: true</code> လိုတယ်။ <code>systemctl daemon-reload</code> နဲ့ အတူတူပဲ — မလုပ်ရင် systemd က unit အသစ်ကို သိမှာ မဟုတ်ဘူး။</li>
@@ -212,8 +227,10 @@
   <span class="tok-k">ansible.posix.firewalld</span>:
     <span class="tok-v">service</span>: <span class="tok-s">"{{ item }}"</span>
     <span class="tok-v">state</span>: enabled
-    <span class="tok-v">permanent</span>: <span class="tok-s">true</span>     <span class="tok-c"># permanent config ထဲ ရေးတယ် (reboot ခံတယ်)</span>
-    <span class="tok-v">immediate</span>: <span class="tok-s">true</span>     <span class="tok-c"># runtime မှာလည်း အခု ချက်ချင်း အကျိုးသက်ရောက်တယ်</span>
+    <span class="tok-c"># permanent config ထဲ ရေးတယ် (reboot ခံတယ်)</span>
+    <span class="tok-v">permanent</span>: <span class="tok-s">true</span>
+    <span class="tok-c"># runtime မှာလည်း အခု ချက်ချင်း အကျိုးသက်ရောက်တယ်</span>
+    <span class="tok-v">immediate</span>: <span class="tok-s">true</span>
   <span class="tok-k">loop</span>:
     - http
     - https
@@ -244,7 +261,8 @@
   <span class="tok-k">ansible.posix.seboolean</span>:
     <span class="tok-v">name</span>: httpd_can_network_connect
     <span class="tok-v">state</span>: <span class="tok-s">true</span>
-    <span class="tok-v">persistent</span>: <span class="tok-s">true</span>    <span class="tok-c"># = setsebool -P — reboot ပြီးရင်လည်း ကျန်တယ်</span>
+    <span class="tok-c"># = setsebool -P — reboot ပြီးရင်လည်း ကျန်တယ်</span>
+    <span class="tok-v">persistent</span>: <span class="tok-s">true</span>
 
 <span class="tok-k">- name</span>: Add file context rule for /srv/web
   <span class="tok-k">community.general.sefcontext</span>:
@@ -318,7 +336,8 @@
         <span class="tok-v">path</span>: /srv/web
         <span class="tok-v">src</span>: /dev/vg_data/lv_web
         <span class="tok-v">fstype</span>: xfs
-        <span class="tok-v">state</span>: mounted     <span class="tok-c"># fstab ထဲလည်း ထည့်တယ်၊ အခုလည်း mount လုပ်တယ်</span></code></pre></div>
+        <span class="tok-c"># fstab ထဲလည်း ထည့်တယ်၊ အခုလည်း mount လုပ်တယ်</span></code>
+        <span class="tok-v">state</span>: mounted</pre></div>
   <ul>
     <li><code>mount</code> ရဲ့ <code>state</code> ကို သေချာခွဲမှတ်ပါ။ <code>mounted</code> က fstab ထဲလည်း ထည့်တယ်၊ အခုလည်း mount လုပ်တယ် — ပုံမှန် လိုချင်တာ ဒါပဲ။ <code>present</code> က fstab ပဲ ထည့်ပြီး mount မလုပ်ဘူး။ <code>absent</code> က fstab ကဖြုတ်၊ unmount ပါ လုပ်တယ်။ <code>unmounted</code> ကတော့ unmount ပဲလုပ်ပြီး fstab ကျန်ခဲ့တယ်။</li>
     <li><code>filesystem</code> မှာ <code>force: true</code> <strong>မထည့်နဲ့</strong>။ မပါရင် filesystem ရှိနေပြီးသားဆို မထိဘူး၊ idempotent ဖြစ်တယ်။ ပါသွားရင်တော့ run တိုင်း format ပြန်လုပ်ပြီး data အကုန် ပျက်မယ်။</li>
@@ -332,7 +351,8 @@
   <p><code>crontab -e</code> နဲ့ လက်နဲ့ရေးခဲ့တဲ့ cron job ကို <code>ansible.builtin.cron</code> က စီမံပေးတယ်။ ဒီမှာ အရေးကြီးတာက job တိုင်းမှာ <code>name</code> ပေးဖို့ပဲ။ အဲဒီနာမည်က crontab ထဲမှာ comment အနေနဲ့ ပါသွားပြီး နောက်တစ်ခါ run ရင် Ansible က အဲဒီ job ကို မှတ်မိတယ်။ Idempotency ရဲ့ သော့ချက်က အဲဒါပဲ။</p>
   <div class="codeblock"><div class="head"><span>cron — နေ့တိုင်း မနက် ၂ နာရီ backup</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">- name</span>: Add daily backup cron job
   <span class="tok-k">ansible.builtin.cron</span>:
-    <span class="tok-v">name</span>: <span class="tok-s">"daily etc backup"</span>   <span class="tok-c"># ဒီနာမည်နဲ့ job ကို မှတ်မိတယ် — မဖြစ်မနေ ပေးပါ</span>
+    <span class="tok-c"># ဒီနာမည်နဲ့ job ကို မှတ်မိတယ် — မဖြစ်မနေ ပေးပါ</span>
+    <span class="tok-v">name</span>: <span class="tok-s">"daily etc backup"</span>
     <span class="tok-v">user</span>: deploy
     <span class="tok-v">minute</span>: <span class="tok-s">"0"</span>
     <span class="tok-v">hour</span>: <span class="tok-s">"2"</span>
@@ -371,7 +391,8 @@
     <span class="tok-v">owner</span>: root
     <span class="tok-v">group</span>: root
     <span class="tok-v">mode</span>: <span class="tok-s">"0600"</span>
-    <span class="tok-v">remove</span>: <span class="tok-s">false</span>    <span class="tok-c"># true ဆိုရင် မူရင်းဖိုင်တွေ ဖျက်ပစ်မယ် — သတိထားပါ</span></code></pre></div>
+    <span class="tok-c"># true ဆိုရင် မူရင်းဖိုင်တွေ ဖျက်ပစ်မယ် — သတိထားပါ</span></code>
+    <span class="tok-v">remove</span>: <span class="tok-s">false</span></pre></div>
   <ul>
     <li><code>format</code> က <code>gz</code>, <code>bz2</code>, <code>xz</code>, <code>zip</code>, <code>tar</code> ရတယ်။ ပြန်ဖြေချင်ရင် <code>ansible.builtin.unarchive</code>။ <code>remote_src: true</code> ဆိုရင် worker ပေါ်က archive ကို ဖြေတာ၊ မပါရင် master ကနေ ကူးပြီး ဖြေတာပါ။</li>
     <li>Archive ကို <code>mode: "0600"</code> ထားတာက config ထဲမှာ sensitive အချက်တွေ ပါနိုင်လို့ပါ။</li>
@@ -384,7 +405,8 @@
     <span class="tok-v">state</span>: directory
     <span class="tok-v">owner</span>: root
     <span class="tok-v">group</span>: devops
-    <span class="tok-v">mode</span>: <span class="tok-s">"2770"</span>      <span class="tok-c"># setgid — အထဲမှာ ဆောက်တဲ့ ဖိုင်တွေက devops group ရမယ်</span>
+    <span class="tok-c"># setgid — အထဲမှာ ဆောက်တဲ့ ဖိုင်တွေက devops group ရမယ်</span>
+    <span class="tok-v">mode</span>: <span class="tok-s">"2770"</span>
 
 <span class="tok-k">- name</span>: Grant deploy user read/write access with ACL
   <span class="tok-k">ansible.posix.acl</span>:
@@ -561,7 +583,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://192.168.56.12/</code></pre></div
   </ol>
 
   <h2 id="errors">အမှားများ ဖြေရှင်းနည်း</h2>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Error / လက္ခဏာ</th><th>အကြောင်းရင်း</th><th>ဖြေရှင်းနည်း</th></tr>
     <tr><td><code>couldn't resolve module/action 'ansible.posix.firewalld'</code></td><td><code>ansible.posix</code> (သို့ <code>community.general</code>) collection မတင်ထားတာ</td><td>Master မှာ <code>ansible-galaxy collection install ansible.posix community.general</code> run ပါ။ <code>ansible-galaxy collection list</code> နဲ့ စစ်ပါ။</td></tr>
     <tr><td>Playbook run ပြီးပြီ၊ website က မရသေးဘူး။ Firewall rule လည်း ထည့်ထားတာပဲ</td><td><code>permanent: true</code> ပဲပါပြီး <code>immediate: true</code> မပါတာ။ Rule က permanent config ထဲမှာပဲ ရှိနေသေးတယ်</td><td><code>immediate: true</code> ထည့်ပြီး ပြန် run ပါ။ <code>firewall-cmd --list-services</code> (runtime) ရော <code>--permanent --list-services</code> ရော နှစ်ခုလုံး စစ်တဲ့ အကျင့်လုပ်။</td></tr>
@@ -572,7 +594,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://192.168.56.12/</code></pre></div
     <tr><td>Sudoers task fail ဖြစ်တယ်၊ sudo ပျက်သွားမှာလည်း ကြောက်ရတယ်</td><td>Sudoers syntax မှားတာ။ ဒါပေမယ့် <code>validate: visudo -cf %s</code> ပါရင် ဖိုင်ကို မချဘဲ task ပဲ fail ဖြစ်တယ် — ကာကွယ်မှု အလုပ်လုပ်နေတာပါ</td><td>Content ပြင်ပြီး ပြန် run ပါ။ <code>validate</code> ကို ဘယ်တော့မှ မဖြုတ်နဲ့။ Validate မပါဘဲ မှားတဲ့ sudoers ချမိရင် root login နဲ့ ပြင်ရနိုင်လို့ အန္တရာယ်ကြီးတယ်။</td></tr>
     <tr><td>Cron job အဟောင်း ကျန်နေတယ်၊ job နှစ်ခု ဖြစ်နေတယ်</td><td><code>cron</code> task ရဲ့ <code>name</code> ပြောင်းလိုက်တာ။ Ansible က နာမည်အသစ်ကို job အသစ်လို့ ထင်ပြီး အဟောင်းကို မဖြုတ်ဘူး</td><td>Job နာမည်ကို တည်ငြိမ်အောင် ထား။ အဟောင်း ဖြုတ်ချင်ရင် နာမည်အဟောင်းနဲ့ <code>state: absent</code> task သပ်သပ် run ပါ။</td></tr>
     <tr><td>Storage task က data ပျက်သွားတယ်၊ filesystem ပြန်တင်နေတယ်</td><td><code>filesystem</code> မှာ <code>force: true</code> ပါတာ၊ ဒါမှမဟုတ် device နာမည် မှားတာ</td><td><code>force</code> ဖြုတ်ပါ။ Device ကို variable နဲ့ထားပြီး run မလုပ်ခင် <code>lsblk</code> နဲ့ အမြဲစစ်။ Lab မှာ extra disk/loop file ပေါ်မှာပဲ စမ်း။</td></tr>
-  </table>
+  </table></div>
 
   <h2 id="quiz">Check Questions</h2>
   <details><summary>၁။ Firewall rule တစ်ခုကို အခုချက်ချင်း အကျိုးသက်ရောက်ပြီး reboot ပြီးရင်လည်း ကျန်အောင် ဘယ်လို ရေးရမလဲ? တစ်ခုပဲ ထည့်ရင် ဘာဖြစ်မလဲ?</summary><p><code>ansible.posix.firewalld</code> မှာ <code>permanent: true</code> နဲ့ <code>immediate: true</code> နှစ်ခုလုံး ထည့်ရမယ်။ <code>permanent</code> ပဲဆိုရင် rule က permanent config ထဲမှာပဲ ရှိသေးတယ်၊ runtime မှာ မသက်ရောက်သေးဘူး — reload/reboot မလုပ်မချင်း website မရဘူး။ <code>immediate</code> ပဲဆိုရင်တော့ အခု ရတယ်၊ reboot လုပ်ရင် ပျောက်ရော။ ဒီသဘောတရားက SELinux boolean ရဲ့ <code>persistent: true</code>၊ service ရဲ့ <code>enabled: true</code>၊ mount ရဲ့ <code>state: mounted</code> တို့မှာလည်း အတူတူပဲ။ "အခု" နဲ့ "reboot ပြီးရင်" က သပ်သပ်စီ သတ်မှတ်ရတာ။</p></details>
@@ -591,7 +613,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://192.168.56.12/</code></pre></div
   <p style="color:var(--muted);font-size:14px">မူရင်း: <a href="https://docs.ansible.com/ansible/latest/collections/ansible/builtin/user_module.html" target="_blank" rel="noopener">ansible.builtin.user</a> · <a href="https://docs.ansible.com/ansible/latest/collections/ansible/builtin/dnf_module.html" target="_blank" rel="noopener">ansible.builtin.dnf</a> · <a href="https://docs.ansible.com/ansible/latest/collections/ansible/builtin/systemd_module.html" target="_blank" rel="noopener">ansible.builtin.systemd</a> · <a href="https://docs.ansible.com/ansible/latest/collections/ansible/posix/firewalld_module.html" target="_blank" rel="noopener">ansible.posix.firewalld</a> · <a href="https://docs.ansible.com/ansible/latest/collections/ansible/posix/selinux_module.html" target="_blank" rel="noopener">ansible.posix.selinux</a> · <a href="https://docs.ansible.com/ansible/latest/collections/community/general/sefcontext_module.html" target="_blank" rel="noopener">community.general.sefcontext</a> · <a href="https://docs.ansible.com/ansible/latest/collections/community/general/lvol_module.html" target="_blank" rel="noopener">community.general.lvol</a> · <a href="https://docs.ansible.com/ansible/latest/collections/ansible/posix/mount_module.html" target="_blank" rel="noopener">ansible.posix.mount</a> · <a href="https://docs.ansible.com/ansible/latest/collections/ansible/builtin/cron_module.html" target="_blank" rel="noopener">ansible.builtin.cron</a></p>
 </main>
 </div>
-<footer>Ansible မြန်မာ Docs — by <a href="../">Win Paing Soe</a></footer>
+<footer>Ansible မြန်မာ Docs</footer>
 <script src="app.js"></script>
 </body>
 </html>

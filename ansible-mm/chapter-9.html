@@ -18,18 +18,31 @@
 </header>
 <div class="layout">
 <nav class="sidebar" id="sidebar">
-  <h4>စတင်ရန်</h4>
-  <a href="./">မိတ်ဆက်</a>
+  <input class="sidebar-search" id="sidebarSearch" type="search" placeholder="Chapter ရှာရန်…" aria-label="Chapter ရှာရန်">
+  <details class="nav-group"><summary>စတင်ရန်</summary>
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  </details>
+  <details class="nav-group"><summary>အခြေခံ</summary>
   <a href="chapter-1.html">Chapter 1 — Ansible အခြေခံ <span class="badge done">Ready</span></a>
   <a href="chapter-2.html">Chapter 2 — Inventory <span class="badge done">Ready</span></a>
   <a href="chapter-3.html">Chapter 3 — Playbooks &amp; Modules <span class="badge done">Ready</span></a>
+  </details>
+  <details class="nav-group"><summary>Playbook ကျွမ်းကျင်မှု</summary>
   <a href="chapter-4.html">Chapter 4 — Variables &amp; Facts <span class="badge done">Ready</span></a>
   <a href="chapter-5.html">Chapter 5 — Conditionals, Loops &amp; Handlers <span class="badge done">Ready</span></a>
   <a href="chapter-6.html">Chapter 6 — Jinja2 Templates <span class="badge done">Ready</span></a>
+  </details>
+  <details class="nav-group" open><summary>Roles, Collections &amp; Security</summary>
   <a href="chapter-7.html">Chapter 7 — Roles <span class="badge done">Ready</span></a>
   <a href="chapter-8.html">Chapter 8 — Collections &amp; Galaxy <span class="badge done">Ready</span></a>
   <a href="chapter-9.html" class="active">Chapter 9 — Vault &amp; Security <span class="badge done">Ready</span></a>
-  <h4>ဒီအခန်းထဲမှာ</h4>
+  </details>
+  <details class="nav-group"><summary>လက်တွေ့နဲ့ Exam</summary>
+  <a href="chapter-10.html">Chapter 10 — RHCSA Tasks Automation <span class="badge done">Ready</span></a>
+  <a href="chapter-11.html">Chapter 11 — Git, VS Code &amp; Navigator <span class="badge done">Ready</span></a>
+  <a href="chapter-12.html">Chapter 12 — RHCE Exam Lab Practice <span class="badge done">Ready</span></a>
+  </details>
+  <details class="nav-group" open><summary>ဒီအခန်းထဲမှာ</summary>
   <a href="#why">Secret ကို Git ထဲ မထည့်ရ</a>
   <a href="#what">Vault ဆိုတာဘာလဲ</a>
   <a href="#commands">ansible-vault commands</a>
@@ -43,10 +56,7 @@
   <a href="#lab">Lab — လက်တွေ့</a>
   <a href="#errors">အမှားများ ဖြေရှင်းနည်း</a>
   <a href="#quiz">Check Questions</a>
-  <h4>နောက်လာမည့် အခန်းများ</h4>
-  <a href="chapter-10.html">Chapter 10 — RHCSA Tasks Automation <span class="badge done">Ready</span></a>
-  <a href="#">Chapter 11 — Git, VS Code &amp; Navigator <span class="badge">Soon</span></a>
-  <a href="#">Chapter 12 — RHCE Exam Lab Practice <span class="badge">Soon</span></a>
+  </details>
 </nav>
 <main>
   <div class="eyebrow">Chapter 9 · Vault &amp; Security · RHCE EX294</div>
@@ -71,11 +81,11 @@
 
   <h2 id="what">Vault ဆိုတာဘာလဲ</h2>
   <p><strong>Ansible Vault</strong> က Ansible ထဲမှာ ပါပြီးသား feature ပဲ၊ သပ်သပ် install လုပ်စရာ မလိုဘူး။ <code>ansible-vault</code> ဆိုတဲ့ command-line tool နဲ့ ဖိုင်တွေ၊ variable တန်ဖိုးတွေကို encrypt/decrypt လုပ်တယ်။ အသုံးအများဆုံး ပုံစံ နှစ်မျိုး ရှိတယ် —</p>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>ပုံစံ</th><th>ဘာကို encrypt လဲ</th><th>ဘယ်အချိန် သုံးလဲ</th></tr>
     <tr><td><strong>File-level</strong></td><td>ဖိုင်တစ်ခုလုံး (ဥပမာ <code>vault.yml</code>)</td><td>Secret အများကြီးကို ဖိုင်တစ်ခုထဲ စုထားချင်ရင် — အသုံးအများဆုံး</td></tr>
     <tr><td><strong>Variable-level</strong> (<code>encrypt_string</code>)</td><td>Variable တန်ဖိုး တစ်ခုချင်းစီ (<code>!vault</code> tag နဲ့)</td><td>Plaintext ဖိုင်ထဲမှာ secret တစ်ခုတည်းကိုပဲ ဖုံးထားချင်ရင်</td></tr>
-  </table>
+  </table></div>
   <p>Encrypt လုပ်ထားတဲ့ ဖိုင်ကို <code>cat</code> နဲ့ ကြည့်ရင် ဒီလို တွေ့ရမယ် —</p>
   <div class="codeblock"><div class="head"><span>vault.yml — encrypt လုပ်ပြီးသား ဖိုင်</span><button class="copy-btn">Copy</button></div><pre><code>$ANSIBLE_VAULT;1.1;AES256
 61353939653536383632356134353231396535613965643632633965373266643665373562653565
@@ -86,13 +96,13 @@
     <li>Variable နာမည်တွေပါ အကုန် ဖုံးသွားတယ်။ ဖိုင်ထဲမှာ ဘာ variable တွေ ရှိလဲတောင် အပြင်က မသိနိုင်ဘူး။ (ဒါကြောင့် နောက်မှာ ပြောမယ့် <code>vars.yml</code> + <code>vault.yml</code> pattern က အသုံးဝင်တာ။)</li>
     <li>Vault က ဖိုင်အမျိုးအစား မရွေးဘူး — YAML variable ဖိုင်၊ task ဖိုင်၊ template၊ binary ဖိုင်တောင် encrypt လုပ်လို့ရတယ်။ <code>copy</code> / <code>template</code> module ရဲ့ <code>src</code> က vault-encrypted ဖိုင် ဖြစ်နေရင် Ansible က decrypt လုပ်ပြီး destination မှာ plaintext အနေနဲ့ ချပေးတယ်။</li>
   </ul>
-  <figure class="diagram-figure"><img src="assets/vault-diagram.svg" alt="Ansible Vault encryption flow diagram"></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
+  <figure class="diagram-figure"><img loading="lazy" decoding="async" src="assets/vault-diagram.svg" alt="Ansible Vault encryption flow diagram"></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
   <div class="note warn"><strong>Vault က "data at rest" ကိုပဲ ကာကွယ်တယ်:</strong> ဆိုလိုတာက disk ပေါ်မှာ သိမ်းထားတဲ့အချိန် (Git ထဲမှာ ရှိတဲ့အချိန်) ပဲ လုံခြုံတာ။ Playbook run လို့ decrypt လုပ်ပြီးတဲ့နောက် secret က memory ထဲမှာ plaintext ဖြစ်သွားပြီ။ အဲဒီအချိန်မှာ output မှာ ပေါ်မပေါ်၊ ဖိုင်အနေနဲ့ ချတဲ့အခါ permission ဘယ်လိုထားလဲ ဆိုတာက ကိုယ့်တာဝန် ဖြစ်သွားတယ်။ ဒါကြောင့် <a href="#no-log"><code>no_log</code></a> နဲ့ file mode <code>0600</code> က Vault နဲ့ တွဲသုံးရတဲ့ အရာတွေပဲ။</div>
   <p>ရောတတ်တဲ့ အချက် တစ်ခုကို ရှင်းထားရအောင် — <strong>vault password နဲ့ secret က မတူဘူး</strong>။ Vault password က သော့ (ဖိုင်ကို ဖွင့်ဖို့)၊ secret က ဖိုင်ထဲက ပစ္စည်း (db password၊ token စသည်)။ Vault password ကို သိတဲ့သူက ဖိုင်ထဲက secret အားလုံးကို ရမယ်။ ဒါကြောင့် vault password ကိုယ်တိုင်က ခိုင်မာပြီး သပ်သပ် ထိန်းထားရမယ့် အရာပဲ။</p>
 
   <h2 id="commands">ansible-vault commands — create / edit / view / encrypt / decrypt / rekey</h2>
   <p><code>ansible-vault</code> မှာ subcommand ခြောက်ခု အဓိက သုံးတယ် —</p>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Command</th><th>ဘာလုပ်လဲ</th><th>မှတ်ချက်</th></tr>
     <tr><td><code>create</code></td><td>Encrypted ဖိုင်အသစ် ဆောက်တယ်</td><td>Vault password အသစ် သတ်မှတ်ခိုင်းပြီး editor ဖွင့်ပေးတယ်</td></tr>
     <tr><td><code>edit</code></td><td>Encrypted ဖိုင်ကို ပြင်တယ်</td><td>Decrypt → editor → ပြန်ပြီး encrypt အလိုအလျောက် လုပ်ပေးတယ်</td></tr>
@@ -100,7 +110,7 @@
     <tr><td><code>encrypt</code></td><td>ရှိပြီးသား plaintext ဖိုင်ကို encrypt လုပ်တယ်</td><td>ဖိုင်အများကြီးကို တစ်ချက်တည်း လုပ်နိုင်တယ်</td></tr>
     <tr><td><code>decrypt</code></td><td>Encrypted ဖိုင်ကို plaintext အဖြစ် ပြန်ပြောင်းတယ်</td><td><strong>အန္တရာယ်ရှိ</strong> — disk ပေါ်မှာ plaintext ကျန်သွားမယ်</td></tr>
     <tr><td><code>rekey</code></td><td>Vault password (သော့) ကို ပြောင်းတယ်</td><td>အထဲက secret တွေ မပြောင်းဘူး၊ သော့ပဲ လဲတာ</td></tr>
-  </table>
+  </table></div>
   <div class="codeblock"><div class="head"><span>terminal (master) — အခြေခံ အသုံးပြုပုံများ</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># ဖိုင်အသစ် ဆောက်မယ် — password သတ်မှတ်ခိုင်းပြီး editor ဖွင့်ပေးမယ်</span>
 ansible-vault create vault.yml
 
@@ -145,9 +155,12 @@ printf '%s' 'lab-token-12345' | ansible-vault encrypt_string \
   <h2 id="pattern">group_vars vault pattern — vars.yml + vault.yml</h2>
   <p>Chapter 4 မှာ <code>group_vars/</code> နဲ့ <code>host_vars/</code> ကို သင်ခဲ့တယ်။ Secret တွေအတွက် အကောင်းဆုံး အကျင့်က group တစ်ခုအတွက် folder တစ်ခု ဆောက်ပြီး ဖိုင်နှစ်ခု ထားတာပဲ —</p>
   <div class="codeblock"><div class="head"><span>ဖွဲ့စည်းပုံ</span><button class="copy-btn">Copy</button></div><pre><code>group_vars/
-└── workers/              <span class="tok-c"># group နာမည်နဲ့ folder</span>
-    ├── vars.yml          <span class="tok-c"># plaintext — variable နာမည်တွေ ဒီမှာ မြင်ရတယ်</span>
-    └── vault.yml         <span class="tok-c"># encrypted — တကယ့် secret တွေ ဒီမှာ</span></code></pre></div>
+<span class="tok-c"># group နာမည်နဲ့ folder</span>
+└── workers/
+    <span class="tok-c"># plaintext — variable နာမည်တွေ ဒီမှာ မြင်ရတယ်</span>
+    ├── vars.yml
+    <span class="tok-c"># encrypted — တကယ့် secret တွေ ဒီမှာ</span></code>
+    └── vault.yml</pre></div>
   <p>အလုပ်လုပ်ပုံက ဒီလိုပါ — <code>vault.yml</code> (encrypted) ထဲက variable တွေကို <code>vault_</code> ဆိုတဲ့ prefix တပ်ထားတယ်။ <code>vars.yml</code> (plaintext) ထဲက ပုံမှန် variable တွေက အဲဒီ <code>vault_</code> variable တွေကို Jinja2 နဲ့ ရည်ညွှန်းထားတယ် —</p>
   <div class="codeblock"><div class="head"><span>group_vars/workers/vault.yml — ansible-vault create နဲ့ ဆောက်တာ (editor ထဲမှာ ရေးရမှာ)</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># ဒါက editor ထဲမှာ မြင်ရတဲ့ အကြောင်းအရာပါ — disk ပေါ်မှာတော့ encrypt ဖြစ်နေမယ်</span>
 <span class="tok-k">vault_db_password</span>: <span class="tok-s">"LabDbPass-2026"</span>
@@ -268,8 +281,10 @@ chmod 600 ~/.ssh/id_ed25519</code></pre></div>
     <span class="tok-v">dest</span>: /etc/app/app.conf
     <span class="tok-v">owner</span>: root
     <span class="tok-v">group</span>: root
-    <span class="tok-v">mode</span>: <span class="tok-s">"0600"</span>      <span class="tok-c"># root ပဲ ဖတ်နိုင်တယ်</span>
-  <span class="tok-k">no_log</span>: <span class="tok-s">true</span>           <span class="tok-c"># output မှာ အကြောင်းအရာ မပြဘူး</span></code></pre></div>
+    <span class="tok-c"># root ပဲ ဖတ်နိုင်တယ်</span>
+    <span class="tok-v">mode</span>: <span class="tok-s">"0600"</span>
+  <span class="tok-c"># output မှာ အကြောင်းအရာ မပြဘူး</span></code>
+  <span class="tok-k">no_log</span>: <span class="tok-s">true</span></pre></div>
   <ul>
     <li><code>no_log: true</code> က task ရဲ့ result ကို output မှာ ဖုံးထားပေးတယ်။ <code>-v</code> နဲ့ run ရင်တောင် မပေါ်ဘူး။ Output မှာ <code>censored</code> လို့ ပြမယ်။</li>
     <li>Play တစ်ခုလုံးမှာလည်း <code>no_log: true</code> ထားလို့ရပေမယ့် အဲဒါက debug လုပ်ရခက်စေတယ်။ <strong>Secret သုံးတဲ့ task တွေမှာပဲ</strong> ထည့်တာ အကောင်းဆုံးပဲ။</li>
@@ -368,7 +383,8 @@ ansible-playbook -i inventory.ini secure-app.yml --ask-vault-pass</code></pre></
   <div class="codeblock"><div class="head"><span>terminal (master)</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># vault password ကို project အပြင်က ဖိုင်ထဲ ရေးမယ် (အဆင့် ၂ က password အတိုင်း)</span>
 printf '%s\n' 'lab-vault-pass' &gt; ~/.vault_pass
 chmod 600 ~/.vault_pass
-ls -l ~/.vault_pass    <span class="tok-c"># -rw------- ဖြစ်ရမယ်</span>
+<span class="tok-c"># -rw------- ဖြစ်ရမယ်</span>
+ls -l ~/.vault_pass
 
 <span class="tok-c"># .gitignore ထဲ password file ပုံစံတွေ ထည့်ထားမယ် (ကာကွယ်မှုအပို)</span>
 printf '%s\n' '.vault_pass' '*.vault_pass' &gt;&gt; .gitignore
@@ -406,7 +422,7 @@ git check-ignore -v .vault_pass || echo 'OK: no .vault_pass in project'</code></
   </ol>
 
   <h2 id="errors">အမှားများ ဖြေရှင်းနည်း</h2>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Error / လက္ခဏာ</th><th>အကြောင်းရင်း</th><th>ဖြေရှင်းနည်း</th></tr>
     <tr><td><code>Decryption failed (no vault secrets were found that could decrypt)</code></td><td>Vault password မှားနေတာ — ရိုက်တာ မှားတာ၊ password file ထဲက password မှားတာ၊ ဒါမှမဟုတ် ဖိုင်ကို တခြားသော့နဲ့ ခတ်ထားတာ</td><td>Password ကို သေချာ ပြန်ရိုက်ပါ။ Password file သုံးရင် ဖိုင်ထဲက အကြောင်းအရာကို စစ်ပါ (အပို space/စာကြောင်း ပါနေလား)။ Vault ID သုံးထားရင် မှန်တဲ့ ID ပေးထားလား စစ်ပါ။ ဖိုင်ပျက်တာ မဟုတ်ဘူး — သော့ မှားနေတာပါ။</td></tr>
     <tr><td><code>Attempting to decrypt but no vault secrets found</code></td><td>Vault-encrypted ဖိုင် ပါတဲ့ playbook ကို vault password မပေးဘဲ run မိတာ</td><td><code>--ask-vault-pass</code> ဒါမှမဟုတ် <code>--vault-password-file ~/.vault_pass</code> ထည့်ပြီး ပြန် run ပါ။ <code>group_vars</code> ထဲမှာ vault ဖိုင် ရှိနေရင် secret မသုံးတဲ့ playbook တောင် password လိုတယ်ဆိုတာ မှတ်ထားပါ။</td></tr>
@@ -416,7 +432,7 @@ git check-ignore -v .vault_pass || echo 'OK: no .vault_pass in project'</code></
     <tr><td>User ဆောက်တဲ့ task က run တိုင်း <code>changed</code> ပြနေတယ်</td><td><code>password_hash</code> က run တိုင်း salt အသစ်နဲ့ hash အသစ် ထုတ်လို့ Ansible က ပြောင်းတယ်လို့ ထင်တာ</td><td><code>update_password: on_create</code> ထည့်ပါ — user အသစ်ဆောက်တဲ့အခါမှ password သတ်မှတ်မယ်။ Password ကို အမြဲ update လုပ်စေချင်ရင်တော့ hash ကို vault ထဲမှာ ကြိုသိမ်းထားတဲ့ နည်းကို သုံးပါ။</td></tr>
     <tr><td>Config ဖိုင်ကို worker ပေါ်က တခြား user တွေ ဖတ်လို့ ရနေတယ်</td><td>Secret ပါတဲ့ ဖိုင်ကို <code>mode: "0644"</code> (default) နဲ့ ချထားတာ</td><td>Template/copy task မှာ <code>mode: "0600"</code> နဲ့ owner ကို root (ဒါမှမဟုတ် app user) သတ်မှတ်ပါ။ Folder ကိုယ်တိုင်ကိုလည်း လိုရင် ကန့်သတ်ပါ။</td></tr>
     <tr><td>Vault password မေ့သွားတယ်</td><td>Password manager မှာ မသိမ်းမိတာ</td><td>ပြန်ရယူလို့ မရဘူး — backdoor မရှိဘူး။ Secret တွေကို အရင်းအမြစ် (database၊ service) တွေမှာ အသစ် ပြန်သတ်မှတ်ပြီး vault ဖိုင်အသစ် ဆောက်ရမယ်။ နောင်အတွက် vault password ကို password manager ထဲ သိမ်းပါ။</td></tr>
-  </table>
+  </table></div>
 
   <h2 id="quiz">Check Questions</h2>
   <details><summary>၁။ Secret ကို Git ထဲ plaintext မထည့်ရတဲ့ အကြောင်းရင်းတွေက ဘာလဲ? ထည့်မိသွားရင် ဘာလုပ်ရမလဲ?</summary><p>Git history ထဲမှာ ထာဝရ ကျန်တယ် (ဖိုင်ကို ပြင်ဖျက်လည်း အရင် commit ထဲမှာ ရှိသေးတယ်)၊ clone/fork လုပ်သူတိုင်း မိတ္တူ ရသွားတယ်၊ public repo ဆိုရင် bot တွေက မိနစ်ပိုင်းအတွင်း တွေ့ပြီး အလွဲသုံးနိုင်တယ်။ ထည့်မိသွားရင် ဖျက်ရုံနဲ့ မလုံလောက်ဘူး — အဲဒီ secret ကို rotate (password/token အသစ် လဲ) လုပ်ရမယ်။ Vault နဲ့ encrypt လုပ်ထားတဲ့ ဖိုင်ကိုတော့ Git ထဲ ထည့်လို့ရတယ်၊ ဒါပေမယ့် vault password (သော့) ကိုတော့ Git အပြင်မှာ သပ်သပ် ထိန်းရမယ်။</p></details>
@@ -435,7 +451,7 @@ git check-ignore -v .vault_pass || echo 'OK: no .vault_pass in project'</code></
   <p style="color:var(--muted);font-size:14px">မူရင်း: <a href="https://docs.ansible.com/ansible/latest/vault_guide/vault.html" target="_blank" rel="noopener">Using encrypted variables and files</a> · <a href="https://docs.ansible.com/ansible/latest/vault_guide/vault_managing_passwords.html" target="_blank" rel="noopener">Managing vault passwords</a> · <a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_privilege_escalation.html" target="_blank" rel="noopener">Understanding privilege escalation</a> · <a href="https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_best_practices.html" target="_blank" rel="noopener">Tips and tricks (Variables and Vaults)</a></p>
 </main>
 </div>
-<footer>Ansible မြန်မာ Docs — by <a href="../">Win Paing Soe</a></footer>
+<footer>Ansible မြန်မာ Docs</footer>
 <script src="app.js"></script>
 </body>
 </html>

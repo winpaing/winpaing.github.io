@@ -18,18 +18,31 @@
 </header>
 <div class="layout">
 <nav class="sidebar" id="sidebar">
-  <h4>စတင်ရန်</h4>
-  <a href="./">မိတ်ဆက်</a>
+  <input class="sidebar-search" id="sidebarSearch" type="search" placeholder="Chapter ရှာရန်…" aria-label="Chapter ရှာရန်">
+  <details class="nav-group"><summary>စတင်ရန်</summary>
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  </details>
+  <details class="nav-group"><summary>အခြေခံ</summary>
   <a href="chapter-1.html">Chapter 1 — Ansible အခြေခံ <span class="badge done">Ready</span></a>
   <a href="chapter-2.html">Chapter 2 — Inventory <span class="badge done">Ready</span></a>
   <a href="chapter-3.html">Chapter 3 — Playbooks &amp; Modules <span class="badge done">Ready</span></a>
+  </details>
+  <details class="nav-group"><summary>Playbook ကျွမ်းကျင်မှု</summary>
   <a href="chapter-4.html">Chapter 4 — Variables &amp; Facts <span class="badge done">Ready</span></a>
   <a href="chapter-5.html">Chapter 5 — Conditionals, Loops &amp; Handlers <span class="badge done">Ready</span></a>
   <a href="chapter-6.html">Chapter 6 — Jinja2 Templates <span class="badge done">Ready</span></a>
+  </details>
+  <details class="nav-group" open><summary>Roles, Collections &amp; Security</summary>
   <a href="chapter-7.html">Chapter 7 — Roles <span class="badge done">Ready</span></a>
   <a href="chapter-8.html" class="active">Chapter 8 — Collections &amp; Galaxy <span class="badge done">Ready</span></a>
   <a href="chapter-9.html">Chapter 9 — Vault &amp; Security <span class="badge done">Ready</span></a>
-  <h4>ဒီအခန်းထဲမှာ</h4>
+  </details>
+  <details class="nav-group"><summary>လက်တွေ့နဲ့ Exam</summary>
+  <a href="chapter-10.html">Chapter 10 — RHCSA Tasks Automation <span class="badge done">Ready</span></a>
+  <a href="chapter-11.html">Chapter 11 — Git, VS Code &amp; Navigator <span class="badge done">Ready</span></a>
+  <a href="chapter-12.html">Chapter 12 — RHCE Exam Lab Practice <span class="badge done">Ready</span></a>
+  </details>
+  <details class="nav-group" open><summary>ဒီအခန်းထဲမှာ</summary>
   <a href="#why">ဘာကြောင့် လိုတာလဲ</a>
   <a href="#what">Collection ဆိုတာဘာလဲ</a>
   <a href="#install">Install / list လုပ်နည်း</a>
@@ -43,10 +56,7 @@
   <a href="#lab">Lab — လက်တွေ့</a>
   <a href="#errors">အမှားများ ဖြေရှင်းနည်း</a>
   <a href="#quiz">Check Questions</a>
-  <h4>နောက်လာမည့် အခန်းများ</h4>
-  <a href="#">Chapter 10 — RHCSA Tasks Automation <span class="badge">Soon</span></a>
-  <a href="#">Chapter 11 — Git, VS Code &amp; Navigator <span class="badge">Soon</span></a>
-  <a href="#">Chapter 12 — RHCE Exam Lab Practice <span class="badge">Soon</span></a>
+  </details>
 </nav>
 <main>
   <div class="eyebrow">Chapter 8 · Collections &amp; Galaxy · RHCE EX294</div>
@@ -65,14 +75,14 @@
 
   <h2 id="what">Collection ဆိုတာဘာလဲ</h2>
   <p>Collection က Ansible content တွေကို ဖြန့်ဝေတဲ့ <strong>ပုံစံ (distribution format)</strong> တစ်ခု။ အထုပ်တစ်ခုထဲမှာ ဒါတွေ ပါနိုင်တယ် —</p>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>အထဲမှာ ပါတာ</th><th>ဥပမာ</th></tr>
     <tr><td>Modules</td><td><code>ansible.posix.firewalld</code>, <code>ansible.posix.mount</code></td></tr>
     <tr><td>Roles</td><td>Collection ထဲက role ကို <code>namespace.collection.role_name</code> လို့ ခေါ်တယ်</td></tr>
     <tr><td>Plugins</td><td>Filter, lookup, inventory, connection plugin တွေ</td></tr>
     <tr><td>Playbooks</td><td>အဆင်သင့် run နိုင်တဲ့ playbook တွေ (ပါတဲ့ collection မှ)</td></tr>
     <tr><td>Documentation</td><td><code>ansible-doc</code> နဲ့ ဖတ်နိုင်တဲ့ module ရှင်းလင်းချက်</td></tr>
-  </table>
+  </table></div>
   <p>Collection နာမည်က အပိုင်းနှစ်ခု ပါတယ်။ <code>namespace.collection</code> ပုံစံပဲ။</p>
   <div class="codeblock"><div class="head"><span>နာမည် ဖွဲ့စည်းပုံ</span><button class="copy-btn">Copy</button></div><pre><code>ansible.posix
 └──┬──┘ └──┬─┘
@@ -91,7 +101,7 @@ ansible.posix.firewalld
     <li><strong>Collection</strong> — အထုပ်ရဲ့ နာမည်။ <code>posix</code> = Linux/POSIX စနစ်တွေအတွက်၊ <code>general</code> = အထွေထွေသုံး။</li>
     <li>Namespace ရှိလို့ နာမည်တိုက်တာ မရှိဘူး။ လူနှစ်ယောက်က <code>firewalld</code> module ကိုယ်စီ ရေးထားရင် <code>ansible.posix.firewalld</code> နဲ့ <code>someone.else.firewalld</code> လို့ ကွဲတယ်။</li>
   </ul>
-  <figure class="diagram-figure"><img src="assets/collections-diagram.svg" alt="Ansible collection bundle diagram"></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
+  <figure class="diagram-figure"><img loading="lazy" decoding="async" src="assets/collections-diagram.svg" alt="Ansible collection bundle diagram"></figure><p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
   <p>ပုံထဲက ဒီအချက်ကို မလွတ်စေနဲ့ — collection ကို <strong>control node (master) မှာပဲ</strong> တင်ရတယ်။ Managed node (Rocky/RHEL) တွေမှာ တင်စရာ <strong>မလိုဘူး</strong>။ Ansible က module code ကို control node ကနေ SSH နဲ့ ပို့ပြီး managed node မှာ run တာမို့ module ရှိရမယ့်နေရာက master ပဲ။ "Collection ကို worker တွေမှာ တင်ရမလား" ဆိုတာ စသင်သူတွေ မေးလေ့ရှိတဲ့ မေးခွန်းပဲ၊ အဖြေက မလိုဘူး။</p>
   <div class="note"><strong><code>ansible.builtin</code> က အထူးပါ:</strong> <code>copy</code>၊ <code>template</code>၊ <code>dnf</code>၊ <code>service</code>၊ <code>debug</code> စတဲ့ အခြေခံ module တွေက <code>ansible.builtin</code> collection ထဲမှာ ရှိပြီး <code>ansible-core</code> နဲ့အတူ အမြဲ ပါလာတယ်။ သပ်သပ် တင်စရာ မလိုဘူး။ အရင် chapter တွေမှာ <code>ansible.builtin.dnf</code> လို့ FQCN နဲ့ ရေးခဲ့တာ မှတ်မိမှာပါ — အဲဒါ ဒီ collection ကို ခေါ်နေတာ။</div>
 
@@ -190,7 +200,8 @@ ansible-galaxy role install -r requirements.yml</code></pre></div>
     - ansible.builtin
   <span class="tok-k">tasks</span>:
     <span class="tok-k">- name</span>: Allow http
-      <span class="tok-k">firewalld</span>:            <span class="tok-c"># ansible.posix.firewalld လို့ ရှာတွေ့မယ်</span>
+      <span class="tok-c"># ansible.posix.firewalld လို့ ရှာတွေ့မယ်</span>
+      <span class="tok-k">firewalld</span>:
         <span class="tok-v">service</span>: http
         <span class="tok-v">state</span>: enabled
         <span class="tok-v">permanent</span>: <span class="tok-s">true</span>
@@ -200,8 +211,10 @@ ansible-galaxy role install -r requirements.yml</code></pre></div>
 
   <h2 id="path">collections_path — Ansible က ဘယ်မှာ ရှာလဲ</h2>
   <p>Chapter 7 မှာ role ကို <code>roles_path</code> နဲ့ ရှာတာ သင်ခဲ့တယ်။ Collection အတွက်လည်း အလားတူ <code>collections_path</code> ရှိတယ်။ ပုံမှန်က ဒီနှစ်နေရာပဲ —</p>
-  <div class="codeblock"><div class="head"><span>default ရှာတဲ့နေရာတွေ</span><button class="copy-btn">Copy</button></div><pre><code>~/.ansible/collections              <span class="tok-c"># ကိုယ့် user အတွက် (ansible-galaxy default တင်တဲ့နေရာ)</span>
-/usr/share/ansible/collections      <span class="tok-c"># စက်တစ်လုံးလုံးအတွက် (package နဲ့ တင်ထားရင်)</span></code></pre></div>
+  <div class="codeblock"><div class="head"><span>default ရှာတဲ့နေရာတွေ</span><button class="copy-btn">Copy</button></div><pre><span class="tok-c"># ကိုယ့် user အတွက် (ansible-galaxy default တင်တဲ့နေရာ)</span>
+<code>~/.ansible/collections
+<span class="tok-c"># စက်တစ်လုံးလုံးအတွက် (package နဲ့ တင်ထားရင်)</span></code>
+/usr/share/ansible/collections</pre></div>
   <p>Project ထဲမှာပဲ collection ထားချင်ရင် (project ကို ကူးသွားရင် collection ပါ ပါသွားစေချင်ရင်) <code>-p</code> နဲ့ နေရာရွေးပြီး တင်လို့ရတယ်။ ပြီးရင် <code>ansible.cfg</code> မှာ လမ်းကြောင်း ပြောထားရတယ်။</p>
   <div class="codeblock"><div class="head"><span>terminal (master) — project ထဲ တင်နည်း</span><button class="copy-btn">Copy</button></div><pre><code>cd ~/ansible-lab
 <span class="tok-c"># project ရဲ့ collections/ folder ထဲ တင်မယ်</span>
@@ -217,7 +230,7 @@ collections_path = ./collections:~/.ansible/collections:/usr/share/ansible/colle
 
   <h2 id="posix">ansible.posix — Linux စီမံခန့်ခွဲမှုရဲ့ အဓိက collection</h2>
   <p>RHCE/RHCSA task တွေမှာ အသုံးအများဆုံး collection ပဲ ဒါက။ လက်နဲ့ လုပ်ခဲ့တဲ့ command တွေကို module အဖြစ် ပြောင်းပေးတယ် —</p>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Module (FQCN)</th><th>လက်နဲ့ command</th><th>ဘာလုပ်လဲ</th></tr>
     <tr><td><code>ansible.posix.firewalld</code></td><td><code>firewall-cmd</code></td><td>Firewall service/port ဖွင့်/ပိတ်</td></tr>
     <tr><td><code>ansible.posix.selinux</code></td><td><code>setenforce</code> / <code>/etc/selinux/config</code></td><td>SELinux state (enforcing/permissive/disabled) နဲ့ policy</td></tr>
@@ -226,7 +239,7 @@ collections_path = ./collections:~/.ansible/collections:/usr/share/ansible/colle
     <tr><td><code>ansible.posix.authorized_key</code></td><td><code>ssh-copy-id</code></td><td>SSH public key ကို user ရဲ့ authorized_keys ထဲ ထည့်/ဖယ်</td></tr>
     <tr><td><code>ansible.posix.acl</code></td><td><code>setfacl</code></td><td>File ACL သတ်မှတ်</td></tr>
     <tr><td><code>ansible.posix.sysctl</code></td><td><code>sysctl</code></td><td>Kernel parameter သတ်မှတ်</td></tr>
-  </table>
+  </table></div>
   <p>တစ်ခုချင်း ဥပမာ ကြည့်ရအောင်။ <code>firewalld</code> module မှာ အရေးကြီးဆုံး option နှစ်ခု ရှိတယ် — <code>permanent</code> (reboot ပြီးရင်လည်း ကျန်မယ်) နဲ့ <code>immediate</code> (အခုချက်ချင်း အကျိုးသက်ရောက်မယ်)။ လက်နဲ့ လုပ်တုန်းက <code>--permanent</code> ပေးပြီး <code>--reload</code> လုပ်ခဲ့ရတာ မှတ်မိမှာပါ။ Module မှာ အဲဒီနှစ်ဆင့်ကို option နှစ်ခုနဲ့ ခွဲထားတယ်။ နှစ်ခုလုံး <code>true</code> ပေးတာ ပုံမှန်ပဲ။</p>
   <div class="codeblock"><div class="head"><span>ansible.posix ဥပမာများ</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># firewall — http နဲ့ https ဖွင့်မယ် (permanent + immediate)</span>
 <span class="tok-k">- name</span>: Allow web services in firewall
@@ -267,7 +280,7 @@ collections_path = ./collections:~/.ansible/collections:/usr/share/ansible/colle
 
   <h2 id="general">community.general — အထွေထွေသုံး အထုပ်ကြီး</h2>
   <p>Community က ထိန်းတဲ့ အကြီးဆုံး collection ပဲ — module ရာချီ ပါတယ်။ RHCE အတွက် သိထားသင့်တာတွေက —</p>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Module (FQCN)</th><th>ဘာလုပ်လဲ</th></tr>
     <tr><td><code>community.general.sefcontext</code></td><td>SELinux file context သတ်မှတ် (<code>semanage fcontext</code> အစား)</td></tr>
     <tr><td><code>community.general.seport</code></td><td>SELinux port label သတ်မှတ် (<code>semanage port</code> အစား)</td></tr>
@@ -276,7 +289,7 @@ collections_path = ./collections:~/.ansible/collections:/usr/share/ansible/colle
     <tr><td><code>community.general.timezone</code></td><td>Timezone သတ်မှတ်</td></tr>
     <tr><td><code>community.general.nmcli</code></td><td>NetworkManager connection စီမံ</td></tr>
     <tr><td><code>community.general.ufw</code></td><td>Ubuntu/Debian firewall (UFW)</td></tr>
-  </table>
+  </table></div>
   <div class="codeblock"><div class="head"><span>community.general ဥပမာ — SELinux context + timezone</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># web content folder ကို httpd context ပေးမယ်</span>
 <span class="tok-k">- name</span>: Set SELinux file context
   <span class="tok-k">community.general.sefcontext</span>:
@@ -295,13 +308,13 @@ collections_path = ./collections:~/.ansible/collections:/usr/share/ansible/colle
   <p>SELinux အလုပ်က သုံးပိုင်း ကွဲတာ သတိထားပါ — <strong>mode</strong> (<code>ansible.posix.selinux</code>)၊ <strong>boolean</strong> (<code>ansible.posix.seboolean</code>)၊ <strong>file context</strong> (<code>community.general.sefcontext</code>)။ Collection နှစ်ခု ရောနေလို့ FQCN မှားရေးမိလွယ်တယ်၊ <code>ansible-doc</code> နဲ့ စစ်တဲ့ အကျင့် လုပ်ပါ။ Chapter 10 မှာ ဒါတွေကို RHCSA task အနေနဲ့ အသေးစိတ် လေ့ကျင့်မယ်။</p>
 
   <h2 id="hub">Galaxy vs Automation Hub — ဘယ်က ယူမလဲ</h2>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th></th><th>Ansible Galaxy</th><th>Automation Hub</th></tr>
     <tr><td>ဘာလဲ</td><td>Public community repository — လူတိုင်း တင်နိုင်၊ လူတိုင်း ယူနိုင်</td><td>Red Hat ရဲ့ repository — certified/supported content</td></tr>
     <tr><td>Content</td><td>Community role + collection အများကြီး</td><td>Red Hat နဲ့ partner တွေရဲ့ စစ်ဆေးပြီးသား collection</td></tr>
     <tr><td>လိုအပ်ချက်</td><td>အခမဲ့၊ account မလိုဘဲ download ရတယ်</td><td>Red Hat subscription / account လိုတယ်</td></tr>
     <tr><td>ဥပမာ</td><td><code>community.general</code>, <code>geerlingguy.docker</code></td><td><code>redhat.rhel_system_roles</code> လို supported collection</td></tr>
-  </table>
+  </table></div>
   <p>Company တွေက ကိုယ့်အတွင်းသုံး <strong>private Automation Hub</strong> လည်း ဆောက်ထားတတ်တယ် — အတွင်း collection တွေကို အပြင်မထွက်ဘဲ ဖြန့်ဖို့ပေါ့။ ဘယ် server က ယူမလဲဆိုတာ <code>ansible.cfg</code> ရဲ့ <code>[galaxy]</code> အပိုင်းမှာ သတ်မှတ်တယ်။ Lab နဲ့ exam အတွက်တော့ Galaxy concept ကို သိထားရင် လုံလောက်ပြီ၊ ပုံမှန် server က Galaxy ပဲ။</p>
   <div class="note warn"><strong>ယုံကြည်မှု သတိထားပါ:</strong> Galaxy က လူတိုင်း တင်နိုင်တဲ့နေရာမို့ collection/role တစ်ခုကို မသုံးခင် စစ်ပါ — ဘယ်သူ ထိန်းလဲ၊ download ဘယ်လောက်ရှိလဲ၊ နောက်ဆုံး update ဘယ်တုန်းကလဲ၊ README မှာ ဘာရေးထားလဲ။ သူများ code ကို ကိုယ့် server တွေမှာ root နဲ့ run မှာမို့ မစစ်ဘဲ မသုံးနဲ့။ <code>ansible.*</code> နဲ့ <code>community.*</code> namespace တွေက Ansible team/community က ထိန်းတာမို့ ယုံကြည်ရဆုံး အဆင့်ပဲ။</div>
 
@@ -440,7 +453,7 @@ ansible-galaxy collection list</code></pre></div>
   </ol>
 
   <h2 id="errors">အမှားများ ဖြေရှင်းနည်း</h2>
-  <table>
+  <div class="table-wrap"><table>
     <tr><th>Error / လက္ခဏာ</th><th>အကြောင်းရင်း</th><th>ဖြေရှင်းနည်း</th></tr>
     <tr><td><code>couldn't resolve module/action 'ansible.posix.firewalld'</code> / module not found</td><td>Collection ကို control node မှာ မတင်ရသေးဘူး၊ ဒါမှမဟုတ် FQCN စာလုံးပေါင်း လွဲနေတာ</td><td><code>ansible-galaxy collection list</code> နဲ့ စစ်ပါ။ မရှိရင် <code>ansible-galaxy collection install ansible.posix</code> တင်ပါ။ ရှိရင် FQCN ကို <code>ansible-doc -l ansible.posix</code> စာရင်းနဲ့ တိုက်စစ်ပါ။</td></tr>
     <tr><td>နာမည်တို <code>firewalld:</code> နဲ့ ရေးတာ module not found တက်တယ်</td><td>နာမည်တိုကို Ansible က ရှာမတွေ့တာ — collection မတင်ရသေးတာ ဒါမှမဟုတ် <code>collections:</code> စာရင်းထဲ မပါတာ</td><td>FQCN အပြည့်အစုံ (<code>ansible.posix.firewalld</code>) နဲ့ ရေးပါ။ ဒါက အသေချာဆုံး နည်းပါ။</td></tr>
@@ -450,7 +463,7 @@ ansible-galaxy collection list</code></pre></div>
     <tr><td><code>ansible-galaxy collection install</code> က "already installed" ဆိုပြီး ကျော်သွားတယ်၊ version အသစ် မရဘူး</td><td>တင်ပြီးသားကို default အနေနဲ့ မထိတာ</td><td>Update ဆိုရင် <code>--upgrade</code>၊ အတင်းပြန်တင်ဆိုရင် <code>--force</code> ထည့်ပါ။</td></tr>
     <tr><td>Firewall task က <code>changed</code> ပြပေမယ့် port က အခုထိ ပိတ်နေတယ်</td><td><code>permanent: true</code> ပဲ ပေးပြီး <code>immediate</code> မပေးတာ — စည်းမျဉ်းက သိမ်းထားပေမယ့် runtime မှာ မသက်ရောက်သေးတာ</td><td><code>immediate: true</code> ထပ်ထည့်ပါ။ ဒါမှမဟုတ် firewalld ကို reload လုပ်ပါ။ ပုံမှန်အားဖြင့် နှစ်ခုလုံး <code>true</code> ပေးပါ။</td></tr>
     <tr><td>Exam မှာ collection တင်ဖို့ ကြိုးစားတာ fail ဖြစ်တယ်</td><td>Exam က offline — Galaxy ကို ဆက်လို့ မရဘူး</td><td>တင်ဖို့ မကြိုးစားပါနဲ့။ <code>ansible-galaxy collection list</code> နဲ့ ကြိုတင်ပေးထားတာတွေ စစ်ပြီး <code>ansible-doc &lt;FQCN&gt;</code> နဲ့ option ဖတ်ပါ။</td></tr>
-  </table>
+  </table></div>
 
   <h2 id="quiz">Check Questions</h2>
   <details><summary>၁။ Collection ဆိုတာဘာလဲ? <code>ansible.posix</code> ဆိုတဲ့ နာမည်မှာ အပိုင်းနှစ်ခုက ဘာကို ဆိုလိုလဲ?</summary><p>Collection က module၊ role၊ plugin၊ playbook တွေကို အစုံလိုက် ထုပ်ပြီး ဖြန့်တဲ့ ပုံစံပဲ။ နာမည်က <code>namespace.collection</code> ပုံစံဖြစ်ပြီး <code>ansible.posix</code> မှာ <code>ansible</code> က namespace (ထုပ်ပိုးသူ — Ansible team)၊ <code>posix</code> က collection နာမည် (Linux/POSIX စနစ်တွေအတွက်)။ Namespace ကြောင့် နာမည်တူ content တွေ မတိုက်ဘူး။</p></details>
@@ -469,7 +482,7 @@ ansible-galaxy collection list</code></pre></div>
   <p style="color:var(--muted);font-size:14px">မူရင်း: <a href="https://docs.ansible.com/ansible/latest/collections_guide/collections_using.html" target="_blank" rel="noopener">Using collections</a> · <a href="https://docs.ansible.com/ansible/latest/collections/ansible/posix/index.html" target="_blank" rel="noopener">ansible.posix collection</a> · <a href="https://docs.ansible.com/ansible/latest/collections/community/general/index.html" target="_blank" rel="noopener">community.general collection</a> · <a href="https://docs.ansible.com/ansible/latest/galaxy/user_guide.html" target="_blank" rel="noopener">Galaxy user guide</a></p>
 </main>
 </div>
-<footer>Ansible မြန်မာ Docs — by <a href="../">Win Paing Soe</a></footer>
+<footer>Ansible မြန်မာ Docs</footer>
 <script src="app.js"></script>
 </body>
 </html>
