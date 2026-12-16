@@ -27,6 +27,7 @@
   <a href="#install">Install လုပ်နည်း</a>
   <a href="#inventory">Inventory</a>
   <a href="#adhoc">Ad-hoc Commands</a>
+  <a href="#yaml">YAML ရေးသားနည်း</a>
   <a href="#playbook">ပထမဆုံး Playbook</a>
   <a href="#idempotent">Idempotency စမ်းကြည့်မယ်</a>
   <a href="#lab">Lab — Vagrant နဲ့ လက်တွေ့</a>
@@ -185,6 +186,178 @@ ansible -i inventory.ini workers -m command -a "uptime"</code></pre></div>
 <tr><td>သိမ်းထားလို့ရလား</td><td>မရဘူး — ရိုက်ပြီးရင် ပျောက်သွားတယ်</td><td>ရတယ် — Git ထဲ သိမ်း၊ အဖွဲ့နဲ့ မျှဝေ၊ ပြန်သုံး</td></tr>
 </table>
 <p>အကျဉ်းချုပ်: <strong>စစ်ဖို့/စမ်းဖို့ ad-hoc၊ တကယ့်အလုပ် playbook။</strong></p>
+
+  <h2 id="yaml">YAML ရေးသားနည်း — Playbook မရေးခင် အရင် သိထားရမယ်</h2>
+  <p>Playbook ဆိုတာ <strong>YAML</strong> နဲ့ ရေးထားတဲ့ file ပဲ။ YAML မရေးတတ်ရင် Ansible error တွေ ခဏခဏ တက်မယ်။ ဒါကြောင့် playbook မစခင် YAML အခြေခံကို အရင် ရှင်းအောင် လုပ်ကြမယ်။</p>
+
+  <h3>YAML ဆိုတာ ဘာလဲ</h3>
+  <ul>
+    <li><strong>YAML</strong> = လူဖတ်ရလွယ်အောင် ရေးတဲ့ data format တစ်ခု။ JSON လိုပဲ data သိမ်းတာ၊ ဒါပေမဲ့ <code>{ }</code> <code>" "</code> တွေ နည်းပြီး စာဖတ်သလို ဖတ်လို့ရတယ်။</li>
+    <li>File အဆုံး (extension) က <code>.yml</code> ဒါမှမဟုတ် <code>.yaml</code> — နှစ်ခုလုံး အတူတူပဲ။ Ansible မှာ <code>.yml</code> ပိုသုံးတယ်။</li>
+    <li>Ansible မှာ YAML သုံးတဲ့နေရာ: <strong>playbook</strong> (<code>site.yml</code>)၊ <strong>variables</strong> file တွေ၊ <strong>inventory</strong> ကို YAML ပုံစံနဲ့ ရေးရင်လည်း ရတယ် (ဒီ chapter မှာ inventory ကို INI ပုံစံ သုံးထားတယ်)။</li>
+  </ul>
+  <div class="note"><strong>အဓိက အချက်:</strong> YAML မှာ structure ကို <strong>indentation (space အဝင်)</strong> နဲ့ ပြတယ်။ Space မှားရင် အဓိပ္ပာယ် ပြောင်းသွားတယ်၊ ဒါမှမဟုတ် error တက်တယ်။ ဒီတစ်ချက်ကို သေချာ မှတ်ထားပါ။</div>
+
+  <h3>စည်းမျဉ်း ၁ — Indentation: space ၂ လုံး၊ Tab လုံးဝ မသုံးရ</h3>
+  <ul>
+    <li>အဆင့် (level) တစ်ဆင့် ဝင်တိုင်း <strong>space ၂ လုံး</strong> တိုးပါ။</li>
+    <li><strong>Tab key လုံးဝ မနှိပ်ပါနဲ့။</strong> YAML က tab ကို indentation အဖြစ် လက်မခံဘူး — error တက်မယ်။ Editor setting မှာ "Tab = space ၂ လုံး" ပြောင်းထားပါ။</li>
+    <li>တစ်ဆင့်တည်းက အရာတွေက space အရေအတွက် <strong>အတူတူ</strong> ဖြစ်ရမယ်။</li>
+  </ul>
+  <div class="codeblock"><div class="head"><span>indent.yml</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">server:</span>          <span class="tok-c"># level 0 — space မဝင်</span>
+  <span class="tok-k">name:</span> web1     <span class="tok-c"># level 1 — space ၂ လုံး</span>
+  <span class="tok-k">port:</span> <span class="tok-v">80</span>        <span class="tok-c"># level 1 — name နဲ့ တန်းတူ</span>
+  <span class="tok-k">ssl:</span>           <span class="tok-c"># level 1</span>
+    <span class="tok-k">enabled:</span> <span class="tok-v">true</span>  <span class="tok-c"># level 2 — space ၄ လုံး (ssl အောက်မှာ)</span></code></pre></div>
+  <p>ဖတ်နည်း: <code>enabled</code> က <code>ssl</code> အောက်မှာ ရှိတယ်၊ <code>ssl</code> နဲ့ <code>name</code> က <code>server</code> အောက်မှာ ရှိတယ် — ဒါကို space က ပြောပြနေတာပါ။</p>
+
+  <h3>စည်းမျဉ်း ၂ — Key: Value (အမည်နဲ့ တန်ဖိုး)</h3>
+  <p>YAML ရဲ့ အခြေခံအကျဆုံး ပုံစံက <code>key: value</code> ပါ။ <strong>Colon (<code>:</code>) နောက်မှာ space တစ်ခု မဖြစ်မနေ ပါရမယ်။</strong></p>
+  <div class="codeblock"><div class="head"><span>key-value.yml</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">name:</span> nginx        <span class="tok-c"># string (စာသား)</span>
+<span class="tok-k">port:</span> <span class="tok-v">80</span>           <span class="tok-c"># number (ဂဏန်း)</span>
+<span class="tok-k">enabled:</span> <span class="tok-v">true</span>      <span class="tok-c"># boolean (မှန်/မှား)</span>
+<span class="tok-k">ratio:</span> <span class="tok-v">1.5</span>         <span class="tok-c"># decimal</span>
+<span class="tok-k">owner:</span> <span class="tok-v">null</span>        <span class="tok-c"># တန်ဖိုး မရှိ</span></code></pre></div>
+  <ul>
+    <li><code>name:nginx</code> (space မပါ) ဆိုရင် YAML က ဒါကို key-value လို့ မမြင်ဘူး — စာသားတစ်ကြောင်းလုံးလို့ မြင်သွားမယ်။ ဒါ အဖြစ်များဆုံး အမှားတစ်ခုပါ။</li>
+    <li>Boolean က <code>true</code> / <code>false</code> လို့ ရေးတာ အရှင်းဆုံးပဲ။</li>
+  </ul>
+
+  <h3>စည်းမျဉ်း ၃ — List (စာရင်း): <code>- </code> နဲ့ စတယ်</h3>
+  <p>အရာတွေ အစဉ်လိုက် စာရင်းလုပ်ချင်ရင် တစ်ကြောင်းချင်းကို <code>- </code> (dash + space) နဲ့ စပါ။</p>
+  <div class="codeblock"><div class="head"><span>list.yml</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">packages:</span>
+  - nginx
+  - curl
+  - vim</code></pre></div>
+  <p>ဒါက "packages ဆိုတဲ့ စာရင်းထဲမှာ nginx, curl, vim သုံးခု ပါတယ်" လို့ ဆိုလိုတယ်။</p>
+
+  <h3>စည်းမျဉ်း ၄ — Nested Map (အထဲမှာ အထပ်)</h3>
+  <p>Value ကိုယ်တိုင်က key-value အစုတစ်ခု ဖြစ်နေရင် nested map လို့ ခေါ်တယ်။ Indent တစ်ဆင့် ပိုဝင်ရုံပဲ။</p>
+  <div class="codeblock"><div class="head"><span>nested.yml</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">user:</span>
+  <span class="tok-k">name:</span> win
+  <span class="tok-k">shell:</span> /bin/bash
+  <span class="tok-k">groups:</span>
+    - sudo
+    - docker</code></pre></div>
+
+  <h3>စည်းမျဉ်း ၅ — List of Maps (Ansible task တွေရဲ့ ပုံစံ)</h3>
+  <p>ဒါက Ansible မှာ အသုံးအများဆုံး ပုံစံပဲ — <strong>list ထဲက အရာတစ်ခုချင်းက map တစ်ခု</strong> ဖြစ်နေတာ။ Task စာရင်းက ဒီပုံစံပဲ:</p>
+  <div class="codeblock"><div class="head"><span>tasks.yml</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">tasks:</span>
+  <span class="tok-k">- name:</span> <span class="tok-s">Install nginx</span>      <span class="tok-c"># task ၁ စတယ် (- နဲ့)</span>
+    <span class="tok-k">ansible.builtin.package:</span>   <span class="tok-c"># - နဲ့ တန်းတူ နေရာက စဝင်တယ်</span>
+      <span class="tok-k">name:</span> nginx
+      <span class="tok-k">state:</span> present
+  <span class="tok-k">- name:</span> <span class="tok-s">Install curl</span>       <span class="tok-c"># task ၂</span>
+    <span class="tok-k">ansible.builtin.package:</span>
+      <span class="tok-k">name:</span> curl
+      <span class="tok-k">state:</span> present</code></pre></div>
+  <div class="note warn"><strong>သတိထားပါ:</strong> <code>- name:</code> နောက်က ကြောင်းတွေက <code>name</code> ရဲ့ <code>n</code> နဲ့ တန်းတူ နေရာကနေ စဝင်ရတယ်။ ဒီနေရာ လွဲရင် "task ထဲမှာ မဟုတ်ဘူး" ဆိုတဲ့ error တက်မယ်။</div>
+
+  <h3>စည်းမျဉ်း ၆ — String နဲ့ Quote (မျက်တောင်အဖွင့်အပိတ်)</h3>
+  <p>စာသားအများစုက quote မလိုဘူး။ ဒါပေမဲ့ အောက်ပါ အခြေအနေတွေမှာ <strong>quote ထည့်ရမယ်</strong>:</p>
+  <table>
+    <tr><th>အခြေအနေ</th><th>ဥပမာ</th><th>ဘာကြောင့်လဲ</th></tr>
+    <tr><td><code>yes / no / on / off</code> ကို စာသားအဖြစ် လိုချင်ရင်</td><td><code>answer: "yes"</code></td><td>Quote မပါရင် YAML က boolean <code>true</code> လို့ ပြောင်းပစ်မယ်။ ဒါက နာမည်ကြီး ထောင်ချောက်ပဲ။</td></tr>
+    <tr><td>စာသားထဲ <code>: </code> (colon + space) ပါရင်</td><td><code>msg: "Error: file not found"</code></td><td>Quote မပါရင် YAML က key အသစ်လို့ ထင်သွားမယ်။</td></tr>
+    <tr><td>Jinja2 variable <code>{{ }}</code> နဲ့ စရင်</td><td><code>msg: "{{ user_name }}"</code></td><td>Quote မပါရင် YAML က <code>{</code> ကို map အစလို့ ထင်ပြီး error တက်မယ်။ Ansible မှာ အဖြစ်အများဆုံး အမှား။</td></tr>
+    <tr><td>ဂဏန်းကို စာသားအဖြစ် လိုချင်ရင်</td><td><code>port: "80"</code></td><td>Quote မပါရင် number ဖြစ်သွားမယ်။ Module တချို့က string ပဲ လက်ခံတယ်။</td></tr>
+  </table>
+  <p>Quote နှစ်မျိုး: <code>"double"</code> က အထဲမှာ <code>\n</code> လို escape တွေ အလုပ်လုပ်တယ်၊ <code>'single'</code> က ရေးထားတဲ့အတိုင်း အတိအကျ ယူတယ်။ သာမန်ဆို double quote သုံးပါ။</p>
+
+  <h3>စည်းမျဉ်း ၇ — Comment, Document အစ, စာကြောင်းအများကြီး</h3>
+  <div class="codeblock"><div class="head"><span>misc.yml</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">---</span>                          <span class="tok-c"># document စပြီ (playbook တိုင်းမှာ ထည့်ပါ)</span>
+<span class="tok-c"># ဒါက comment — Ansible က လျစ်လျူရှုတယ်</span>
+<span class="tok-k">message:</span> <span class="tok-s">Hello</span>  <span class="tok-c"># ကြောင်းအဆုံးမှာလည်း comment ရတယ်</span>
+
+<span class="tok-k">banner:</span> |              <span class="tok-c"># | = စာကြောင်းအတိုင်း ထိန်းထား (line break ပါတယ်)</span>
+  Welcome to server
+  Line two
+
+<span class="tok-k">description:</span> &gt;         <span class="tok-c"># &gt; = ကြောင်းတွေကို space နဲ့ ဆက်ပစ်တယ်</span>
+  This is a long
+  sentence folded
+  into one line.</code></pre></div>
+  <ul>
+    <li><code>#</code> နောက်က စာက comment — ရှင်းပြချက်ရေးဖို့ သုံးပါ။</li>
+    <li><code>---</code> က file အစမှာ ထည့်တဲ့ အလေ့အထကောင်းပဲ၊ playbook တိုင်းမှာ ထည့်ပါ။</li>
+    <li>Config file အကြောင်းအရာ ရေးတဲ့အခါ <code>|</code> က အသုံးဝင်တယ် — ရေးထားတဲ့ ပုံစံအတိုင်း ထွက်တယ်။</li>
+  </ul>
+
+  <h3>Ansible မှာ YAML ပုံစံ ၃ မျိုး</h3>
+  <p><strong>၁။ Playbook အရိုးစု (skeleton)</strong> — play တစ်ခုရဲ့ အခြေခံပုံစံ:</p>
+  <div class="codeblock"><div class="head"><span>playbook-skeleton.yml</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">---</span>
+<span class="tok-k">- name:</span> <span class="tok-s">Play နာမည်</span>        <span class="tok-c"># playbook = play တွေရဲ့ list</span>
+  <span class="tok-k">hosts:</span> workers           <span class="tok-c"># ဘယ် server တွေကို လုပ်မလဲ</span>
+  <span class="tok-k">become:</span> <span class="tok-v">true</span>             <span class="tok-c"># sudo နဲ့ run မယ်</span>
+  <span class="tok-k">vars:</span>                    <span class="tok-c"># ဒီ play အတွက် variable တွေ</span>
+    <span class="tok-k">http_port:</span> <span class="tok-v">80</span>
+  <span class="tok-k">tasks:</span>                   <span class="tok-c"># task တွေရဲ့ list</span>
+    <span class="tok-k">- name:</span> <span class="tok-s">Task နာမည်</span>
+      <span class="tok-k">module_name:</span>         <span class="tok-c"># module နဲ့ သူ့ argument တွေ</span>
+        <span class="tok-k">arg1:</span> value1</code></pre></div>
+  <p><strong>၂။ Variables</strong> — တန်ဖိုးတွေကို နာမည်ပေးပြီး ပြန်သုံးတာ:</p>
+  <div class="codeblock"><div class="head"><span>vars.yml</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-k">vars:</span>
+  <span class="tok-k">web_package:</span> nginx
+  <span class="tok-k">web_port:</span> <span class="tok-v">8080</span>
+  <span class="tok-k">admin_users:</span>
+    - win
+    - deploy</code></pre></div>
+  <p><strong>၃။ Task တစ်ခု</strong> — module argument တွေ indent ဝင်ပုံ:</p>
+  <div class="codeblock"><div class="head"><span>task.yml</span><button class="copy-btn">Copy</button></div><pre><code>    <span class="tok-k">- name:</span> <span class="tok-s">Create deploy user</span>
+      <span class="tok-k">ansible.builtin.user:</span>
+        <span class="tok-k">name:</span> deploy
+        <span class="tok-k">shell:</span> /bin/bash
+        <span class="tok-k">groups:</span> sudo
+        <span class="tok-k">state:</span> present</code></pre></div>
+
+  <h3>အဖြစ်များဆုံး အမှားများ — မှား vs မှန်</h3>
+  <table>
+    <tr><th>အမှား</th><th>မှားတဲ့ ပုံစံ</th><th>မှန်တဲ့ ပုံစံ</th></tr>
+    <tr><td>Tab သုံးမိတာ</td><td><code>tasks:</code><br><code>⇥- name: ...</code> (tab)</td><td>Space ၂ လုံးနဲ့ ဝင်ပါ</td></tr>
+    <tr><td>Colon နောက် space မပါ</td><td><code>name:nginx</code></td><td><code>name: nginx</code></td></tr>
+    <tr><td>Indent အဆင့် လွဲတာ</td><td><code>tasks:</code><br><code>- name: ...</code> (မဝင်)</td><td><code>tasks:</code><br><code>&nbsp;&nbsp;- name: ...</code></td></tr>
+    <tr><td><code>{{ }}</code> quote မပါ</td><td><code>msg: {{ name }}</code></td><td><code>msg: "{{ name }}"</code></td></tr>
+    <tr><td><code>yes/no</code> ထောင်ချောက်</td><td><code>answer: yes</code> → <code>true</code> ဖြစ်သွား</td><td><code>answer: "yes"</code></td></tr>
+    <tr><td>Key ထပ်နေတာ</td><td><code>port: 80</code><br><code>port: 8080</code></td><td>Key တစ်ခုကို တစ်ခါပဲ ရေးပါ (နောက်ဆုံးဟာပဲ ကျန်မယ်၊ အရင်ဟာ ပျောက်သွားမယ်)</td></tr>
+  </table>
+
+  <h3>YAML မှန်/မမှန် စစ်နည်း</h3>
+  <p>Playbook ကို တကယ် မ run ခင် syntax အရင် စစ်ပါ — server တွေကို ဘာမှ မထိဘဲ အမှား ရှိမရှိ ပြောပြပေးတယ်:</p>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>ansible-playbook -i inventory.ini site.yml --syntax-check</code></pre></div>
+  <ul>
+    <li>အမှားရှိရင် ဘယ် file၊ ဘယ်ကြောင်းမှာ လွဲနေလဲ ပြပေးမယ် — အဲဒီကြောင်းကို သွားကြည့်ပါ။</li>
+    <li>ပိုပြီး စနစ်တကျ စစ်ချင်ရင် <strong>yamllint</strong> ဆိုတဲ့ tool လည်း ရှိတယ် (<code>pip install yamllint</code> ပြီးရင် <code>yamllint site.yml</code>) — indent၊ space အမှားတွေကို ထောက်ပြပေးတယ်။</li>
+  </ul>
+
+  <h3>လေ့ကျင့်ခန်း — ပျက်နေတဲ့ YAML ကို ပြင်ကြည့်ပါ</h3>
+  <p>အောက်က playbook မှာ အမှား ၃ ခု ပါတယ်။ ရှာကြည့်ပါ:</p>
+  <div class="codeblock"><div class="head"><span>broken.yml</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">---</span>
+<span class="tok-k">- name:</span><span class="tok-s">Install curl</span>
+  <span class="tok-k">hosts:</span> workers
+  <span class="tok-k">tasks:</span>
+  <span class="tok-k">- name:</span> <span class="tok-s">Install curl package</span>
+    <span class="tok-k">ansible.builtin.package:</span>
+      <span class="tok-k">name:</span> curl
+      <span class="tok-k">state:</span> present
+    <span class="tok-k">ansible.builtin.debug:</span>
+      <span class="tok-k">msg:</span> {{ ansible_hostname }}</code></pre></div>
+  <details><summary>အဖြေ ကြည့်မယ်</summary>
+  <p><strong>အမှား ၁:</strong> <code>- name:Install curl</code> — colon နောက်မှာ space မပါဘူး။ <code>- name: Install curl</code> ဖြစ်ရမယ်။</p>
+  <p><strong>အမှား ၂:</strong> <code>tasks:</code> အောက်က <code>- name:</code> က indent မဝင်ဘူး။ Space ၄ လုံး ဝင်ရမယ် (<code>tasks:</code> က space ၂ လုံး အဆင့်မှာ ရှိလို့)။</p>
+  <p><strong>အမှား ၃:</strong> <code>msg: {{ ansible_hostname }}</code> — Jinja2 variable ကို quote မထည့်ထားဘူး။ <code>msg: "{{ ansible_hostname }}"</code> ဖြစ်ရမယ်။</p>
+  <div class="codeblock"><div class="head"><span>fixed.yml</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">---</span>
+<span class="tok-k">- name:</span> <span class="tok-s">Install curl</span>
+  <span class="tok-k">hosts:</span> workers
+  <span class="tok-k">tasks:</span>
+    <span class="tok-k">- name:</span> <span class="tok-s">Install curl package</span>
+      <span class="tok-k">ansible.builtin.package:</span>
+        <span class="tok-k">name:</span> curl
+        <span class="tok-k">state:</span> present
+    <span class="tok-k">- name:</span> <span class="tok-s">Show hostname</span>
+      <span class="tok-k">ansible.builtin.debug:</span>
+        <span class="tok-k">msg:</span> <span class="tok-s">"{{ ansible_hostname }}"</span></code></pre></div>
+  </details>
+  <div class="note"><strong>အကျဉ်းချုပ်:</strong> Space ၂ လုံး indent၊ tab မသုံးရ၊ <code>key: value</code> colon နောက် space ပါ၊ list က <code>- </code> နဲ့ စ၊ <code>{{ }}</code> နဲ့ <code>yes/no</code> ကို quote ထည့်။ ဒီ ၅ ချက် မှတ်မိရင် YAML error အများစု ကင်းပြီ။ အခု playbook အစစ် ရေးကြည့်ကြမယ်။</div>
 
   <h2 id="playbook">ပထမဆုံး Playbook — nginx install လုပ်မယ်</h2>
   <p><strong>Playbook</strong> = လုပ်ရမယ့်အလုပ်တွေကို YAML နဲ့ အစဉ်လိုက် ရေးထားတဲ့ file။ အောက်ကဟာက Rocky + RHEL နှစ်လုံးလုံးမှာ ရပြီး firewall task ကို OS family အလိုက် ခွဲထားတယ်။</p>
