@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" role="img" aria-label="Linux history timeline">
+<style>
+  text{font-family:"Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#e5edf7}
+  .y{font-size:27px;font-weight:700;fill:#34d399}.t{font-size:23px;font-weight:700}.s{font-size:17px;fill:#9fb0c3}.h{font-size:34px;font-weight:700}
+</style>
+<rect width="900" height="430" rx="24" fill="#0f172a"/>
+<text x="450" y="52" text-anchor="middle" class="h">Unix ကနေ Linux အထိ</text>
+<line x1="70" y1="215" x2="830" y2="215" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
+<g text-anchor="middle">
+  <circle cx="110" cy="215" r="16" fill="#38bdf8"/><text x="110" y="130" class="y">1969</text><text x="110" y="162" class="t">Unix</text><text x="110" y="272" class="s">Bell Labs</text><text x="110" y="298" class="s">Thompson · Ritchie</text>
+  <circle cx="300" cy="215" r="16" fill="#818cf8"/><text x="300" y="130" class="y">1983</text><text x="300" y="162" class="t">GNU Project</text><text x="300" y="272" class="s">Richard Stallman</text><text x="300" y="298" class="s">Free Software</text>
+  <circle cx="490" cy="215" r="16" fill="#fbbf24"/><text x="490" y="130" class="y">1987</text><text x="490" y="162" class="t">MINIX</text><text x="490" y="272" class="s">သင်ကြားရေးသုံး</text><text x="490" y="298" class="s">Unix-like</text>
+  <circle cx="680" cy="215" r="18" fill="#34d399"/><text x="680" y="130" class="y">1991</text><text x="680" y="162" class="t">Linux Kernel</text><text x="680" y="272" class="s">Linus Torvalds</text><text x="680" y="298" class="s">GNU tools နဲ့ ပေါင်း</text><text x="680" y="324" class="s">OS ဖြစ်လာတယ်</text>
+</g>
+<text x="450" y="384" text-anchor="middle" class="s">Distro = kernel + GNU/tools + package manager + installer</text>
+</svg>

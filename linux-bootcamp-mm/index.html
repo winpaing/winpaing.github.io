@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux Bootcamp မြန်မာ Notes — Ubuntu Server Administration</title>
+<meta name="description" content="Know Your Linux channel ရဲ့ Linux Bootcamp (Ubuntu Server Administration) playlist ကို အခြေခံထားတဲ့ မြန်မာ study notes။ Day 1 ready, Day 2–24 မကြာမီ။">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">Linux Bootcamp <span>မြန်မာ Notes</span></a>
+  <div class="spacer"></div>
+  <a href="../">Portfolio</a>
+  <a href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">Original Playlist ↗</a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <h4>စတင်ရန်</h4>
+  <a href="./" class="active">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-1.html">Day 1 — Linux အခြေခံနဲ့ History <span class="badge done">Ready</span></a>
+  <h4>နောက်နေ့များ</h4>
+  <a href="#roadmap">Day 2–24 <span class="badge">Soon</span></a>
+</nav>
+<main>
+<p class="eyebrow">Ubuntu Server Administration · 24 Days</p>
+<h1>Linux Bootcamp ကို မြန်မာလို လေ့လာကြမယ်</h1>
+<p class="lead">Video တစ်ပုဒ်ကို chapter တစ်ခုစီ ခွဲပြီး လိုတိုရှင်း မြန်မာရှင်းပြချက်၊ ပြန်ဆွဲထားတဲ့ diagram၊ လက်တွေ့ lab နဲ့ check questions တွေ ထည့်ထားတဲ့ study notes။</p>
+<p><a class="btn" href="day-1.html">Day 1 စဖတ်မယ် →</a>
+<a class="btn ghost" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">မူရင်း Playlist ကြည့်မယ် ↗</a></p>
+
+<section class="credit" aria-label="Credit">
+  <h3>🙏 Credit — မူရင်း creator ကို ကျေးဇူးတင်ပါတယ်</h3>
+  <p>ဒီ site က <strong>Know Your Linux</strong> channel (instructor: <strong>Naing Ye Min</strong>) ရဲ့
+  <a href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration, Day 1–24)</a>
+  ကို အခြေခံပြီး ကိုယ်ပိုင်စကားလုံးနဲ့ ပြန်ရေးထားတဲ့ <strong>မြန်မာ study notes</strong> ဖြစ်ပါတယ်။ Transcript ကို အတိအကျ ကူးထားတာ မဟုတ်ပါ၊ diagram တွေကလည်း ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ။</p>
+  <p class="thanks">ဒီလို အခမဲ့ သင်ကြားပေးတဲ့ မူရင်း creator ကို အထူးကျေးဇူးတင်ပါတယ်။ အပြည့်အစုံ နားထောင်ချင်ရင် မူရင်း video တွေကို သွားကြည့်ပါ။</p>
+</section>
+
+<h2>ဒီ notes က ဘယ်လို ဖတ်ရမလဲ</h2>
+<div class="grid">
+  <div class="card"><h3>မြန်မာလို ရှင်းပြချက်</h3><p>Technical term တွေကို English လိုပဲ ထားပြီး သဘောတရားကို မြန်မာလို လွယ်လွယ်ကူကူ ရှင်းပြထားပါတယ်။ Command တိုင်းမှာ “ဘာကြောင့်သုံးတာလဲ၊ run ရင် ဘာဖြစ်သွားလဲ” ဆိုတာ ပါမယ်။</p></div>
+  <div class="card"><h3>Diagram</h3><p>စာချည်းပဲ ဖတ်ရင် ရှုပ်မယ့် concept တွေကို ပုံနဲ့ ပြန်ဆွဲပြထားတယ်။</p></div>
+  <div class="card"><h3>Lab + Check Questions</h3><p>Chapter တိုင်းရဲ့ အဆုံးမှာ လက်တွေ့ စမ်းကြည့်စရာနဲ့ ကိုယ့်ကိုယ်ကို စစ်နိုင်တဲ့ မေးခွန်း ၅ ခု ပါမယ်။</p></div>
+</div>
+<p><strong>လိုအပ်ချက်:</strong> Ubuntu Server 22.04 LTS run နိုင်တဲ့ VM တစ်လုံး (VirtualBox/KVM/Hyper-V၊ Mac M1/M2 ဆိုရင် UTM)။</p>
+
+<h2 id="roadmap">Roadmap — Day 1–24</h2>
+<p>Day 1 ကို အရင် ထုတ်ထားပါတယ်။ Style အဆင်ပြေရင် Day 2–24 ကို တစ်ခန်းပြီးတစ်ခန်း ဆက်ထုတ်သွားပါမယ်။</p>
+<div class="roadmap">
+<a class="day-card live" href="day-1.html"><span class="no">DAY 1 · READY</span><p>Linux ဆိုတာဘာလဲ၊ History နဲ့ Free/Open-Source Software</p></a>
+<div class="day-card"><span class="no">DAY 2 · SOON</span><p>မကြာမီ လာမယ်</p></div>
+<div class="day-card"><span class="no">DAY 3 · SOON</span><p>မကြာမီ လာမယ်</p></div>
+<div class="day-card"><span class="no">DAY 4 · SOON</span><p>မကြာမီ လာမယ်</p></div>
+<div class="day-card"><span class="no">DAY 5 · SOON</span><p>မကြာမီ လာမယ်</p></div>
+<div class="day-card"><span class="no">DAY 6 · SOON</span><p>မကြာမီ လာမယ်</p></div>
+<div class="day-card"><span class="no">DAY 7 · SOON</span><p>မကြာမီ လာမယ်</p></div>
+<div class="day-card"><span class="no">DAY 8 · SOON</span><p>မကြာမီ လာမယ်</p></div>
+<div class="day-card"><span class="no">DAY 9 · SOON</span><p>မကြာမီ လာမယ်</p></div>
+<div class="day-card"><span class="no">DAY 10 · SOON</span><p>မကြာမီ လာမယ်</p></div>
+<div class="day-card"><span class="no">DAY 11 · SOON</span><p>မကြာမီ လာမယ်</p></div>
+<div class="day-card"><span class="no">DAY 12 · SOON</span><p>မကြာမီ လာမယ်</p></div>
+<div class="day-card"><span class="no">DAY 13 · SOON</span><p>မကြာမီ လာမယ်</p></div>
+<div class="day-card"><span class="no">DAY 14 · SOON</span><p>မကြာမီ လာမယ်</p></div>
+<div class="day-card"><span class="no">DAY 15 · SOON</span><p>မကြာမီ လာမယ်</p></div>
+<div class="day-card"><span class="no">DAY 16 · SOON</span><p>မကြာမီ လာမယ်</p></div>
+<div class="day-card"><span class="no">DAY 17 · SOON</span><p>မကြာမီ လာမယ်</p></div>
+<div class="day-card"><span class="no">DAY 18 · SOON</span><p>မကြာမီ လာမယ်</p></div>
+<div class="day-card"><span class="no">DAY 19 · SOON</span><p>မကြာမီ လာမယ်</p></div>
+<div class="day-card"><span class="no">DAY 20 · SOON</span><p>မကြာမီ လာမယ်</p></div>
+<div class="day-card"><span class="no">DAY 21 · SOON</span><p>မကြာမီ လာမယ်</p></div>
+<div class="day-card"><span class="no">DAY 22 · SOON</span><p>မကြာမီ လာမယ်</p></div>
+<div class="day-card"><span class="no">DAY 23 · SOON</span><p>မကြာမီ လာမယ်</p></div>
+<div class="day-card"><span class="no">DAY 24 · SOON</span><p>မကြာမီ လာမယ်</p></div></div>
+
+<section class="credit" aria-label="Credit">
+  <h3>🙏 Credit &amp; Source</h3>
+  <p>မူရင်း series: <strong>Know Your Linux</strong> channel (instructor: <strong>Naing Ye Min</strong>) —
+  <a href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">“Linux Bootcamp” playlist (Ubuntu Server Administration)</a>။
+  Day 1 notes က <a href="https://www.youtube.com/watch?v=JSjNmzd0EjU" target="_blank" rel="noopener">“Linux Bootcamp [Day 1]”</a> ကို အခြေခံထားပါတယ်။</p>
+  <p class="thanks">မူရင်း creator ကို ကျေးဇူးအထူးတင်ပါတယ်။</p>
+</section>
+</main>
+</div>
+<footer>Linux Bootcamp မြန်မာ Notes — Know Your Linux channel ရဲ့ Linux Bootcamp series ကို အခြေခံထားတဲ့ study notes။ မူရင်း creator: Naing Ye Min ကို ကျေးဇူးတင်ပါတယ်။</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+</script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 1 — Linux ဆိုတာဘာလဲ၊ History နဲ့ Free/Open-Source Software | Linux Bootcamp မြန်မာ Notes</title>
+<meta name="description" content="Know Your Linux channel ရဲ့ Linux Bootcamp Day 1 video ကို အခြေခံထားတဲ့ မြန်မာ study notes: kernel, Unix/GNU/Linux history, free software နဲ့ open-source license တွေ။">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">Linux Bootcamp <span>မြန်မာ Notes</span></a>
+  <div class="spacer"></div>
+  <a href="../">Portfolio</a>
+  <a href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">Original Playlist ↗</a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <h4>စတင်ရန်</h4>
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-1.html" class="active">Day 1 — Linux အခြေခံနဲ့ History <span class="badge done">Ready</span></a>
+  <h4>နောက်နေ့များ</h4>
+  <a href="./#roadmap">Day 2–24 <span class="badge">Soon</span></a>
+</nav>
+<main>
+<p class="eyebrow">Day 1 · Ubuntu Server Administration</p>
+<h1>Linux ဆိုတာဘာလဲ၊ History နဲ့ Free / Open-Source Software</h1>
+<p class="lead">Command တွေ မစခင် “Linux ဆိုတာ တကယ်တော့ ဘာလဲ၊ ဘယ်ကနေ ဖြစ်လာတာလဲ၊ free ဆိုတာ ဘာကို ဆိုလိုတာလဲ” ဆိုတဲ့ အခြေခံကို အရင် ရှင်းထားတဲ့နေ့။</p>
+
+<section class="credit" aria-label="Credit">
+  <h3>🙏 Credit — မူရင်း creator ကို ကျေးဇူးတင်ပါတယ်</h3>
+  <p>ဒီ page က <strong>Know Your Linux</strong> channel (instructor: <strong>Naing Ye Min</strong>) ရဲ့
+  <a href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration)</a> ထဲက
+  <a href="https://www.youtube.com/watch?v=JSjNmzd0EjU" target="_blank" rel="noopener"><strong>“Linux Bootcamp [Day 1]”</strong> video (2:27:56)</a>
+  ကို အခြေခံပြီး ကိုယ်ပိုင်စကားလုံးနဲ့ ပြန်ရေးထားတဲ့ <strong>မြန်မာ study notes</strong> ဖြစ်ပါတယ်။ Transcript ကို အတိအကျ ကူးထားတာ မဟုတ်ပါ။</p>
+  <p class="thanks">ဒီလို အခမဲ့ သင်ကြားပေးတဲ့ မူရင်း creator ကို အထူးကျေးဇူးတင်ပါတယ်။ အပြည့်အစုံ နားထောင်ချင်ရင် မူရင်း video ကို သွားကြည့်ပါ။</p>
+</section>
+
+<div class="card">
+  <strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong>
+  <ul>
+    <li>Linux ဆိုတာ kernel ဖြစ်တယ်ဆိုတာနဲ့ distro နဲ့ ဘာကွာလဲ</li>
+    <li>Unix → GNU → MINIX → Linux ဆိုတဲ့ history လမ်းကြောင်း</li>
+    <li>Freeware / shareware / proprietary / free software / open-source ကွာခြားချက်</li>
+    <li>Copyleft (GPL) နဲ့ permissive (MIT, Apache, BSD) license ကွာခြားချက်</li>
+    <li>LTS နဲ့ interim version၊ leading edge / bleeding edge ဆိုတာ</li>
+    <li>Lab အတွက် Ubuntu Server 22.04 LTS + VM ပြင်ဆင်နည်း</li>
+  </ul>
+</div>
+
+<h2>1. Lab အတွက် ပြင်ဆင်ထားတာ <a class="ts" href="https://www.youtube.com/watch?v=JSjNmzd0EjU&t=0s" target="_blank" rel="noopener">[video 0:00–24:00 ဝန်းကျင် ↗]</a></h2>
+<p>ဒီ Bootcamp မှာ သုံးမယ့် distro က <strong>Ubuntu Server 22.04 LTS</strong> ဖြစ်ပါတယ်။ ကိုယ့် computer မှာ တိုက်ရိုက် install မလုပ်ဘဲ <strong>virtual machine (VM)</strong> ထဲမှာ လေ့ကျင့်တာ ပိုကောင်းတယ် — မှားသွားရင် VM ကို ဖျက်ပြီး အစက ပြန်စနိုင်တယ်၊ ကိုယ့် main OS ကို မထိခိုက်ဘူး။</p>
+<table>
+  <tr><th>ကိုယ့် computer</th><th>Video မှာ ပြောထားတဲ့ ရွေးချယ်စရာ</th></tr>
+  <tr><td>Windows / Linux</td><td>VirtualBox, KVM, Hyper-V</td></tr>
+  <tr><td>Mac M1 / M2 (Apple Silicon)</td><td>UTM</td></tr>
+</table>
+<p><strong>ဘာကြောင့် VM လဲ?</strong> Server admin လေ့ကျင့်တယ်ဆိုတာ config မှားတာ၊ service ကျတာ၊ permission ရှုပ်တာတွေကို တမင် စမ်းကြည့်ရတဲ့ အလုပ်မျိုး။ VM မှာဆိုရင် snapshot ယူထားပြီး ပျက်သွားရင် ပြန်လှည့်နိုင်တယ်။ ဒါကြောင့် အစကတည်းက VM နဲ့ စတာ မှန်တဲ့ အလေ့အကျင့်ပဲ။</p>
+<div class="note"><strong>LTS ဆိုတာ</strong> Long-Term Support — အချိန်ကြာကြာ security update ရတဲ့ version။ Server တွေမှာ version အသစ်ဆုံး ဖြစ်ဖို့ထက် တည်ငြိမ်ပြီး update ကြာကြာရဖို့က ပိုအရေးကြီးလို့ LTS ကို ရွေးကြတယ်။ (အသေးစိတ်ကို အောက်က အပိုင်း 6 မှာ ပြန်ရှင်းထားတယ်။)</div>
+
+<h2>2. Linux ဆိုတာဘာလဲ — Kernel <a class="ts" href="https://www.youtube.com/watch?v=JSjNmzd0EjU&t=1500s" target="_blank" rel="noopener">[video 25:00–32:00 ဝန်းကျင် ↗]</a></h2>
+<p>အတိအကျ ပြောရရင် <strong>Linux ဆိုတာ kernel တစ်ခု</strong> ဖြစ်ပါတယ်။ Operating system တစ်ခုလုံး မဟုတ်ဘူး။</p>
+<p><strong>Kernel</strong> ဆိုတာ hardware နဲ့ application software ကြားမှာ ရှိတဲ့ software အလွှာ။ Application တစ်ခုက file ဖတ်ချင်တာ၊ network ပို့ချင်တာ၊ memory လိုချင်တာမျိုးရှိရင် hardware ကို တိုက်ရိုက် မခိုင်းဘဲ kernel ကို တောင်းရတယ်။ Kernel က process တွေ အလှည့်ကျ CPU သုံးအောင်၊ memory မရောအောင်၊ device တွေကို မှန်မှန်ကန်ကန် ထိန်းနိုင်အောင် စီမံပေးတယ်။</p>
+<figure>
+  <img src="diagram-kernel.svg" alt="Application software, Linux kernel နဲ့ hardware အလွှာပြ diagram">
+  <figcaption>ပုံ ၁ — Kernel က application နဲ့ hardware ကြားက ကြားခံ အလွှာ (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption>
+</figure>
+<p>ဒါဆို ကျွန်တော်တို့ သုံးနေတဲ့ Ubuntu, Debian, Rocky စတာတွေက ဘာလဲ? အဲဒါတွေက <strong>distribution (distro)</strong> တွေ။ Distro တစ်ခုမှာ Linux kernel အပြင် shell, command-line tools, package manager, installer စတာတွေ ပေါင်းထည့်ထားတယ်။ Kernel ချည်းပဲဆို သုံးလို့ မရသေးဘူး — ကားအင်ဂျင်ချည်းပဲ ရှိပြီး ကိုယ်ထည်၊ ဘီး၊ စတီယာရင် မရှိသလိုပဲ။</p>
+<div class="note"><strong>မှတ်ထားရန်:</strong> “Linux သုံးတယ်” လို့ ပြောရင် အများအားဖြင့် distro တစ်ခုလုံးကို ဆိုလိုတာ။ ဒါပေမဲ့ technical အတိအကျဆိုရင် Linux = kernel၊ Ubuntu = distro။</div>
+
+<h2>3. History — Unix ကနေ Linux အထိ <a class="ts" href="https://www.youtube.com/watch?v=JSjNmzd0EjU&t=1920s" target="_blank" rel="noopener">[video 32:00–1:14:00 ဝန်းကျင် ↗]</a></h2>
+<figure>
+  <img src="diagram-timeline.svg" alt="1969 Unix, 1983 GNU, 1987 MINIX, 1991 Linux timeline diagram">
+  <figcaption>ပုံ ၂ — Linux ဖြစ်လာတဲ့ လမ်းကြောင်း အကျဉ်း (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption>
+</figure>
+<h3>Unix — အစပြုရာ</h3>
+<p>1969 ဝန်းကျင်မှာ AT&amp;T ရဲ့ <strong>Bell Labs</strong> က <strong>Ken Thompson</strong> နဲ့ <strong>Dennis Ritchie</strong> တို့က Unix ကို စတင်ခဲ့တယ်။ အစပိုင်းမှာ assembly language နဲ့ ရေးခဲ့ပြီး နောက်ပိုင်း Ritchie ကိုယ်တိုင် ဖန်တီးထားတဲ့ <strong>C language</strong> နဲ့ ပြန်ရေးလိုက်တဲ့အခါ Unix က machine မျိုးစုံမှာ ရွေ့ပြောင်းသုံးလို့ ရလာတယ်။ ဒီနေ့ Linux မှာ မြင်ရတဲ့ “tool တစ်ခုက အလုပ်တစ်ခုပဲ လုပ်တယ်၊ pipe နဲ့ ဆက်သုံးတယ်” ဆိုတဲ့ အတွေးအခေါ်က Unix ကနေ ဆင်းသက်လာတာပဲ။</p>
+<h3>BSD နဲ့ POSIX</h3>
+<p>Unix ကနေ ခွဲထွက်လာတဲ့ မိသားစုတွေ အများကြီး ဖြစ်လာတယ် — University of California, Berkeley က <strong>BSD</strong> က အထင်ရှားဆုံး တစ်ခုပေါ့။ Version တွေ များလာတော့ program တစ်ခုကို system တိုင်းမှာ ပြန်ရေးစရာ မလိုအောင် စံနှုန်း သတ်မှတ်ဖို့ လိုလာပြီး <strong>POSIX</strong> ဆိုတဲ့ standard ပေါ်လာတယ်။ ဒါကြောင့် ဒီနေ့ Linux မှာ သုံးတဲ့ command အများစုက Unix-like system တိုင်းမှာ ပုံစံတူ အလုပ်လုပ်တာပဲ။</p>
+<h3>GNU Project နဲ့ Free Software Foundation</h3>
+<p>1983 မှာ <strong>Richard Stallman</strong> က <strong>GNU Project</strong> ကို စတင်ခဲ့တယ်။ ရည်ရွယ်ချက်က Unix လို အလုပ်လုပ်ပေမဲ့ လွတ်လပ်စွာ သုံး၊ လေ့လာ၊ ပြင်၊ မျှဝေနိုင်တဲ့ operating system တစ်ခု ဆောက်ဖို့။ 1985 မှာ <strong>Free Software Foundation (FSF)</strong> ကို တည်ထောင်ခဲ့တယ်။ GNU က compiler (GCC), shell (Bash), core utilities စတဲ့ tool တွေ အများကြီး ပြီးစီးခဲ့ပေမဲ့ အဓိက အစိတ်အပိုင်းဖြစ်တဲ့ kernel ကတော့ အဆင်သင့် မဖြစ်သေးဘူး။</p>
+<h3>MINIX နဲ့ Linus Torvalds</h3>
+<p>1987 မှာ သင်ကြားရေးအတွက် ရည်ရွယ်တဲ့ Unix-like system <strong>MINIX</strong> ပေါ်လာတယ်။ 1991 မှာ Finland က ကျောင်းသား <strong>Linus Torvalds</strong> က ကိုယ့် PC အတွက် kernel အသေးလေး စရေးပြီး internet ပေါ် မျှဝေခဲ့တယ် — အဲဒါ <strong>Linux kernel</strong> ရဲ့ အစပဲ။ GNU tool တွေနဲ့ Linux kernel ပေါင်းလိုက်တဲ့အခါ သုံးလို့ရတဲ့ operating system အပြည့်အစုံ ဖြစ်လာပြီး distro တွေ တစ်စတစ်စ ပေါ်လာခဲ့တယ်။</p>
+
+<h2>4. “Free” ဆိုတာ ဘာလဲ <a class="ts" href="https://www.youtube.com/watch?v=JSjNmzd0EjU&t=4440s" target="_blank" rel="noopener">[video 1:14:00–1:28:00 ဝန်းကျင် ↗]</a></h2>
+<p>Video မှာ အလေးပေးပြောတဲ့ စကားတစ်ခွန်း ရှိတယ် — <strong>“Free as in free speech, not as in free beer.”</strong> ဆိုလိုတာက free software မှာ free ဆိုတာ “အလကား” ကို ပြောတာ မဟုတ်ဘူး၊ <strong>လွတ်လပ်ခွင့် (freedom)</strong> ကို ပြောတာ။ ဈေးမပေးရဘဲ ရတာနဲ့ လွတ်လပ်ခွင့် ရှိတာ မတူဘူး။</p>
+<table>
+  <tr><th>အမျိုးအစား</th><th>သဘောတရား</th><th>သတိထားရန်</th></tr>
+  <tr><td><strong>Freeware</strong></td><td>အလကား သုံးလို့ရတယ်၊ ဒါပေမဲ့ source code ကို မပေးဘူး</td><td>ပြင်ခွင့်၊ ပြန်မျှဝေခွင့် မရှိတတ်ဘူး</td></tr>
+  <tr><td><strong>Shareware</strong></td><td>အစမ်းသုံးခွင့် ပေးပြီး ဆက်သုံးချင်ရင် ဝယ်ခိုင်းတယ်</td><td>Trial period ကုန်ရင် feature ကန့်သတ်တတ်တယ်</td></tr>
+  <tr><td><strong>Proprietary software</strong></td><td>Source code ပိတ်ထားတယ်၊ license စည်းကမ်းအတိုင်းပဲ သုံးရတယ်</td><td>ကိုယ် ဝယ်တာ software ကို ပိုင်တာ မဟုတ်ဘူး၊ သုံးခွင့် license ပဲ</td></tr>
+  <tr><td><strong>Free software</strong></td><td>သုံးသူ လွတ်လပ်ခွင့်ကို အဓိက ထားတယ်</td><td>အလကား ဖြစ်ချင်မှ ဖြစ်မယ်၊ လွတ်လပ်ခွင့်က အဓိက</td></tr>
+  <tr><td><strong>Open-source software</strong></td><td>Source code ဖွင့်ထားပြီး ပြင်၊ မျှဝေခွင့် ပေးတယ်</td><td>License အမျိုးအစားပေါ် မူတည်ပြီး စည်းကမ်း ကွာတယ်</td></tr>
+</table>
+<p>Free software ရဲ့ အခြေခံ လွတ်လပ်ခွင့် လေးခု (four essential freedoms) က — (၁) ရည်ရွယ်ချက်မရွေး run ခွင့်၊ (၂) source code ကို လေ့လာပြီး ပြင်ခွင့်၊ (၃) copy ကို ပြန်မျှဝေခွင့်၊ (၄) ပြင်ထားတာကို ပြန်မျှဝေခွင့်။ Source code ကို မရရင် အမှတ် (၂) နဲ့ (၄) က လက်တွေ့မှာ မဖြစ်နိုင်ဘူး။ ဒါကြောင့် free software မှာ source code ရဖို့က မရှိမဖြစ် ဖြစ်လာတာပဲ။</p>
+
+<h2>5. Copyleft vs Permissive license <a class="ts" href="https://www.youtube.com/watch?v=JSjNmzd0EjU&t=5340s" target="_blank" rel="noopener">[video 1:29:00–2:22:00 ဝန်းကျင် ↗]</a></h2>
+<p>Video ရဲ့ whiteboard မှာ ဒီနှစ်ခုကို ဘေးချင်းယှဉ် ရေးပြထားတယ်။ အကျဉ်းချုပ်က ဒီလိုပဲ:</p>
+<table>
+  <tr><th></th><th>Free Software (copyleft)</th><th>Open-Source (permissive)</th></tr>
+  <tr><td><strong>အဓိက အတွေးအခေါ်</strong></td><td>Copyleft — လွတ်လပ်ခွင့်ကို နောက်လူတွေဆီ ဆက်ပါသွားအောင် ကာကွယ်တယ်</td><td>Permissive — developer ကို ပိုပြီး လွတ်လွတ်လပ်လပ် သုံးခွင့် ပေးတယ်</td></tr>
+  <tr><td><strong>License ဥပမာ</strong></td><td>GNU General Public License (GPL)</td><td>Apache License, MIT, BSD</td></tr>
+  <tr><td><strong>အလေးထားတာ</strong></td><td>Freedom for users (သုံးသူအတွက် လွတ်လပ်ခွင့်)</td><td>Freedom for developers (developer အတွက် လွတ်လပ်ခွင့်)</td></tr>
+  <tr><td><strong>ပြင်ပြီး ပြန်ဖြန့်ရင်</strong></td><td>GPL code ကို ပြင်ပြီး ဖြန့်ရင် source code ကိုပါ GPL အောက်မှာ ဖွင့်ပေးရတယ်</td><td>MIT/BSD/Apache ဆိုရင် ပိတ်ထားတဲ့ product ထဲမှာပါ ထည့်သုံးလို့ ရတတ်တယ် (license notice တော့ ထားရတယ်)</td></tr>
+</table>
+<p><strong>Copyleft ဆိုတာ</strong> copyright ကို ပြောင်းပြန် သုံးတဲ့ နည်းလမ်း။ ပုံမှန် copyright က “မကူးရ၊ မပြင်ရ” လို့ တားတယ်။ Copyleft ကတော့ “ကူးလို့ရတယ်၊ ပြင်လို့ရတယ် — ဒါပေမဲ့ မင်းပြင်ထားတာကိုလည်း နောက်လူက အလားတူ လွတ်လပ်ခွင့်နဲ့ ရရမယ်” လို့ စည်းကမ်း သတ်မှတ်တယ်။ ဒါကြောင့် GPL code ကို ယူပြီး ပိတ်ထားတဲ့ product လုပ်လို့ မရတာပဲ။</p>
+<h3>ဒါဆို company တွေ ဘယ်လို ပိုက်ဆံရှာလဲ — subscription / license fees</h3>
+<p>Software က free/open-source ဖြစ်တိုင်း company က ဝင်ငွေ မရှိတာ မဟုတ်ဘူး။ Video မှာ <strong>subscription fees</strong> နဲ့ <strong>license fees</strong> ကို ပြောပြီး Ubuntu ရဲ့ support subscription (video အချိန်က Ubuntu Advantage) ကို ဥပမာ ပြထားတယ်။ သဘောက — software ကိုယ်တိုင်က အခမဲ့ ရနိုင်ပေမဲ့ <strong>support, security update အာမခံချက်, အကူအညီ</strong> စတာတွေအတွက် company တွေက subscription ဝယ်ကြတယ်။ Server ပျက်ရင် ကိုယ့်ဘာသာ ဖြေရှင်းရတာနဲ့ vendor support ရှိတာ ကွာတာကိုး။</p>
+
+<h2>6. Version ရွေးချယ်မှု နဲ့ package format များ <a class="ts" href="https://www.youtube.com/watch?v=JSjNmzd0EjU&t=8580s" target="_blank" rel="noopener">[video 2:23:00–2:27:56 ဝန်းကျင် ↗]</a></h2>
+<p>Video အဆုံးပိုင်းမှာ Ubuntu version တွေကို ဥပမာ ပေးထားတယ် — <strong>22.04 LTS, 23.04, 23.10</strong>။ Ubuntu version နံပါတ်က ထွက်တဲ့ ခုနှစ်.လ ကို ပြတာ (22.04 = 2022 April)။</p>
+<ul>
+  <li><strong>LTS (Long-Term Support)</strong> — ၂ နှစ်တစ်ခါ ထွက်ပြီး အချိန်ကြာကြာ update ရတယ်။ Server အတွက် ပုံမှန် ရွေးချယ်မှု။</li>
+  <li><strong>Interim release</strong> (23.04, 23.10 လိုမျိုး) — feature အသစ်တွေ စောစော ရပေမဲ့ support ကာလ တိုတယ်။</li>
+  <li><strong>Leading edge</strong> — အသစ်ဆုံး feature တွေကို စောစော သုံးတာ။</li>
+  <li><strong>Bleeding edge</strong> — အသစ်လွန်းလို့ bug တွေ၊ မတည်ငြိမ်တာတွေ ကြုံနိုင်တဲ့ အဆင့်။ လေ့လာဖို့ ကောင်းပေမဲ့ production server မှာ သတိထားရတယ်။</li>
+</ul>
+<p>နောက်ဆုံးမှာ <strong>AppImage, Flatpak, Snap</strong> ဆိုတဲ့ package format သုံးမျိုးကိုလည်း မိတ်ဆက်ထားတယ်။ ဒါတွေက application တစ်ခုကို လိုအပ်တဲ့ library တွေနဲ့ အတူ ထုပ်ပိုးပေးတဲ့ နည်းလမ်းတွေ — distro ရဲ့ package manager နဲ့ မတူဘဲ distro အမျိုးမျိုးမှာ တူညီစွာ run နိုင်အောင် လုပ်ပေးတာမျိုး။ အသေးစိတ်ကတော့ နောက်နေ့တွေမှာ ပါလာလိမ့်မယ်။</p>
+
+<h2>Lab — ကိုယ့် lab ကို ပြင်ဆင်ပြီး စစ်ကြည့်မယ်</h2>
+<p>ဒီနေ့က သဘောတရား နေ့ဖြစ်လို့ lab က ပြင်ဆင်မှု အဓိကပဲ။ အောက်ကဟာတွေကို လုပ်ကြည့်ပါ:</p>
+<ol>
+  <li>ကိုယ့် computer အမျိုးအစားအလိုက် hypervisor ရွေးပါ — Windows/Linux ဆိုရင် VirtualBox/KVM/Hyper-V၊ Mac M1/M2 ဆိုရင် UTM။</li>
+  <li>Ubuntu Server 22.04 LTS ISO ကို official site ကနေ download လုပ်ပါ။</li>
+  <li>VM တစ်လုံး ဆောက်ပါ — CPU 2 core, RAM 2–4 GB, disk 25 GB လောက် ပေးထားရင် လေ့ကျင့်ဖို့ လုံလောက်တယ်။ (Install အဆင့်ဆင့်က နောက်နေ့တွေ ပါလာမှာ။)</li>
+  <li>Linux ရှိပြီးသားဆိုရင် အောက်က command နှစ်ခု run ကြည့်ပါ:</li>
+</ol>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>uname -r            # kernel version ကို ပြတယ်
+cat /etc/os-release # distro နာမည်နဲ့ version ကို ပြတယ်</code></pre></div>
+<p><strong>ဘာဖြစ်သွားလဲ?</strong> <code>uname -r</code> က kernel version ကိုပဲ ပြတယ် — ဒါက “Linux” အတိအကျ အပိုင်း။ <code>/etc/os-release</code> ကတော့ distro (Ubuntu စသည်) ရဲ့ အချက်အလက်။ နှစ်ခု မတူတာကို ကိုယ်တိုင် မြင်ရင် အပိုင်း 2 က kernel vs distro ကွာခြားချက် ပိုရှင်းသွားလိမ့်မယ်။</p>
+
+<h2>Check Questions</h2>
+<details><summary>1. “Linux ဆိုတာ operating system တစ်ခုလုံး” ဆိုတဲ့ စကား မှန်လား?</summary><p>အတိအကျဆိုရင် မမှန်ဘူး။ Linux က kernel ဖြစ်ပြီး၊ Ubuntu လို distro က kernel + tools + package manager စတာတွေ ပေါင်းထားတဲ့ OS အပြည့်အစုံ ဖြစ်တယ်။</p></details>
+<details><summary>2. GNU Project က ဘာတွေ ပြီးစီးခဲ့ပြီး ဘာကျန်ခဲ့လဲ?</summary><p>Compiler, shell, core utilities စတဲ့ tool တွေ ပြီးစီးခဲ့ပေမဲ့ kernel အဆင်သင့် မဖြစ်ခဲ့ဘူး။ Linux kernel ပေါ်လာမှ ပေါင်းပြီး သုံးနိုင်တဲ့ OS ဖြစ်လာတာ။</summary></details>
+<details><summary>3. Freeware နဲ့ free software ဘာကွာလဲ?</summary><p>Freeware က အလကား သုံးခွင့်ပဲ ပေးပြီး source code မပေးဘူး။ Free software က သုံး၊ လေ့လာ၊ ပြင်၊ မျှဝေခွင့် ဆိုတဲ့ လွတ်လပ်ခွင့်ကို ပေးတာ — “free speech” ဘက်က free။</p></details>
+<details><summary>4. GPL code ကို ပြင်ပြီး product အဖြစ် ဖြန့်ရင် ဘာလုပ်ရမလဲ?</summary><p>Copyleft စည်းကမ်းအရ ပြင်ထားတဲ့ source code ကိုပါ GPL အောက်မှာ ဖွင့်ပေးရတယ်။ MIT/BSD လို permissive license ဆိုရင်တော့ ပိတ်ထားတဲ့ product ထဲ ထည့်သုံးခွင့် ရှိတတ်တယ်။</p></details>
+<details><summary>5. Server အတွက် LTS version ကို ဘာကြောင့် ရွေးကြလဲ?</summary><p>Support ကာလ ကြာပြီး security update ကြာကြာ ရလို့။ Server မှာ feature အသစ်ထက် တည်ငြိမ်မှုနဲ့ update အာမခံချက်က ပိုအရေးကြီးတယ်။</p></details>
+
+<section class="credit" aria-label="Credit">
+  <h3>🙏 Credit &amp; Source</h3>
+  <p>ဒီ Day 1 notes က <strong>Know Your Linux</strong> channel (instructor: <strong>Naing Ye Min</strong>) ရဲ့
+  <a href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">“Linux Bootcamp” playlist</a> ထဲက
+  <a href="https://www.youtube.com/watch?v=JSjNmzd0EjU" target="_blank" rel="noopener">“Linux Bootcamp [Day 1]”</a>
+  ကို အခြေခံထားတဲ့ မြန်မာ study notes ဖြစ်ပါတယ်။ Diagram တွေက ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ။</p>
+  <p class="thanks">မူရင်း creator ကို ကျေးဇူးအထူးတင်ပါတယ် — အပြည့်အစုံကိုတော့ မူရင်း video မှာ သွားနားထောင်ပါ။</p>
+  <p><a href="./">← Roadmap သို့ ပြန်သွားမယ်</a></p>
+</section>
+</main>
+</div>
+<footer>Linux Bootcamp မြန်မာ Notes — Know Your Linux channel ရဲ့ Linux Bootcamp series ကို အခြေခံထားတဲ့ study notes။ မူရင်း creator: Naing Ye Min ကို ကျေးဇူးတင်ပါတယ်။</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+</script>
+</body>
+</html>
