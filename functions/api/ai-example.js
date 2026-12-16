@@ -8,9 +8,9 @@
 // Optional env var NVIDIA_MODEL overrides the default model.
 
 // meta/llama-3.3-70b-instruct was retired on NVIDIA NIM (EOL 2026-08-26,
-// upstream 410). qwen/qwen4-35b-a3b is a live free-endpoint model with
-// strong Japanese and Burmese.
-const DEFAULT_MODEL = 'qwen/qwen4-35b-a3b';
+// upstream 410). z-ai/glm-5.3-flash is a live free-endpoint model with
+// strong Japanese and Burmese (qwen4 tried first, Burmese flawed).
+const DEFAULT_MODEL = 'z-ai/glm-5.3-flash';
 const NVIDIA_URL = 'https://integrate.api.nvidia.com/v1/chat/completions';
 const MAX_FIELD = 120;
 
