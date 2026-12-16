@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 3 — Conditionals — if နဲ့ ဆုံးဖြတ်ချက် — Shell Scripting မြန်မာ Docs</title>
+<meta name="description" content="if / test / [ ] / [[ ]], file/string/number စစ်နည်းနဲ့ lab။">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/svg+xml" href="assets/bash-logo.svg">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./"><img class="brand-logo" src="assets/bash-logo.svg" alt="GNU Bash logo" width="30" height="30">Shell Scripting <span>မြန်မာ</span> Docs</a>
+  <div class="spacer"></div>
+  <a href="../">Portfolio</a>
+  <a href="https://www.gnu.org/software/bash/manual/bash.html" target="_blank" rel="noopener">GNU Bash Manual ↗</a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+<h4>စတင်ရန်</h4>
+<a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+<a href="chapter-1.html">Chapter 1 — Shell ဆိုတာဘာလဲ + ပထမဆုံး Script <span class="badge done">Ready</span></a>
+<a href="chapter-2.html">Chapter 2 — Variables & Input <span class="badge done">Ready</span></a>
+<a href="chapter-3.html" class="active">Chapter 3 — Conditionals — if နဲ့ ဆုံးဖြတ်ချက် <span class="badge done">Ready</span></a>
+<a href="chapter-4.html">Chapter 4 — Loops — အထပ်ထပ် လုပ်ခြင်း <span class="badge">Soon</span></a>
+<a href="chapter-5.html">Chapter 5 — Functions & Arguments <span class="badge">Soon</span></a>
+<a href="chapter-6.html">Chapter 6 — Redirection & Pipes <span class="badge">Soon</span></a>
+<a href="chapter-7.html">Chapter 7 — Text Processing <span class="badge">Soon</span></a>
+<a href="chapter-8.html">Chapter 8 — Error Handling & Debugging <span class="badge">Soon</span></a>
+<a href="chapter-9.html">Chapter 9 — Cron & Automation <span class="badge">Soon</span></a>
+<a href="chapter-10.html">Chapter 10 — Real-World SysAdmin Scripts <span class="badge">Soon</span></a>
+</nav>
+<main>
+<div class="eyebrow">Chapter 3 / 10</div>
+  <h1>Conditionals — if နဲ့ ဆုံးဖြတ်ချက်</h1>
+  <p class="lead">if / test / [ ] / [[ ]], file/string/number စစ်နည်းနဲ့ lab။</p>
+  <figure style="margin:16px 0"><img src="assets/diagram-ch3.svg" alt="Chapter 3 diagram" style="width:100%;height:auto;border-radius:16px;display:block"></figure>
+  <h2>ဘာကြောင့် if လိုလဲ</h2>
+  <p>Script က အခြေအနေအလိုက် ဆုံးဖြတ်ချက် ချနိုင်မှ အသုံးဝင်တယ်။ ဥပမာ — disk ပြည့်ခါနီးမှ alert ပို့တာ၊ file ရှိမှသာ backup လုပ်တာ၊ argument မပေးရင် error ပြတာမျိုးပါ။</p>
+  <div class="codeblock"><div class="head"><span>check.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
+DISK=85
+
+if [ <span class="tok-s">"$DISK"</span> -gt 80 ]; then
+    echo <span class="tok-s">"⚠ Disk ${DISK}% ပြည့်နေပြီ"</span>
+else
+    echo <span class="tok-s">"Disk အခြေအနေ ကောင်းတယ် (${DISK}%)"</span>
+fi</code></pre></div>
+  <ul>
+    <li><code>if ...; then</code> — အခြေအနေ မှန်ရင် then အောက်က ကြောင်းတွေ လုပ်တယ်</li>
+    <li><code>else</code> — မမှန်ရင် ဒီအပိုင်း လုပ်တယ်</li>
+    <li><code>fi</code> — if ရဲ့ အဆုံး (if ကို ပြောင်းပြန်ရေးထားတာ)</li>
+    <li><code>-gt</code> — greater than (ဂဏန်း နှိုင်းယှဉ်တာ)</li>
+  </ul>
+  <div class="note"><strong>အဓိက သဘောတရား:</strong> <code>if</code> နောက်က command ရဲ့ <strong>exit code 0</strong> ဆိုရင် "မှန်"၊ 0 မဟုတ်ရင် "မှား" လို့ ယူဆတယ်။ <code>[ ... ]</code> ဆိုတာ <code>test</code> ဆိုတဲ့ command ရဲ့ နောက်တစ်မျိုး ရေးနည်းပါ။</div>
+
+  <h2>[ ] နဲ့ [[ ]] ဘာကွာလဲ</h2>
+  <table>
+    <tr><th></th><th><code>[ ]</code></th><th><code>[[ ]]</code></th></tr>
+    <tr><td>အမျိုးအစား</td><td>POSIX standard — shell တိုင်းမှာ ရတယ်</td><td>Bash သီးသန့် — ပိုစွမ်းတယ်</td></tr>
+    <tr><td>Variable quote</td><td>မထည့်ရင် ပျက်နိုင်တယ်</td><td>မထည့်လည်း ရတယ် (ထည့်တာ ပိုကောင်း)</td></tr>
+    <tr><td>Pattern match</td><td>မရဘူး</td><td><code>[[ $FILE == *.log ]]</code> ရတယ်</td></tr>
+    <tr><td>AND / OR</td><td><code>-a</code> / <code>-o</code></td><td><code>&amp;&amp;</code> / <code>||</code></td></tr>
+  </table>
+  <p>Bash script ရေးတာဆိုရင် <code>[[ ]]</code> သုံးတာ ပိုလုံခြုံတယ်။ ဒါပေမယ့် <code>[ ]</code> ကိုလည်း ဖတ်တတ်ဖို့ လိုတယ် — သူများ script တွေမှာ တွေ့ရတတ်လို့ပါ။</p>
+  <div class="note warn"><strong>Space သတိထားပါ:</strong> <code>[ "$A" = "b" ]</code> — ကွင်းအတွင်းဘက်မှာ space ရှိရမယ်။ <code>["$A"="b"]</code> လို့ ရေးရင် command တစ်ခုတည်းလို့ ထင်ပြီး error တက်တယ်။</div>
+
+  <h2>ဂဏန်း နှိုင်းယှဉ်ခြင်း</h2>
+  <table>
+    <tr><th>Operator</th><th>အဓိပ္ပာယ်</th><th>ဥပမာ</th></tr>
+    <tr><td><code>-eq</code></td><td>တူညီတယ်</td><td><code>[ "$A" -eq 5 ]</code></td></tr>
+    <tr><td><code>-ne</code></td><td>မတူဘူး</td><td><code>[ "$A" -ne 0 ]</code></td></tr>
+    <tr><td><code>-gt</code> / <code>-ge</code></td><td>ကြီးတယ် / ကြီးတယ် သို့မဟုတ် တူတယ်</td><td><code>[ "$DISK" -gt 80 ]</code></td></tr>
+    <tr><td><code>-lt</code> / <code>-le</code></td><td>ငယ်တယ် / ငယ်တယ် သို့မဟုတ် တူတယ်</td><td><code>[ "$COUNT" -lt 3 ]</code></td></tr>
+  </table>
+  <p>ဂဏန်းတွေအတွက် <code>=</code> <code>&gt;</code> မသုံးပါနဲ့ — အဲဒါတွေက စာသား (string) နှိုင်းယှဉ်တာပါ။ <code>[ "10" &lt; "2" ]</code> က စာသားအနေနဲ့ မှန်နေမယ် (1 က 2 ထက် ငယ်လို့)။</p>
+
+  <h2>စာသား နှိုင်းယှဉ်ခြင်း</h2>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>STATUS=<span class="tok-s">"running"</span>
+
+if [[ <span class="tok-s">"$STATUS"</span> == <span class="tok-s">"running"</span> ]]; then
+    echo <span class="tok-s">"Service run နေတယ်"</span>
+fi
+
+if [[ <span class="tok-s">"$STATUS"</span> != <span class="tok-s">"running"</span> ]]; then
+    echo <span class="tok-s">"Service ရပ်နေတယ်"</span>
+fi
+
+<span class="tok-c"># အလွတ် ဟုတ်/မဟုတ်</span>
+if [[ -z <span class="tok-s">"$1"</span> ]]; then
+    echo <span class="tok-s">"Argument မပေးထားဘူး"</span>
+fi
+if [[ -n <span class="tok-s">"$1"</span> ]]; then
+    echo <span class="tok-s">"Argument: $1"</span>
+fi</code></pre></div>
+  <ul>
+    <li><code>-z</code> — စာသား အလွတ် (zero length)</li>
+    <li><code>-n</code> — စာသား မလွတ် (non-zero)</li>
+  </ul>
+
+  <h2>File စစ်ခြင်း — sysadmin အတွက် အရေးအကြီးဆုံး</h2>
+  <table>
+    <tr><th>Test</th><th>အဓိပ္ပာယ်</th></tr>
+    <tr><td><code>-e file</code></td><td>ရှိတယ် (file ဖြစ်ဖြစ် folder ဖြစ်ဖြစ်)</td></tr>
+    <tr><td><code>-f file</code></td><td>ပုံမှန် file ဖြစ်တယ်</td></tr>
+    <tr><td><code>-d dir</code></td><td>Folder (directory) ဖြစ်တယ်</td></tr>
+    <tr><td><code>-r / -w / -x file</code></td><td>ဖတ်လို့ရ / ရေးလို့ရ / run လို့ရ</td></tr>
+    <tr><td><code>-s file</code></td><td>အရွယ်အစား 0 ထက် ကြီးတယ် (အလွတ် မဟုတ်ဘူး)</td></tr>
+  </table>
+  <div class="codeblock"><div class="head"><span>backup-check.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
+BACKUP_DIR=<span class="tok-s">"/tmp/backups"</span>
+
+<span class="tok-c"># Folder မရှိရင် ဆောက်မယ်</span>
+if [[ ! -d <span class="tok-s">"$BACKUP_DIR"</span> ]]; then
+    echo <span class="tok-s">"$BACKUP_DIR မရှိလို့ ဆောက်ပါမယ်"</span>
+    mkdir -p <span class="tok-s">"$BACKUP_DIR"</span>
+fi
+
+<span class="tok-c"># Config file ရှိမှ ဆက်လုပ်မယ်</span>
+if [[ -f /etc/hosts ]]; then
+    echo <span class="tok-s">"/etc/hosts ရှိတယ်"</span>
+else
+    echo <span class="tok-s">"ERROR: /etc/hosts မတွေ့ဘူး"</span>
+    exit 1
+fi</code></pre></div>
+  <p><code>!</code> က "မဟုတ်" (NOT) ပါ။ <code>! -d</code> ဆိုတာ "folder မဟုတ်ဘူး / မရှိဘူး" လို့ အဓိပ္ပာယ်ရတယ်။</p>
+
+  <h2>elif နဲ့ case</h2>
+  <div class="codeblock"><div class="head"><span>grade.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
+DISK=<span class="tok-s">"$1"</span>
+
+if [[ <span class="tok-s">"$DISK"</span> -ge 90 ]]; then
+    echo <span class="tok-s">"CRITICAL"</span>
+elif [[ <span class="tok-s">"$DISK"</span> -ge 80 ]]; then
+    echo <span class="tok-s">"WARNING"</span>
+elif [[ <span class="tok-s">"$DISK"</span> -ge 60 ]]; then
+    echo <span class="tok-s">"OK - စောင့်ကြည့်ပါ"</span>
+else
+    echo <span class="tok-s">"GOOD"</span>
+fi</code></pre></div>
+  <p>အခြေအနေ များပြီး တန်ဖိုး တစ်ခုတည်းကို စစ်တာဆိုရင် <code>case</code> က ပိုရှင်းတယ်:</p>
+  <div class="codeblock"><div class="head"><span>service.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
+case <span class="tok-s">"$1"</span> in
+    start)
+        echo <span class="tok-s">"Service စပါမယ်"</span>
+        ;;
+    stop)
+        echo <span class="tok-s">"Service ရပ်ပါမယ်"</span>
+        ;;
+    status)
+        echo <span class="tok-s">"အခြေအနေ စစ်ပါမယ်"</span>
+        ;;
+    *)
+        echo <span class="tok-s">"Usage: $0 {start|stop|status}"</span>
+        exit 1
+        ;;
+esac</code></pre></div>
+  <ul>
+    <li>Pattern တစ်ခုချင်းစီ <code>)</code> နဲ့ စပြီး <code>;;</code> နဲ့ ဆုံးတယ်</li>
+    <li><code>*)</code> — ဘယ်ဟာနဲ့မှ မကိုက်ရင် ဒီအပိုင်း (default)</li>
+    <li><code>esac</code> — case ရဲ့ အဆုံး</li>
+  </ul>
+
+  <h2>&amp;&amp; နဲ့ || — အတိုကောက် if</h2>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># အောင်မြင်မှ ဆက်လုပ်</span>
+mkdir -p /tmp/backups &amp;&amp; echo <span class="tok-s">"Folder အဆင်သင့်"</span>
+
+<span class="tok-c"># မအောင်မြင်ရင် ဒါလုပ်</span>
+ping -c1 -W2 192.168.56.11 &gt;/dev/null || echo <span class="tok-s">"worker1 မရောက်ဘူး"</span>
+
+<span class="tok-c"># နှစ်ခု ပေါင်းသုံး</span>
+[[ -f /etc/hosts ]] &amp;&amp; echo <span class="tok-s">"ရှိတယ်"</span> || echo <span class="tok-s">"မရှိဘူး"</span></code></pre></div>
+
+  <h2>Lab — disk စစ် script</h2>
+  <div class="codeblock"><div class="head"><span>disk-check.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
+<span class="tok-c"># Root disk သုံးနှုန်း စစ်ပြီး အဆင့် သတ်မှတ်မယ်</span>
+USE=$(df / | awk <span class="tok-s">'NR==2 {gsub("%","",$5); print $5}'</span>)
+echo <span class="tok-s">"Disk / : ${USE}% used"</span>
+
+if [[ <span class="tok-s">"$USE"</span> -ge 90 ]]; then
+    echo <span class="tok-s">"CRITICAL — ချက်ချင်း ရှင်းပါ"</span>
+    exit 2
+elif [[ <span class="tok-s">"$USE"</span> -ge 80 ]]; then
+    echo <span class="tok-s">"WARNING — စောင့်ကြည့်ပါ"</span>
+    exit 1
+else
+    echo <span class="tok-s">"OK"</span>
+    exit 0
+fi</code></pre></div>
+  <p>Run ပြီးရင် <code>echo $?</code> နဲ့ exit code ကို စစ်ကြည့်ပါ။ Exit code ကို အဆင့်အလိုက် ခွဲထားတာက monitoring system တွေနဲ့ ချိတ်တဲ့အခါ အသုံးဝင်တယ်။</p>
+
+  <h2>လေ့ကျင့်ခန်း</h2>
+  <details><summary>၁။ Argument ပေးတဲ့ file ရှိမရှိ စစ်တဲ့ script ရေးပါ</summary>
+  <div class="codeblock"><div class="head"><span>file-check.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
+if [[ -z <span class="tok-s">"$1"</span> ]]; then
+    echo <span class="tok-s">"Usage: $0 &lt;file&gt;"</span>
+    exit 1
+fi
+if [[ -f <span class="tok-s">"$1"</span> ]]; then
+    echo <span class="tok-s">"$1 — file ရှိတယ် ($(du -h "$1" | cut -f1))"</span>
+elif [[ -d <span class="tok-s">"$1"</span> ]]; then
+    echo <span class="tok-s">"$1 — folder ဖြစ်တယ်"</span>
+else
+    echo <span class="tok-s">"$1 — မရှိဘူး"</span>
+fi</code></pre></div></details>
+  <details><summary>၂။ User က root ဟုတ်မဟုတ် စစ်တဲ့ ကြောင်း ရေးပါ</summary>
+  <div class="codeblock"><div class="head"><span>bash</span><button class="copy-btn">Copy</button></div><pre><code>if [[ <span class="tok-s">"$EUID"</span> -ne 0 ]]; then
+    echo <span class="tok-s">"ဒီ script က root နဲ့ run ရမယ် (sudo သုံးပါ)"</span>
+    exit 1
+fi</code></pre></div></details>
+
+  <h2>အမှားများ</h2>
+  <table>
+    <tr><th>အမှား</th><th>အကြောင်းရင်း</th><th>ဖြေရှင်းနည်း</th></tr>
+    <tr><td><code>[: missing ]</code></td><td>ကွင်းအတွင်း space မပါတာ</td><td><code>[ "$A" = "b" ]</code> space ထည့်ပါ</td></tr>
+    <tr><td><code>integer expression expected</code></td><td>ဂဏန်း နေရာမှာ စာသား/အလွတ် ရောက်နေတာ</td><td>Variable တန်ဖိုး အရင် <code>echo</code> နဲ့ စစ်ပါ</td></tr>
+    <tr><td>အမြဲ မှန်နေတယ်</td><td><code>[ $A = b ]</code> quote မပါဘဲ A အလွတ် ဖြစ်နေတာ</td><td><code>[[ "$A" == "b" ]]</code> သုံးပါ</td></tr>
+    <tr><td><code>syntax error near fi</code></td><td><code>then</code> ကျန်ခဲ့တာ</td><td><code>if ...; then</code> အစဉ် စစ်ပါ</td></tr>
+  </table>
+
+  <h2>Check Questions</h2>
+  <details><summary>၁။ <code>if</code> က မှန်/မှား ဘယ်လို ဆုံးဖြတ်လဲ?</summary><p>Command ရဲ့ exit code 0 ဆိုရင် မှန်၊ 0 မဟုတ်ရင် မှား လို့ ယူဆတယ်။</p></details>
+  <details><summary>၂။ ဂဏန်း 90 ထက် ကြီးမကြီး ဘယ်လိုစစ်လဲ?</summary><p><code>[[ "$USE" -gt 90 ]]</code> — ဂဏန်းအတွက် <code>-gt</code> သုံးရတယ်၊ <code>&gt;</code> မဟုတ်ဘူး။</p></details>
+  <details><summary>၃။ File ရှိမရှိ၊ folder ဟုတ်မဟုတ် ဘယ်လို စစ်လဲ?</summary><p>File ဆို <code>-f</code>၊ folder ဆို <code>-d</code>၊ ဘာဖြစ်ဖြစ် ရှိရင် <code>-e</code>။</p></details>
+  <details><summary>၄။ <code>-z</code> နဲ့ <code>-n</code> ဘာကွာလဲ?</summary><p><code>-z</code> က စာသား အလွတ်၊ <code>-n</code> က မလွတ်။</p></details>
+  <details><summary>၅။ <code>case</code> ကို ဘယ်အချိန်မှာ သုံးသင့်လဲ?</summary><p>တန်ဖိုး တစ်ခုတည်းကို ရွေးချယ်စရာ အများကြီးနဲ့ တိုက်စစ်တဲ့အခါ (start/stop/status လိုမျိုး)။</p></details>
+
+  <h2>Official Sources</h2>
+  <ul>
+    <li><a href="https://www.gnu.org/software/bash/manual/bash.html#Conditional-Constructs" target="_blank" rel="noopener">GNU Bash Manual — Conditional Constructs</a></li>
+    <li><a href="https://www.gnu.org/software/bash/manual/bash.html#Bash-Conditional-Expressions" target="_blank" rel="noopener">GNU Bash Manual — Bash Conditional Expressions</a></li>
+  </ul>
+
+  <div style="margin-top:44px"><a class="btn ghost" href="chapter-2.html">← Chapter 2</a> <a class="btn" href="chapter-4.html">Chapter 4 →</a></div>
+</main>
+</div>
+<footer>Shell Scripting မြန်မာ Docs — by <a href="../">Win Paing Soe</a> · Based on the <a href="https://www.gnu.org/software/bash/manual/bash.html" target="_blank" rel="noopener">GNU Bash Manual</a> · Bash is a trademark of the Free Software Foundation. Unofficial study notes.</footer>
+<script src="app.js"></script>
+</body>
+</html>
