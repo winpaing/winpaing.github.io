@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" role="img" aria-label="stdin stdout stderr redirection flow diagram">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#101a2e"/><stop offset="1" stop-color="#0a101d"/>
+  </linearGradient>
+  <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity="0.05"/>
+  </pattern>
+  <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#38bdf8"/>
+  </marker>
+  <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#34d399"/>
+  </marker>
+  <marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#f87171"/>
+  </marker>
+</defs>
+<style>
+  text{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#e5edf7}
+  .h{font-size:34px;font-weight:800}
+  .hsub{font-size:20px;fill:#9fb0c3}
+  .t{font-size:27px;font-weight:800}
+  .s{font-size:19px;fill:#9fb0c3}
+  .pill{font-size:18px;font-weight:800}
+  .op{font-size:25px;font-weight:800}
+  .ops{font-size:17px;fill:#9fb0c3}
+  .ic{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<rect width="960" height="620" rx="24" fill="url(#bg)"/>
+<rect width="960" height="620" rx="24" fill="url(#dots)"/>
+<rect x="1" y="1" width="958" height="618" rx="23" fill="none" stroke="#243044" stroke-width="2"/>
+
+<text x="480" y="56" text-anchor="middle" class="h">Stream သုံးခုနဲ့ Redirection</text>
+<text x="480" y="90" text-anchor="middle" class="hsub">stdin (0) ဝင် · stdout (1) ထွက် · stderr (2) error</text>
+
+<!-- input -->
+<rect x="56" y="205" width="216" height="130" rx="20" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".55" stroke-width="2"/>
+<circle cx="112" cy="252" r="30" fill="#082f49" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#7dd3fc" transform="translate(92 232) scale(1.7)">
+  <rect x="2" y="6" width="20" height="12" rx="2"/>
+  <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"/>
+</g>
+<text x="156" y="246" class="t">Keyboard</text>
+<text x="156" y="276" class="s">file လည်း ရ</text>
+<text x="164" y="316" text-anchor="middle" class="pill" fill="#7dd3fc">stdin (0)</text>
+
+<path d="M282 270h78" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" marker-end="url(#arrB)"/>
+<rect x="286" y="228" width="72" height="30" rx="15" fill="#082f49" stroke="#38bdf8" stroke-opacity=".5"/>
+<text x="322" y="250" text-anchor="middle" class="pill" fill="#7dd3fc">&lt; file</text>
+
+<!-- command -->
+<rect x="372" y="190" width="216" height="160" rx="20" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".75" stroke-width="2.5"/>
+<circle cx="480" cy="242" r="34" fill="#06281c" stroke="#34d399" stroke-opacity=".7" stroke-width="2"/>
+<g class="ic" stroke="#6ee7b7" transform="translate(459 221) scale(1.75)">
+  <path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>
+</g>
+<text x="480" y="308" text-anchor="middle" class="t">Command</text>
+<text x="480" y="336" text-anchor="middle" class="s">bash က run ပေးတယ်</text>
+
+<!-- stdout -->
+<path d="M598 232h78" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#arrG)"/>
+<rect x="600" y="192" width="74" height="30" rx="15" fill="#0f2e22" stroke="#34d399" stroke-opacity=".5"/>
+<text x="637" y="214" text-anchor="middle" class="pill" fill="#6ee7b7">&gt; file</text>
+<rect x="688" y="172" width="216" height="118" rx="20" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".55" stroke-width="2"/>
+<circle cx="740" cy="216" r="28" fill="#06281c" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#6ee7b7" transform="translate(721 197) scale(1.6)">
+  <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+</g>
+<text x="782" y="212" class="t">stdout (1)</text>
+<text x="782" y="242" class="s">display / file</text>
+<text x="782" y="270" class="s">ပုံမှန် output</text>
+
+<!-- stderr -->
+<path d="M598 308h78" stroke="#f87171" stroke-width="4" stroke-linecap="round" marker-end="url(#arrR)"/>
+<rect x="596" y="318" width="82" height="30" rx="15" fill="#2e1215" stroke="#f87171" stroke-opacity=".5"/>
+<text x="637" y="340" text-anchor="middle" class="pill" fill="#fca5a5">2&gt; file</text>
+<rect x="688" y="298" width="216" height="118" rx="20" fill="#2a1215" stroke="#f87171" stroke-opacity=".55" stroke-width="2"/>
+<circle cx="740" cy="342" r="28" fill="#3a1518" stroke="#f87171" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#fca5a5" transform="translate(721 323) scale(1.6)">
+  <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+  <path d="M12 9v4M12 17h.01"/>
+</g>
+<text x="782" y="338" class="t">stderr (2)</text>
+<text x="782" y="368" class="s">display / file</text>
+<text x="782" y="396" class="s">error တွေ</text>
+
+<!-- operators row -->
+<g text-anchor="middle">
+  <rect x="56" y="452" width="160" height="104" rx="16" fill="#0f1c30" stroke="#243044" stroke-width="2"/>
+  <text x="136" y="498" class="op" fill="#6ee7b7">&gt;</text>
+  <text x="136" y="530" class="ops">overwrite</text>
+
+  <rect x="232" y="452" width="160" height="104" rx="16" fill="#0f1c30" stroke="#243044" stroke-width="2"/>
+  <text x="312" y="498" class="op" fill="#6ee7b7">&gt;&gt;</text>
+  <text x="312" y="530" class="ops">append</text>
+
+  <rect x="408" y="452" width="160" height="104" rx="16" fill="#0f1c30" stroke="#243044" stroke-width="2"/>
+  <text x="488" y="498" class="op" fill="#fcd34d">2&gt;&amp;1</text>
+  <text x="488" y="530" class="ops">နှစ်ခု ပေါင်း</text>
+
+  <rect x="584" y="452" width="160" height="104" rx="16" fill="#0f1c30" stroke="#243044" stroke-width="2"/>
+  <text x="664" y="498" class="op" fill="#fcd34d">&amp;&gt;</text>
+  <text x="664" y="530" class="ops">file တစ်ခုတည်း</text>
+
+  <rect x="760" y="452" width="144" height="104" rx="16" fill="#0f1c30" stroke="#243044" stroke-width="2"/>
+  <text x="832" y="498" class="op" fill="#7dd3fc">|</text>
+  <text x="832" y="530" class="ops">pipe</text>
+</g>
+
+<text x="480" y="596" text-anchor="middle" class="s">ပုံမှန်ဆို stdout နဲ့ stderr နှစ်ခုလုံး display ပေါ် ရောက်တယ် — redirection က လမ်းကြောင်း ပြောင်းပေးတာ</text>
+</svg>

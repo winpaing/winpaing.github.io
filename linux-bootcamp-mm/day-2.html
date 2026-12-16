@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 2 — Ubuntu Server Install လုပ်နည်း နဲ့ Filesystem Hierarchy (FHS) | Linux Bootcamp မြန်မာ Notes</title>
+<meta name="description" content="Know Your Linux channel ရဲ့ Linux Bootcamp Day 2 video ကို အခြေခံထားတဲ့ မြန်မာ study notes: VirtualBox VM creation, Ubuntu Server 22.04 LTS installation, SHA256 checksum, partition/mount point နဲ့ FHS directory များ။">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>
+    <span class="brand-text"><span class="brand-name">Linux Bootcamp</span><span class="brand-sub"><b>မြန်မာ</b> Notes · Ubuntu Server</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <h4>စတင်ရန်</h4>
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-1.html">Day 1 — Linux အခြေခံနဲ့ History <span class="badge done">Ready</span></a>
+  <a href="day-2.html" class="active">Day 2 — Install နဲ့ FHS <span class="badge done">Ready</span></a>
+  <h4>နောက်နေ့များ</h4>
+  <a href="./#roadmap">Day 3–24 <span class="badge">Soon</span></a>
+</nav>
+<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol><symbol id="i-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol><symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol><symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></symbol><symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol><symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol><symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="9" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/><rect x="9" y="2" width="6" height="6" rx="1"/></symbol><symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/></symbol><symbol id="i-package" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol><symbol id="i-harddrive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/></symbol><symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol><symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></symbol><symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol><symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol><symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol><symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M9 2v2M9 20v2M2 15h2M2 9h2M20 15h2M20 9h2"/></symbol><symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol><symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol><symbol id="i-container" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7"/><path d="M2 7h20"/><path d="M7 7v12M12 7v12M17 7v12"/></symbol><symbol id="i-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol><symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol><symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></symbol><symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol></defs></svg>
+<p class="eyebrow">Day 2 · Ubuntu Server Administration</p>
+<h1>Ubuntu Server Install လုပ်နည်း နဲ့ Filesystem Hierarchy (FHS)</h1>
+<p class="lead">VirtualBox VM ဆောက်တာ၊ Ubuntu Server 22.04 LTS ISO ကို checksum စစ်ပြီး install လုပ်တာ၊ ပြီးတော့ Linux directory တွေ ဘယ်နေရာမှာ ဘာရှိလဲဆိုတဲ့ Filesystem Hierarchy Standard ကို လေ့လာတဲ့နေ့။</p>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit — မူရင်း creator ကို ကျေးဇူးတင်ပါတယ်</span></h3>
+  <p>ဒီ page က အောက်ပါ မူရင်း video series ကို အခြေခံပြီး ကိုယ်ပိုင်စကားလုံးနဲ့ ပြန်ရေးထားတဲ့ <strong>မြန်မာ study notes</strong> ဖြစ်ပါတယ်။ Transcript ကို အတိအကျ ကူးထားတာ မဟုတ်ပါ၊ diagram တွေကလည်း ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ။</p>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration) ထဲက <strong>“Linux Bootcamp [Day 2]”</strong> video</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=rUXAHlKZZsc" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 2 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/rUXAHlKZZsc/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:06:59</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 2]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <a class="playlist-row" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">
+    <span class="pl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h11M3 10h11M3 15h7"/><path d="m16 13 5 3-5 3z"/></svg></span>
+    <span><span class="pl-t">Linux Bootcamp — Playlist အပြည့်အစုံ</span><br><span class="pl-s">Ubuntu Server Administration · Day 1–24 · Know Your Linux</span></span>
+    <span class="pl-go">ကြည့်မယ် ↗</span>
+  </a>
+  <p class="thanks">ဒီလို အခမဲ့ သင်ကြားပေးတဲ့ မူရင်း creator ကို အထူးကျေးဇူးတင်ပါတယ်။ အပြည့်အစုံ နားထောင်ချင်ရင် မူရင်း video ကို သွားကြည့်ပါ။</p>
+</section>
+
+<div class="card">
+  <strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong>
+  <ul>
+    <li>VirtualBox မှာ Ubuntu Server အတွက် VM ဆောက်နည်း (RAM, CPU, disk, network mode ရွေးချယ်မှု)</li>
+    <li>Ubuntu Server ISO ကို download လုပ်ပြီး SHA256 checksum နဲ့ မှန်/မမှန် စစ်နည်း</li>
+    <li>Installer screen တစ်ခုချင်းစီက ဘာကို မေးတာလဲ၊ ဘာရွေးရမလဲ</li>
+    <li>Partition, filesystem, mount point ဆိုတာ ဘာလဲ — Windows drive letter နဲ့ ဘာကွာလဲ</li>
+    <li><code>/dev/sda</code>, <code>sda1</code> လို device နာမည်တွေ ဖတ်နည်း</li>
+    <li>FHS အရ <code>/etc</code>, <code>/home</code>, <code>/var/log</code> စတဲ့ directory တွေမှာ ဘာရှိလဲ</li>
+  </ul>
+</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-server"/></svg>1. VirtualBox မှာ VM ဆောက်တာ <a class="ts" href="https://www.youtube.com/watch?v=rUXAHlKZZsc&t=0s" target="_blank" rel="noopener">[video 0:00–19:30 ဝန်းကျင် ↗]</a></h2>
+<p>Day 2 ရဲ့ အလုပ်က နှစ်ပိုင်းပါ — <strong>Installation</strong> (VirtualBox VM ဆောက်ပြီး Ubuntu Server 22.04 LTS တင်တာ) နဲ့ <strong>Filesystem Hierarchy Standard (FHS)</strong> overview။ Install က ကြာတတ်လို့ video ထဲမှာ installer ကို run ထားရင်း FHS ကို ရှင်းပြသွားတဲ့ ပုံစံမျိုးပါ။</p>
+<p>VirtualBox Manager မှာ <strong>New</strong> ကို နှိပ်ပြီး VM အသစ် ဆောက်ပါတယ်။ Video ထဲက ရွေးချယ်မှုတွေက:</p>
+<table>
+  <tr><th>အချက်</th><th>Video မှာ ရွေးထားတာ</th><th>ဘာကြောင့်လဲ</th></tr>
+  <tr><td>Name</td><td>Ubuntu Server</td><td>VM စာရင်းထဲမှာ ခွဲခြားသိဖို့ နာမည်</td></tr>
+  <tr><td>Type / Version</td><td>Linux / Ubuntu (64-bit)</td><td>VirtualBox က guest OS အလိုက် default setting တွေ ညှိပေးနိုင်အောင်</td></tr>
+  <tr><td>Base Memory (RAM)</td><td>4096 MB (4 GB)</td><td>Server လေ့ကျင့်ဖို့ လုံလောက်တယ်၊ host ကိုလည်း အရမ်းမလေးစေဘူး</td></tr>
+  <tr><td>Processors</td><td>2 CPU</td><td>Settings → System → Processor မှာ ညှိထားတယ်</td></tr>
+  <tr><td>Virtual hard disk</td><td>40.00 GB, VDI file (<code>Ubuntu Server.vdi</code>)</td><td>နောက်နေ့တွေ storage/LVM လေ့ကျင့်ဖို့ပါ နေရာချန်ထားတာ</td></tr>
+  <tr><td>Disk allocation</td><td>Dynamically allocated</td><td>အောက်မှာ ရှင်းထားတယ်</td></tr>
+  <tr><td>Display</td><td>Video Memory 16 MB, VMSVGA</td><td>Server က text console ပဲမို့ display အများကြီး မလိုဘူး</td></tr>
+</table>
+<p><strong>Dynamically allocated vs Fixed size:</strong> Dynamically allocated ဆိုရင် virtual disk file က တကယ်သုံးသလောက်ပဲ host disk ပေါ်မှာ ကြီးလာတယ် (40 GB လို့ သတ်မှတ်ထားပေမဲ့ အစမှာ file က သေးသေးလေး)။ Fixed size ဆိုရင် 40 GB အပြည့် ချက်ချင်း နေရာယူတယ် — create လုပ်တာ ကြာတတ်ပေမဲ့ သုံးရတာ နည်းနည်း ပိုမြန်တတ်တယ်။ Lab အတွက်တော့ dynamically allocated က နေရာသက်သာလို့ ပုံမှန် ရွေးကြတယ်။ သတိထားရမှာက — dynamically allocated file က ကြီးလာပြီးရင် အလိုအလျောက် ပြန်မကျုံ့ဘူး။</p>
+<h3>Network mode ရွေးချယ်မှု</h3>
+<p>Settings → Network မှာ <strong>Attached to</strong> dropdown ကို ဖွင့်ပြပြီး mode တွေကို ကြည့်ပါတယ် — NAT, Bridged Adapter, Internal Network, Host-only Adapter, Generic Driver, NAT Network, Cloud Network (EXPERIMENTAL), Not attached။ Video မှာ နောက်ဆုံး ရွေးထားတာက <strong>NAT Network</strong> ဖြစ်ပြီး network နာမည်က <strong>LabNAT</strong> (VirtualBox Preferences → Network ထဲမှာ ကြိုဆောက်ထားတဲ့ NAT Network)။ Adapter Type က Intel PRO/1000 MT Desktop (82540EM), Cable Connected ကို tick ထားတယ်။</p>
+<table>
+  <tr><th>Mode</th><th>သဘောတရား</th></tr>
+  <tr><td><strong>NAT</strong></td><td>VM က host ကနေတစ်ဆင့် internet ထွက်လို့ရတယ်။ အပြင်ကနေ VM ကို တိုက်ရိုက် ဝင်လို့မရဘူး (port forwarding လုပ်မှ ရတယ်)။ VM အချင်းချင်းလည်း မမြင်ရဘူး။</td></tr>
+  <tr><td><strong>NAT Network</strong></td><td>NAT လိုပဲ internet ထွက်လို့ရတယ်၊ ဒါပေမဲ့ တူညီတဲ့ NAT Network ထဲက VM အချင်းချင်း ဆက်သွယ်လို့ရတယ်။ Lab မှာ server အများကြီး အချင်းချင်း စကားပြောဖို့ လိုလို့ ဒါကို ရွေးတာပါ။</td></tr>
+  <tr><td><strong>Bridged Adapter</strong></td><td>VM က ကိုယ့် LAN ထဲမှာ စက်တစ်လုံးလို တိုက်ရိုက် ပေါ်လာတယ်။ LAN ကနေ VM ကို ဝင်လို့ရတယ်၊ ဒါပေမဲ့ network ပတ်ဝန်းကျင်ပေါ် မူတည်ပြီး IP ရတာ အဆင်မပြေတာမျိုး ရှိနိုင်တယ်။</td></tr>
+  <tr><td><strong>Host-only / Internal</strong></td><td>Host နဲ့ VM တွေကြား (Host-only) ဒါမှမဟုတ် VM အချင်းချင်းသာ (Internal) ဆက်သွယ်နိုင်ပြီး internet မရဘူး။</td></tr>
+</table>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> NAT Network ရဲ့ IP range ကို Preferences ထဲမှာ ကိုယ်တိုင် သတ်မှတ်ရတယ်။ Video ထဲက LabNAT က VM ကို <code>10.10.10.7/24</code> ဆိုတဲ့ IP ပေးထားတာကို installer မှာ မြင်ရပါလိမ့်မယ်။ ကိုယ့် lab မှာ IP range မတူရင် ရတဲ့ IP လည်း မတူပါဘူး — ဒါ ပုံမှန်ပါပဲ။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-download"/></svg>2. ISO download နဲ့ SHA256 checksum စစ်တာ <a class="ts" href="https://www.youtube.com/watch?v=rUXAHlKZZsc&t=1215s" target="_blank" rel="noopener">[video 20:15–26:15 ဝန်းကျင် ↗]</a></h2>
+<p>Ubuntu official site (<code>ubuntu.com/download/server</code>) ကနေ <strong>Ubuntu Server 22.04.3</strong> ISO ကို download လုပ်ပါတယ် — file နာမည်က <code>ubuntu-22.04.3-live-server-amd64.iso</code>၊ အရွယ်အစား 2.0 GB ဝန်းကျင်။</p>
+<p>Download ပြီးရင် တန်းမသုံးဘဲ <strong>checksum စစ်တာ</strong> ကို ပြထားပါတယ်။ Download page မှာပဲ “verify your download” ဆိုပြီး SHA256 checksum နဲ့ စစ်နည်း command ကို ပေးထားတယ်။ ISO ရှိတဲ့ folder ထဲမှာ terminal ဖွင့်ပြီး:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>echo "&lt;SHA256-checksum&gt; *ubuntu-22.04.3-live-server-amd64.iso" | shasum -a 256 --check
+# ရလဒ်: ubuntu-22.04.3-live-server-amd64.iso: OK</code></pre></div>
+<p><strong>ဘာဖြစ်သွားလဲ?</strong> <code>echo</code> က “checksum + file နာမည်” စာကြောင်းကို ထုတ်ပေးပြီး pipe (<code>|</code>) နဲ့ <code>shasum</code> ဆီ ပို့တယ်။ <code>shasum -a 256 --check</code> က ISO file ကို တကယ် ဖတ်ပြီး SHA256 hash ပြန်တွက်ကာ ပေးထားတဲ့ checksum နဲ့ တိုက်စစ်တယ်။ တူရင် <code>OK</code> လို့ ပြတယ်။</p>
+<p><strong>ဘာကြောင့် စစ်ရတာလဲ?</strong> Download လုပ်ရင်း file ပျက်သွားတာ (corrupt)၊ မပြည့်စုံတာ၊ ဒါမှမဟုတ် မူရင်းမဟုတ်တဲ့ file ဖြစ်နေတာမျိုးကို install မလုပ်ခင် သိနိုင်အောင်ပါ။ Checksum မတူရင် ISO ကို ပြန် download လုပ်ရမယ် — အဲဒီ ISO နဲ့ install ဆက်လုပ်ရင် အလယ်မှာ error တက်ပြီး အချိန်ကုန်တာပဲ ရှိမယ်။</p>
+<div class="note"><strong>သတိ:</strong> Checksum တန်ဖိုးက version တစ်ခုချင်းစီအတွက် မတူဘူး။ Video ထဲက တန်ဖိုးကို ကူးမသုံးဘဲ ကိုယ် download လုပ်တဲ့ version အတွက် official page က ပေးတဲ့ တန်ဖိုးကိုပဲ သုံးပါ။</div>
+<p>ပြီးရင် VM Settings → Storage မှာ optical drive ထဲ ISO ကို ထည့် (attach) ပြီး VM ကို Start လုပ်ပါတယ်။ ပထမဆုံး မြင်ရတဲ့ screen က <strong>GNU GRUB</strong> boot menu — “Try or Install Ubuntu Server” ကို ရွေးပြီး Enter နှိပ်ရင် installer စတက်လာတယ်။ (နောက်တစ်ခု “Ubuntu Server with the HWE kernel” နဲ့ “Test memory” လည်း ရှိတယ်။)</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-gear"/></svg>3. Installer screen တစ်ခုချင်းစီ <a class="ts" href="https://www.youtube.com/watch?v=rUXAHlKZZsc&t=1575s" target="_blank" rel="noopener">[video 26:15–1:02:15 ဝန်းကျင် ↗]</a></h2>
+<p>Ubuntu Server installer က text-based screen တွေ ဆက်တိုက် မေးသွားတဲ့ ပုံစံပါ။ Arrow key နဲ့ ရွေး၊ Enter နဲ့ အတည်ပြု၊ Tab နဲ့ [ Done ] ဆီ ရွှေ့ရတယ်။ Video ထဲက အစဉ်အတိုင်း ကြည့်ရအောင်:</p>
+<table>
+  <tr><th>Screen</th><th>Video မှာ ရွေးထားတာ</th><th>ရှင်းလင်းချက်</th></tr>
+  <tr><td>Language</td><td>English</td><td>Installer ဘာသာစကား</td></tr>
+  <tr><td>Installer update available</td><td>Continue without updating</td><td>Installer version အသစ် (23.09.1) ရှိပေမဲ့ လက်ရှိ version (23.08.1) နဲ့ပဲ ဆက်သွားတယ်။ Update လုပ်ရင် download စောင့်ရပြီး အချိန်ပိုကြာမယ်။</td></tr>
+  <tr><td>Choose type of install</td><td>Ubuntu Server (default)</td><td>“Ubuntu Server (minimized)” က လူ login ဝင်ဖို့ မရည်ရွယ်တဲ့ environment အတွက် package အနည်းဆုံးပဲ ထည့်တာ။ လေ့ကျင့်ဖို့ဆို default က ပိုအဆင်ပြေတယ်။ “Search for third-party drivers” ကို tick မလုပ်ထားဘူး။</td></tr>
+  <tr><td>Network connections</td><td><code>enp0s3</code> — DHCPv4 <code>10.10.10.7/24</code></td><td>VirtualBox NAT Network က DHCP နဲ့ IP အလိုအလျောက် ပေးထားပြီးသား။ Interface နာမည် <code>enp0s3</code> ကို မှတ်ထားပါ — နောက်နေ့တွေ network config မှာ ပြန်တွေ့ရမယ်။</td></tr>
+  <tr><td>Configure proxy</td><td>အလွတ်ထားတယ်</td><td>Proxy မလိုတဲ့ network ဆိုရင် blank ထားပြီး Done။</td></tr>
+  <tr><td>Configure Ubuntu archive mirror</td><td><code>http://mm.archive.ubuntu.com/ubuntu</code></td><td>Package ဆွဲမယ့် mirror server။ “This mirror location passed tests” လို့ ပြပြီး jammy, jammy-updates, jammy-backports, jammy-security package list တွေ ဆွဲပြထားတယ်။</td></tr>
+</table>
+<h3>Guided storage configuration — အရေးအကြီးဆုံး screen</h3>
+<p>ဒီ screen မှာ ရွေးထားတာက <strong>Use an entire disk</strong> (40.000G virtual disk) နဲ့ <strong>Set up this disk as an LVM group</strong> ကို tick ထားတယ်။ <strong>Encrypt the LVM group with LUKS</strong> ကိုတော့ tick မလုပ်ထားဘူး။ “Custom storage layout” ဆိုတဲ့ ကိုယ်တိုင် partition ခွဲတဲ့ ရွေးချယ်မှုလည်း ရှိပေမဲ့ ဒီနေ့တော့ guided ကိုပဲ သုံးပါတယ် (partition အကြောင်းကို နောက်အပိုင်းမှာ သဘောတရား ရှင်းပြထားတယ်)။</p>
+<div class="note"><strong>သတိ — destructive step:</strong> “Use an entire disk” ဆိုတာ ရွေးထားတဲ့ disk ပေါ်က data အားလုံး ပျက်သွားမှာ။ VM ထဲမှာမို့ ပြဿနာမရှိပေမဲ့ တကယ့် စက်မှာ install လုပ်ရင် disk ရွေးတာ မှားတာနဲ့ data ဆုံးရှုံးနိုင်တယ်။ ဒါကြောင့် လေ့ကျင့်တာ VM ထဲမှာပဲ လုပ်ပါ၊ snapshot ယူထားရင် ပိုစိတ်ချရတယ်။</div>
+<p>Done နှိပ်ပြီးရင် <strong>Storage configuration</strong> summary screen မှာ installer က ဘာတွေ လုပ်မလဲ အတိအကျ ပြထားတယ်:</p>
+<table>
+  <tr><th>Mount point / Device</th><th>Size</th><th>Type</th></tr>
+  <tr><td><code>/</code> (root)</td><td>18.996G</td><td>new ext4, LVM logical volume (<code>ubuntu-lv</code>)</td></tr>
+  <tr><td><code>/boot</code></td><td>2.000G</td><td>new ext4, disk partition</td></tr>
+  <tr><td><code>ubuntu-vg</code> (LVM volume group)</td><td>37.996G (free space 19.000G ကျန်)</td><td>LVM volume group</td></tr>
+  <tr><td>partition 1</td><td>1.000M</td><td>BIOS grub spacer</td></tr>
+  <tr><td>partition 2</td><td>2.000G</td><td>ext4, mounted at <code>/boot</code></td></tr>
+  <tr><td>partition 3</td><td>37.997G</td><td>PV of LVM volume group <code>ubuntu-vg</code></td></tr>
+</table>
+<p>စိတ်ဝင်စားစရာ အချက်က — 40 GB disk မှာ root (<code>/</code>) ကို 19 GB ဝန်းကျင်ပဲ ပေးပြီး ကျန်တဲ့ 19 GB ကို LVM volume group ထဲမှာ free space အဖြစ် ချန်ထားတာပါ။ LVM ဆိုတာ နောက်ပိုင်း storage နေ့တွေမှာ အသေးစိတ် ပါလာမယ် — အခုတော့ “နောက်မှ လိုသလို တိုးလို့ရအောင် နေရာချန်ထားတယ်” လို့ မှတ်ထားရင် ရပြီ။</p>
+<h3>Profile, SSH, Snaps</h3>
+<table>
+  <tr><th>Screen</th><th>Video မှာ ဖြည့်ထားတာ</th></tr>
+  <tr><td>Profile setup</td><td>Your name: <strong>System Admin</strong> · Your server's name: <strong>lbc-srv01</strong> (hostname — တခြား computer တွေနဲ့ စကားပြောရင် သုံးတဲ့ နာမည်) · username: <strong>sysadm</strong> · password သတ်မှတ်ထားတယ် (SSH key သုံးရင်တောင် <code>sudo</code> အတွက် password လိုတယ်လို့ screen မှာပဲ ရေးထားတယ်)</td></tr>
+  <tr><td>SSH Setup</td><td><strong>Install OpenSSH server</strong> — secure remote access အတွက်။ Import SSH identity: No (GitHub/Launchpad က key import မလုပ်ဘူး)။ Allow password authentication over SSH: tick ထားတယ်။ Install log မှာ “installing openssh-server” လို့ ပေါ်တာကို နောက်ပိုင်း မြင်ရတယ်။</td></tr>
+  <tr><td>Featured Server Snaps</td><td>microk8s, nextcloud, docker, prometheus စတဲ့ snap တွေ စာရင်းပြထားပေမဲ့ ဘာမှ မရွေးဘဲ Done နှိပ်သွားတယ်။ လိုမှ နောက်မှ install လုပ်တာ ပိုသန့်တယ်။</td></tr>
+</table>
+<p>ဒါပြီးရင် <strong>Installing system</strong> screen မှာ partition ခွဲတာ၊ format လုပ်တာ၊ LVM ဆောက်တာ၊ kernel install လုပ်တာ စတဲ့ log တွေ စီးသွားတယ်။ ဒီ install run နေတဲ့ အချိန်မှာ video က FHS အကြောင်း whiteboard နဲ့ ရှင်းပြဖို့ ပြောင်းသွားပါတယ်။ Install ပြီးတဲ့ “Install complete!” screen နဲ့ Reboot Now ကိုတော့ video အဆုံးပိုင်း (1:55 ဝန်းကျင်) မှာ ပြန်ပြထားတယ်။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-layers"/></svg>4. Filesystem, Partition နဲ့ Mount Point <a class="ts" href="https://www.youtube.com/watch?v=rUXAHlKZZsc&t=3780s" target="_blank" rel="noopener">[video 1:03:00–1:38:15 ဝန်းကျင် ↗]</a></h2>
+<p>Whiteboard မှာ Windows နဲ့ ယှဉ်ပြထားပါတယ်။ Windows မှာ 1 TB disk တစ်လုံးကို <code>C:</code> 500 GB နဲ့ <code>D:</code> 500 GB ဆိုပြီး ခွဲထားပြီး filesystem က <strong>NTFS</strong> (exFAT ကိုလည်း ခဏ ရေးပြထားတယ်)။ Drive letter တစ်ခုစီက သီးခြား အမြစ် (root) တစ်ခုစီ ဖြစ်နေတယ်။</p>
+<p>Linux မှာတော့ သဘောတရား မတူဘူး။ Whiteboard ဥပမာက 40 GB disk တစ်လုံးကို ဒီလို ခွဲထားတယ်:</p>
+<figure>
+  <img src="diagram-day2-partition-mount.svg" alt="Windows drive letter နဲ့ Linux partition mount point ယှဉ်ပြ diagram">
+  <figcaption>ပုံ ၁ — Windows က C:/D: drive letter၊ Linux က partition တွေကို directory တွေမှာ mount လုပ်ပြီး tree တစ်ခုတည်း (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption>
+</figure>
+<ul>
+  <li><strong>GRUB — 1 MB:</strong> boot လုပ်ဖို့ အသေးဆုံး အပိုင်း (installer summary ထဲက “BIOS grub spacer” နဲ့ သဘောတူ)</li>
+  <li><strong><code>/boot</code> — 2 GB:</strong> kernel နဲ့ boot file တွေ</li>
+  <li><strong><code>/</code> — 20 GB:</strong> ဒါက <strong>root filesystem</strong> — system တစ်ခုလုံးရဲ့ အမြစ်</li>
+  <li><strong><code>/data</code> — 18 GB:</strong> data အတွက် သီးခြား partition</li>
+  <li>နောက် disk တစ်လုံး (40 GB) ထပ်တပ်ရင် <strong><code>/storage</code></strong> ဆိုတဲ့ directory မှာ mount လုပ်ပြီး သုံးနိုင်တယ်။ Filesystem အနေနဲ့ <strong>ext4</strong> နဲ့ <strong>XFS</strong> ကို whiteboard မှာ ရေးပြထားတယ်။</li>
+</ul>
+<p>အဓိက အချက်သုံးခု ခွဲမှတ်ပါ:</p>
+<table>
+  <tr><th>ဝေါဟာရ</th><th>အဓိပ္ပာယ်</th></tr>
+  <tr><td><strong>Partition</strong></td><td>Disk တစ်လုံးကို အပိုင်းပိုင်း ခွဲထားတဲ့ အပိုင်းတစ်ခု။</td></tr>
+  <tr><td><strong>Filesystem</strong></td><td>Partition ပေါ်မှာ file တွေ ဘယ်လို စီစဉ်သိမ်းမလဲ ဆိုတဲ့ စနစ် (NTFS, exFAT, ext4, XFS စသည်)။ Partition ခွဲရုံနဲ့ file သိမ်းလို့မရသေးဘူး — filesystem နဲ့ format လုပ်မှ ရတယ်။</td></tr>
+  <tr><td><strong>Mount point</strong></td><td>Filesystem တစ်ခုကို directory tree ထဲက directory တစ်ခုမှာ “ချိတ်” ပေးတဲ့ နေရာ။ ဥပမာ ဒုတိယ disk ကို <code>/storage</code> မှာ mount လုပ်ရင် အဲဒီ disk ထဲက file တွေက <code>/storage/...</code> ဆိုတဲ့ path နဲ့ ပေါ်လာတယ်။</td></tr>
+</table>
+<p>ဒါကြောင့် Linux မှာ disk ဘယ်နှလုံးရှိရှိ၊ partition ဘယ်နှခု ခွဲထားထား အားလုံးက <code>/</code> ဆိုတဲ့ အမြစ်တစ်ခုတည်း အောက်မှာ directory တွေအဖြစ် မြင်ရတယ်။ <code>/boot</code>, <code>/home</code>, <code>/etc</code>, <code>/proc</code>, <code>/opt</code> စတာတွေကိုလည်း လိုအပ်ရင် သီးခြား partition ခွဲပြီး mount လုပ်လို့ ရတယ်ဆိုတာ whiteboard ဘေးမှာ စာရင်းရေးပြထားပါတယ်။</p>
+<h3>Device နာမည်တွေ — <code>/dev/sda</code> ဆိုတာ</h3>
+<p>Disk တွေကိုယ်တိုင်ကိုလည်း Linux က file အဖြစ် ပြတယ် — <code>/dev</code> directory အောက်မှာပါ။ Whiteboard မှာ ရေးပြထားတာက:</p>
+<div class="codeblock"><div class="head"><span>whiteboard</span></div><pre><code>SATA - sda, sdb, sdc
+IDE  - hda, hdb, hdc
+
+sda1   # ပထမ disk ရဲ့ partition 1
+sda2   # partition 2
+sda3   # partition 3
+/dev/sda</code></pre></div>
+<p>ဖတ်နည်းက — <code>sd</code> က disk အမျိုးအစား (SATA/SCSI ပုံစံ)၊ နောက်က အက္ခရာက disk အစဉ် (<code>a</code> = ပထမ၊ <code>b</code> = ဒုတိယ)၊ နောက်ဆုံး နံပါတ်က partition နံပါတ်။ ဒါကြောင့် <code>/dev/sda</code> ဆိုတာ ပထမ disk တစ်ခုလုံး၊ <code>/dev/sda2</code> ဆိုတာ အဲဒီ disk ရဲ့ partition 2 ပါ။ Installer summary ထဲက partition 1/2/3 ဆိုတာတွေက ဒီ <code>sda1/sda2/sda3</code> တွေပဲ ဖြစ်ပါတယ်။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-folder"/></svg>5. FHS — Directory တစ်ခုချင်းစီမှာ ဘာရှိလဲ <a class="ts" href="https://www.youtube.com/watch?v=rUXAHlKZZsc&t=5265s" target="_blank" rel="noopener">[video 1:27:45–1:55:45 ဝန်းကျင် ↗]</a></h2>
+<p><strong>Filesystem Hierarchy Standard (FHS)</strong> ဆိုတာ Linux မှာ directory တွေ ဘယ်နေရာမှာ ဘာထားရမလဲ ဆိုတဲ့ စံနှုန်းပါ။ Video မှာ Wikipedia ရဲ့ FHS page ကို ဖွင့်ပြီး directory table ကို တစ်ကြောင်းချင်း လိုက်ဖတ်ပြထားတယ်။ အဲဒီ page မှာ ရေးထားတဲ့ အဓိက အချက်က — <strong>file နဲ့ directory အားလုံးက root directory <code>/</code> အောက်မှာ ပေါ်တယ်</strong>၊ တကယ်တော့ သူတို့က physical/virtual device မတူတဲ့နေရာတွေမှာ ရှိနေရင်တောင်မှပေါ့။ ဒါက အပေါ်က mount point သဘောတရားနဲ့ တိုက်ရိုက် ဆက်စပ်နေတယ်။ FHS နောက်ဆုံးထွက် version က 3.0 (2015) ဖြစ်ပြီး Linux Foundation က ထိန်းသိမ်းထားတယ်လို့ page မှာ ပြထားပါတယ်။</p>
+<figure>
+  <img src="diagram-day2-fhs-tree.svg" alt="FHS directory အုပ်စုများ diagram">
+  <figcaption>ပုံ ၂ — FHS directory တွေကို အုပ်စုလေးစု ခွဲမြင်ထားပုံ (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption>
+</figure>
+<h3>System အခြေခံ directory များ</h3>
+<table>
+  <tr><th>Directory</th><th>ဘာရှိလဲ</th></tr>
+  <tr><td><code>/</code></td><td>Root directory — hierarchy တစ်ခုလုံးရဲ့ အမြစ်</td></tr>
+  <tr><td><code>/bin</code></td><td>Single-user mode မှာပါ လိုတဲ့ အခြေခံ command တွေ (ဥပမာ <code>cat</code>, <code>ls</code>, <code>cp</code>) — system boot/repair အတွက် မရှိမဖြစ်</td></tr>
+  <tr><td><code>/sbin</code></td><td>အခြေခံ system binary တွေ (ဥပမာ <code>fsck</code>, <code>init</code>, <code>route</code>) — ပုံမှန် user ထက် admin အတွက်</td></tr>
+  <tr><td><code>/lib</code></td><td><code>/bin</code> နဲ့ <code>/sbin</code> ထဲက binary တွေအတွက် library တွေ</td></tr>
+  <tr><td><code>/boot</code></td><td>Boot loader file တွေ (kernel, initrd စသည်)</td></tr>
+  <tr><td><code>/dev</code></td><td>Device file တွေ (ဥပမာ <code>/dev/null</code>, <code>/dev/sda1</code>, <code>/dev/tty</code>, <code>/dev/random</code>)</td></tr>
+  <tr><td><code>/proc</code></td><td>Process နဲ့ kernel အချက်အလက်ကို file အဖြစ် ပြတဲ့ virtual filesystem (procfs) — တကယ့် disk ပေါ်မှာ မရှိဘူး၊ system က အချိန်နဲ့တပြေးညီ ထုတ်ပေးတာ</td></tr>
+  <tr><td><code>/sys</code></td><td>Device, driver နဲ့ kernel feature အချက်အလက်တွေ</td></tr>
+  <tr><td><code>/run</code></td><td>Boot တက်ပြီးမှ ဖြစ်လာတဲ့ runtime data (login ဝင်ထားတဲ့ user၊ run နေတဲ့ daemon စသည်) — reboot လုပ်ရင် ရှင်းသွားတယ်</td></tr>
+</table>
+<h3>Config နဲ့ user directory များ</h3>
+<table>
+  <tr><th>Directory</th><th>ဘာရှိလဲ</th></tr>
+  <tr><td><code>/etc</code></td><td>ဒီ machine အတွက် system-wide configuration file တွေ။ အထဲမှာ <code>/etc/opt</code> (add-on package config), <code>/etc/X11</code>, <code>/etc/xml</code> စတဲ့ sub-directory တွေလည်း ရှိတယ်။ Config ပြင်စရာရှိရင် အရင်ဆုံး ဒီနေရာကို ကြည့်ရတယ်။</td></tr>
+  <tr><td><code>/home</code></td><td>User တွေရဲ့ home directory တွေ — ကိုယ့် file၊ personal setting တွေ ဒီမှာရှိတယ် (ဥပမာ <code>/home/sysadm</code>)</td></tr>
+  <tr><td><code>/root</code></td><td>Root user ရဲ့ home directory — <code>/home</code> အောက်မှာ မဟုတ်ဘဲ သီးခြားရှိတာ သတိထားပါ</td></tr>
+  <tr><td><code>/opt</code></td><td>Add-on application software package တွေ</td></tr>
+  <tr><td><code>/srv</code></td><td>ဒီ system က ပေးတဲ့ site-specific data (web server data၊ FTP data စသည်)</td></tr>
+</table>
+<h3><code>/usr</code> — program တွေ</h3>
+<p><code>/usr</code> က read-only user data အတွက် secondary hierarchy ဖြစ်ပြီး multi-user utility နဲ့ application အများစု ဒီမှာရှိတယ်။</p>
+<table>
+  <tr><th>Directory</th><th>ဘာရှိလဲ</th></tr>
+  <tr><td><code>/usr/bin</code></td><td>ပုံမှန် command binary တွေ (single-user mode မှာ မလိုတဲ့ ဟာတွေ)</td></tr>
+  <tr><td><code>/usr/sbin</code></td><td>System administration binary တွေ (network service daemon စသည်)</td></tr>
+  <tr><td><code>/usr/lib</code></td><td><code>/usr/bin</code> နဲ့ <code>/usr/sbin</code> အတွက် library တွေ</td></tr>
+  <tr><td><code>/usr/libexec</code></td><td>တခြား program တွေက run တဲ့ binary တွေ — user က တိုက်ရိုက် run ဖို့ မဟုတ်ဘူး</td></tr>
+  <tr><td><code>/usr/include</code></td><td>Standard include file တွေ (C header စသည်)</td></tr>
+  <tr><td><code>/usr/local</code></td><td>ဒီ host အတွက် local data — ကိုယ်တိုင် compile/install လုပ်တဲ့ software တွေ ဒီအောက်မှာ ထားလေ့ရှိတယ် (<code>bin</code>, <code>lib</code>, <code>share</code> စတဲ့ sub-directory တွေနဲ့)</td></tr>
+  <tr><td><code>/usr/share</code></td><td>Architecture မရွေး မျှသုံးလို့ရတဲ့ shared data (documentation, man page စသည်)</td></tr>
+  <tr><td><code>/usr/src</code></td><td>Source code (ဥပမာ kernel source နဲ့ header file တွေ)</td></tr>
+</table>
+<h3><code>/var</code>, <code>/tmp</code> နဲ့ mount နေရာများ</h3>
+<table>
+  <tr><th>Directory</th><th>ဘာရှိလဲ</th></tr>
+  <tr><td><code>/var</code></td><td>System run နေရင်း အမြဲပြောင်းနေတဲ့ variable file တွေ — log, spool, temporary e-mail စသည်</td></tr>
+  <tr><td><code>/var/log</code></td><td>Log file တွေ — ပြဿနာတစ်ခုခု ဖြစ်ရင် အရင်ဆုံး ကြည့်ရတဲ့နေရာ</td></tr>
+  <tr><td><code>/var/cache</code></td><td>Application cache data — ဖျက်လိုက်ရင် ပြန်ထုတ်လို့ရတဲ့ ဟာတွေ</td></tr>
+  <tr><td><code>/var/lib</code></td><td>Program တွေ run နေရင်း ပြင်တဲ့ state information (database, packaging metadata စသည်)</td></tr>
+  <tr><td><code>/var/spool</code></td><td>စောင့်နေတဲ့ task တွေ (print queue, outgoing mail စသည်)</td></tr>
+  <tr><td><code>/tmp</code></td><td>Temporary file တွေ — reboot ကြားမှာ ကျန်ချင်မှ ကျန်မယ်၊ အရေးကြီးတာ မထားရဘူး</td></tr>
+  <tr><td><code>/media</code></td><td>Removable media (CD-ROM, USB စသည်) mount လုပ်တဲ့နေရာ</td></tr>
+  <tr><td><code>/mnt</code></td><td>Filesystem ကို ယာယီ mount လုပ်တဲ့နေရာ</td></tr>
+</table>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> Video အဆုံးပိုင်းမှာ FHS compliance အကြောင်း page ကို ပြထားပါတယ် — distro အများစုက FHS ကို လိုက်နာပေမဲ့ အနည်းငယ် ကွဲလွဲတာတွေ ရှိတယ်။ ဥပမာ modern distro တွေမှာ <code>/bin</code> က <code>/usr/bin</code> ကို symlink ချိတ်ထားတာမျိုး တွေ့ရနိုင်တယ်။ ဒါကြောင့် ကိုယ့် VM မှာ <code>ls -l /</code> လုပ်ကြည့်ရင် <code>bin -&gt; usr/bin</code> လို မြင်ရရင် မအံ့ဩပါနဲ့ — ဒါ ပုံမှန်ပါပဲ။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-activity"/></svg>6. ပထမဆုံး boot နဲ့ network စစ်တာ <a class="ts" href="https://www.youtube.com/watch?v=rUXAHlKZZsc&t=6930s" target="_blank" rel="noopener">[video 1:55:30–2:00:45 ဝန်းကျင် ↗]</a></h2>
+<p>Install ပြီးလို့ <strong>Reboot Now</strong> နှိပ်ပြီးရင် VM က ISO ကနေ မဟုတ်ဘဲ disk ကနေ boot တက်လာပြီး login prompt ပေါ်လာတယ်။ <code>sysadm</code> user နဲ့ login ဝင်ရင် prompt က <code>sysadm@lbc-srv01:~$</code> လို့ ပြတယ် — username @ hostname ဆိုတဲ့ ပုံစံပါ။</p>
+<p>ပထမဆုံး စစ်တာက network:</p>
+<div class="codeblock"><div class="head"><span>terminal (VM ထဲမှာ)</span></div><pre><code>ip a
+# 1: lo: ... inet 127.0.0.1/8 scope host lo
+# 2: enp0s3: ... state UP ...
+#     inet 10.10.10.7/24 ... scope global dynamic enp0s3
+
+ping www.google.com
+# 64 bytes from ... time=... ms ဆိုပြီး reply ပြန်လာတယ်</code></pre></div>
+<p><strong>ဘာဖြစ်သွားလဲ?</strong> <code>ip a</code> က interface တွေနဲ့ သူတို့ရဲ့ IP ကို ပြတယ်။ <code>lo</code> က loopback (<code>127.0.0.1</code> — ကိုယ့်စက်ကိုယ်တိုင်)၊ <code>enp0s3</code> က တကယ့် network interface ဖြစ်ပြီး installer တုန်းက DHCP ရထားတဲ့ <code>10.10.10.7/24</code> ကို ကိုင်ထားတုန်းပဲ။ <code>ping www.google.com</code> က reply ပြန်လာတယ်ဆိုတာ VM ကနေ internet ထွက်လို့ရတယ်၊ DNS လည်း အလုပ်လုပ်တယ် ဆိုတဲ့ အဓိပ္ပာယ်ပါ။</p>
+<p>စိတ်ဝင်စားစရာက host computer ကနေ VM ရဲ့ IP (<code>10.10.10.7</code>) ကို ping လုပ်ကြည့်တော့ <strong>100% packet loss</strong> နဲ့ reply မပြန်လာပါဘူး။ ဒါက NAT Network ရဲ့ သဘာဝပါ — VM က အပြင်ကို ထွက်လို့ရပေမဲ့ အပြင်ကနေ VM ကို တိုက်ရိုက် ဝင်လို့မရဘူး။ နောက်နေ့ SSH နဲ့ remote login လုပ်တဲ့အခါ ဒီအချက်က အရေးပါလာပါလိမ့်မယ် (port forwarding လိုမျိုး နည်းလမ်း လိုလာမယ်)။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-flask"/></svg>Lab — ကိုယ့် VM မှာ install လုပ်ပြီး FHS ကို လိုက်ကြည့်မယ်</h2>
+<div class="note"><strong>သတိ:</strong> Install လုပ်တာကို VM ထဲမှာပဲ လုပ်ပါ။ “Use an entire disk” က ရွေးထားတဲ့ disk ကို အကုန် ဖျက်မှာမို့ ကိုယ့် တကယ့် computer disk ကို လုံးဝ မရွေးမိပါစေနဲ့။</div>
+<ol>
+  <li>VirtualBox မှာ VM ဆောက်ပါ — Name: Ubuntu Server, Type: Linux, Version: Ubuntu (64-bit), RAM 4 GB, CPU 2, disk 40 GB dynamically allocated။ Network ကို NAT ဒါမှမဟုတ် NAT Network ထားပါ (NAT Network သုံးမယ်ဆိုရင် Preferences → Network မှာ အရင် ဆောက်ရမယ်)။</li>
+  <li>Ubuntu Server 22.04 LTS ISO ကို official site ကနေ download လုပ်ပြီး SHA256 checksum စစ်ပါ။ <code>OK</code> ပြမှ ဆက်လုပ်ပါ။</li>
+  <li>ISO ကို VM ရဲ့ optical drive မှာ attach လုပ်ပြီး Start လုပ်ပါ။ GRUB menu မှာ “Try or Install Ubuntu Server” ရွေးပါ။</li>
+  <li>Installer ကို အပိုင်း 3 က table အတိုင်း လိုက်ဖြည့်ပါ — အထူးသဖြင့် storage summary screen မှာ <code>/</code> နဲ့ <code>/boot</code> mount point တွေကို သေချာ ဖတ်ပြီးမှ Done နှိပ်ပါ။</li>
+  <li>Profile မှာ ကိုယ့် username/hostname သတ်မှတ်ပြီး OpenSSH server ကို tick လုပ်ပါ။ Featured snaps ကို ဘာမှ မရွေးဘဲ ကျော်ပါ။</li>
+  <li>Install ပြီးလို့ reboot ကျပြီးရင် login ဝင်ပြီး အောက်က command တွေ run ကြည့်ပါ:</li>
+</ol>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>ip a                    # interface နဲ့ IP ကို ကြည့်တယ်
+ping -c 4 www.google.com  # internet ထွက်လို့ရလား စစ်တယ် (-c 4 = 4 ခါပဲ ပို့တယ်)
+ls /                    # root အောက်က directory တွေ
+ls -l /                 # symlink တွေ ရှိလား ကြည့်တယ် (bin -&gt; usr/bin လိုမျိုး)
+ls /etc                 # config file တွေ
+ls /var/log             # log file တွေ
+ls /home                # user home တွေ
+pwd                     # အခု ဘယ် directory မှာ ရှိလဲ (home ဖြစ်နေရမယ်)</code></pre></div>
+<p><strong>ဘာဖြစ်သွားလဲ?</strong> <code>ls /</code> ရဲ့ output က အပိုင်း 5 က FHS table နဲ့ တိုက်ကြည့်လို့ရတဲ့ စာရင်းပဲ။ Directory တစ်ခုချင်းစီကို ဝင်ကြည့်ရင် “config ဆို <code>/etc</code>၊ log ဆို <code>/var/log</code>” ဆိုတဲ့ မြေပုံက လက်တွေ့ ဖြစ်လာမယ်။ <code>ping</code> reply ပြန်လာရင် network အဆင်ပြေပြီ။ Host ကနေ VM IP ကို ping လုပ်လို့ မရရင်လည်း မစိုးရိမ်ပါနဲ့ — NAT/NAT Network မှာ ဒါ ပုံမှန်ပါပဲ။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-check"/></svg>Check Questions</h2>
+<details><summary>1. ISO download လုပ်ပြီးရင် SHA256 checksum ဘာကြောင့် စစ်ရတာလဲ?</summary><p>File ပျက်/မပြည့်စုံ/မူရင်းမဟုတ်တာ ဖြစ်နေလား install မလုပ်ခင် သိနိုင်အောင်ပါ။ <code>shasum -a 256 --check</code> က hash ပြန်တွက်ပြီး official checksum နဲ့ တိုက်စစ်ပေးတယ်၊ တူရင် <code>OK</code> ပြတယ်။</p></details>
+<details><summary>2. Dynamically allocated နဲ့ Fixed size virtual disk ဘာကွာလဲ?</summary><p>Dynamically allocated က တကယ်သုံးသလောက်ပဲ host disk နေရာ ယူပြီး ကြီးလာတယ် (ပြန်မကျုံ့ဘူး)။ Fixed size က သတ်မှတ်ထားတဲ့ အရွယ်အစား အပြည့် ချက်ချင်း နေရာယူတယ်။ Lab အတွက် dynamically allocated က နေရာသက်သာတယ်။</p></details>
+<details><summary>3. Mount point ဆိုတာ ဘာလဲ? Windows drive letter နဲ့ ဘာကွာလဲ?</summary><p>Mount point ဆိုတာ filesystem တစ်ခုကို directory tree ထဲက directory တစ်ခုမှာ ချိတ်ပေးတဲ့ နေရာပါ။ Windows မှာ <code>C:</code>, <code>D:</code> ဆိုပြီး အမြစ် သီးခြားစီ ရှိပေမဲ့ Linux မှာ disk/partition အားလုံးက <code>/</code> တစ်ခုတည်း အောက်မှာ directory တွေအဖြစ် ပေါ်တယ်။</p></details>
+<details><summary>4. <code>/dev/sdb2</code> ဆိုတာ ဘာကို ဆိုလိုတာလဲ?</summary><p><code>sd</code> က SATA/SCSI ပုံစံ disk၊ <code>b</code> က ဒုတိယ disk၊ <code>2</code> က အဲဒီ disk ရဲ့ partition 2 ပါ။ <code>/dev</code> အောက်က device file အဖြစ် ပေါ်နေတာဖြစ်တယ်။</p></details>
+<details><summary>5. Config file ပြင်ချင်ရင်၊ log ကြည့်ချင်ရင် ဘယ် directory တွေကို အရင် ကြည့်ရမလဲ?</summary><p>Config ဆိုရင် <code>/etc</code>၊ log ဆိုရင် <code>/var/log</code> ပါ။ ဒါ FHS က သတ်မှတ်ထားတဲ့ နေရာတွေမို့ distro တိုင်းမှာ ဒီအတိုင်း ရှာလို့ရတယ်။</p></details>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-link"/></svg>References — ကိုးကားလင့်ခ်များ</h2>
+<p>ဒီ chapter နဲ့ ဆက်စပ်တဲ့ မူရင်းနဲ့ official လင့်ခ်တွေ စုထားပါတယ်။</p>
+
+<h3>မူရင်း video</h3>
+<ul class="refs">
+  <li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">Linux Bootcamp playlist</a> — Know Your Linux channel ရဲ့ မူရင်း series အပြည့်အစုံ<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW</span></li>
+  <li><a href="https://www.youtube.com/watch?v=rUXAHlKZZsc" target="_blank" rel="noopener">Linux Bootcamp [Day 2] video</a> — ဒီ chapter ရဲ့ မူရင်း video (Naing Ye Min)<br><span class="ref-url">youtube.com/watch?v=rUXAHlKZZsc</span></li>
+</ul>
+
+<h3>Installation</h3>
+<ul class="refs">
+  <li><a href="https://ubuntu.com/download/server" target="_blank" rel="noopener">Ubuntu Server download</a> — ISO download နဲ့ SHA256 checksum စစ်နည်း official page<br><span class="ref-url">ubuntu.com/download/server</span></li>
+  <li><a href="https://www.virtualbox.org/wiki/Downloads" target="_blank" rel="noopener">VirtualBox downloads</a> — VirtualBox ကို official site ကနေ ဆွဲရန်<br><span class="ref-url">virtualbox.org/wiki/Downloads</span></li>
+  <li><a href="https://www.virtualbox.org/manual/ch06.html" target="_blank" rel="noopener">VirtualBox Manual — Virtual Networking</a> — NAT, NAT Network, Bridged စတဲ့ network mode တွေ ရှင်းလင်းချက်<br><span class="ref-url">virtualbox.org/manual/ch06.html</span></li>
+  <li><a href="https://www.openssh.com/" target="_blank" rel="noopener">OpenSSH</a> — installer မှာ tick လုပ်ခဲ့တဲ့ SSH server ရဲ့ official site<br><span class="ref-url">openssh.com</span></li>
+</ul>
+
+<h3>Filesystem Hierarchy</h3>
+<ul class="refs">
+  <li><a href="https://refspecs.linuxfoundation.org/FHS_3.0/fhs/index.html" target="_blank" rel="noopener">Filesystem Hierarchy Standard 3.0</a> — FHS ရဲ့ မူရင်း စံနှုန်း စာတမ်း (Linux Foundation)<br><span class="ref-url">refspecs.linuxfoundation.org/FHS_3.0/fhs/index.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/jammy/en/man7/hier.7.html" target="_blank" rel="noopener">hier(7) man page</a> — Ubuntu 22.04 မှာ <code>man hier</code> လို့ ရိုက်ရင် ရတဲ့ directory ရှင်းလင်းချက်<br><span class="ref-url">manpages.ubuntu.com/manpages/jammy/en/man7/hier.7.html</span></li>
+  <li><a href="https://en.wikipedia.org/wiki/Filesystem_Hierarchy_Standard" target="_blank" rel="noopener">Filesystem Hierarchy Standard (Wikipedia)</a> — video ထဲမှာ ဖွင့်ပြခဲ့တဲ့ FHS directory table page<br><span class="ref-url">en.wikipedia.org/wiki/Filesystem_Hierarchy_Standard</span></li>
+</ul>
+
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card prev" href="day-1.html"><span class="pn-k">← အရင် Chapter</span><span class="pn-t">Day 1 — Linux အခြေခံနဲ့ History</span></a><span class="pn-card empty"></span></nav>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit &amp; Source</span></h3>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration)</span></div>
+    <div class="credit-row"><span class="k">ဒီ Chapter</span><span class="v"><strong>“Linux Bootcamp [Day 2]”</strong> video ကို အခြေခံထားတဲ့ မြန်မာ study notes · Diagram တွေက ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=rUXAHlKZZsc" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 2 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/rUXAHlKZZsc/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:06:59</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 2]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <p class="thanks">မူရင်း creator ကို ကျေးဇူးအထူးတင်ပါတယ် — အပြည့်အစုံကိုတော့ မူရင်း video မှာ သွားနားထောင်ပါ။</p>
+</section>
+<p><a href="./">← Roadmap သို့ ပြန်သွားမယ်</a></p>
+</main>
+</div>
+<footer>Linux Bootcamp မြန်မာ Notes — Know Your Linux channel ရဲ့ Linux Bootcamp series ကို အခြေခံထားတဲ့ study notes။ မူရင်း creator: Naing Ye Min ကို ကျေးဇူးတင်ပါတယ်။</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+</script>
+</body>
+</html>

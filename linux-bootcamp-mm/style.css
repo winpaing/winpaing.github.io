@@ -158,3 +158,13 @@ body{font-family:"MyanmarAdj","Noto Sans","Noto Sans Myanmar","Pyidaungsu",syste
 .brand .brand-sub{color:var(--muted)}
 .vc-thumb{background:radial-gradient(420px 220px at 20% 0%,rgba(52,211,153,.35),transparent 60%),linear-gradient(135deg,#14342b,#0d1526 70%)}
 .vc-thumb img{position:absolute;inset:0}
+
+/* prev/next chapter navigation */
+.prevnext{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:34px 0 6px}
+.pn-card{display:flex;flex-direction:column;gap:3px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;color:var(--text)}
+.pn-card:hover{border-color:rgba(52,211,153,.5);text-decoration:none}
+.pn-card.next{text-align:right;align-items:flex-end}
+.pn-card.empty{background:transparent;border:0}
+.pn-k{font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--accent);text-transform:uppercase}
+.pn-t{font-weight:700;line-height:1.6}
+@media(max-width:640px){.prevnext{grid-template-columns:1fr}}

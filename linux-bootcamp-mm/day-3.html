@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 3 — Encryption၊ Digital Signature နဲ့ SSH Key-based Authentication | Linux Bootcamp မြန်မာ Notes</title>
+<meta name="description" content="Know Your Linux channel ရဲ့ Linux Bootcamp Day 3 video ကို အခြေခံထားတဲ့ မြန်မာ study notes: symmetric/asymmetric encryption, hash နဲ့ digital signature, SSH session key, host key fingerprint, known_hosts, ssh-keygen, ssh-copy-id နဲ့ authorized_keys။">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>
+    <span class="brand-text"><span class="brand-name">Linux Bootcamp</span><span class="brand-sub"><b>မြန်မာ</b> Notes · Ubuntu Server</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <h4>စတင်ရန်</h4>
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-1.html">Day 1 — Linux အခြေခံနဲ့ History <span class="badge done">Ready</span></a>
+  <a href="day-2.html">Day 2 — Install နဲ့ FHS <span class="badge done">Ready</span></a>
+  <a href="day-3.html" class="active">Day 3 — SSH နဲ့ Key Authentication <span class="badge done">Ready</span></a>
+  <h4>နောက်နေ့များ</h4>
+  <a href="./#roadmap">Day 4–24 <span class="badge">Soon</span></a>
+</nav>
+<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol><symbol id="i-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol><symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol><symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></symbol><symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol><symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol><symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="9" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/><rect x="9" y="2" width="6" height="6" rx="1"/></symbol><symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/></symbol><symbol id="i-package" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol><symbol id="i-harddrive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/></symbol><symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol><symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></symbol><symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol><symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol><symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol><symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M9 2v2M9 20v2M2 15h2M2 9h2M20 15h2M20 9h2"/></symbol><symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol><symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol><symbol id="i-container" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7"/><path d="M2 7h20"/><path d="M7 7v12M12 7v12M17 7v12"/></symbol><symbol id="i-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol><symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol><symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></symbol><symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol></defs></svg>
+<p class="eyebrow">Day 3 · Ubuntu Server Administration</p>
+<h1>Encryption၊ Digital Signature နဲ့ SSH Key-based Authentication</h1>
+<p class="lead">Telnet လို plaintext မဟုတ်ဘဲ SSH က ဘာကြောင့် လုံခြုံတာလဲ ဆိုတာကို symmetric/asymmetric encryption ကနေ စပြီး၊ host key စစ်တာ၊ ကိုယ်ပိုင် key pair ဆောက်ပြီး password မလိုဘဲ login ဝင်တာအထိ လက်တွေ့ လုပ်ပြထားတဲ့နေ့။</p>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit — မူရင်း creator ကို ကျေးဇူးတင်ပါတယ်</span></h3>
+  <p>ဒီ page က အောက်ပါ မူရင်း video series ကို အခြေခံပြီး ကိုယ်ပိုင်စကားလုံးနဲ့ ပြန်ရေးထားတဲ့ <strong>မြန်မာ study notes</strong> ဖြစ်ပါတယ်။ Transcript ကို အတိအကျ ကူးထားတာ မဟုတ်ပါ၊ diagram တွေကလည်း ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ။</p>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration) ထဲက <strong>“Linux Bootcamp [Day 3]”</strong> video</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=hr9kB66nOkA" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 3 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/hr9kB66nOkA/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:00:49</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 3]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <a class="playlist-row" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">
+    <span class="pl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h11M3 10h11M3 15h7"/><path d="m16 13 5 3-5 3z"/></svg></span>
+    <span><span class="pl-t">Linux Bootcamp — Playlist အပြည့်အစုံ</span><br><span class="pl-s">Ubuntu Server Administration · Day 1–24 · Know Your Linux</span></span>
+    <span class="pl-go">ကြည့်မယ် ↗</span>
+  </a>
+  <p class="thanks">ဒီလို အခမဲ့ သင်ကြားပေးတဲ့ မူရင်း creator ကို အထူးကျေးဇူးတင်ပါတယ်။ အပြည့်အစုံ နားထောင်ချင်ရင် မူရင်း video ကို သွားကြည့်ပါ။</p>
+</section>
+
+<div class="card">
+  <strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong>
+  <ul>
+    <li>VirtualBox host-only network နဲ့ VM ကို temporary IP ပေးပြီး host ကနေ ping စမ်းနည်း</li>
+    <li>SSH က encrypted၊ Telnet က plaintext ဆိုတဲ့ ကွာခြားချက်</li>
+    <li>Symmetric (key တစ်ချောင်းတည်း) နဲ့ asymmetric (public/private အတွဲ) encryption</li>
+    <li>Hash နဲ့ digital signature ပေါင်းပြီး “ပို့သူ အစစ်၊ data မပြောင်းခဲ့” ကို စစ်နည်း</li>
+    <li>SSH session key၊ host key fingerprint နဲ့ <code>known_hosts</code> ရဲ့ အလုပ်</li>
+    <li><code>ssh-keygen</code> နဲ့ key pair ဆောက်၊ <code>ssh-copy-id</code> နဲ့ public key ကူးပြီး key-based login ဝင်နည်း</li>
+    <li>Private key ကို passphrase နဲ့ ကာကွယ်ထားရင် login မှာ ဘာကွာသွားလဲ</li>
+  </ul>
+</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-network"/></svg>1. အရင်ဆုံး lab network — host-only + temporary IP <a class="ts" href="https://www.youtube.com/watch?v=hr9kB66nOkA&t=120s" target="_blank" rel="noopener">[video 0:02:00–0:21:00 ဝန်းကျင် ↗]</a></h2>
+<p>SSH နဲ့ server ထဲ ဝင်ဖို့ဆို အရင် server VM ကို network ကနေ လှမ်းမြင်ရဖို့ လိုတယ်။ Video မှာ VirtualBox ရဲ့ <strong>Host Network Manager</strong> ထဲမှာ host-only network အသစ် <code>vboxnet2</code> ဆောက်ပြထားတယ် — IPv4 address/mask က <strong>192.168.58.1/24</strong> (host ဘက်က address)၊ DHCP server လည်း enable လုပ်ထားတယ် (server address 192.168.58.2၊ range 192.168.58.3–192.168.58.254)။ ပြီးတော့ Ubuntu Server VM ရဲ့ network adapter တစ်ခုကို အဲဒီ host-only adapter နဲ့ ချိတ်လိုက်တယ်။</p>
+<p><strong>Host-only ဆိုတာ</strong> host computer နဲ့ VM တွေကြားမှာပဲ သီးသန့် network တစ်ခု ဖန်တီးပေးတာ။ အပြင် internet ကနေ တိုက်ရိုက် ဝင်လို့ မရဘူး၊ ဒါပေမဲ့ host ကနေ VM ကို SSH ဝင်ဖို့ကျ အဆင်ပြေတယ်။ Lab လေ့ကျင့်ဖို့ လုံခြုံတဲ့ ပုံစံပေါ့။ VM မှာ adapter နှစ်ခု ရှိလာတယ် — တစ်ခုက NAT (internet ထွက်ဖို့)၊ နောက်တစ်ခုက host-only (host ကနေ ဝင်ဖို့)။</p>
+<p>VM ထဲ login ဝင်ပြီး interface တွေကို အရင် ကြည့်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal — VM ထဲမှာ</span></div><pre><code>ip addr</code></pre></div>
+<p>Video ထဲက VM မှာ <code>enp0s3</code> က NAT interface (10.10.10.7/24 ရထားပြီး state UP)၊ <code>enp0s8</code> က host-only interface — ဒါပေမဲ့ IP မရသေးဘဲ state <strong>DOWN</strong> ဖြစ်နေတယ်။ Ubuntu Server docs ရဲ့ “Temporary IP address assignment” အပိုင်းကို ကိုးကားပြီး IP ကို ကိုယ်တိုင် ပေးလိုက်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal — VM ထဲမှာ</span></div><pre><code>sudo ip addr add 192.168.58.100/24 dev enp0s8
+sudo ip link set dev enp0s8 up
+ip a</code></pre></div>
+<ul>
+  <li><code>ip addr add ... dev enp0s8</code> — <code>enp0s8</code> interface ကို 192.168.58.100/24 ဆိုတဲ့ address ထည့်ပေးတာ။ <code>/24</code> က subnet mask (255.255.255.0) ကို အတိုရေးထားတာ။</li>
+  <li><code>ip link set dev enp0s8 up</code> — interface ကို DOWN ကနေ UP ဖြစ်အောင် ဖွင့်ပေးတာ။ Address ရှိပေမဲ့ link down နေရင် traffic မသွားဘူး။</li>
+  <li><code>ip a</code> — <code>ip addr</code> ရဲ့ အတိုပုံစံ၊ ပြန်စစ်ဖို့။ Video မှာ <code>enp0s8</code> က state UP ဖြစ်ပြီး <code>inet 192.168.58.100/24</code> ပေါ်လာတာ မြင်ရတယ်။</li>
+</ul>
+<div class="note"><strong>Temporary ဆိုတာ သတိထား:</strong> <code>ip addr add</code> နဲ့ ပေးတဲ့ IP က runtime မှာပဲ ရှိတာ — VM reboot လုပ်ရင် ပျောက်သွားတယ်။ Docs မှာလည်း အဲဒီအတိုင်း ရေးထားတယ်။ အမြဲတမ်း ဖြစ်ချင်ရင် netplan config မှာ ရေးရမယ် (network အပိုင်းအသေးစိတ်က နောက်နေ့တွေမှာ ပါလာလိမ့်မယ်)။</div>
+<p>နောက်ဆုံး host computer ကနေ VM ကို လှမ်းမြင်ရလား ping နဲ့ စမ်းတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal — host ပေါ်မှာ</span></div><pre><code>ping 192.168.58.100</code></pre></div>
+<p><strong>ဘာဖြစ်သွားလဲ?</strong> Reply တွေ ပြန်လာပြီး packet loss 0% ဆိုရင် host နဲ့ VM ကြား လမ်းကြောင်း ပွင့်ပြီ။ ဒီ 192.168.58.100 ဆိုတဲ့ address က ဒီနေ့ တစ်နေ့လုံး SSH ဝင်မယ့် server address ဖြစ်လာတယ်။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-lock"/></svg>2. SSH vs Telnet နဲ့ Symmetric encryption <a class="ts" href="https://www.youtube.com/watch?v=hr9kB66nOkA&t=1260s" target="_blank" rel="noopener">[video 0:21:00–0:29:00 ဝန်းကျင် ↗]</a></h2>
+<p>Whiteboard မှာ အရင်ဆုံး နှစ်ကြောင်းပဲ ရေးပြထားတယ်:</p>
+<table>
+  <tr><th></th><th>SSH</th><th>Telnet</th></tr>
+  <tr><td><strong>Data ပို့ပုံ</strong></td><td>Encrypted — ဖတ်မရတဲ့ ပုံစံနဲ့ ပို့တယ်</td><td>Plaintext — ဒီအတိုင်း အရှင်းသား ပို့တယ်</td></tr>
+  <tr><td><strong>ကြားက ခိုးဖတ်ရင်</strong></td><td>Password ရော command တွေပါ ဖတ်လို့ မရဘူး</td><td>Password အပါအဝင် အကုန် မြင်ရတယ်</td></tr>
+</table>
+<p>Remote login ဆိုတာ ကိုယ့် password ကို network ပေါ်ကနေ ပို့ရတာ။ Telnet လို plaintext ဆိုရင် လမ်းကြောင်းပေါ်က တစ်ယောက်ယောက်က packet တွေ ဖမ်းကြည့်လိုက်တာနဲ့ password ပါသွားပြီ။ SSH က ဒီပြဿနာကို <strong>encryption</strong> နဲ့ ဖြေရှင်းတယ် — data ကို key တစ်ခုနဲ့ ဖတ်မရအောင် ပြောင်းပို့ပြီး လက်ခံသူကပဲ ပြန်ဖွင့်ဖတ်နိုင်တယ်။</p>
+<h3>Symmetric — key တစ်ချောင်းတည်း</h3>
+<p><strong>Symmetric encryption</strong> မှာ encrypt လုပ်တဲ့ key နဲ့ decrypt လုပ်တဲ့ key က <strong>တစ်ချောင်းတည်း</strong>။ Video မှာ password နဲ့ ဥပမာ ပေးထားတယ် — Data ကို password နဲ့ encrypt လုပ်လိုက်ရင် ဖတ်မရတဲ့ data ဖြစ်သွားတယ်၊ ပြန်ဖွင့်ချင်ရင် အဲဒီ password အတူတူနဲ့ပဲ decrypt လုပ်ရတယ်။</p>
+<figure>
+  <img src="diagram-day3-encryption.svg" alt="Symmetric, asymmetric encryption နဲ့ digital signature diagram">
+  <figcaption>ပုံ ၁ — Symmetric က key တစ်ချောင်း၊ asymmetric က public/private အတွဲ၊ အောက်မှာ digital signature (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption>
+</figure>
+<p>Symmetric က မြန်လို့ data အများကြီး encrypt လုပ်ဖို့ ကောင်းတယ်။ ဒါပေမဲ့ ပြဿနာတစ်ခု ရှိတယ် — <strong>key ကို နှစ်ဖက်လုံး သိထားရမယ်</strong>။ Key ကို network ပေါ်က ပို့လိုက်ရင် ကြားက ခိုးယူသွားနိုင်တယ်၊ ဒါဆို encryption လုပ်ထားလည်း အလကားပဲ။ ဒီ “key မျှဝေရတဲ့ ပြဿနာ” ကို ဖြေရှင်းဖို့ asymmetric ပေါ်လာတာပဲ။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-key"/></svg>3. Asymmetric — Public key / Private key အတွဲ <a class="ts" href="https://www.youtube.com/watch?v=hr9kB66nOkA&t=1740s" target="_blank" rel="noopener">[video 0:29:00–0:46:00 ဝန်းကျင် ↗]</a></h2>
+<p><strong>Asymmetric encryption</strong> မှာ key က တစ်ချောင်းတည်း မဟုတ်ဘဲ <strong>အတွဲလိုက်</strong> ရှိတယ် — <strong>public key</strong> နဲ့ <strong>private key</strong>။ Video မှာ User A ရဲ့ key တွေကို <code>A_Pub</code> / <code>A_Priv</code>၊ User B ရဲ့ key တွေကို <code>B_Pub</code> / <code>B_Priv</code> လို့ နာမည်ပေးပြီး ပြထားတယ်။ အဓိက စည်းကမ်းက:</p>
+<ul>
+  <li><strong>Public key</strong> ကို ဘယ်သူ့ကိုမဆို မျှဝေလို့ ရတယ်။ နာမည်အတိုင်းပဲ အများသိအောင် ဖွင့်ထားတာ။</li>
+  <li><strong>Private key</strong> ကို ပိုင်ရှင်တစ်ယောက်တည်းပဲ သိမ်းထားရတယ်။ လုံးဝ မမျှဝေရဘူး။</li>
+  <li>Key တစ်ခုနဲ့ ပိတ်ထားတာကို <strong>တွဲဖက် key နဲ့ပဲ</strong> ပြန်ဖွင့်နိုင်တယ်။</li>
+</ul>
+<h3>လျှို့ဝှက်ပို့ချင်ရင် — လက်ခံသူရဲ့ public key နဲ့ ပိတ်</h3>
+<p>User A က User B ဆီ data လျှို့ဝှက် ပို့ချင်တယ်ဆိုပါစို့။ A က B ရဲ့ public key (<code>B_Pub</code>) ကို ကြိုရထားတယ်။ Data ကို <code>B_Pub</code> နဲ့ encrypt လုပ်ပြီး ပို့လိုက်တယ်။ လမ်းမှာ ဘယ်သူ ဖမ်းမိမိ ဖတ်လို့ မရဘူး — ဘာလို့လဲဆိုတော့ ပြန်ဖွင့်နိုင်တဲ့ <code>B_Priv</code> က B တစ်ယောက်တည်းဆီမှာပဲ ရှိလို့။ B က ရလာတဲ့ data ကို ကိုယ့် <code>B_Priv</code> နဲ့ decrypt လုပ်ပြီး မူရင်း data ပြန်ရတယ်။</p>
+<div class="note"><strong>မှတ်ထားရန်:</strong> “ဘယ်သူ ဖတ်နိုင်စေချင်လဲ” ဆိုတဲ့ မေးခွန်းက key ရွေးတာကို ဆုံးဖြတ်တယ်။ B ပဲ ဖတ်နိုင်စေချင်ရင် <code>B_Pub</code> နဲ့ ပိတ်တယ်။ ကိုယ့် private key နဲ့ ပိတ်တာကတော့ လျှို့ဝှက်ဖို့ မဟုတ်ဘူး — နောက်အပိုင်းက digital signature အတွက်။</div>
+<p>ဒီနည်းနဲ့ symmetric ရဲ့ ပြဿနာ ပြေလည်သွားတယ် — လျှို့ဝှက် key ကို network ပေါ် ပို့စရာ မလိုတော့ဘူး။ Public key က ပေါက်ကြားသွားလည်း ပြဿနာ မရှိဘူး၊ သူနဲ့ ပိတ်လို့ပဲ ရပြီး ဖွင့်လို့ မရလို့။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-pen"/></svg>4. Hash နဲ့ Digital Signature <a class="ts" href="https://www.youtube.com/watch?v=hr9kB66nOkA&t=2760s" target="_blank" rel="noopener">[video 0:46:00–1:02:00 ဝန်းကျင် ↗]</a></h2>
+<p>Encryption က “သူများ ဖတ်မရအောင်” လုပ်ပေးတယ်။ ဒါပေမဲ့ မေးခွန်း နှစ်ခု ကျန်သေးတယ် — <strong>ပို့သူက တကယ် A ဟုတ်ရဲ့လား</strong>၊ <strong>data က လမ်းမှာ ပြောင်းလဲခံရတာ မရှိဘူးလား</strong>။ ဒါကို <strong>digital signature</strong> က ဖြေရှင်းတယ်။ အရင် hash ကို ကြည့်ရအောင်။</p>
+<h3>Hash — data ရဲ့ လက်ဗွေရာ</h3>
+<p>Video မှာ terminal မှာ ဒီလို စမ်းပြထားတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>echo 'Hello World' | md5sum
+echo 'Hello world' | md5sum
+echo 'How are you?' | md5sum</code></pre></div>
+<p><code>md5sum</code> က input data ကို <strong>hash value</strong> လို့ခေါ်တဲ့ အရှည်ပုံသေ စာတန်းတစ်ခု ပြောင်းပေးတယ်။ သတိထားမိမှာက — <code>Hello World</code> နဲ့ <code>Hello world</code> (W အကြီး/အသေး တစ်လုံးပဲ ကွာတာ) ရဲ့ hash က လုံးဝ မတူတော့ဘူး။ Input အတူတူဆို hash အတူတူပဲ ထွက်ပြီး၊ တစ်လုံး ပြောင်းတာနဲ့ hash တစ်ခုလုံး ပြောင်းသွားတယ်။ ဒါကြောင့် hash ကို data ရဲ့ လက်ဗွေရာလို့ ပြောကြတာ။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> MD5 က video မှာ သဘောတရား ရှင်းဖို့ သုံးတဲ့ ဥပမာပဲ။ လက်တွေ့ security အလုပ်တွေမှာ MD5 က အားနည်းတယ်လို့ သတ်မှတ်ထားပြီး SHA-256 လို ပိုခိုင်တဲ့ hash တွေ သုံးကြတယ်။ သဘောတရားကတော့ အတူတူပဲ။</div>
+<h3>Signature — ကိုယ့် private key နဲ့ လက်မှတ်ထိုးတာ</h3>
+<p>Video ရဲ့ “Encryption &amp; Digital Signature” diagram အတိုင်း အဆင့်ဆင့် သွားကြည့်ရအောင်။ User A က User B ဆီ data ပို့တယ်:</p>
+<ol>
+  <li>A က data ကို hash လုပ်တယ် (diagram မှာ MD5)။</li>
+  <li>ရလာတဲ့ hash ကို ကိုယ့် <code>A_Priv</code> နဲ့ encrypt လုပ်တယ် — ဒါက <strong>digital signature</strong> ပဲ။ <code>A_Priv</code> က A တစ်ယောက်တည်းဆီမှာ ရှိလို့ ဒီလက်မှတ်ကို A ကလွဲပြီး ဘယ်သူမှ လုပ်လို့ မရဘူး။</li>
+  <li>Data ကိုယ်တိုင်ကိုတော့ လျှို့ဝှက်ဖို့ <code>B_Pub</code> နဲ့ encrypt လုပ်တယ် (အပိုင်း 3 က နည်း)။</li>
+  <li>Signature (encrypted hash) နဲ့ encrypted data ကို အတူ ပို့လိုက်တယ်။</li>
+</ol>
+<p>လက်ခံသူ B ဘက်မှာ:</p>
+<ol>
+  <li>Data ကို ကိုယ့် <code>B_Priv</code> နဲ့ decrypt လုပ်ပြီး မူရင်း data ရတယ်။</li>
+  <li>Signature ကို <code>A_Pub</code> နဲ့ decrypt လုပ်ပြီး A ပို့လိုက်တဲ့ hash ကို ရတယ်။ ဒါ ဖွင့်လို့ ရတာကိုက လက်မှတ်က <code>A_Priv</code> နဲ့ ထိုးထားမှန်း သက်သေပြတာ — <strong>ပို့သူက A အစစ်</strong>။</li>
+  <li>ရလာတဲ့ data ကို ကိုယ်တိုင် hash ပြန်လုပ်ပြီး hash နှစ်ခု <strong>တူလား</strong> နှိုင်းကြည့်တယ် (diagram မှာ “is equal?”)။</li>
+  <li>တူရင် data က လမ်းမှာ <strong>မပြောင်းလဲခဲ့</strong>ဘူးလို့ သေချာတယ်။ တစ်လုံး ပြောင်းရင်တောင် hash မတူတော့လို့ ချက်ချင်း သိရတယ်။</li>
+</ol>
+<p>အကျဉ်းချုပ်ရရင် — <strong>encryption က လျှို့ဝှက်မှု (confidentiality)</strong>၊ <strong>signature က ပို့သူ အစစ်ဖြစ်မှုနဲ့ မပြောင်းလဲမှု (authenticity + integrity)</strong> ကို ပေးတယ်။ SSH အပါအဝင် လုံခြုံတဲ့ protocol တွေက ဒီနှစ်ခုလုံးကို ပေါင်းသုံးကြတယ်။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-shield"/></svg>5. SSH connection ထဲမှာ session key ဘယ်လို အလုပ်လုပ်လဲ <a class="ts" href="https://www.youtube.com/watch?v=hr9kB66nOkA&t=3720s" target="_blank" rel="noopener">[video 1:02:00–1:16:00 ဝန်းကျင် ↗]</a></h2>
+<p>အခုထိ သဘောတရားတွေကို SSH နဲ့ ဆက်စပ်ကြည့်ရအောင်။ Video မှာ client နဲ့ server diagram ဆွဲပြထားတယ် — server မှာ host key အတွဲ <code>S_Pub</code> / <code>S_Priv</code> ရှိတယ်။</p>
+<ol>
+  <li>Client က server နဲ့ စချိတ်ရင် server က ကိုယ့် public host key (<code>S_Pub</code>) ကို ပို့ပေးတယ်။</li>
+  <li>Client က ဒီ connection အတွက်ပဲ သုံးမယ့် <strong>session key</strong> (symmetric key) တစ်ခု ဖန်တီးပြီး <code>S_Pub</code> နဲ့ encrypt လုပ်ကာ server ဆီ ပို့တယ်။</li>
+  <li>Server က ကိုယ့် <code>S_Priv</code> နဲ့ decrypt လုပ်ပြီး session key ကို ရတယ်။ <code>S_Priv</code> မရှိတဲ့ ကြားလူက session key ကို ဖွင့်ဖတ်လို့ မရဘူး။</li>
+  <li>အဲဒီနောက် session တစ်ခုလုံးရဲ့ data ကို နှစ်ဖက်လုံး အဲဒီ <strong>session key (symmetric)</strong> နဲ့ encrypt/decrypt လုပ်ပြီး ဆက်သွယ်ကြတယ်။</li>
+</ol>
+<p><strong>ဘာကြောင့် နှစ်မျိုးလုံး သုံးတာလဲ?</strong> Asymmetric က key မျှဝေရတဲ့ ပြဿနာကို ဖြေရှင်းပေးပေမဲ့ နှေးတယ်။ Symmetric က မြန်ပေမဲ့ key မျှဝေဖို့ ခက်တယ်။ ဒါကြောင့် အစပိုင်းမှာ asymmetric နဲ့ session key ကို လုံခြုံစွာ ညှိနှိုင်းပြီး၊ ကျန်တဲ့ data အများကြီးကိုတော့ symmetric နဲ့ မြန်မြန် ပို့ကြတာ။ ဒါက လုံခြုံတဲ့ protocol တော်တော်များများရဲ့ ပုံစံပဲ။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> Video က သဘောတရား ရှင်းအောင် ရိုးရှင်းတဲ့ ပုံစံနဲ့ ပြထားတာ။ လက်တွေ့ modern SSH မှာတော့ session key ကို host public key နဲ့ တိုက်ရိုက် encrypt ပို့တာမျိုး မဟုတ်ဘဲ ephemeral Diffie-Hellman လို key exchange နည်းနဲ့ နှစ်ဖက်လုံး တွက်ထုတ်ကြပြီး host key က အဲဒီ exchange ကို လက်မှတ်ထိုး အတည်ပြုပေးတဲ့ အလုပ်ကို လုပ်တယ်။ ရလဒ်ကတော့ အတူတူပဲ — ကြားလူ မသိနိုင်တဲ့ session key တစ်ခု နှစ်ဖက်လုံးမှာ ရှိလာတယ်။</div>
+<p>Client ဘက်က tool တွေအနေနဲ့ video မှာ <strong>Xshell</strong> နဲ့ <strong>PuTTY</strong> ကို မိတ်ဆက်ပြထားတယ် — Windows ကနေ SSH ဝင်ဖို့ သုံးကြတဲ့ SSH client တွေ။ Linux/macOS မှာတော့ terminal ထဲက <code>ssh</code> command ကိုယ်တိုင်က client ပဲ၊ ဒီနေ့ လက်တွေ့ကလည်း အဲဒါနဲ့ပဲ လုပ်ပြထားတယ်။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-terminal"/></svg>6. ပထမဆုံး SSH login နဲ့ host key fingerprint <a class="ts" href="https://www.youtube.com/watch?v=hr9kB66nOkA&t=4560s" target="_blank" rel="noopener">[video 1:16:00–1:30:00 ဝန်းကျင် ↗]</a></h2>
+<p>Host ကနေ VM ထဲကို ပထမဆုံး SSH ဝင်ကြည့်တယ်။ Server ဘက်က user က <code>sysadm</code>၊ address က အပိုင်း 1 မှာ ပေးထားတဲ့ 192.168.58.100:</p>
+<div class="codeblock"><div class="head"><span>terminal — host ပေါ်မှာ</span></div><pre><code>ssh sysadm@192.168.58.100</code></pre></div>
+<p>ဒါပေမဲ့ password တန်းမတောင်းဘဲ ဒီလို မေးခွန်း အရင် ပေါ်လာတယ်:</p>
+<div class="codeblock"><div class="head"><span>output</span></div><pre><code>The authenticity of host '192.168.58.100 (192.168.58.100)' can't be established.
+ED25519 key fingerprint is SHA256:...
+This key is not known by any other names
+Are you sure you want to continue connecting (yes/no/[fingerprint])?</code></pre></div>
+<p>ဒါက SSH က “ဒီ server ကို အရင်က တစ်ခါမှ မမြင်ဖူးဘူး၊ သူ့ရဲ့ host key fingerprint က ဒါပဲ၊ ယုံလား” လို့ မေးနေတာ။ Video မှာ အရင် <code>no</code> လို့ ဖြေပြထားတယ် — ဒါဆို <code>Host key verification failed.</code> ဆိုပြီး connection ရပ်သွားတယ်။ ပြီးမှ ပြန်ချိတ်ပြီး <code>yes</code> ဖြေ၊ password ထည့်ပြီး login ဝင်ပြတယ်။</p>
+<div class="note"><strong>သတိထား:</strong> လက်တွေ့မှာ <code>yes</code> ကို မျက်စိမှိတ် မဖြေသင့်ဘူး။ Fingerprint ကို server admin ဆီက ဒါမှမဟုတ် server console ကနေ ရတဲ့ တန်ဖိုးနဲ့ တိုက်စစ်ပြီးမှ ယုံသင့်တယ်။ ကြားလူက အတု server ထောင်ထားရင် fingerprint မတူဘူး — ဒီစစ်ဆေးမှုက အဲဒါကို ဖမ်းဖို့ပဲ။ ကိုယ့် lab VM ဆိုရင်တော့ ကိုယ်တိုင် ဆောက်ထားတာမို့ ယုံလို့ ရတယ်။</div>
+<h3><code>known_hosts</code> — ယုံပြီးသား server တွေ မှတ်ထားတဲ့ နေရာ</h3>
+<p><code>no</code> ဖြေထားတုန်းက client မှာ မှတ်တမ်း ရှိမရှိ စစ်ပြထားတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal — host ပေါ်မှာ</span></div><pre><code>ls .ssh/known_hosts
+# ls: cannot access '.ssh/known_hosts': No such file or directory</code></pre></div>
+<p><code>yes</code> ဖြေပြီး login ဝင်ပြီးနောက် <code>exit</code> နဲ့ ထွက်လာပြီး ပြန်ကြည့်တော့ file ရှိလာပြီ:</p>
+<div class="codeblock"><div class="head"><span>terminal — host ပေါ်မှာ</span></div><pre><code>exit
+ls .ssh/known_hosts
+cat .ssh/known_hosts</code></pre></div>
+<p><code>~/.ssh/known_hosts</code> ထဲမှာ server ရဲ့ host public key တွေ မှတ်ထားတယ် — video မှာ <code>ssh-ed25519</code>၊ <code>ssh-rsa</code>၊ <code>ecdsa-sha2-nistp256</code> ဆိုပြီး key အမျိုးအစား သုံးမျိုးအတွက် entry သုံးခု တွေ့ရတယ်။ ရှေ့ဆုံးက <code>|1|...</code> ဆိုတဲ့ အပိုင်းက host address ကို hash လုပ်ပြီး ဖုံးထားတာ။ နောက်တစ်ခါ ချိတ်ရင် SSH က server ပို့လာတဲ့ host key ကို ဒီမှတ်တမ်းနဲ့ တိုက်စစ်တယ် — <strong>ပြောင်းနေရင် သတိပေးချက် အကြီးကြီး ပြတယ်</strong>။ အဲဒါဆို server ပြန်ဆောက်ထားတာ ဖြစ်နိုင်သလို ကြားလူ ဝင်နေတာလည်း ဖြစ်နိုင်လို့ အကြောင်းရင်း မသိဘဲ ကျော်မသွားသင့်ဘူး။</p>
+<h3>Server ဘက်က host key တွေ — <code>/etc/ssh/</code></h3>
+<p>Server ထဲမှာ host key တွေ ဘယ်မှာ ရှိလဲ ဆိုတာလည်း ပြထားတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal — server ထဲမှာ</span></div><pre><code>cat /etc/ssh/ssh_host_ed25519_key.pub
+cat /etc/ssh/ssh_host_rsa_key.pub
+cat /etc/ssh/ssh_host_ecdsa_key.pub</code></pre></div>
+<p><code>/etc/ssh/</code> ထဲမှာ <code>ssh_host_*_key</code> (private) နဲ့ <code>ssh_host_*_key.pub</code> (public) အတွဲတွေ ရှိတယ်။ Client ရဲ့ <code>known_hosts</code> ထဲက public key တွေက ဒီ <code>.pub</code> file တွေထဲက key တွေနဲ့ အတူတူပဲ ဆိုတာ video မှာ တိုက်ပြထားတယ်။ <code>.pub</code> မပါတဲ့ private host key တွေကတော့ server ပေါ်မှာပဲ လျှို့ဝှက် ထားရတယ် — အဲဒါ ပေါက်ရင် သူများက ကိုယ့် server အယောင်ဆောင်နိုင်သွားမယ်။</p>
+<p>အပိုင်း အဆုံးမှာ network ပုံစံကို ပြန်ချုပ်ပြထားတယ် — VM မှာ NAT adapter က internet ထွက်ဖို့၊ host-only adapter (<code>vboxnet2</code>၊ 192.168.58.0/24) က host ကနေ 192.168.58.100 ကို SSH ဝင်ဖို့။ Adapter နှစ်ခု ခွဲထားလို့ lab က internet လည်း ရပြီး host ကနေလည်း ဝင်လို့ ရတာ။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-users"/></svg>7. Key-based authentication — password အစား key pair <a class="ts" href="https://www.youtube.com/watch?v=hr9kB66nOkA&t=5400s" target="_blank" rel="noopener">[video 1:30:00–1:51:00 ဝန်းကျင် ↗]</a></h2>
+<p>အခုထိ login က password နဲ့ ဝင်တာ။ Password က ခန့်မှန်းရလွယ်တာ၊ ထပ်ခါထပ်ခါ ရိုက်ရတာ စတဲ့ အားနည်းချက်တွေ ရှိတယ်။ <strong>Key-based authentication</strong> က အဲဒီအစား asymmetric key pair ကို သုံးတယ်။ Video ရဲ့ diagram အတိုင်း:</p>
+<ul>
+  <li>Client မှာ ကိုယ့် key အတွဲ <code>C_Pub</code> / <code>C_Priv</code> ရှိတယ်။</li>
+  <li><code>C_Pub</code> ကို server ပေါ်က ကိုယ့် account (<code>sysadm</code>) ထဲမှာ ကြိုထည့်ထားတယ်။</li>
+  <li>Login ဝင်တဲ့အခါ client က <code>C_Priv</code> ကို ကိုယ့်ဆီမှာ ရှိမှန်း လက်မှတ်ထိုးပြီး သက်သေပြတယ်။ <strong>Private key ကိုယ်တိုင် network ပေါ် မသွားဘူး။</strong></li>
+  <li>Server က <code>C_Pub</code> နဲ့ စစ်ပြီး မှန်ရင် password မမေးဘဲ ဝင်ခွင့် ပေးတယ်။</li>
+</ul>
+<figure>
+  <img src="diagram-day3-ssh-key-auth.svg" alt="SSH key-based authentication flow diagram">
+  <figcaption>ပုံ ၂ — Public key က server ရဲ့ authorized_keys ထဲမှာ၊ private key က client မှာပဲ နေတယ် (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption>
+</figure>
+<h3>အဆင့် ၁ — <code>ssh-keygen</code> နဲ့ key pair ဆောက်</h3>
+<p>Client (host) ပေါ်မှာ key ဆောက်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal — client ပေါ်မှာ</span></div><pre><code>ssh-keygen
+# Generating public/private rsa key pair.
+# Enter file in which to save the key (/home/yeminn/.ssh/id_rsa): lbc_srv01
+# Enter passphrase (empty for no passphrase):
+# Enter same passphrase again:
+# Your identification has been saved in lbc_srv01
+# Your public key has been saved in lbc_srv01.pub</code></pre></div>
+<ul>
+  <li>File နာမည် မေးတဲ့နေရာမှာ default (<code>~/.ssh/id_rsa</code>) အစား <code>lbc_srv01</code> လို့ ပေးထားတယ် — ဘယ် server အတွက်လဲ မှတ်မိလွယ်အောင်။</li>
+  <li>Passphrase ကို ဒီတစ်ခါ အလွတ် (Enter ပဲ နှိပ်) ထားတယ်။ Passphrase ပါတဲ့ key ကို နောက်အပိုင်းမှာ သပ်သပ် ပြထားတယ်။</li>
+  <li>ရလာတာက file နှစ်ခု — <code>lbc_srv01</code> (private) နဲ့ <code>lbc_srv01.pub</code> (public)။ Video မှာ RSA 3072-bit key ဖြစ်ပြီး fingerprint နဲ့ randomart ပုံလေးပါ ပြထားတယ်။</li>
+</ul>
+<div class="codeblock"><div class="head"><span>terminal — client ပေါ်မှာ</span></div><pre><code>ls lbc*
+ls -l lbc*</code></pre></div>
+<p><code>ls -l</code> မှာ permission ကွာတာ သတိထားကြည့်ပါ — private key <code>lbc_srv01</code> က <code>-rw-------</code> (ပိုင်ရှင်ပဲ ဖတ်/ရေးခွင့်)၊ public key <code>lbc_srv01.pub</code> က <code>-rw-r--r--</code> (သူများလည်း ဖတ်ခွင့် ရှိ)။ Private key ကို ဒီလို ပိတ်ထားတာက မတော်တဆ မျှဝေမိတာမျိုး ကာကွယ်ဖို့ပဲ။</p>
+<h3>အဆင့် ၂ — <code>ssh-copy-id</code> နဲ့ public key ကို server ဆီ ကူး</h3>
+<p>Public key ကို server ပေါ်က <code>sysadm</code> account ရဲ့ <code>~/.ssh/authorized_keys</code> ထဲ ထည့်ဖို့ <code>ssh-copy-id</code> သုံးတယ်။ Video မှာ <code>ssh-copy-id --help</code> လို့ ရိုက်တော့ <code>Illegal option --</code> ဆိုပြီး usage ပြလာတယ် — ဒီ tool မှာ help က <code>-h</code> ဖြစ်ပြီး အဓိက option တွေက <code>-i [identity_file]</code> (ဘယ် key ကူးမလဲ)၊ <code>-p port</code>၊ <code>-f</code> (force)၊ <code>-n</code> (dry run) စတာတွေ ဖြစ်ကြောင်း အဲဒီ usage မှာ မြင်ရတယ်။</p>
+<div class="codeblock"><div class="head"><span>terminal — client ပေါ်မှာ</span></div><pre><code>ssh-copy-id -i /home/yeminn/lbc_srv01.pub sysadm@192.168.58.100
+# sysadm@192.168.58.100's password:   ← နောက်ဆုံး တစ်ခါ password ရိုက်ရ
+# Number of key(s) added: 1</code></pre></div>
+<p><strong>ဘာဖြစ်သွားလဲ?</strong> ဒီတစ်ခါတော့ password နဲ့ login ဝင်ပြီး public key ကို server ရဲ့ <code>authorized_keys</code> ထဲ ထည့်ပေးလိုက်တာ။ <code>Number of key(s) added: 1</code> ဆိုရင် အောင်မြင်ပြီ။ Server ဘက်မှာ စစ်ကြည့်လို့ ရတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal — server ထဲမှာ</span></div><pre><code>ls .ssh/
+cat .ssh/authorized_keys</code></pre></div>
+<p><code>authorized_keys</code> ထဲမှာ <code>ssh-rsa AAAA... yeminn@nymubuntu</code> ဆိုတဲ့ တစ်ကြောင်း ရှိနေမယ် — client က <code>cat /home/yeminn/lbc_srv01.pub</code> နဲ့ ကြည့်တဲ့ public key နဲ့ အတူတူပဲ။</p>
+<h3>အဆင့် ၃ — Key နဲ့ login ဝင်</h3>
+<div class="codeblock"><div class="head"><span>terminal — client ပေါ်မှာ</span></div><pre><code>ssh -i /home/yeminn/lbc_srv01 sysadm@192.168.58.100</code></pre></div>
+<p><code>-i</code> က “ဒီ private key file ကို သုံး” လို့ ပြောတာ။ ဒီတစ်ခါ password မမေးတော့ဘဲ တန်းဝင်သွားတယ် — server က <code>authorized_keys</code> ထဲက public key နဲ့ client ရဲ့ လက်မှတ်ကို စစ်ပြီး လက်ခံလိုက်လို့ပဲ။</p>
+<div class="note"><strong>သတိထား:</strong> Key file ကို default နေရာ (<code>~/.ssh/id_rsa</code>) မှာ မထားဘဲ နာမည်ပြောင်း ထားရင် <code>ssh</code> က သူ့ဘာသာ ရှာမတွေ့လို့ <code>-i</code> နဲ့ လမ်းကြောင်း ပြောပေးရတယ်။ Video မှာ <code>ssh sysadm@192.168.58.100</code> လို့ <code>-i</code> မပါဘဲ ဝင်ရင် password ပြန်မေးတာ ပြထားတယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-unlock"/></svg>8. Passphrase ပါတဲ့ key နဲ့ manual ထည့်နည်း <a class="ts" href="https://www.youtube.com/watch?v=hr9kB66nOkA&t=6660s" target="_blank" rel="noopener">[video 1:51:00–2:00:49 ဝန်းကျင် ↗]</a></h2>
+<p>Passphrase မပါတဲ့ private key က file ရသွားသူ ဘယ်သူမဆို သုံးလို့ ရတယ်။ ဒါကြောင့် private key ကို <strong>passphrase</strong> နဲ့ ထပ်ပိတ်ထားလို့ ရတယ် — video မှာ ဒုတိယ key တစ်ခု ဆောက်ပြထားတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal — client ပေါ်မှာ</span></div><pre><code>ssh-keygen
+# Enter file in which to save the key (/home/yeminn/.ssh/id_rsa): lbc_srv01_enc
+# Enter passphrase (empty for no passphrase):   ← ဒီတစ်ခါ passphrase ရိုက်ထည့်
+# Enter same passphrase again:</code></pre></div>
+<p>ဒီတစ်ခါ public key ကို <code>ssh-copy-id</code> မသုံးဘဲ <strong>manual</strong> ထည့်ပြထားတယ်။ Client မှာ <code>cat lbc_srv01_enc.pub</code> နဲ့ public key ကို ကြည့်၊ copy ယူပြီး server ဘက်မှာ <code>echo</code> နဲ့ <code>authorized_keys</code> ထဲ ရေးထည့်တာ:</p>
+<div class="codeblock"><div class="head"><span>terminal — client ပေါ်မှာ</span></div><pre><code>cat lbc_srv01_enc.pub</code></pre></div>
+<div class="codeblock"><div class="head"><span>terminal — server ထဲမှာ</span></div><pre><code>echo 'ssh-rsa AAAA... yeminn@nymubuntu' &gt; /home/sysadm/.ssh/authorized_keys</code></pre></div>
+<div class="note"><strong>သတိထား — <code>&gt;</code> က အစားထိုးတာ:</strong> Video မှာ သုံးထားတဲ့ <code>&gt;</code> က <code>authorized_keys</code> ထဲက အရင်ရှိနေတဲ့ key (အပိုင်း 7 က <code>lbc_srv01</code>) ကို ဖျက်ပြီး အသစ်နဲ့ အစားထိုးလိုက်တာ။ Key အသစ်ကို <strong>ထပ်ထည့်ချင်တာ</strong> ဆိုရင် <code>&gt;&gt;</code> (append) သုံးရမယ်။ မဟုတ်ရင် အရင် key နဲ့ ဝင်လို့ မရတော့ဘူး။</div>
+<p>အခု passphrase ပါတဲ့ key နဲ့ ဝင်ကြည့်ရင်:</p>
+<div class="codeblock"><div class="head"><span>terminal — client ပေါ်မှာ</span></div><pre><code>ssh -i /home/yeminn/lbc_srv01_enc sysadm@192.168.58.100
+# Enter passphrase for key '/home/yeminn/lbc_srv01_enc':</code></pre></div>
+<p>ဒီတစ်ခါ မေးတာက server password မဟုတ်ဘဲ <strong>key ရဲ့ passphrase</strong>။ မှန်အောင် ရိုက်ရင် login ရတယ်။ ဆိုလိုတာက ကာကွယ်မှု နှစ်ထပ် ဖြစ်သွားပြီ — key file လည်း ရှိရမယ်၊ passphrase လည်း သိရမယ်။ File ခိုးခံရရင်တောင် passphrase မသိရင် သုံးလို့ မရဘူး။</p>
+<table>
+  <tr><th>Login နည်း</th><th>မေးတာ</th><th>အားသာချက် / အားနည်းချက်</th></tr>
+  <tr><td>Password</td><td>Server account password</td><td>ရိုးရှင်းတယ်၊ ဒါပေမဲ့ ခန့်မှန်း/ခိုးယူ ရလွယ်တယ်</td></tr>
+  <tr><td>Key (passphrase မပါ)</td><td>ဘာမှ မမေးဘူး</td><td>အဆင်ပြေဆုံး၊ ဒါပေမဲ့ key file ရသူ သုံးလို့ ရတယ်</td></tr>
+  <tr><td>Key + passphrase</td><td>Key ရဲ့ passphrase</td><td>File + passphrase နှစ်ခုလုံး လိုလို့ ပိုလုံခြုံတယ်</td></tr>
+</table>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-flask"/></svg>Lab — ကိုယ့် VM ကို SSH key နဲ့ ဝင်ကြည့်မယ်</h2>
+<p>အောက်က အဆင့်တွေမှာ <code>sysadm</code> နဲ့ 192.168.58.100 က video ထဲက ဥပမာ — ကိုယ့် VM ရဲ့ user နာမည်နဲ့ IP ကို အစားထိုးပါ။ Interface နာမည် (<code>enp0s8</code>) လည်း ကိုယ့် VM မှာ <code>ip addr</code> နဲ့ အရင် စစ်ပါ။</p>
+<ol>
+  <li><strong>Host-only network ပြင်ပါ။</strong> VirtualBox Host Network Manager မှာ host-only network တစ်ခု ဆောက် (ဥပမာ 192.168.58.1/24) ပြီး VM ရဲ့ adapter တစ်ခုကို အဲဒီ network နဲ့ ချိတ်ပါ။ NAT adapter ကိုတော့ internet အတွက် ဒီအတိုင်း ထားပါ။</li>
+  <li><strong>VM ကို temporary IP ပေးပါ</strong> (VM console ထဲမှာ):</li>
+</ol>
+<div class="codeblock"><div class="head"><span>terminal — VM ထဲမှာ</span></div><pre><code>ip addr
+sudo ip addr add 192.168.58.100/24 dev enp0s8
+sudo ip link set dev enp0s8 up
+ip a</code></pre></div>
+<p><strong>မျှော်လင့်ရမယ့် ရလဒ်:</strong> <code>enp0s8</code> က state UP ဖြစ်ပြီး <code>inet 192.168.58.100/24</code> ပေါ်လာမယ်။ <strong>ဘာဖြစ်သွားလဲ?</strong> Interface ကို address ပေးပြီး link ဖွင့်လိုက်လို့ host က လှမ်းမြင်ရတဲ့ အနေအထား ဖြစ်သွားတာ။ Reboot လုပ်ရင် ဒီ IP ပျောက်မယ်ဆိုတာ မမေ့ပါနဲ့။</p>
+<ol start="3">
+  <li><strong>Host ကနေ ping စမ်းပါ:</strong></li>
+</ol>
+<div class="codeblock"><div class="head"><span>terminal — host ပေါ်မှာ</span></div><pre><code>ping 192.168.58.100</code></pre></div>
+<p><strong>မျှော်လင့်ရမယ့် ရလဒ်:</strong> Reply တွေ ပြန်လာမယ်။ မလာရင် adapter ချိတ်တာ၊ IP subnet တူမတူ၊ link UP ဖြစ်မဖြစ် အရင် ပြန်စစ်ပါ — SSH ကို ဆက်မသွားခင် ဒီအဆင့် အောင်ဖို့ လိုတယ်။</p>
+<ol start="4">
+  <li><strong>Hash စမ်းကြည့်ပါ:</strong></li>
+</ol>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>echo 'Hello World' | md5sum
+echo 'Hello world' | md5sum</code></pre></div>
+<p><strong>ဘာဖြစ်သွားလဲ?</strong> တစ်လုံးပဲ ကွာပေမဲ့ hash နှစ်ခု လုံးဝ မတူတာ မြင်ရမယ် — digital signature မှာ data ပြောင်းလဲမှုကို ဖမ်းနိုင်တာ ဒီသဘောတရားကြောင့်ပဲ။</p>
+<ol start="5">
+  <li><strong>Password နဲ့ ပထမဆုံး SSH ဝင်ပါ:</strong></li>
+</ol>
+<div class="codeblock"><div class="head"><span>terminal — host ပေါ်မှာ</span></div><pre><code>ssh sysadm@192.168.58.100</code></pre></div>
+<p><strong>မျှော်လင့်ရမယ့် ရလဒ်:</strong> Host key fingerprint မေးခွန်း ပေါ်လာမယ်။ ကိုယ့် lab VM မှန်း သေချာရင် <code>yes</code> ဖြေပြီး password ထည့်ပါ။ ပြီးရင် <code>exit</code> နဲ့ ထွက်ပြီး <code>cat .ssh/known_hosts</code> နဲ့ မှတ်တမ်း ရှိလာတာ စစ်ကြည့်ပါ။</p>
+<ol start="6">
+  <li><strong>Key pair ဆောက်ပြီး public key ကူးပါ</strong> (client ပေါ်မှာ):</li>
+</ol>
+<div class="codeblock"><div class="head"><span>terminal — client ပေါ်မှာ</span></div><pre><code>ssh-keygen
+# file နာမည်နေရာမှာ: lbc_srv01
+# passphrase ကို ဒီတစ်ခါ အလွတ်ထားပါ
+ls -l lbc*
+ssh-copy-id -i ~/lbc_srv01.pub sysadm@192.168.58.100</code></pre></div>
+<p><strong>မျှော်လင့်ရမယ့် ရလဒ်:</strong> Private key က <code>-rw-------</code> ဖြစ်နေပြီး <code>Number of key(s) added: 1</code> ပေါ်လာမယ်။ <strong>ဘာဖြစ်သွားလဲ?</strong> Public key က server ရဲ့ <code>~/.ssh/authorized_keys</code> ထဲ ရောက်သွားပြီ — private key ကတော့ client မှာပဲ ကျန်ခဲ့တယ်။</p>
+<ol start="7">
+  <li><strong>Key နဲ့ login ဝင်ကြည့်ပါ:</strong></li>
+</ol>
+<div class="codeblock"><div class="head"><span>terminal — client ပေါ်မှာ</span></div><pre><code>ssh -i ~/lbc_srv01 sysadm@192.168.58.100</code></pre></div>
+<p><strong>မျှော်လင့်ရမယ့် ရလဒ်:</strong> Password မမေးဘဲ တန်းဝင်သွားမယ်။ <code>-i</code> မပါဘဲ ဝင်ကြည့်ရင်တော့ password ပြန်မေးတာ တွေ့ရမယ် — key file က default နေရာမှာ မရှိလို့။</p>
+<ol start="8">
+  <li><strong>Passphrase ပါတဲ့ key တစ်ခု ထပ်ဆောက်ပါ:</strong> <code>ssh-keygen</code> နဲ့ <code>lbc_srv01_enc</code> နာမည်ပေးပြီး ဒီတစ်ခါ passphrase ရိုက်ထည့်ပါ။ <code>ssh-copy-id -i ~/lbc_srv01_enc.pub sysadm@192.168.58.100</code> နဲ့ ကူးပြီး <code>ssh -i ~/lbc_srv01_enc sysadm@192.168.58.100</code> နဲ့ ဝင်ကြည့်ပါ။</li>
+</ol>
+<p><strong>မျှော်လင့်ရမယ့် ရလဒ်:</strong> Server password အစား <code>Enter passphrase for key ...</code> လို့ မေးလာမယ်။ <strong>ဘာဖြစ်သွားလဲ?</strong> Private key file ကိုယ်တိုင်က passphrase နဲ့ ပိတ်ထားလို့ အရင် ဖွင့်ရတာ — ကာကွယ်မှု တစ်ထပ် ပိုလာတာပေါ့။</p>
+<div class="note"><strong>သတိထား:</strong> Private key file (<code>lbc_srv01</code>၊ <code>lbc_srv01_enc</code>) ကို ဘယ်သူ့ကိုမှ မပို့ပါနဲ့၊ server ပေါ်လည်း မတင်ပါနဲ့။ Server ဆီ သွားရမှာက <code>.pub</code> ပါတဲ့ public key ပဲ။ Manual ထည့်မယ်ဆိုရင်လည်း <code>authorized_keys</code> ကို <code>&gt;</code> နဲ့ အစားမထိုးဘဲ <code>&gt;&gt;</code> နဲ့ ထပ်ထည့်ပါ၊ မဟုတ်ရင် အရင် key တွေ ပျောက်သွားမယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-check"/></svg>Check Questions</h2>
+<details><summary>1. Telnet နဲ့ SSH ဘာကွာပြီး ဘာကြောင့် SSH သုံးသင့်တာလဲ?</summary><p>Telnet က data ကို plaintext အရှင်းသား ပို့လို့ လမ်းမှာ ဖမ်းဖတ်ရင် password အပါအဝင် အကုန် မြင်ရတယ်။ SSH က encrypted ပို့လို့ ကြားလူ ဖတ်လို့ မရဘူး။</p></details>
+<details><summary>2. Symmetric နဲ့ asymmetric encryption ဘာကွာလဲ? SSH က ဘာကြောင့် နှစ်မျိုးလုံး သုံးတာလဲ?</summary><p>Symmetric က encrypt/decrypt key တစ်ချောင်းတည်း၊ မြန်ပေမဲ့ key မျှဝေရတာ ခက်တယ်။ Asymmetric က public/private အတွဲ၊ public key ကို လွတ်လွတ်လပ်လပ် မျှဝေလို့ ရလို့ key ညှိနှိုင်းဖို့ ကောင်းပေမဲ့ နှေးတယ်။ SSH က အစမှာ asymmetric နဲ့ session key ကို လုံခြုံစွာ ညှိပြီး data ကိုတော့ symmetric session key နဲ့ မြန်မြန် ပို့တယ်။</p></details>
+<details><summary>3. User A က B ဆီ လျှို့ဝှက် ပို့ချင်ရင် ဘယ် key နဲ့ encrypt လုပ်ရမလဲ? Digital signature မှာရော ဘယ် key နဲ့ လက်မှတ်ထိုးလဲ?</summary><p>လျှို့ဝှက်ဖို့က လက်ခံသူ B ရဲ့ public key (<code>B_Pub</code>) နဲ့ ပိတ်ရတယ် — <code>B_Priv</code> ရှိတဲ့ B ပဲ ဖွင့်နိုင်တယ်။ Signature ကတော့ ပို့သူ A ရဲ့ private key (<code>A_Priv</code>) နဲ့ hash ကို လက်မှတ်ထိုးတာ၊ B က <code>A_Pub</code> နဲ့ စစ်ပြီး hash နှစ်ခု တူလား နှိုင်းတယ်။</p></details>
+<details><summary>4. ပထမဆုံး SSH ဝင်တဲ့အခါ fingerprint မေးတာ ဘာကြောင့်လဲ? <code>yes</code> ဖြေလိုက်ရင် ဘာဖြစ်သွားလဲ?</summary><p>Client က ဒီ server ကို အရင်က မမြင်ဖူးလို့ သူ့ရဲ့ host key ကို ယုံလား မေးတာ။ <code>yes</code> ဖြေရင် host public key ကို <code>~/.ssh/known_hosts</code> ထဲ မှတ်ထားပြီး နောက်တစ်ခါ ချိတ်တိုင်း တိုက်စစ်တယ် — key ပြောင်းနေရင် သတိပေးတယ်။ <code>no</code> ဖြေရင် <code>Host key verification failed</code> နဲ့ ရပ်သွားတယ်။</p></details>
+<details><summary>5. <code>ssh-copy-id</code> က ဘာလုပ်ပေးတာလဲ? Private key က server ဆီ သွားလား?</summary><p><code>ssh-copy-id</code> က public key ကို server ပေါ်က account ရဲ့ <code>~/.ssh/authorized_keys</code> ထဲ ထည့်ပေးတာ။ Private key က client မှာပဲ နေပြီး network ပေါ် လုံးဝ မသွားဘူး — login မှာ private key ရှိမှန်း လက်မှတ်ထိုးပြီး သက်သေပြတာပဲ လုပ်တယ်။</p></details>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-link"/></svg>References — ကိုးကားလင့်ခ်များ</h2>
+<p>ဒီ chapter နဲ့ ဆက်စပ်တဲ့ မူရင်းနဲ့ official လင့်ခ်တွေ စုထားပါတယ်။</p>
+
+<h3>မူရင်း video</h3>
+<ul class="refs">
+  <li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">Linux Bootcamp playlist</a> — Know Your Linux channel ရဲ့ မူရင်း series အပြည့်အစုံ<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW</span></li>
+  <li><a href="https://www.youtube.com/watch?v=hr9kB66nOkA" target="_blank" rel="noopener">Linux Bootcamp [Day 3] video</a> — ဒီ chapter ရဲ့ မူရင်း video (Naing Ye Min)<br><span class="ref-url">youtube.com/watch?v=hr9kB66nOkA</span></li>
+</ul>
+
+<h3>SSH / OpenSSH</h3>
+<ul class="refs">
+  <li><a href="https://www.openssh.com/" target="_blank" rel="noopener">OpenSSH</a> — SSH tool တွေရဲ့ official project page<br><span class="ref-url">openssh.com</span></li>
+  <li><a href="https://man.openbsd.org/ssh" target="_blank" rel="noopener">ssh(1) manual</a> — <code>ssh</code> command၊ <code>-i</code> option နဲ့ <code>known_hosts</code> အကြောင်း<br><span class="ref-url">man.openbsd.org/ssh</span></li>
+  <li><a href="https://man.openbsd.org/ssh-keygen" target="_blank" rel="noopener">ssh-keygen(1) manual</a> — key pair ဆောက်တာ၊ passphrase နဲ့ fingerprint အကြောင်း<br><span class="ref-url">man.openbsd.org/ssh-keygen</span></li>
+  <li><a href="https://man.openbsd.org/ssh-copy-id" target="_blank" rel="noopener">ssh-copy-id(1) manual</a> — public key ကို server ဆီ ကူးတဲ့ tool အကြောင်း<br><span class="ref-url">man.openbsd.org/ssh-copy-id</span></li>
+</ul>
+
+<h3>Lab network</h3>
+<ul class="refs">
+  <li><a href="https://ubuntu.com/server/docs/network-configuration" target="_blank" rel="noopener">Ubuntu Server — Configuring networks</a> — video မှာ ကိုးကားတဲ့ temporary IP assignment အပါအဝင် network config docs<br><span class="ref-url">ubuntu.com/server/docs/network-configuration</span></li>
+  <li><a href="https://www.virtualbox.org/manual/ch06.html" target="_blank" rel="noopener">VirtualBox — Virtual Networking</a> — NAT၊ host-only စတဲ့ network mode တွေ အကြောင်း official manual<br><span class="ref-url">virtualbox.org/manual/ch06.html</span></li>
+</ul>
+
+<h3>SSH client များ</h3>
+<ul class="refs">
+  <li><a href="https://www.netsarang.com/en/xshell/" target="_blank" rel="noopener">Xshell</a> — NetSarang ရဲ့ SSH client official page<br><span class="ref-url">netsarang.com/en/xshell</span></li>
+  <li><a href="https://www.putty.org/" target="_blank" rel="noopener">PuTTY</a> — PuTTY SSH client ရဲ့ official page<br><span class="ref-url">putty.org</span></li>
+</ul>
+
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card prev" href="day-2.html"><span class="pn-k">← အရင် Chapter</span><span class="pn-t">Day 2 — Install နဲ့ FHS</span></a><span class="pn-card empty"></span></nav>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit &amp; Source</span></h3>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration)</span></div>
+    <div class="credit-row"><span class="k">ဒီ Chapter</span><span class="v"><strong>“Linux Bootcamp [Day 3]”</strong> video ကို အခြေခံထားတဲ့ မြန်မာ study notes · Diagram တွေက ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=hr9kB66nOkA" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 3 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/hr9kB66nOkA/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:00:49</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 3]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <p class="thanks">မူရင်း creator ကို ကျေးဇူးအထူးတင်ပါတယ် — အပြည့်အစုံကိုတော့ မူရင်း video မှာ သွားနားထောင်ပါ။</p>
+</section>
+<p><a href="./">← Roadmap သို့ ပြန်သွားမယ်</a></p>
+</main>
+</div>
+<footer>Linux Bootcamp မြန်မာ Notes — Know Your Linux channel ရဲ့ Linux Bootcamp series ကို အခြေခံထားတဲ့ study notes။ မူရင်း creator: Naing Ye Min ကို ကျေးဇူးတင်ပါတယ်။</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+</script>
+</body>
+</html>

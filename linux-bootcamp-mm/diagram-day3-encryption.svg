@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" role="img" aria-label="Symmetric and asymmetric encryption and digital signature diagram">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101a2e"/><stop offset="1" stop-color="#0a101d"/></linearGradient>
+  <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity="0.05"/></pattern>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker>
+  <marker id="arrg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#34d399"/></marker>
+  <marker id="arry" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fbbf24"/></marker>
+</defs>
+<style>
+  text{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#e5edf7}
+  .h{font-size:34px;font-weight:800}.hsub{font-size:20px;fill:#9fb0c3}
+  .t{font-size:27px;font-weight:800}.s{font-size:19px;fill:#9fb0c3}
+  .box{font-size:20px;font-weight:700}.pill{font-size:16px;font-weight:700}
+  .note{font-size:21px;font-weight:700}
+  .ic{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<rect width="960" height="640" rx="24" fill="url(#bg)"/>
+<rect width="960" height="640" rx="24" fill="url(#dots)"/>
+<rect x="1" y="1" width="958" height="638" rx="23" fill="none" stroke="#243044" stroke-width="2"/>
+<text x="480" y="56" text-anchor="middle" class="h">Encryption နှစ်မျိုး</text>
+<text x="480" y="90" text-anchor="middle" class="hsub">Key တစ်ချောင်းတည်းလား၊ အတွဲလိုက်လား</text>
+
+<!-- Symmetric panel -->
+<rect x="48" y="118" width="416" height="300" rx="20" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".55" stroke-width="2"/>
+<circle cx="104" cy="168" r="30" fill="#082f49" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#7dd3fc" transform="translate(86 150) scale(1.5)"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9"/><path d="M16 5l3 3M13 8l2 2"/></g>
+<text x="150" y="162" class="t">Symmetric</text>
+<text x="150" y="192" class="s">Encrypt / decrypt — key တူတူပဲ</text>
+
+<rect x="76" y="232" width="96" height="52" rx="12" fill="#0f2e22" stroke="#34d399" stroke-opacity=".7" stroke-width="2"/>
+<text x="124" y="265" text-anchor="middle" class="box">Data</text>
+<path d="M176 258h44" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" marker-end="url(#arr)"/>
+<rect x="190" y="216" width="86" height="28" rx="14" fill="#082f49" stroke="#38bdf8" stroke-opacity=".5"/>
+<text x="233" y="236" text-anchor="middle" class="pill" fill="#7dd3fc">same key</text>
+<rect x="224" y="232" width="96" height="52" rx="12" fill="#2e2208" stroke="#fbbf24" stroke-opacity=".7" stroke-width="2"/>
+<text x="272" y="265" text-anchor="middle" class="box" fill="#fcd34d">x9f#…</text>
+<path d="M324 258h44" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" marker-end="url(#arr)"/>
+<rect x="338" y="216" width="86" height="28" rx="14" fill="#082f49" stroke="#38bdf8" stroke-opacity=".5"/>
+<text x="381" y="236" text-anchor="middle" class="pill" fill="#7dd3fc">same key</text>
+<rect x="372" y="232" width="76" height="52" rx="12" fill="#0f2e22" stroke="#34d399" stroke-opacity=".7" stroke-width="2"/>
+<text x="410" y="265" text-anchor="middle" class="box">Data</text>
+<text x="256" y="330" text-anchor="middle" class="s">မြန်တယ် — ဒါပေမဲ့ key ကို</text>
+<text x="256" y="358" text-anchor="middle" class="s">နှစ်ဖက်လုံး လုံခြုံစွာ မျှဝေရတာ ခက်တယ်</text>
+<rect x="146" y="376" width="220" height="30" rx="15" fill="#082f49" stroke="#38bdf8" stroke-opacity=".5"/>
+<text x="256" y="397" text-anchor="middle" class="pill" fill="#7dd3fc">SSH session key က ဒီမျိုး</text>
+
+<!-- Asymmetric panel -->
+<rect x="496" y="118" width="416" height="300" rx="20" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".6" stroke-width="2"/>
+<circle cx="552" cy="168" r="30" fill="#06281c" stroke="#34d399" stroke-opacity=".65" stroke-width="2"/>
+<g class="ic" stroke="#6ee7b7" transform="translate(534 150) scale(1.5)"><circle cx="7" cy="15" r="3.5"/><circle cx="17" cy="15" r="3.5"/><path d="m9.5 12.5 5-5M12 5h5v5"/></g>
+<text x="598" y="162" class="t">Asymmetric</text>
+<text x="598" y="192" class="s">Public key / Private key အတွဲ</text>
+
+<rect x="524" y="232" width="96" height="52" rx="12" fill="#0f2e22" stroke="#34d399" stroke-opacity=".7" stroke-width="2"/>
+<text x="572" y="265" text-anchor="middle" class="box">Data</text>
+<path d="M624 258h44" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#arrg)"/>
+<rect x="626" y="212" width="104" height="28" rx="14" fill="#06281c" stroke="#34d399" stroke-opacity=".5"/>
+<text x="678" y="232" text-anchor="middle" class="pill" fill="#6ee7b7">B_Pub နဲ့ ပိတ်</text>
+<rect x="672" y="232" width="96" height="52" rx="12" fill="#2e2208" stroke="#fbbf24" stroke-opacity=".7" stroke-width="2"/>
+<text x="720" y="265" text-anchor="middle" class="box" fill="#fcd34d">x9f#…</text>
+<path d="M772 258h44" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#arrg)"/>
+<rect x="764" y="212" width="118" height="28" rx="14" fill="#2a0f14" stroke="#fb7185" stroke-opacity=".55"/>
+<text x="823" y="232" text-anchor="middle" class="pill" fill="#fda4af">B_Priv နဲ့ ဖွင့်</text>
+<rect x="820" y="232" width="76" height="52" rx="12" fill="#0f2e22" stroke="#34d399" stroke-opacity=".7" stroke-width="2"/>
+<text x="858" y="265" text-anchor="middle" class="box">Data</text>
+<text x="704" y="330" text-anchor="middle" class="s">Public key ကို မျှဝေလို့ ရတယ်</text>
+<text x="704" y="358" text-anchor="middle" class="s">Private key ကို လုံးဝ လျှို့ဝှက်ထားရတယ်</text>
+<rect x="574" y="376" width="260" height="30" rx="15" fill="#06281c" stroke="#34d399" stroke-opacity=".5"/>
+<text x="704" y="397" text-anchor="middle" class="pill" fill="#6ee7b7">လက်ခံသူ တစ်ယောက်တည်း ဖွင့်နိုင်တယ်</text>
+
+<!-- Signature strip -->
+<rect x="48" y="442" width="864" height="142" rx="20" fill="#241a08" stroke="#fbbf24" stroke-opacity=".55" stroke-width="2"/>
+<circle cx="104" cy="513" r="32" fill="#3a2a0a" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#fcd34d" transform="translate(85 494) scale(1.6)"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></g>
+<text x="152" y="492" class="t">Digital Signature</text>
+<text x="152" y="524" class="s">Data → Hash → A_Priv နဲ့ လက်မှတ်ထိုး</text>
+<text x="152" y="552" class="s">လက်ခံသူ: A_Pub နဲ့ စစ် + hash နှစ်ခု တူလား နှိုင်း</text>
+<rect x="640" y="478" width="104" height="52" rx="12" fill="#0f2e22" stroke="#34d399" stroke-opacity=".7" stroke-width="2"/>
+<text x="692" y="511" text-anchor="middle" class="box">HASH</text>
+<path d="M748 504h40" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" marker-end="url(#arry)"/>
+<rect x="742" y="462" width="64" height="28" rx="14" fill="#2e2208" stroke="#fbbf24" stroke-opacity=".5"/>
+<text x="774" y="482" text-anchor="middle" class="pill" fill="#fcd34d">တူလား?</text>
+<rect x="792" y="478" width="104" height="52" rx="12" fill="#0f2e22" stroke="#34d399" stroke-opacity=".7" stroke-width="2"/>
+<text x="844" y="511" text-anchor="middle" class="box">HASH</text>
+<text x="768" y="556" text-anchor="middle" class="note" fill="#6ee7b7">တူရင် — မပြောင်းခဲ့</text>
+</svg>

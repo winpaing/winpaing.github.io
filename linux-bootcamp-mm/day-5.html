@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 5 — Output Redirection နဲ့ String Filter Command များ | Linux Bootcamp မြန်မာ Notes</title>
+<meta name="description" content="Linux Bootcamp Day 5 မြန်မာ notes — Bash stdin/stdout/stderr, output/error/input redirection, noclobber, pipes, နဲ့ grep/cut/tr/wc/sort/comm/od/sed filter command များ။">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>
+    <span class="brand-text"><span class="brand-name">Linux Bootcamp</span><span class="brand-sub"><b>မြန်မာ</b> Notes · Ubuntu Server</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <h4>စတင်ရန်</h4>
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-1.html">Day 1 — Linux အခြေခံနဲ့ History <span class="badge done">Ready</span></a>
+  <a href="day-2.html">Day 2 — Install နဲ့ FHS <span class="badge done">Ready</span></a>
+  <a href="day-3.html">Day 3 — SSH နဲ့ Key Authentication <span class="badge done">Ready</span></a>
+  <a href="day-4.html">Day 4 — SSH Agent, Tunnel နဲ့ Shell <span class="badge done">Ready</span></a>
+  <a href="day-5.html" class="active">Day 5 — Redirection နဲ့ Filters <span class="badge done">Ready</span></a>
+  <h4>နောက်နေ့များ</h4>
+  <a href="./#roadmap">Day 6–24 <span class="badge">Soon</span></a>
+</nav>
+<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol><symbol id="i-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol><symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol><symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></symbol><symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol><symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol><symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="9" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/><rect x="9" y="2" width="6" height="6" rx="1"/></symbol><symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/></symbol><symbol id="i-package" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol><symbol id="i-harddrive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/></symbol><symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol><symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></symbol><symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol><symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol><symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol><symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M9 2v2M9 20v2M2 15h2M2 9h2M20 15h2M20 9h2"/></symbol><symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol><symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol><symbol id="i-container" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7"/><path d="M2 7h20"/><path d="M7 7v12M12 7v12M17 7v12"/></symbol><symbol id="i-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol><symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol><symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></symbol><symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol></defs></svg>
+<p class="eyebrow">Day 5 · Ubuntu Server Administration</p>
+<h1>Output Redirection နဲ့ String Filter Command များ</h1>
+<p class="lead">Command တစ်ခုရဲ့ input/output ကို file တွေဆီ လမ်းကြောင်းပြောင်းတဲ့ redirection (>, >>, 2>, 2>&1, <, <<, <<<) နဲ့၊ output ကို စစ်ထုတ်ပြင်ဆင်တဲ့ filter command တွေ (grep, cut, tr, wc, sort, comm, od, sed) ကို pipe နဲ့ ဆက်သုံးပုံ လေ့လာမယ်။</p>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit — မူရင်း creator ကို ကျေးဇူးတင်ပါတယ်</span></h3>
+  <p>ဒီ page က အောက်ပါ မူရင်း video series ကို အခြေခံပြီး ကိုယ်ပိုင်စကားလုံးနဲ့ ပြန်ရေးထားတဲ့ <strong>မြန်မာ study notes</strong> ဖြစ်ပါတယ်။ Transcript ကို အတိအကျ ကူးထားတာ မဟုတ်ပါ၊ diagram တွေကလည်း ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ။</p>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration) ထဲက <strong>“Linux Bootcamp [Day 5]”</strong> video</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=QIXYTx46UdU" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 5 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/QIXYTx46UdU/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:02:32</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 5]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <a class="playlist-row" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">
+    <span class="pl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h11M3 10h11M3 15h7"/><path d="m16 13 5 3-5 3z"/></svg></span>
+    <span><span class="pl-t">Linux Bootcamp — Playlist အပြည့်အစုံ</span><br><span class="pl-s">Ubuntu Server Administration · Day 1–24 · Know Your Linux</span></span>
+    <span class="pl-go">ကြည့်မယ် ↗</span>
+  </a>
+  <p class="thanks">ဒီလို အခမဲ့ သင်ကြားပေးတဲ့ မူရင်း creator ကို အထူးကျေးဇူးတင်ပါတယ်။ အပြည့်အစုံ နားထောင်ချင်ရင် မူရင်း video ကို သွားကြည့်ပါ။</p>
+</section>
+
+<div class="card">
+  <strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong>
+  <ul>
+    <li>stdin (0), stdout (1), stderr (2) ဆိုတဲ့ stream သုံးခုနဲ့ file descriptor နံပါတ်တွေ</li>
+    <li><code>&gt;</code> overwrite, <code>&gt;&gt;</code> append, <code>noclobber</code> နဲ့ <code>&gt;|</code> အသုံးပြုပုံ</li>
+    <li><code>2&gt;</code>, <code>2&gt;&amp;1</code>, <code>&amp;&gt;</code> နဲ့ error ကို ခွဲထုတ်/ပေါင်းထည့်ပုံ၊ အစဉ်အရေးကြီးပုံ</li>
+    <li>Pipe (<code>|</code>) က stdout ကိုပဲ သယ်သွားပြီး stderr ကို မသယ်ပုံ</li>
+    <li>Input redirection — <code>&lt;</code>, here document <code>&lt;&lt;</code>, here string <code>&lt;&lt;&lt;</code></li>
+    <li>Filter command များ — cat, tee, grep, cut, tr, wc, sort, comm, od, sed</li>
+  </ul>
+</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-swap"/></svg>1. Stream သုံးခု — stdin, stdout, stderr <a class="ts" href="https://www.youtube.com/watch?v=QIXYTx46UdU&amp;t=360s" target="_blank" rel="noopener">[video 6:00–15:00 ဝန်းကျင် ↗]</a></h2>
+<p>Bash မှာ command တိုင်းမှာ အခြေခံ <strong>stream</strong> (ဒေတာ စီးဆင်းရာ လမ်းကြောင်း) သုံးခု ရှိတယ်။ တစ်ခုချင်းစီမှာ <strong>file descriptor</strong> လို့ခေါ်တဲ့ နံပါတ် ရှိတယ်:</p>
+<table>
+  <tr><th>Stream</th><th>နံပါတ်</th><th>ဘာလုပ်လဲ</th><th>ပုံမှန် ဘယ်ကလာ/ဘယ်သွားလဲ</th></tr>
+  <tr><td><strong>stdin</strong> (standard input)</td><td>0</td><td>Command က ဖတ်ယူတဲ့ input</td><td>Keyboard က လာတယ်</td></tr>
+  <tr><td><strong>stdout</strong> (standard output)</td><td>1</td><td>Command ရဲ့ ပုံမှန် output</td><td>Display (terminal) ပေါ် သွားတယ်</td></tr>
+  <tr><td><strong>stderr</strong> (standard error)</td><td>2</td><td>Error message တွေ</td><td>Display ပေါ်ပဲ သွားတယ်</td></tr>
+</table>
+<figure>
+  <img src="diagram-day5-redirection.svg" alt="stdin stdout stderr stream နဲ့ redirection operator များ diagram">
+  <figcaption>ပုံ ၁ — Stream သုံးခုနဲ့ အဓိက redirection operator များ (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption>
+</figure>
+<p>ရှုပ်စရာက stdout နဲ့ stderr နှစ်ခုလုံး display ပေါ် ရောက်နေတာပဲ — မျက်စိနဲ့ ကြည့်ရင် ဘယ်ဟာက ပုံမှန် output၊ ဘယ်ဟာက error ဆိုတာ ခွဲလို့ မရဘူး။ ဒါပေမဲ့ အတွင်းမှာတော့ လမ်းကြောင်း သပ်သပ်စီ ဖြစ်လို့ <strong>ခွဲပြီး လမ်းကြောင်းပြောင်း (redirect) လို့ ရတယ်</strong>။ ဥပမာ output ကို file ထဲ သိမ်းပြီး error ကိုတော့ screen ပေါ် ဆက်ပြထားတာမျိုး၊ ဒါမှမဟုတ် error တွေကို လုံးဝ ဖျောက်ပစ်တာမျိုး လုပ်နိုင်တယ်။ ဒီနေ့ တစ်နေ့လုံးက အဲဒီ လမ်းကြောင်းပြောင်းနည်းတွေပဲ။</p>
+<div class="note"><strong>မှတ်ထားရန်:</strong> နံပါတ်တွေကို အလွတ်ရအောင် မှတ်ထားပါ — <strong>0 = stdin, 1 = stdout, 2 = stderr</strong>။ နောက်ပိုင်း operator အားလုံးက ဒီနံပါတ်တွေပေါ် အခြေခံထားတာ။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-save"/></svg>2. Output redirection — &gt;, &gt;&gt; နဲ့ noclobber <a class="ts" href="https://www.youtube.com/watch?v=QIXYTx46UdU&amp;t=900s" target="_blank" rel="noopener">[video 15:00–30:45 ဝန်းကျင် ↗]</a></h2>
+<h3>&gt; နဲ့ stdout ကို file ထဲ ပို့မယ်</h3>
+<p><code>&gt;</code> (greater-than sign) က stdout ကို display အစား file ထဲ ပို့ပေးတယ်။ ဒါက <code>1&gt;</code> ရဲ့ အတိုကောက်ပဲ — နံပါတ် မရေးရင် stdout (1) လို့ ယူဆတယ်။</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>echo It is cold today!            # display ပေါ် ထွက်တယ်
+echo It is cold today! &gt; winter.txt   # file ထဲ ဝင်သွားတယ်၊ screen မှာ ဘာမှ မပေါ်
+cat winter.txt                    # It is cold today!</code></pre></div>
+<p><strong>ဘာဖြစ်သွားလဲ?</strong> Shell က command line ကို ဖတ်ရင်း <code>&gt;</code> ကို မြင်တာနဲ့ file ကို ဖွင့်ပြီး stdout ကို အဲဒီ file နဲ့ ဆက်ပေးလိုက်တယ်။ ပြီးတော့ redirection အပိုင်းကို command line ထဲက <strong>ဖယ်ထုတ်ပြီးမှ</strong> command ကို run တယ် — ဒါကြောင့် <code>echo hello &gt; greetings.txt</code> မှာ echo က argument တစ်ခုတည်း (hello) ပဲ မြင်ရတယ်၊ <code>&gt; greetings.txt</code> ကို argument လို့ မထင်ဘူး။</p>
+<h3>သတိထား — file က အရင် အလွတ်ဖြစ်သွားတယ်</h3>
+<p><code>&gt;</code> ရဲ့ အန္တရာယ်က ဒီမှာပဲ။ Shell က <code>&gt;</code> ကို မြင်တာနဲ့ file ကို <strong>အရင် ရှင်းပစ် (clear/truncate) လိုက်တယ်</strong> — command run မပြီးခင်၊ တကယ်တော့ command ရှိမရှိ စစ်မကြည့်ခင်ကတည်းက။ ဒါကြောင့် command မှားသွားရင်တောင် file က အလွတ် ဖြစ်သွားပြီ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>cat winter.txt                    # It is cold today!
+eho It is cold today! &gt; winter.txt    # command နာမည် မှားရိုက်မိတယ်
+# -bash: eho: command not found
+cat winter.txt                    # ဘာမှ မရှိတော့ဘူး — file ရှင်းခံလိုက်ရပြီ</code></pre></div>
+<p>Video ထဲမှာလည်း ဒီလိုပဲ စမ်းပြထားတယ် — မရှိတဲ့ directory ကို <code>ls</code> လုပ်ပြီး output ကို file ထဲ redirect လုပ်လိုက်တဲ့အခါ error က screen ပေါ် ထွက်လာပြီး file ကတော့ အလွတ် ဖြစ်နေတယ်။ <strong>အရေးကြီးတဲ့ file ကို <code>&gt;</code> နဲ့ မတော်တဆ ဖျက်မိတာ</strong> က beginner တွေ အဖြစ်အများဆုံး အမှားတစ်ခုပဲ။</p>
+<h3>noclobber — မတော်တဆ overwrite ကို ကာကွယ်မယ်</h3>
+<p>ဒီအန္တရာယ်ကို ကာကွယ်ဖို့ bash မှာ <strong>noclobber</strong> option ရှိတယ်။ ဖွင့်ထားရင် ရှိပြီးသား file ကို <code>&gt;</code> နဲ့ overwrite လုပ်ဖို့ ကြိုးစားတာနဲ့ bash က ငြင်းလိုက်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>set -o noclobber                  # noclobber ဖွင့်မယ်
+echo It is cold today! &gt; winter.txt
+# -bash: winter.txt: cannot overwrite existing file
+set +o noclobber                  # ပြန်ပိတ်မယ်</code></pre></div>
+<p>တကယ် overwrite လုပ်ချင်တာ သေချာရင်တော့ <code>&gt;|</code> နဲ့ noclobber ကို ကျော်လို့ ရတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>set -o noclobber
+echo It is very cold today! &gt;| winter.txt   # noclobber ရှိလည်း overwrite ဖြစ်တယ်
+cat winter.txt                    # It is very cold today!</code></pre></div>
+<h3>&gt;&gt; append — ရှိပြီးသားရဲ့ နောက်မှာ ဆက်ထည့်မယ်</h3>
+<p>File ကို မရှင်းဘဲ အောက်ဆုံးမှာ ဆက်ထည့်ချင်ရင် <code>&gt;&gt;</code> သုံးပါ။ Log file တွေမှာ အသုံးအများဆုံး ပုံစံပဲ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>echo It is cold today! &gt; winter.txt     # အသစ် စရေးတယ်
+echo Where is the summer ? &gt;&gt; winter.txt   # နောက်မှာ ဆက်ထည့်တယ်
+cat winter.txt
+# It is cold today!
+# Where is the summer ?</code></pre></div>
+<table>
+  <tr><th>Operator</th><th>လုပ်ဆောင်ချက်</th></tr>
+  <tr><td><code>&gt; file</code></td><td>stdout ကို file ထဲ — ရှိပြီးသားဆို အရင် ရှင်းပစ်တယ် (overwrite)</td></tr>
+  <tr><td><code>&gt;&gt; file</code></td><td>stdout ကို file အဆုံးမှာ ဆက်ထည့်တယ် (append)</td></tr>
+  <tr><td><code>&gt;| file</code></td><td>noclobber ဖွင့်ထားလည်း အတင်း overwrite လုပ်တယ်</td></tr>
+  <tr><td><code>set -o noclobber</code></td><td>ရှိပြီးသား file ကို <code>&gt;</code> နဲ့ ဖျက်မိတာကို ကာကွယ်တယ်</td></tr>
+</table>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-alert"/></svg>3. Error redirection — 2&gt;, 2&gt;&amp;1 နဲ့ အစဉ်အရေးကြီးပုံ <a class="ts" href="https://www.youtube.com/watch?v=QIXYTx46UdU&amp;t=1845s" target="_blank" rel="noopener">[video 30:45–42:45 ဝန်းကျင် ↗]</a></h2>
+<p>stderr က stream 2 ဖြစ်လို့ error ကို redirect လုပ်ချင်ရင် <code>2&gt;</code> လို့ နံပါတ် ထည့်ရေးရတယ်။ Screen ကို error တွေနဲ့ မရှုပ်စေချင်တဲ့အခါ၊ ဒါမှမဟုတ် output နဲ့ error ကို file သပ်သပ်စီ ခွဲသိမ်းချင်တဲ့အခါ သုံးတယ်။</p>
+<p>Video ထဲက ဥပမာ — <code>find /</code> က file အားလုံး ရှာပေးပေမဲ့ permission မရှိတဲ့နေရာတွေမှာ "Permission denied" error တွေ အများကြီး ထွက်တယ်။ Output ကိုပဲ file ထဲ သိမ်းပြီး error တွေကို <code>/dev/null</code> (ဘာထည့်ထည့် ပျောက်သွားတဲ့ အထူး file) ဆီ ပို့လိုက်ရင် ရှင်းရှင်းလင်းလင်း ရတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>find / &gt; allfiles.txt 2&gt; /dev/null
+# stdout (file စာရင်း) -&gt; allfiles.txt
+# stderr (Permission denied တွေ) -&gt; /dev/null (ပျောက်)</code></pre></div>
+<p>Video ထဲမှာ error တွေကို သပ်သပ် file ထဲ သိမ်းပြတာလည်း ရှိတယ် — <code>find / &gt; /tmp/files.txt 2&gt; /tmp/permission_errors.txt</code> ဆိုရင် နှစ်ဖိုင်လုံး သပ်သပ်စီ ရပြီး <code>head</code> နဲ့ ပြန်ကြည့်လို့ ရတယ်။</p>
+<h3>2&gt;&amp;1 — နှစ်ခုလုံး file တစ်ခုတည်းထဲ</h3>
+<p>Output ရော error ပါ တစ်နေရာတည်း စုချင်ရင် <code>2&gt;&amp;1</code> သုံးတယ်။ အဓိပ္ပာယ်က "stream 2 ကို stream 1 ရောက်နေတဲ့နေရာဆီ ပို့ပါ" ပဲ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>find / &gt; allfiles_and_errors.txt 2&gt;&amp;1
+# stdout ကို အရင် file ဆီ ပို့တယ်
+# ပြီးမှ stderr ကို stdout ရဲ့ လက်ရှိနေရာ (အဲဒီ file) ဆီ ပို့တယ်</code></pre></div>
+<h3>အစဉ်က အရေးကြီးတယ်</h3>
+<p>Redirection တွေကို shell က <strong>ဘယ်ကနေ ညာကို အစဉ်လိုက်</strong> လုပ်ဆောင်တယ်။ ဒါကြောင့် နှစ်ခုရဲ့ အစဉ် ပြောင်းလိုက်ရင် အဓိပ္ပာယ် လုံးဝ ပြောင်းသွားတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>ls &gt; dirlist 2&gt;&amp;1    # stdout -&gt; dirlist, ပြီးမှ stderr -&gt; stdout ရဲ့နေရာ (dirlist)
+                      # =&gt; နှစ်ခုလုံး dirlist ထဲ ရောက်တယ်
+
+ls 2&gt;&amp;1 &gt; dirlist    # stderr -&gt; stdout ရဲ့ လက်ရှိနေရာ (display) အရင်
+                      # ပြီးမှ stdout -&gt; dirlist
+                      # =&gt; stdout ပဲ dirlist ထဲ၊ error က screen ပေါ် ဆက်ထွက်တယ်</code></pre></div>
+<p><strong>ဘာကြောင့်လဲ?</strong> <code>2&gt;&amp;1</code> က "stderr ကို stdout နဲ့ အမြဲ အတူတူ ထားပါ" လို့ ပြောတာ မဟုတ်ဘူး — "အခု ဒီအချိန်မှာ stdout ရောက်နေတဲ့နေရာရဲ့ <strong>မိတ္တူ (copy)</strong> ကို stderr ကို ပေးပါ" လို့ ပြောတာ။ နောက်မှ stdout က နေရာပြောင်းသွားရင် stderr က အဟောင်းနေရာမှာပဲ ကျန်ခဲ့တယ်။ ဒါကြောင့် <code>&gt; file 2&gt;&amp;1</code> ဆိုတဲ့ အစဉ်ကို အလွတ် မှတ်ထားပါ။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> <code>&amp;</code> သင်္ကေတက ဒီနေရာမှာ "file နာမည် မဟုတ်ဘူး၊ stream နံပါတ်" လို့ ခွဲခြားပေးတာ။ <code>2&gt;1</code> လို့ ရေးမိရင် error တွေက "1" ဆိုတဲ့ နာမည်ရှိတဲ့ file ထဲ ဝင်သွားလိမ့်မယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-filter"/></svg>4. Pipe နဲ့ stderr၊ &amp;&gt; နဲ့ ပေါင်းထည့်ပုံ <a class="ts" href="https://www.youtube.com/watch?v=QIXYTx46UdU&amp;t=2565s" target="_blank" rel="noopener">[video 42:45–59:00 ဝန်းကျင် ↗]</a></h2>
+<p>Pipe (<code>|</code>) က command တစ်ခုရဲ့ stdout ကို နောက် command ရဲ့ stdin အဖြစ် ဆက်ပေးတယ်။ ဒါပေမဲ့ <strong>stderr ကို pipe က မသယ်သွားဘူး</strong> — error က display ပေါ် တိုက်ရိုက် ထွက်လာတယ်။ ဒါကြောင့် ဒီ command မှာ <code>grep</code> က error တွေကို စစ်လို့ မရဘူး:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>rm file42 file33 file1201 | grep file42
+# rm: cannot remove 'file42': No such file or directory
+# rm: cannot remove 'file33': No such file or directory
+# rm: cannot remove 'file1201': No such file or directory
+# (error အားလုံး screen ပေါ် ထွက်လာတယ် — grep ဆီ မရောက်ဘူး)</code></pre></div>
+<p>Error တွေကိုပါ pipe ထဲ ထည့်ချင်ရင် <code>2&gt;&amp;1</code> နဲ့ stderr ကို stdout ဆီ အရင် ပေါင်းထည့်ရတယ်။ ဒါဆို နောက် command က နှစ်ခုလုံးကို ကိုင်တွယ်နိုင်ပြီ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>rm file42 file33 file1201 2&gt;&amp;1 | grep file42
+# rm: cannot remove 'file42': No such file or directory
+# (file42 ပါတဲ့ error တစ်ကြောင်းပဲ ကျန်တယ်)</code></pre></div>
+<h3>stdout နဲ့ stderr ကို လဲချင်ရင်</h3>
+<p>Video မှာ စိတ်ဝင်စားစရာ တစ်ခုလည်း ပြထားတယ် — <code>1&gt;&amp;2</code> နဲ့ <code>2&gt;&amp;1</code> ကို နှစ်ခုလုံး ရေးရုံနဲ့ stdout/stderr ကို <strong>လဲလို့ မရဘူး</strong>။ အစဉ်လိုက် လုပ်ဆောင်တာမို့ ဒုတိယတစ်ခုက ပထမတစ်ခု ပြောင်းပြီးသား နေရာကိုပဲ မိတ္တူယူလိုက်လို့ နှစ်ခုလုံး တစ်နေရာတည်း ရောက်သွားတယ်။ တကယ် လဲချင်ရင် ကြားခံ stream အပို (ဥပမာ stream 3) တစ်ခု လိုတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>echo file42 3&gt;&amp;1 1&gt;&amp;2 2&gt;&amp;3 | sed 's/file42/FILE42/'
+# file42     (stdout က stderr ဘက် သွားလို့ sed ဆီ မရောက်၊ မပြောင်းဘဲ ထွက်တယ်)
+rm file42 3&gt;&amp;1 1&gt;&amp;2 2&gt;&amp;3 | sed 's/file42/FILE42/'
+# rm: cannot remove 'FILE42': No such file or directory
+# (error က stdout ဘက် ရောက်သွားလို့ pipe ထဲ ဝင်ပြီး sed က ပြောင်းပေးလိုက်တယ်)</code></pre></div>
+<p>ဒါက နေ့စဉ် သုံးရတဲ့ ပုံစံ မဟုတ်ပေမဲ့ "redirection က အစဉ်လိုက် မိတ္တူယူတာ" ဆိုတဲ့ သဘောကို နားလည်ဖို့ အကောင်းဆုံး ဥပမာပဲ။</p>
+<h3>&amp;&gt; — နှစ်ခုလုံး file တစ်ခုတည်းထဲ (အတိုကောက်)</h3>
+<p>stdout ရော stderr ပါ file တစ်ခုတည်းထဲ ပို့တဲ့ <code>&gt; file 2&gt;&amp;1</code> ရဲ့ အတိုကောက်က <code>&amp;&gt;</code> ပဲ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>rm file42 &amp;&gt; out_and_err
+cat out_and_err     # rm: cannot remove 'file42': No such file or directory
+echo file42 &amp;&gt; out_and_err
+cat out_and_err     # file42</code></pre></div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-upload"/></svg>5. Input redirection — &lt;, &lt;&lt; နဲ့ &lt;&lt;&lt; <a class="ts" href="https://www.youtube.com/watch?v=QIXYTx46UdU&amp;t=3555s" target="_blank" rel="noopener">[video 59:00–1:21:00 ဝန်းကျင် ↗]</a></h2>
+<h3>&lt; နဲ့ file ကနေ input ယူမယ်</h3>
+<p><code>&lt;</code> က stdin ကို keyboard အစား file ကနေ ယူခိုင်းတယ်။ <code>0&lt;</code> ရဲ့ အတိုကောက်ပဲ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>cat &lt; text.txt              # text.txt အကြောင်းအရာကို cat ရဲ့ stdin အဖြစ် ပေးတယ်
+tr 'onetw' 'ONEZZ' &lt; text.txt   # input ကို စာလုံးပြောင်းပြီး ထုတ်တယ်</code></pre></div>
+<p><code>cat text.txt</code> နဲ့ ရလဒ် တူတယ်လို့ ထင်ရပေမဲ့ ကွာခြားချက် ရှိတယ် — <code>cat text.txt</code> မှာ file နာမည်က cat ကို argument အဖြစ် ပေးတာ၊ <code>cat &lt; text.txt</code> မှာတော့ shell က file ကို ဖွင့်ပြီး အကြောင်းအရာကို stdin အဖြစ် ပို့ပေးတာ၊ cat က file နာမည်ကိုတောင် မသိဘူး။ File နာမည် argument လက်မခံတဲ့ command တွေ (ဥပမာ <code>tr</code>) အတွက် ဒီနည်းက မရှိမဖြစ် လိုတယ်။</p>
+<h3>&lt;&lt; here document — စာကြောင်းများများ တိုက်ရိုက် ထည့်မယ်</h3>
+<p><strong>Here document</strong> က delimiter စာလုံး (များသောအားဖြင့် <code>EOF</code>) နဲ့ မတွေ့မချင်း ရိုက်ထည့်သမျှ စာကြောင်းတွေကို stdin အဖြစ် ပေးတဲ့ နည်းလမ်း။ File အသေးလေး ဆောက်တဲ့အခါ အရမ်း အသုံးဝင်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>cat &lt;&lt;EOF &gt; text.txt
+one
+two
+EOF
+cat text.txt
+# one
+# two</code></pre></div>
+<p>Delimiter က ကိုယ်ကြိုက်တာ ထားလို့ ရတယ် — video ထဲမှာ <code>cat &lt;&lt;brol &gt; text.txt</code> လို့ စမ်းပြထားပြီး terminal မှာလည်း <code>cat &lt;&lt;END &gt; /tmp/test.txt</code> လို့ သုံးပြထားတယ်။ အရေးကြီးတာက <strong>အဆုံးသတ် delimiter က စာကြောင်း တစ်ကြောင်းလုံး သူချည်းပဲ ဖြစ်ရမယ်</strong> (ရှေ့နောက် space မပါရ)။</p>
+<h3>&lt;&lt;&lt; here string — စာကြောင်း တစ်ကြောင်း တိုက်ရိုက် ပေးမယ်</h3>
+<p><strong>Here string</strong> က string တစ်ခုကို command ရဲ့ stdin အဖြစ် တိုက်ရိုက် ပေးတယ်။ <code>echo string | command</code> နဲ့ ရလဒ် တူပေမဲ့ process တစ်ခု သက်သာတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>base64 &lt;&lt;&lt; linux-training.be
+# bGludXgt... (base64 encode ဖြစ်သွားတယ်)
+base64 -d &lt;&lt;&lt; bGludXgt...   # -d နဲ့ ပြန် decode လုပ်တယ်
+echo "hello world!" | base64    # pipe နဲ့ လုပ်လည်း ရတယ်
+base64 &lt;&lt;&lt; "hello world!"     # here string နဲ့က ပိုတိုတယ်</code></pre></div>
+<h3>Redirection နေရာ လွတ်လပ်တယ်၊ ဒါပေမဲ့ ဖတ်ရလွယ်အောင် ရေးပါ</h3>
+<p>Shell က command line တစ်ခုလုံးကို အရင် ဖတ်ပြီးမှ redirection ကို လုပ်ဆောင်တာမို့ redirection ကို ဘယ်နေရာမှာ ရေးရေး အလုပ်လုပ်တယ်။ ဒါပေမဲ့ ဖတ်ရလွယ်တဲ့ ပုံစံကိုပဲ သုံးပါ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>cat winter.txt &gt; snow.txt 2&gt; errors.txt     # ဖတ်ရလွယ်တယ်၊ မှန်တယ်
+2&gt; errors.txt cat winter.txt &gt; snow.txt     # မှန်ပေမဲ့ ဖတ်ရခက်တယ်
+&lt; winter.txt &gt; snow.txt 2&gt; errors.txt cat   # shell နားလည်ပေမဲ့ လူ မဖတ်နိုင်ဘူး</code></pre></div>
+<h3>File အမြန် ရှင်းနည်း</h3>
+<p>Command မပါဘဲ redirection ချည်းပဲ ရေးရင် file ကို အလွတ် ဖြစ်သွားစေတယ် — file ရှင်းတဲ့ အမြန်ဆုံးနည်းပဲ။ noclobber ဖွင့်ထားရင်တော့ <code>&gt;|</code> သုံးရတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>&gt;foo      # foo ကို အလွတ် ဖြစ်သွားစေတယ် (မရှိရင် အသစ် ဆောက်တယ်)
+&gt;|bar     # noclobber ဖွင့်ထားရင်တောင် bar ကို ရှင်းတယ်</code></pre></div>
+<div class="note"><strong>သတိ:</strong> <code>&gt;file</code> က အရမ်း မြန်ပြီး ပြန်ယူလို့ မရဘူး။ Log file ရှင်းတဲ့အခါ သုံးတာ မှန်ပေမဲ့ file နာမည် မှားရိုက်မိရင် အရေးကြီးတဲ့ file ပျက်သွားနိုင်တယ် — Enter မနှိပ်ခင် နာမည်ကို ပြန်စစ်ပါ။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-search"/></svg>6. Filter များ (၁) — cat, tee, grep, cut <a class="ts" href="https://www.youtube.com/watch?v=QIXYTx46UdU&amp;t=4860s" target="_blank" rel="noopener">[video 1:21:00–1:40:30 ဝန်းကျင် ↗]</a></h2>
+<p><strong>Filter</strong> ဆိုတာ stdin ကနေ ဖတ်ပြီး ပြင်ဆင်စစ်ထုတ်ထားတဲ့ ရလဒ်ကို stdout ဆီ ထုတ်ပေးတဲ့ command တွေကို ခေါ်တာ။ Pipe နဲ့ ဆက်လိုက်ရင် အလုပ်တစ်ခုချင်းစီ လုပ်တဲ့ tool အသေးလေးတွေ ပေါင်းပြီး အလုပ်ကြီး လုပ်နိုင်တယ် — ဒါက Unix ရဲ့ အခြေခံ အတွေးအခေါ်ပဲ။</p>
+<figure>
+  <img src="diagram-day5-filters.svg" alt="grep cut sort wc filter pipeline diagram">
+  <figcaption>ပုံ ၂ — Filter တွေ pipe နဲ့ ဆက်သုံးပုံ (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption>
+</figure>
+<h3>cat နဲ့ tee</h3>
+<p>Pipe နှစ်ခုကြားမှာ <code>cat</code> ထည့်ထားရင် ဘာမှ မလုပ်ဘဲ stdin ကို stdout ဆီ ဒီအတိုင်း ပို့ပေးရုံပဲ။ <code>tee</code> ကတော့ အဲဒီလိုပဲ ပို့ပေးတဲ့အပြင် <strong>file ထဲပါ တစ်ပြိုင်နက် သိမ်းပေးတယ်</strong> — pipe ရှည်ရှည် ရေးတဲ့အခါ ကြားအဆင့် ရလဒ်ကို သိမ်းထားချင်ရင် သုံးတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>tac count.txt | tee temp.txt | tac
+# one two three four five  (tac က စာကြောင်း အစဉ် ပြောင်းပြန် လှန်တယ်)
+cat temp.txt
+# five four three two one  (ကြားအဆင့် ရလဒ် file ထဲ ကျန်ခဲ့တယ်)</code></pre></div>
+<h3>grep — စာကြောင်း စစ်ထုတ်မယ်</h3>
+<p><code>grep</code> က Unix user တွေ အသုံးအများဆုံး filter ပဲ — သတ်မှတ်ထားတဲ့ string ပါတဲ့ (ဒါမှမဟုတ် မပါတဲ့) စာကြောင်းတွေကို စစ်ထုတ်ပေးတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>cat tennis.txt | grep Williams   # Williams ပါတဲ့ ကြောင်းတွေပဲ
+grep Williams tennis.txt         # cat မလိုဘူး — file ကို တိုက်ရိုက် ပေးလို့ ရတယ်
+grep -i Bel tennis.txt           # -i = case-insensitive (Bel/bel/BEL အကုန် တွေ့တယ်)
+grep -v Fra tennis.txt           # -v = မပါတဲ့ ကြောင်းတွေ (invert)
+grep -vi usa tennis.txt          # ပေါင်းသုံးလို့ ရတယ် — usa မပါတာတွေ</code></pre></div>
+<p>တွေ့တဲ့ကြောင်းရဲ့ ဘေးက ကြောင်းတွေပါ ကြည့်ချင်ရင် context option တွေ ရှိတယ် — <code>-A</code> က နောက်က (after), <code>-B</code> က ရှေ့က (before), <code>-C</code> က နှစ်ဖက်လုံး။ ဂဏန်းက ကြောင်းအရေအတွက်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>grep -A1 Henin tennis.txt   # တွေ့တဲ့ကြောင်း + နောက်တစ်ကြောင်း
+grep -B1 Henin tennis.txt   # ရှေ့တစ်ကြောင်း + တွေ့တဲ့ကြောင်း
+grep -C1 Henin tennis.txt   # နှစ်ဖက်လုံး တစ်ကြောင်းစီ (A2, B4, C20 လို့လည်း ရတယ်)</code></pre></div>
+<p>Video ထဲက လက်တွေ့ ဥပမာ — SSH config ထဲမှာ Root ပါတဲ့ကြောင်း ရှာတာ၊ ပြီးတော့ comment ကြောင်းတွေ ဖယ်ပြီး တကယ့် setting တွေပဲ ကြည့်တာ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>grep Root /etc/ssh/sshd_config
+# #PermitRootLogin prohibit-password
+grep -v ^# /etc/ssh/sshd_config
+# # နဲ့ စတဲ့ comment ကြောင်းတွေ ပျောက်ပြီး တကယ့် setting တွေပဲ ကျန်တယ်</code></pre></div>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> <code>^#</code> မှာ <code>^</code> က "စာကြောင်း အစ" ကို ဆိုလိုတဲ့ regular expression သင်္ကေတ။ ဒါကြောင့် <code>grep -v ^#</code> က "#" နဲ့ စတဲ့ကြောင်းတွေကို ဖယ်ထုတ်တာ။ Config file ကြည့်တိုင်း သုံးရတဲ့ အကွက်ပဲ။</div>
+<h3>cut — column ရွေးထုတ်မယ်</h3>
+<p><code>cut</code> က delimiter (ခြားထားတဲ့ သင်္ကေတ) အလိုက် ဒါမှမဟုတ် စာလုံးအရေအတွက် အလိုက် column တွေ ရွေးထုတ်ပေးတယ်။ <code>/etc/passwd</code> က colon (<code>:</code>) နဲ့ ခြားထားတာမို့ username (field 1) နဲ့ userid (field 3) ကို ဒီလို ထုတ်လို့ ရတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>cut -d: -f1,3 /etc/passwd | tail -4
+# Figo:510
+# Pfaff:511
+# Harry:516
+# Hermione:517
+cut -d" " -f1 tennis.txt     # space ကို delimiter လုပ်ရင် quote ထည့်ရတယ်
+cut -c2-7 /etc/passwd | tail -4   # -c = စာလုံး 2 ကနေ 7 အထိ</code></pre></div>
+<p>Video terminal မှာလည်း CSV file နဲ့ စမ်းပြထားတယ် — <code>cut -d, -f1 /tmp/test.csv</code> က ပထမ column, <code>-f2</code> က ဒုတိယ, <code>-f1,3</code> က ပထမနဲ့ တတိယကို တွဲထုတ်ပေးတယ်။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-list"/></svg>7. Filter များ (၂) — tr, wc, sort, comm, od, sed နဲ့ pipe ဥပမာများ <a class="ts" href="https://www.youtube.com/watch?v=QIXYTx46UdU&amp;t=5985s" target="_blank" rel="noopener">[video 1:40:30–2:00:00 ဝန်းကျင် ↗]</a></h2>
+<h3>tr — စာလုံး ပြောင်းမယ်၊ ဖျက်မယ်</h3>
+<p><code>tr</code> က စာလုံးတစ်လုံးချင်းစီကို အခြားစာလုံးနဲ့ အစားထိုး (translate) ပေးတယ်။ File နာမည် argument မယူဘဲ stdin ကနေပဲ ဖတ်တာမို့ pipe ဒါမှမဟုတ် <code>&lt;</code> နဲ့ ပေးရတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>cat tennis.txt | tr 'e' 'E'          # e အားလုံး E ဖြစ်သွားတယ်
+cat tennis.txt | tr 'a-z' 'A-Z'      # အသေးအားလုံး အကြီး ဖြစ်သွားတယ်
+cat count.txt | tr '\n' ' '          # newline တွေကို space ပြောင်းတယ်
+cat spaces.txt | tr -s ' '           # -s = ထပ်နေတဲ့ space တွေကို တစ်ခုတည်း ချုံ့တယ်
+cat tennis.txt | tr -d e             # -d = e စာလုံးကို ဖျက်ပစ်တယ်</code></pre></div>
+<p>Video မှာ <strong>rot13</strong> နဲ့ စာဝှက်ပြတာလည်း ပါတယ် — စာလုံးတစ်လုံးချင်းစီကို အက္ခရာစဉ်မှာ 13 လုံး ရွှေ့လိုက်တာ:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>cat count.txt | tr 'a-z' 'n-za-m'
+# one -&gt; bar, two -&gt; gjb, three -&gt; guerr ...
+# နောက်တစ်ခါ ထပ်လုပ်ရင် မူရင်း ပြန်ရတယ် (13+13=26)</code></pre></div>
+<div class="note"><strong>သတိ:</strong> rot13 က ကစားစရာ စာဝှက်နည်းပဲ၊ လုံခြုံရေး အတွက် မဟုတ်ဘူး။ Video မှာလည်း Caesar cipher အကြောင်း Wikipedia ဖွင့်ပြပြီး ဒါက အလွယ် ဖောက်လို့ရတဲ့ နည်းလို့ ရှင်းပြထားတယ်။</div>
+<h3>wc — ရေတွက်မယ်</h3>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>wc tennis.txt     # 5 15 100 tennis.txt  (line, word, character/byte)
+wc -l tennis.txt  # 5   — line အရေအတွက်ပဲ
+wc -w tennis.txt  # 15  — word အရေအတွက်ပဲ
+wc -c tennis.txt  # 100 — byte အရေအတွက်ပဲ</code></pre></div>
+<h3>sort — အစဉ် စီမယ်</h3>
+<p><code>sort</code> က ပုံမှန်အားဖြင့် အက္ခရာစဉ် (alphabetical) စီပေးတယ်။ <code>-k</code> နဲ့ ဘယ် column ကို ကြည့်စီမလဲ ရွေးလို့ ရပြီး၊ ဂဏန်းတွေကို ဂဏန်းအတိုင်း စီချင်ရင် <code>-n</code> ထည့်ရတယ် — မထည့်ရင် "100" က "50" ရဲ့ ရှေ့ ရောက်သွားတယ် (စာလုံးအနေနဲ့ "1" က "5" ထက် စောလို့):</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sort music.txt          # Abba, Brel, Led Zeppelin, Queen
+sort -k1 country.txt    # ပထမ column (နိုင်ငံ) အလိုက်
+sort -k2 country.txt    # ဒုတိယ column (မြို့) အလိုက်
+sort -k3 country.txt    # တတိယ column စာလုံးအတိုင်း — 10, 100, 50, 60, 70
+sort -n -k3 country.txt # ဂဏန်းအတိုင်း — 10, 50, 60, 70, 100</code></pre></div>
+<h3>comm — စာရင်းနှစ်ခု နှိုင်းယှဉ်မယ်</h3>
+<p><code>comm</code> က sort လုပ်ပြီးသား file နှစ်ခုကို နှိုင်းယှဉ်ပြီး column သုံးခု ထုတ်ပေးတယ် — ပထမ file မှာပဲ ရှိတာ၊ ဒုတိယ file မှာပဲ ရှိတာ၊ နှစ်ခုလုံးမှာ ရှိတာ။ ဂဏန်းထည့်ရင် အဲဒီ column ကို <strong>မပြဘူး</strong> လို့ ဆိုလိုတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>comm list1.txt list2.txt     # column သုံးခု အကုန် ပြတယ်
+comm -12 list1.txt list2.txt # 1 နဲ့ 2 ကို ဖျောက် =&gt; နှစ်ခုလုံးမှာ ရှိတာပဲ (Abba, Cure, Queen)
+comm -13 list1.txt list2.txt # ဒုတိယ file မှာပဲ ရှိတာ (Turner)
+comm -23 list1.txt list2.txt # ပထမ file မှာပဲ ရှိတာ (Bowie, Sweet)</code></pre></div>
+<h3>od — byte အနေနဲ့ ကြည့်မယ်</h3>
+<p>လူက စာလုံးတွေနဲ့ အလုပ်လုပ်ပေမဲ့ computer က file ကို byte တွေအနေနဲ့ သိမ်းတယ်။ <code>od</code> က အဲဒီ byte တွေကို hexadecimal, octal, ဒါမှမဟုတ် ASCII အနေနဲ့ ပြပေးတယ် — မမြင်ရတဲ့ စာလုံး (space အပို၊ newline ပုံစံ) တွေ စစ်တဲ့အခါ အသုံးဝင်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>od -t x1 text.txt   # hexadecimal byte တွေ (61 62 63 ... 0a = newline)
+od -b text.txt      # octal byte တွေ
+od -c text.txt      # ASCII စာလုံး / \n လို ပြတယ်</code></pre></div>
+<h3>sed — stream ထဲမှာ ပြင်မယ်</h3>
+<p><strong>Stream editor</strong> <code>sed</code> က စီးလာတဲ့ စာကြောင်းတွေကို regular expression နဲ့ ပြင်ပေးတယ်။ အသုံးအများဆုံးက အစားထိုးတာ (<code>s/အဟောင်း/အသစ်/</code>):</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>echo level5 | sed 's/5/42/'              # level42
+echo level5 | sed 's/level/jump/'        # jump5
+echo level5 level7 | sed 's/level/jump/'   # jump5 level7 (ပထမတစ်ခုပဲ)
+echo level5 level7 | sed 's/level/jump/g'  # jump5 jump7 (g = တစ်ကြောင်းလုံး အကုန်)
+cat tennis.txt | sed '/BE/d'             # BE ပါတဲ့ကြောင်းတွေ ဖျက်တယ် (d = delete)</code></pre></div>
+<h3>Pipe ဥပမာများ — အကုန် ပေါင်းသုံးမယ်</h3>
+<p>Video အဆုံးမှာ ဒီနေ့ သင်ခဲ့တာတွေ ပေါင်းသုံးပြထားတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>who | wc -l                              # login ဝင်ထားသူ ဘယ်နှစ်ယောက်လဲ
+who | cut -d' ' -f1 | sort               # login ဝင်ထားသူတွေ sort လုပ်ပြီး
+who | cut -d' ' -f1 | sort | uniq        # တစ်ယောက်ကို တစ်ခါပဲ ပြတယ်
+grep bash /etc/passwd | cut -d: -f1      # bash သုံးတဲ့ user account စာရင်း</code></pre></div>
+<p>နောက်ဆုံး ဥပမာကို ခွဲခြမ်းကြည့်ရင် — <code>grep bash</code> က bash ပါတဲ့ကြောင်းတွေ ရွေးတယ်၊ <code>cut -d: -f1</code> က colon ခြားထားတဲ့ ပထမ field (username) ကိုပဲ ထုတ်တယ်။ Filter တစ်ခုချင်းစီက အလုပ်တစ်ခုပဲ လုပ်ပြီး pipe က ဆက်ပေးတဲ့ ပုံစံပဲ။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-flask"/></svg>Lab — Redirection နဲ့ filter တွေ လက်တွေ့ စမ်းမယ်</h2>
+<p>Ubuntu VM ထဲမှာ အောက်ကဟာတွေကို အစဉ်လိုက် လုပ်ကြည့်ပါ။ ကိုယ့် home directory ထဲမှာပဲ လုပ်ပါ — system file တွေကို <code>&gt;</code> နဲ့ မထိပါနဲ့။</p>
+<ol>
+  <li><strong>Overwrite နဲ့ append:</strong>
+    <div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>echo "first line" &gt; lab.txt
+echo "second line" &gt;&gt; lab.txt
+cat lab.txt</code></pre></div>
+    <p><strong>မျှော်လင့်ရလဒ်:</strong> နှစ်ကြောင်းလုံး ပေါ်တယ်။ ပြီးရင် <code>echo "only line" &gt; lab.txt</code> လို့ ထပ်လုပ်ပြီး <code>cat</code> ပြန်ကြည့်ပါ — ပထမ နှစ်ကြောင်း ပျောက်ပြီး တစ်ကြောင်းပဲ ကျန်တယ်။ <strong>ဘာဖြစ်သွားလဲ?</strong> <code>&gt;</code> က file ကို အရင် ရှင်းပစ်ပြီး အသစ် ရေးတာ၊ <code>&gt;&gt;</code> က နောက်မှာ ဆက်ထည့်တာ။</p>
+  </li>
+  <li><strong>noclobber စမ်းမယ်:</strong>
+    <div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>set -o noclobber
+echo "try overwrite" &gt; lab.txt
+echo "force overwrite" &gt;| lab.txt
+cat lab.txt
+set +o noclobber</code></pre></div>
+    <p><strong>မျှော်လင့်ရလဒ်:</strong> ပထမ echo က "cannot overwrite existing file" error ထွက်တယ်၊ <code>&gt;|</code> နဲ့ ဒုတိယဟာကတော့ အောင်မြင်တယ်။</p>
+  </li>
+  <li><strong>stdout/stderr ခွဲမယ်:</strong>
+    <div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>ls /etc/hostname /nonexistent &gt; out.txt 2&gt; err.txt
+cat out.txt
+cat err.txt
+ls /etc/hostname /nonexistent &gt; both.txt 2&gt;&amp;1
+cat both.txt</code></pre></div>
+    <p><strong>မျှော်လင့်ရလဒ်:</strong> out.txt ထဲမှာ <code>/etc/hostname</code> ပဲ၊ err.txt ထဲမှာ "No such file or directory" error ပဲ ရှိတယ်။ both.txt ထဲမှာတော့ နှစ်ခုလုံး ပါတယ်။ <strong>ဘာဖြစ်သွားလဲ?</strong> Screen ပေါ် ရောထွက်နေတဲ့ output နဲ့ error က တကယ်တော့ လမ်းကြောင်း သပ်သပ်စီ ဖြစ်နေလို့ ခွဲသိမ်းလို့ ရတာ။</p>
+  </li>
+  <li><strong>အစဉ် ပြောင်းစမ်းမယ်:</strong>
+    <div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>ls /nonexistent 2&gt;&amp;1 &gt; order.txt
+cat order.txt</code></pre></div>
+    <p><strong>မျှော်လင့်ရလဒ်:</strong> Error က screen ပေါ် ထွက်လာပြီး order.txt က အလွတ် ဖြစ်နေတယ်။ <code>2&gt;&amp;1</code> က stdout ရဲ့ အဟောင်းနေရာ (display) ကို မိတ္တူယူလိုက်လို့ပဲ။</p>
+  </li>
+  <li><strong>Here document နဲ့ file ဆောက်ပြီး filter ဆက်သုံးမယ်:</strong>
+    <div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>cat &lt;&lt;EOF &gt; users.txt
+alice,admin
+bob,user
+carol,admin
+dave,user
+EOF
+grep admin users.txt
+grep admin users.txt | cut -d, -f1
+cut -d, -f2 users.txt | sort | uniq -c
+wc -l users.txt</code></pre></div>
+    <p><strong>မျှော်လင့်ရလဒ်:</strong> admin နှစ်ကြောင်း၊ ပြီးတော့ alice နဲ့ carol နာမည်တွေပဲ၊ role အလိုက် အရေအတွက် (2 admin, 2 user)၊ နောက်ဆုံး line 4 ကြောင်း။ <strong>ဘာဖြစ်သွားလဲ?</strong> grep က ကြောင်းရွေးတယ်၊ cut က column ရွေးတယ်၊ sort+uniq က စုပြီး ရေတွက်တယ် — filter တစ်ခုချင်းစီ အလုပ်တစ်ခုပဲ လုပ်တယ်။</p>
+  </li>
+  <li><strong>Config file စစ်ထုတ်မယ်:</strong>
+    <div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>grep -v ^# /etc/ssh/sshd_config | grep -v ^$ | tee sshd-clean.txt | wc -l
+cat sshd-clean.txt</code></pre></div>
+    <p><strong>မျှော်လင့်ရလဒ်:</strong> Comment နဲ့ အလွတ်ကြောင်းတွေ ပျောက်ပြီး တကယ့် setting တွေပဲ ကျန်တယ်၊ အရေအတွက်လည်း ပေါ်တယ်၊ file ထဲလည်း သိမ်းပြီးသား ဖြစ်တယ် (tee ကြောင့်)။ SSH server မရှိတဲ့ VM ဆိုရင် <code>/etc/passwd</code> လို ရှိတဲ့ file နဲ့ အစားထိုး စမ်းပါ။</p>
+  </li>
+</ol>
+<div class="note"><strong>သတိ:</strong> Lab ကို ကိုယ်ဖန်တီးထားတဲ့ file တွေနဲ့ပဲ လုပ်ပါ။ <code>&gt;</code> ကို system file (ဥပမာ <code>/etc/passwd</code>) ဆီ မှားပို့မိရင် file ပျက်သွားနိုင်တယ် — VM မှာတောင် snapshot ယူထားတာ ပိုစိတ်ချရတယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-check"/></svg>Check Questions</h2>
+<details><summary>1. stdin, stdout, stderr ရဲ့ file descriptor နံပါတ်တွေ ဘာတွေလဲ?</summary><p>stdin = 0, stdout = 1, stderr = 2။ ဒါကြောင့် <code>&gt;</code> က <code>1&gt;</code> ရဲ့ အတိုကောက်၊ <code>2&gt;</code> က error redirection၊ <code>&lt;</code> က <code>0&lt;</code> ရဲ့ အတိုကောက် ဖြစ်တယ်။</p></details>
+<details><summary>2. <code>command &gt; file.txt</code> မှာ command မှားသွားရင် file.txt ဘာဖြစ်မလဲ? ဘာကြောင့်လဲ?</summary><p>File က အလွတ် ဖြစ်သွားတယ်။ Shell က <code>&gt;</code> ကို မြင်တာနဲ့ command မ run ခင်ကတည်းက file ကို ရှင်းပစ်လိုက်လို့။ ကာကွယ်ချင်ရင် <code>set -o noclobber</code> ဖွင့်ထားပြီး၊ တကယ် overwrite လုပ်ချင်မှ <code>&gt;|</code> သုံးပါ။</p></details>
+<details><summary>3. <code>ls &gt; dirlist 2&gt;&amp;1</code> နဲ့ <code>ls 2&gt;&amp;1 &gt; dirlist</code> ဘာကွာလဲ?</summary><p>ပထမတစ်ခုက stdout ရော stderr ပါ dirlist ထဲ ရောက်တယ်။ ဒုတိယတစ်ခုက stdout ပဲ dirlist ထဲ ရောက်ပြီး error က display ပေါ် ဆက်ထွက်တယ် — <code>2&gt;&amp;1</code> က အဲဒီအချိန်မှာ stdout ရောက်နေတဲ့နေရာ (display) ရဲ့ မိတ္တူကို ယူလိုက်လို့ပဲ။ Redirection က ဘယ်ကနေ ညာ အစဉ်လိုက် လုပ်ဆောင်တယ်။</p></details>
+<details><summary>4. <code>rm nofile | grep nofile</code> လုပ်ရင် grep က error ကို ဘာလို့ မတွေ့လဲ? ဘယ်လို ပြင်မလဲ?</summary><p>Pipe က stdout ကိုပဲ သယ်သွားပြီး stderr က display ပေါ် တိုက်ရိုက် ထွက်သွားလို့။ <code>rm nofile 2&gt;&amp;1 | grep nofile</code> လို့ stderr ကို stdout ဆီ အရင် ပေါင်းထည့်မှ pipe ထဲ ဝင်တယ်။</p></details>
+<details><summary>5. SSH config ထဲက comment မဟုတ်တဲ့ setting တွေပဲ ကြည့်ချင်ရင် ဘယ် command သုံးမလဲ?</summary><p><code>grep -v ^# /etc/ssh/sshd_config</code> — <code>-v</code> က မပါတဲ့ကြောင်းတွေ ရွေးတာ၊ <code>^#</code> က "#" နဲ့ စတဲ့ comment ကြောင်းတွေကို ဆိုလိုတာ။</p></details>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-link"/></svg>References — ကိုးကားလင့်ခ်များ</h2>
+<p>ဒီ chapter နဲ့ ဆက်စပ်တဲ့ မူရင်းနဲ့ official လင့်ခ်တွေ စုထားပါတယ်။</p>
+
+<h3>မူရင်း video</h3>
+<ul class="refs">
+  <li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">Linux Bootcamp playlist</a> — Know Your Linux channel ရဲ့ မူရင်း series အပြည့်အစုံ<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW</span></li>
+  <li><a href="https://www.youtube.com/watch?v=QIXYTx46UdU" target="_blank" rel="noopener">Linux Bootcamp [Day 5] video</a> — ဒီ chapter ရဲ့ မူရင်း video (Naing Ye Min)<br><span class="ref-url">youtube.com/watch?v=QIXYTx46UdU</span></li>
+</ul>
+
+<h3>Bash redirection</h3>
+<ul class="refs">
+  <li><a href="https://www.gnu.org/software/bash/manual/html_node/Redirections.html" target="_blank" rel="noopener">Bash Reference Manual — Redirections</a> — &gt;, &gt;&gt;, 2&gt;&amp;1, &amp;&gt;, here document/string အားလုံးရဲ့ official ရှင်းလင်းချက်<br><span class="ref-url">gnu.org/software/bash/manual/html_node/Redirections.html</span></li>
+  <li><a href="https://www.gnu.org/software/bash/manual/html_node/Pipelines.html" target="_blank" rel="noopener">Bash Reference Manual — Pipelines</a> — pipe (|) အလုပ်လုပ်ပုံ official ရှင်းလင်းချက်<br><span class="ref-url">gnu.org/software/bash/manual/html_node/Pipelines.html</span></li>
+</ul>
+
+<h3>Filter command man page များ (Ubuntu)</h3>
+<ul class="refs">
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man1/grep.1.html" target="_blank" rel="noopener">grep man page</a> — -i, -v, -A/-B/-C အပါအဝင် grep option အားလုံး<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man1/grep.1.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man1/cut.1.html" target="_blank" rel="noopener">cut man page</a> — -d delimiter, -f field, -c character ရွေးနည်း<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man1/cut.1.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man1/tr.1.html" target="_blank" rel="noopener">tr man page</a> — စာလုံးပြောင်း၊ -s squeeze, -d delete<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man1/tr.1.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man1/sort.1.html" target="_blank" rel="noopener">sort man page</a> — -k column ရွေး၊ -n ဂဏန်းစဉ်<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man1/sort.1.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man1/sed.1.html" target="_blank" rel="noopener">sed man page</a> — s/// အစားထိုး၊ d ဖျက် အပါအဝင် stream editor<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man1/sed.1.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man1/tee.1.html" target="_blank" rel="noopener">tee man page</a> — stdout နဲ့ file ထဲ တစ်ပြိုင်နက် ရေးနည်း<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man1/tee.1.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man1/wc.1.html" target="_blank" rel="noopener">wc man page</a> — -l, -w, -c ရေတွက်နည်း<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man1/wc.1.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man1/comm.1.html" target="_blank" rel="noopener">comm man page</a> — sort လုပ်ပြီးသား file နှစ်ခု နှိုင်းယှဉ်နည်း<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man1/comm.1.html</span></li>
+  <li><a href="https://manpages.ubuntu.com/manpages/noble/en/man1/od.1.html" target="_blank" rel="noopener">od man page</a> — byte တွေကို hex/octal/ASCII ပြနည်း<br><span class="ref-url">manpages.ubuntu.com/manpages/noble/en/man1/od.1.html</span></li>
+</ul>
+
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card prev" href="day-4.html"><span class="pn-k">← အရင် Chapter</span><span class="pn-t">Day 4 — SSH Agent, Tunnel နဲ့ Shell</span></a><span class="pn-card empty"></span></nav>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit &amp; Source</span></h3>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration)</span></div>
+    <div class="credit-row"><span class="k">ဒီ Chapter</span><span class="v"><strong>“Linux Bootcamp [Day 5]”</strong> video ကို အခြေခံထားတဲ့ မြန်မာ study notes · Diagram တွေက ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=QIXYTx46UdU" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 5 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/QIXYTx46UdU/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:02:32</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 5]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <p class="thanks">မူရင်း creator ကို ကျေးဇူးအထူးတင်ပါတယ် — အပြည့်အစုံကိုတော့ မူရင်း video မှာ သွားနားထောင်ပါ။</p>
+</section>
+<p><a href="./">← Roadmap သို့ ပြန်သွားမယ်</a></p>
+</main>
+</div>
+<footer>Linux Bootcamp မြန်မာ Notes — Know Your Linux channel ရဲ့ Linux Bootcamp series ကို အခြေခံထားတဲ့ study notes။ မူရင်း creator: Naing Ye Min ကို ကျေးဇူးတင်ပါတယ်။</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+</script>
+</body>
+</html>
