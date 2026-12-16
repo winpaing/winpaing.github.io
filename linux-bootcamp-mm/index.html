@@ -20,32 +20,41 @@
 </header>
 <div class="layout">
 <nav class="sidebar" id="sidebar">
+  <input class="side-search" id="sideSearch" type="search" placeholder="Chapter ရှာရန်…" aria-label="Chapter ရှာရန်">
   <h4>စတင်ရန်</h4>
   <a href="./" class="active">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <details class="side-group" open><summary>Day 1–6 · အခြေခံ</summary>
   <a href="day-1.html">Day 1 — Linux အခြေခံနဲ့ History <span class="badge done">Ready</span></a>
   <a href="day-2.html">Day 2 — Install နဲ့ FHS <span class="badge done">Ready</span></a>
   <a href="day-3.html">Day 3 — SSH နဲ့ Key Authentication <span class="badge done">Ready</span></a>
   <a href="day-4.html">Day 4 — SSH Agent, Tunnel နဲ့ Shell <span class="badge done">Ready</span></a>
   <a href="day-5.html">Day 5 — Redirection နဲ့ Filters <span class="badge done">Ready</span></a>
   <a href="day-6.html">Day 6 — VIM မိတ်ဆက် <span class="badge done">Ready</span></a>
+  </details>
+  <details class="side-group"><summary>Day 7–12 · Permissions နဲ့ Network</summary>
   <a href="day-7.html">Day 7 — VIM နဲ့ File Permissions <span class="badge done">Ready</span></a>
   <a href="day-8.html">Day 8 — Special Permissions နဲ့ umask <span class="badge done">Ready</span></a>
   <a href="day-9.html">Day 9 — Users နဲ့ Groups <span class="badge done">Ready</span></a>
   <a href="day-10.html">Day 10 — su, sudo နဲ့ Shared Folder <span class="badge done">Ready</span></a>
   <a href="day-11.html">Day 11 — Permissions Lab နဲ့ ACL <span class="badge done">Ready</span></a>
   <a href="day-12.html">Day 12 — Netplan နဲ့ DNS <span class="badge done">Ready</span></a>
+  </details>
+  <details class="side-group"><summary>Day 13–18 · Package, Firewall, Storage</summary>
   <a href="day-13.html">Day 13 — Package Management (apt) <span class="badge done">Ready</span></a>
   <a href="day-14.html">Day 14 — Compile from Source <span class="badge done">Ready</span></a>
   <a href="day-15.html">Day 15 — Firewall (iptables) <span class="badge done">Ready</span></a>
   <a href="day-16.html">Day 16 — Port Forwarding နဲ့ NFTables <span class="badge done">Ready</span></a>
   <a href="day-17.html">Day 17 — Storage Management <span class="badge done">Ready</span></a>
   <a href="day-18.html">Day 18 — Mount, fstab နဲ့ SWAP <span class="badge done">Ready</span></a>
+  </details>
+  <details class="side-group"><summary>Day 19–24 · LVM နဲ့ အဆင့်မြင့်</summary>
   <a href="day-19.html">Day 19 — LVM — PV / VG / LV <span class="badge done">Ready</span></a>
   <a href="day-20.html">Day 20 — LVM PE နဲ့ Snapshot <span class="badge done">Ready</span></a>
   <a href="day-21.html">Day 21 — Ubuntu Pro <span class="badge done">Ready</span></a>
   <a href="day-22.html">Day 22 — Hardening နဲ့ GRUB Password <span class="badge done">Ready</span></a>
   <a href="day-23.html">Day 23 — AppArmor <span class="badge done">Ready</span></a>
   <a href="day-24.html">Day 24 — Linux Containers <span class="badge done">Ready</span></a>
+  </details>
 </nav>
 <main>
 <p class="eyebrow">Ubuntu Server Administration · 24 Days</p>
@@ -61,20 +70,8 @@
     <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
     <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration, Day 1–24)</strong></span></div>
   </div>
-  <a class="video-card" href="https://www.youtube.com/watch?v=JSjNmzd0EjU" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 1 video ကြည့်ရန်">
-    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/JSjNmzd0EjU/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:27:56</span></span>
-    <span class="vc-body">
-      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
-      <span class="vc-title">Linux Bootcamp [Day 1]</span>
-      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
-      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
-    </span>
-  </a>
-  <a class="playlist-row" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">
-    <span class="pl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h11M3 10h11M3 15h7"/><path d="m16 13 5 3-5 3z"/></svg></span>
-    <span><span class="pl-t">Linux Bootcamp — Playlist အပြည့်အစုံ</span><br><span class="pl-s">Ubuntu Server Administration · Day 1–24 · Know Your Linux</span></span>
-    <span class="pl-go">ကြည့်မယ် ↗</span>
-  </a>
+  <p class="video-link"><a href="https://www.youtube.com/watch?v=JSjNmzd0EjU" target="_blank" rel="noopener">▶ မူရင်း video ကြည့်ရန် — Day 1: Linux အခြေခံနဲ့ History (2:27:56) ↗</a></p>
+  <p class="video-link"><a href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">▶ မူရင်း playlist ကြည့်ရန် — Linux Bootcamp Day 1–24 ↗</a></p>
   <p class="thanks">ဒီလို အခမဲ့ သင်ကြားပေးတဲ့ မူရင်း creator ကို အထူးကျေးဇူးတင်ပါတယ်။ အပြည့်အစုံ နားထောင်ချင်ရင် မူရင်း video ကို သွားကြည့်ပါ။</p>
 </section>
 
@@ -115,24 +112,15 @@
 <a class="day-card live" href="day-24.html"><span class="no">DAY 24 · READY</span><p>Linux Containers — Bare Metal, VM နဲ့ Docker vs LXC/LXD</p></a>
 </div>
 
-<section class="credit" aria-label="Credit">
-  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit &amp; Source</span></h3>
-  <div class="credit-rows">
-    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
-    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration, Day 1–24)</span></div>
-  </div>
-  <a class="playlist-row" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">
-    <span class="pl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h11M3 10h11M3 15h7"/><path d="m16 13 5 3-5 3z"/></svg></span>
-    <span><span class="pl-t">Linux Bootcamp — Playlist အပြည့်အစုံ</span><br><span class="pl-s">Ubuntu Server Administration · Day 1–24 · Know Your Linux</span></span>
-    <span class="pl-go">ကြည့်မယ် ↗</span>
-  </a>
-  <p class="thanks">မူရင်း creator ကို ကျေးဇူးအထူးတင်ပါတယ်။</p>
-</section>
 </main>
 </div>
-<footer>Linux Bootcamp မြန်မာ Notes — Know Your Linux channel ရဲ့ Linux Bootcamp series ကို အခြေခံထားတဲ့ study notes။ မူရင်း creator: Naing Ye Min ကို ကျေးဇူးတင်ပါတယ်။</footer>
+<footer>Linux Bootcamp မြန်မာ Notes — Ubuntu Server Administration ကို တစ်နေ့ချင်း လေ့လာနိုင်တဲ့ study notes။</footer>
 <script>
 document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+var ss=document.getElementById('sideSearch');
+if(ss){ss.addEventListener('input',function(){var q=ss.value.trim().toLowerCase();
+document.querySelectorAll('#sidebar a').forEach(function(a){a.style.display=(!q||a.textContent.toLowerCase().indexOf(q)>-1)?'':'none'});
+document.querySelectorAll('#sidebar details.side-group').forEach(function(d){if(q)d.open=true});});}
 </script>
 </body>
 </html>

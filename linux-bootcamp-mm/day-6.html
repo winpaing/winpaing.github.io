@@ -20,31 +20,41 @@
 </header>
 <div class="layout">
 <nav class="sidebar" id="sidebar">
+  <input class="side-search" id="sideSearch" type="search" placeholder="Chapter ရှာရန်…" aria-label="Chapter ရှာရန်">
   <h4>စတင်ရန်</h4>
   <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <details class="side-group" open><summary>Day 1–6 · အခြေခံ</summary>
   <a href="day-1.html">Day 1 — Linux အခြေခံနဲ့ History <span class="badge done">Ready</span></a>
   <a href="day-2.html">Day 2 — Install နဲ့ FHS <span class="badge done">Ready</span></a>
   <a href="day-3.html">Day 3 — SSH နဲ့ Key Authentication <span class="badge done">Ready</span></a>
   <a href="day-4.html">Day 4 — SSH Agent, Tunnel နဲ့ Shell <span class="badge done">Ready</span></a>
   <a href="day-5.html">Day 5 — Redirection နဲ့ Filters <span class="badge done">Ready</span></a>
   <a href="day-6.html" class="active">Day 6 — VIM မိတ်ဆက် <span class="badge done">Ready</span></a>
+  </details>
+  <details class="side-group"><summary>Day 7–12 · Permissions နဲ့ Network</summary>
   <a href="day-7.html">Day 7 — VIM နဲ့ File Permissions <span class="badge done">Ready</span></a>
   <a href="day-8.html">Day 8 — Special Permissions နဲ့ umask <span class="badge done">Ready</span></a>
   <a href="day-9.html">Day 9 — Users နဲ့ Groups <span class="badge done">Ready</span></a>
   <a href="day-10.html">Day 10 — su, sudo နဲ့ Shared Folder <span class="badge done">Ready</span></a>
   <a href="day-11.html">Day 11 — Permissions Lab နဲ့ ACL <span class="badge done">Ready</span></a>
   <a href="day-12.html">Day 12 — Netplan နဲ့ DNS <span class="badge done">Ready</span></a>
+  </details>
+  <details class="side-group"><summary>Day 13–18 · Package, Firewall, Storage</summary>
   <a href="day-13.html">Day 13 — Package Management (apt) <span class="badge done">Ready</span></a>
   <a href="day-14.html">Day 14 — Compile from Source <span class="badge done">Ready</span></a>
   <a href="day-15.html">Day 15 — Firewall (iptables) <span class="badge done">Ready</span></a>
   <a href="day-16.html">Day 16 — Port Forwarding နဲ့ NFTables <span class="badge done">Ready</span></a>
   <a href="day-17.html">Day 17 — Storage Management <span class="badge done">Ready</span></a>
   <a href="day-18.html">Day 18 — Mount, fstab နဲ့ SWAP <span class="badge done">Ready</span></a>
+  </details>
+  <details class="side-group"><summary>Day 19–24 · LVM နဲ့ အဆင့်မြင့်</summary>
   <a href="day-19.html">Day 19 — LVM — PV / VG / LV <span class="badge done">Ready</span></a>
   <a href="day-20.html">Day 20 — LVM PE နဲ့ Snapshot <span class="badge done">Ready</span></a>
   <a href="day-21.html">Day 21 — Ubuntu Pro <span class="badge done">Ready</span></a>
-  <h4>နောက်နေ့များ</h4>
-  <a href="./#roadmap">Day 22–24 <span class="badge">Soon</span></a>
+  <a href="day-22.html">Day 22 — Hardening နဲ့ GRUB Password <span class="badge done">Ready</span></a>
+  <a href="day-23.html">Day 23 — AppArmor <span class="badge done">Ready</span></a>
+  <a href="day-24.html">Day 24 — Linux Containers <span class="badge done">Ready</span></a>
+  </details>
 </nav>
 <main>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol><symbol id="i-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol><symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol><symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></symbol><symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol><symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol><symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="9" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/><rect x="9" y="2" width="6" height="6" rx="1"/></symbol><symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/></symbol><symbol id="i-package" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol><symbol id="i-harddrive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/></symbol><symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol><symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></symbol><symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol><symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol><symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol><symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M9 2v2M9 20v2M2 15h2M2 9h2M20 15h2M20 9h2"/></symbol><symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol><symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol><symbol id="i-container" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7"/><path d="M2 7h20"/><path d="M7 7v12M12 7v12M17 7v12"/></symbol><symbol id="i-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol><symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol><symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></symbol><symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol></defs></svg>
@@ -52,29 +62,7 @@
 <h1>VIM မိတ်ဆက် — Mode များ၊ Editing Command များနဲ့ .vimrc</h1>
 <p class="lead">vi/vim ရဲ့ command mode နဲ့ insert mode ကို ခွဲခြားပြီး စာရိုက်ဝင်၊ ပြင်၊ ဖျက်၊ copy/paste၊ ရှာ၊ အစားထိုး၊ save/exit လုပ်နည်းတွေနဲ့ ~/.vimrc setting တွေအထိ လက်တွေ့ လေ့လာမယ်။</p>
 
-<section class="credit" aria-label="Credit">
-  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit — မူရင်း creator ကို ကျေးဇူးတင်ပါတယ်</span></h3>
-  <p>ဒီ page က အောက်ပါ မူရင်း video series ကို အခြေခံပြီး ကိုယ်ပိုင်စကားလုံးနဲ့ ပြန်ရေးထားတဲ့ <strong>မြန်မာ study notes</strong> ဖြစ်ပါတယ်။ Transcript ကို အတိအကျ ကူးထားတာ မဟုတ်ပါ၊ diagram တွေကလည်း ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ။</p>
-  <div class="credit-rows">
-    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
-    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration) ထဲက <strong>“Linux Bootcamp [Day 6]”</strong> video</span></div>
-  </div>
-  <a class="video-card" href="https://www.youtube.com/watch?v=eh-osyzGrl8" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 6 video ကြည့်ရန်">
-    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/eh-osyzGrl8/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:00:11</span></span>
-    <span class="vc-body">
-      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
-      <span class="vc-title">Linux Bootcamp [Day 6]</span>
-      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
-      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
-    </span>
-  </a>
-  <a class="playlist-row" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">
-    <span class="pl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h11M3 10h11M3 15h7"/><path d="m16 13 5 3-5 3z"/></svg></span>
-    <span><span class="pl-t">Linux Bootcamp — Playlist အပြည့်အစုံ</span><br><span class="pl-s">Ubuntu Server Administration · Day 1–24 · Know Your Linux</span></span>
-    <span class="pl-go">ကြည့်မယ် ↗</span>
-  </a>
-  <p class="thanks">ဒီလို အခမဲ့ သင်ကြားပေးတဲ့ မူရင်း creator ကို အထူးကျေးဇူးတင်ပါတယ်။ အပြည့်အစုံ နားထောင်ချင်ရင် မူရင်း video ကို သွားကြည့်ပါ။</p>
-</section>
+<p class="video-link"><a href="https://www.youtube.com/watch?v=eh-osyzGrl8" target="_blank" rel="noopener">▶ မူရင်း video ကြည့်ရန် — Day 6: VIM မိတ်ဆက် (2:00:11) ↗</a></p>
 
 <div class="card">
   <strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong>
@@ -107,8 +95,9 @@ ls -l /etc/alternatives/vi
 
 <h2><svg class="hicon" aria-hidden="true"><use href="#i-swap"/></svg>2. Mode နှစ်ခု — command mode နဲ့ insert mode <a class="ts" href="https://www.youtube.com/watch?v=eh-osyzGrl8&amp;t=990s" target="_blank" rel="noopener">[video 16:30–32:30 ဝန်းကျင် ↗]</a></h2>
 <p>Vim ကို စဖွင့်လိုက်ရင် <strong>command mode</strong> မှာ ရှိနေတယ်။ ဒီ mode မှာ keyboard ရိုက်သမျှက စာလုံး မဟုတ်ဘူး — <strong>command</strong> တွေ ဖြစ်တယ်။ တချို့ command တွေက <strong>insert mode</strong> ထဲ ခေါ်သွားပြီး အဲဒီမှာမှ စာကို ပုံမှန် ရိုက်လို့ ရတယ်။ Insert mode ကနေ command mode ပြန်သွားချင်ရင် <code>Esc</code> နှိပ်ရုံပဲ။</p>
+<p class="diagram-hint">ပုံကို ဘေးတိုက် ရွှေ့ကြည့်လို့ရတယ်</p>
 <figure>
-  <img src="diagram-day6-vim-modes.svg" alt="Vim command mode, insert mode နဲ့ colon ex command အကြား ကူးပြောင်းပုံ diagram">
+  <img loading="lazy" decoding="async" src="diagram-day6-vim-modes.svg" alt="Vim command mode, insert mode နဲ့ colon ex command အကြား ကူးပြောင်းပုံ diagram">
   <figcaption>ပုံ ၁ — Vim mode များ ကူးပြောင်းပုံ (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption>
 </figure>
 <p>ဒီ mode ခွဲခြားမှုက vim ရဲ့ အဓိက အယူအဆပဲ။ Beginner တွေ အရှုပ်ဆုံးက ကိုယ် ဘယ် mode မှာ ရှိနေလဲ မသိတာပဲ — command mode မှာ စာရိုက်မိရင် ရိုက်လိုက်တဲ့ စာလုံးတွေက command အဖြစ် အလုပ်လုပ်ပြီး စာတွေ ပျောက်တာ၊ ပြောင်းတာတွေ ဖြစ်တတ်တယ်။ Insert mode မှာ ရှိရင် screen အောက်ခြေမှာ <code>-- INSERT --</code> လို့ ပြနေတယ် (video ထဲက vim splash screen မှာလည်း အဲဒီ indicator ကို မြင်ရတယ်)။ ရှုပ်သွားရင် <code>Esc</code> ကို နှိပ်လိုက်ပါ — command mode ကို ပြန်ရောက်တာ သေချာတယ်၊ <code>Esc</code> ကို တစ်ခါထက် ပိုနှိပ်မိလည်း အန္တရာယ် မရှိဘူး။</p>
@@ -229,9 +218,12 @@ h       l
 <p>Video ထဲမှာ search လုပ်ရင်း file အဆုံးထိ ရောက်သွားတဲ့အခါ အောက်ခြေမှာ "search hit BOTTOM, continuing at TOP" လို့ ပြပြီး အစကနေ ပြန်ရှာပေးတာ မြင်ရတယ် — search က wrap around လုပ်တယ် ဆိုတဲ့ သဘောပဲ။</p>
 <h3>Replace all — :1,$ s/foo/bar/g</h3>
 <p>String တစ်ခုလုံးကို အစားထိုးချင်ရင် colon command သုံးရတယ်။ ပုံစံက <code>:range s/အဟောင်း/အသစ်/g</code> ပဲ:</p>
-<div class="codeblock"><div class="head"><span>vim</span></div><pre><code>:4,8 s/foo/bar/g    " line 4 ကနေ 8 အတွင်းက foo အားလုံးကို bar နဲ့ အစားထိုး
-:1,$ s/foo/bar/g    " ပထမ line ကနေ နောက်ဆုံး line အထိ အားလုံး အစားထိုး
-:1,5 s/foo/bar/g    " ပထမ line ငါးကြောင်းပဲ လုပ်ဆောင်</code></pre></div>
+<div class="codeblock"><div class="head"><span>vim</span></div><pre># line 4 ကနေ 8 အတွင်းက foo အားလုံးကို bar နဲ့ အစားထိုး
+<code>:4,8 s/foo/bar/g
+# ပထမ line ကနေ နောက်ဆုံး line အထိ အားလုံး အစားထိုး
+:1,$ s/foo/bar/g
+# ပထမ line ငါးကြောင်းပဲ လုပ်ဆောင်</code>
+:1,5 s/foo/bar/g</pre></div>
 <p>အပိုင်းလိုက် ခွဲကြည့်ရင် — <code>1,$</code> က line range (1 = ပထမကြောင်း၊ <code>$</code> = နောက်ဆုံးကြောင်း)၊ <code>s</code> က substitute၊ <code>foo/bar</code> က အဟောင်းနဲ့ အသစ်၊ နောက်ဆုံးက <code>g</code> က တစ်ကြောင်းထဲမှာ ရှိသမျှ အားလုံး (global) လို့ ဆိုလိုတယ်။ <code>g</code> မထည့်ရင် တစ်ကြောင်းမှာ ပထမဆုံး တစ်ခုပဲ ပြောင်းတယ်။ Video ထဲမှာ "The quick brown fox jumps over the lazy dog" ဆိုတဲ့ စာကြောင်းတွေထဲက <code>fox</code> ကို <code>FOX</code> ပြောင်းပြထားပြီး "4 substitutions on 3 lines" ဆိုတဲ့ message ပေါ်လာတယ်။ Terminal မှာ ရိုက်ပြတာက <code>:%s/fox/FOX/g</code> — <code>%</code> က <code>1,$</code> (file တစ်ခုလုံး) ရဲ့ အတိုကောက်ပဲ။</p>
 <h3>File နဲ့ command output ထည့်သွင်းခြင်း — :r</h3>
 <table>
@@ -263,8 +255,10 @@ h       l
 <p>Video ထဲမှာ လေ့ကျင့်ခန်း file ကို <code>/tmp/myfile.txt</code> အဖြစ် save လုပ်ထားတာ ("261L, 13324B" ဆိုတဲ့ message) မြင်ရတယ် — <code>:r</code> နဲ့ ထည့်ထားတဲ့ sources.list အကြောင်းအရာတွေကြောင့် file က ကြီးသွားတာပဲ။</p>
 <h3>Abbreviation — :ab</h3>
 <p>ရှည်တဲ့ စာသားကို အတိုကောက် ရိုက်ရုံနဲ့ အပြည့်အစုံ ဖြစ်သွားအောင် <code>:ab</code> နဲ့ သတ်မှတ်လို့ ရတယ်:</p>
-<div class="codeblock"><div class="head"><span>vim</span></div><pre><code>:ab str long string   " str လို့ ရိုက်ရင် 'long string' ဖြစ်သွားမယ်
-:una str              " abbreviation ကို ပြန်ဖျက်တယ်</code></pre></div>
+<div class="codeblock"><div class="head"><span>vim</span></div><pre># str လို့ ရိုက်ရင် 'long string' ဖြစ်သွားမယ်
+<code>:ab str long string
+# abbreviation ကို ပြန်ဖျက်တယ်</code>
+:una str</pre></div>
 <p>Video ထဲမှာလည်း <code>:ab str long string</code> ကို တိုက်ရိုက် ရိုက်ပြထားတယ်။ Insert mode မှာ <code>str</code> ရိုက်ပြီး space ဒါမှမဟုတ် punctuation ရိုက်လိုက်တာနဲ့ အပြည့်အစုံ ပြောင်းသွားတယ် — ထပ်တလဲလဲ ရိုက်ရတဲ့ စာသားရှည်တွေအတွက် အသုံးဝင်တယ်။</p>
 <h3>Key mapping — :map နဲ့ :map!</h3>
 <p>Abbreviation လိုပဲ key mapping လည်း သတ်မှတ်လို့ ရတယ် — <code>:map</code> က command mode အတွက်၊ <code>:map!</code> က insert mode အတွက်။ Video ထဲက ဥပမာက F6 key ကို line number ပြတာ/ဖျောက်တာ toggle လုပ်ဖို့ သတ်မှတ်ထားတာပဲ:</p>
@@ -272,14 +266,21 @@ h       l
 <p>အပိုင်းလိုက် ကြည့်ရင် — <code>&lt;F6&gt;</code> က F6 function key၊ <code>:set number!</code> က number option ကို toggle လုပ်တာ (<code>!</code> က လက်ရှိအခြေအနေကို ပြောင်းပြန်လှန်တာ)၊ <code>&lt;bar&gt;</code> က command နှစ်ခုကို ခွဲခြားပေးတာ၊ <code>set number?</code> က လက်ရှိအခြေအနေကို ပြတာ၊ <code>&lt;CR&gt;</code> က Enter နှိပ်တာပဲ။</p>
 <h3>Option များနဲ့ ~/.vimrc</h3>
 <p>Vim ရဲ့ အပြုအမူကို <code>:set</code> နဲ့ ပြောင်းလို့ ရတယ်။ Video ထဲမှာ ပြထားတဲ့ option တွေက:</p>
-<div class="codeblock"><div class="head"><span>vim</span></div><pre><code>:set number        " line number ပြတယ် (အတိုကောက် :se nu လည်း ရတယ်)
-:set nonumber      " line number ဖျောက်တယ်
-:syntax on         " syntax highlighting ဖွင့်တယ်
-:syntax off        " syntax highlighting ပိတ်တယ်
-:set all           " option အားလုံး စာရင်းပြတယ်
-:set tabstop=8     " tab တစ်ခုကို space 8 လုံးစာ ပြတယ်
+<div class="codeblock"><div class="head"><span>vim</span></div><pre># line number ပြတယ် (အတိုကောက် :se nu လည်း ရတယ်)
+<code>:set number
+# line number ဖျောက်တယ်
+:set nonumber
+# syntax highlighting ဖွင့်တယ်
+:syntax on
+# syntax highlighting ပိတ်တယ်
+:syntax off
+# option အားလုံး စာရင်းပြတယ်
+:set all
+# tab တစ်ခုကို space 8 လုံးစာ ပြတယ်
+:set tabstop=8
 :set tx            " CR/LF style line ending (textmode)
-:set notx          " textmode ပိတ်တယ်</code></pre></div>
+# textmode ပိတ်တယ်</code>
+:set notx</pre></div>
 <p>ဒါပေမဲ့ <code>:set</code> နဲ့ ပြောင်းတာက လက်ရှိ session အတွက်ပဲ — vim ပိတ်လိုက်ရင် ပျောက်သွားတယ်။ အမြဲတမ်း သိမ်းချင်ရင် ဒီ option တွေကို <strong><code>~/.vimrc</code></strong> file ထဲ ရေးထားရတယ် (standard vi အတွက်ဆိုရင် <code>~/.exrc</code>)။ Video ထဲက ဥပမာ <code>.vimrc</code> က:</p>
 <div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>cat ~/.vimrc
 set number
@@ -298,10 +299,14 @@ vi hello.txt</code></pre></div>
     <p><strong>မျှော်လင့်ရလဒ်:</strong> <code>/usr/bin/vi</code> က symlink ဖြစ်နေတာ မြင်ရမယ်။ Vim ပွင့်လာရင် command mode မှာ ရှိနေတယ် — စာရိုက်လို့ မရသေးဘူး။</p>
   </li>
   <li><strong>Insert mode ဝင်ပြီး စာရိုက်၊ save မလုပ်ဘဲ ထွက်ကြည့်မယ်:</strong>
-    <div class="codeblock"><div class="head"><span>vim</span></div><pre><code>i                    " insert mode ဝင် (အောက်ခြေမှာ -- INSERT -- ပေါ်မယ်)
-Hello world!         " စာရိုက်
-Esc                  " command mode ပြန်သွား
-:q                   " save မလုပ်ဘဲ ထွက်ကြည့်</code></pre></div>
+    <div class="codeblock"><div class="head"><span>vim</span></div><pre># insert mode ဝင် (အောက်ခြေမှာ -- INSERT -- ပေါ်မယ်)
+<code>i
+# စာရိုက်
+Hello world!
+# command mode ပြန်သွား
+Esc
+# save မလုပ်ဘဲ ထွက်ကြည့်</code>
+:q</pre></div>
     <p><strong>မျှော်လင့်ရလဒ်:</strong> <code>E37: No write since last change (add ! to override)</code> error ပေါ်လာပြီး ထွက်လို့ မရဘူး။ <strong>ဘာဖြစ်သွားလဲ?</strong> Vim က save မလုပ်ရသေးတဲ့ အလုပ်ကို ကာကွယ်ပေးနေတာ။ <code>:wq</code> နဲ့ save လုပ်ပြီး ထွက်ပါ၊ ပြီးရင် <code>cat hello.txt</code> နဲ့ စစ်ပါ။</p>
   </li>
   <li><strong>Insert ဝင်နည်း ခြောက်မျိုး စမ်းမယ်:</strong>
@@ -309,41 +314,62 @@ Esc                  " command mode ပြန်သွား
     <p>Command mode မှာ <code>A</code> နှိပ်ပြီး " How are you?" ဆက်ရိုက်၊ <code>Esc</code>၊ <code>I</code> နှိပ်ပြီး line အစမှာ စာထည့်၊ <code>Esc</code>၊ <code>o</code> နဲ့ အောက်မှာ line အသစ် ဖွင့်ရိုက်၊ <code>Esc</code>၊ <code>O</code> နဲ့ အပေါ်မှာ line အသစ် ဖွင့်ရိုက်ပါ။ <strong>မျှော်လင့်ရလဒ်:</strong> တစ်မျိုးချင်းစီက မတူတဲ့နေရာကနေ စရိုက်ရတာ ကိုယ်တိုင် မြင်ရမယ်။</p>
   </li>
   <li><strong>ပြင်/ဖျက်/undo/copy-paste စမ်းမယ်:</strong>
-    <div class="codeblock"><div class="head"><span>vim</span></div><pre><code>x        " cursor အောက်က စာလုံး ဖျက်
-u        " undo — ပြန်ပေါ်လာမယ်
-rX       " cursor အောက်က စာလုံးကို X နဲ့ အစားထိုး
+    <div class="codeblock"><div class="head"><span>vim</span></div><pre># cursor အောက်က စာလုံး ဖျက်
+<code>x
+# undo — ပြန်ပေါ်လာမယ်
+u
+# cursor အောက်က စာလုံးကို X နဲ့ အစားထိုး
+rX
 u        " undo
 yy       " line copy
-p        " အောက်မှာ paste — line နှစ်ကြောင်း တူသွားမယ်
+# အောက်မှာ paste — line နှစ်ကြောင်း တူသွားမယ်
+p
 dd       " line cut
-P        " အပေါ်မှာ paste
-3dd      " line သုံးကြောင်း cut
-u        " undo တစ်ချက်နဲ့ သုံးကြောင်းလုံး ပြန်ပေါ်မယ်</code></pre></div>
+# အပေါ်မှာ paste
+P
+# line သုံးကြောင်း cut
+3dd
+# undo တစ်ချက်နဲ့ သုံးကြောင်းလုံး ပြန်ပေါ်မယ်</code>
+u</pre></div>
     <p><strong>မျှော်လင့်ရလဒ်:</strong> မှားတိုင်း <code>u</code> နဲ့ ပြန်ပြင်လို့ ရတယ်။ <strong>ဘာဖြစ်သွားလဲ?</strong> Vim က အပြောင်းအလဲတိုင်းကို မှတ်ထားပြီး undo က နောက်ကြောင်း ပြန်လျှောက်ပေးတာ။</p>
   </li>
   <li><strong>Movement နဲ့ word operation စမ်းမယ်:</strong>
-    <div class="codeblock"><div class="head"><span>vim</span></div><pre><code>h j k l   " ဘယ် အောက် အပေါ် ညာ ရွှေ့ကြည့်
-0         " line အစ
-$         " line အဆုံး
-w         " နောက် word
-b         " အရင် word
-dw        " word တစ်လုံး ဖျက်
+    <div class="codeblock"><div class="head"><span>vim</span></div><pre># ဘယ် အောက် အပေါ် ညာ ရွှေ့ကြည့်
+<code>h j k l
+# line အစ
+0
+# line အဆုံး
+$
+# နောက် word
+w
+# အရင် word
+b
+# word တစ်လုံး ဖျက်
+dw
 u         " undo
-J         " နောက် line နဲ့ ဆက်
+# နောက် line နဲ့ ဆက်
+J
 u         " undo</code></pre></div>
     <p><strong>မျှော်လင့်ရလဒ်:</strong> Cursor က ခုန်သွားတာ မြင်ရမယ်၊ <code>dw</code> က word တစ်လုံး ပျောက်သွားစေပြီး <code>J</code> က line နှစ်ကြောင်း တစ်ကြောင်း ဖြစ်သွားစေမယ်။</p>
   </li>
   <li><strong>Search နဲ့ replace စမ်းမယ်:</strong>
-    <div class="codeblock"><div class="head"><span>vim</span></div><pre><code>/world              " world ကို ရှေ့ဘက် ရှာ
-n                   " နောက်ထပ် တွေ့တဲ့နေရာ
-:1,$ s/world/WORLD/g   " အားလုံး အစားထိုး
-u                   " undo နဲ့ ပြန်လှည့်</code></pre></div>
+    <div class="codeblock"><div class="head"><span>vim</span></div><pre># world ကို ရှေ့ဘက် ရှာ
+<code>/world
+# နောက်ထပ် တွေ့တဲ့နေရာ
+n
+# အားလုံး အစားထိုး
+:1,$ s/world/WORLD/g
+# undo နဲ့ ပြန်လှည့်</code>
+u</pre></div>
     <p><strong>မျှော်လင့်ရလဒ်:</strong> Cursor က "world" ဆီ ခုန်သွားမယ်၊ replace လုပ်ရင် "N substitutions on M lines" message ပေါ်မယ်။</p>
   </li>
   <li><strong>:r နဲ့ file/command output ထည့်ပြီး .vimrc ဆောက်မယ်:</strong>
-    <div class="codeblock"><div class="head"><span>vim</span></div><pre><code>:r !date            " date output ထည့်သွင်း
-:r hello.txt        " hello.txt အကြောင်းအရာ ထည့်သွင်း
-:wq                 " save လုပ်ပြီး ထွက်</code></pre></div>
+    <div class="codeblock"><div class="head"><span>vim</span></div><pre># date output ထည့်သွင်း
+<code>:r !date
+# hello.txt အကြောင်းအရာ ထည့်သွင်း
+:r hello.txt
+# save လုပ်ပြီး ထွက်</code>
+:wq</pre></div>
     <div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>cat &gt;&gt; ~/.vimrc &lt;&lt;'EOF'
 set number
 set tabstop=8
@@ -387,31 +413,16 @@ vi hello.txt</code></pre></div>
 
 
 <nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card prev" href="day-5.html"><span class="pn-k">← အရင် Chapter</span><span class="pn-t">Day 5 — Redirection နဲ့ Filters</span></a><a class="pn-card next" href="day-7.html"><span class="pn-k">နောက် Chapter →</span><span class="pn-t">Day 7 — VIM နဲ့ File Permissions</span></a></nav>
-
-<section class="credit" aria-label="Credit">
-  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit &amp; Source</span></h3>
-  <div class="credit-rows">
-    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
-    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration)</span></div>
-    <div class="credit-row"><span class="k">ဒီ Chapter</span><span class="v"><strong>“Linux Bootcamp [Day 6]”</strong> video ကို အခြေခံထားတဲ့ မြန်မာ study notes · Diagram တွေက ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ</span></div>
-  </div>
-  <a class="video-card" href="https://www.youtube.com/watch?v=eh-osyzGrl8" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 6 video ကြည့်ရန်">
-    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/eh-osyzGrl8/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">2:00:11</span></span>
-    <span class="vc-body">
-      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
-      <span class="vc-title">Linux Bootcamp [Day 6]</span>
-      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
-      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
-    </span>
-  </a>
-  <p class="thanks">မူရင်း creator ကို ကျေးဇူးအထူးတင်ပါတယ် — အပြည့်အစုံကိုတော့ မူရင်း video မှာ သွားနားထောင်ပါ။</p>
-</section>
 <p><a href="./">← Roadmap သို့ ပြန်သွားမယ်</a></p>
 </main>
 </div>
-<footer>Linux Bootcamp မြန်မာ Notes — Know Your Linux channel ရဲ့ Linux Bootcamp series ကို အခြေခံထားတဲ့ study notes။ မူရင်း creator: Naing Ye Min ကို ကျေးဇူးတင်ပါတယ်။</footer>
+<footer>Linux Bootcamp မြန်မာ Notes — Ubuntu Server Administration ကို တစ်နေ့ချင်း လေ့လာနိုင်တဲ့ study notes။</footer>
 <script>
 document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+var ss=document.getElementById('sideSearch');
+if(ss){ss.addEventListener('input',function(){var q=ss.value.trim().toLowerCase();
+document.querySelectorAll('#sidebar a').forEach(function(a){a.style.display=(!q||a.textContent.toLowerCase().indexOf(q)>-1)?'':'none'});
+document.querySelectorAll('#sidebar details.side-group').forEach(function(d){if(q)d.open=true});});}
 </script>
 </body>
 </html>
