@@ -8,9 +8,11 @@
 // Optional env var NVIDIA_MODEL overrides the default model.
 
 // meta/llama-3.3-70b-instruct was retired on NVIDIA NIM (EOL 2026-08-26,
-// upstream 410). minimaxai/minimax-m3.1-flash is a live free-endpoint model with
-// strong Japanese and Burmese (qwen4 tried first, Burmese flawed).
-const DEFAULT_MODEL = 'minimaxai/minimax-m3.1-flash';
+// upstream 410). Tested live 2026-12-16: qwen4-35b-a3b and
+// nemotron-3-ultra-550b-a55b garble Burmese, glm-5.3-flash hangs,
+// minimax-m3.1-flash garbles Burmese; kimi-k3.1-pro gives correct
+// Japanese + Burmese (slow, ~20-50s, occasional upstream 503).
+const DEFAULT_MODEL = 'moonshotai/kimi-k3.1-pro';
 const NVIDIA_URL = 'https://integrate.api.nvidia.com/v1/chat/completions';
 const MAX_FIELD = 120;
 
