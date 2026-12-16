@@ -8,9 +8,9 @@
 // Optional env var NVIDIA_MODEL overrides the default model.
 
 // meta/llama-3.3-70b-instruct was retired on NVIDIA NIM (EOL 2026-08-26,
-// upstream 410). moonshotai/kimi-k3.1-pro is a live free-endpoint model with
+// upstream 410). minimaxai/minimax-m3.1-flash is a live free-endpoint model with
 // strong Japanese and Burmese (qwen4 tried first, Burmese flawed).
-const DEFAULT_MODEL = 'moonshotai/kimi-k3.1-pro';
+const DEFAULT_MODEL = 'minimaxai/minimax-m3.1-flash';
 const NVIDIA_URL = 'https://integrate.api.nvidia.com/v1/chat/completions';
 const MAX_FIELD = 120;
 
