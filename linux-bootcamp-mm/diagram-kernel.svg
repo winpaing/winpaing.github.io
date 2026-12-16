@@ -1,53 +1,84 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 580" role="img" aria-label="Kernel layer diagram with icons">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 660" role="img" aria-label="Kernel layer diagram: Application, Linux Kernel, Hardware">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#101a2e"/><stop offset="1" stop-color="#0a101d"/>
+  </linearGradient>
+  <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity="0.05"/>
+  </pattern>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#34d399"/>
+  </marker>
+  <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#fbbf24"/>
+  </marker>
+</defs>
 <style>
-  text{font-family:"Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#0f172a}
-  .h{font-size:36px;font-weight:700}
-  .t{font-size:32px;font-weight:700}
-  .s{font-size:22px;fill:#475569}
-  .note{font-size:24px;font-weight:700;fill:#065f46}
-  .ic{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+  text{font-family:"Noto Sans","Noto Sans Myanmar","Pyidaungsu",sans-serif;fill:#e5edf7}
+  .h{font-size:34px;font-weight:800}
+  .hsub{font-size:20px;fill:#9fb0c3}
+  .t{font-size:31px;font-weight:800}
+  .s{font-size:21px;fill:#9fb0c3}
+  .pill{font-size:17px;font-weight:700}
+  .note{font-size:23px;font-weight:700;fill:#6ee7b7}
+  .ic{fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 </style>
-<rect width="900" height="580" rx="24" fill="#f8fafc"/>
-<text x="450" y="56" text-anchor="middle" class="h">Kernel ဘယ်မှာရှိလဲ</text>
+<rect width="960" height="660" rx="24" fill="url(#bg)"/>
+<rect width="960" height="660" rx="24" fill="url(#dots)"/>
+<rect x="1" y="1" width="958" height="658" rx="23" fill="none" stroke="#243044" stroke-width="2"/>
+
+<text x="480" y="58" text-anchor="middle" class="h">Kernel ဘယ်မှာရှိလဲ</text>
+<text x="480" y="92" text-anchor="middle" class="hsub">Application နဲ့ Hardware ကြားက အလွှာ သုံးခု</text>
 
 <!-- Layer 1: Application -->
-<rect x="110" y="84" width="680" height="104" rx="20" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
-<g class="ic" stroke="#0284c7">
-  <rect x="150" y="106" width="72" height="60" rx="8"/>
-  <line x1="150" y1="124" x2="222" y2="124"/>
-  <circle cx="163" cy="115" r="3" fill="#0284c7"/><circle cx="177" cy="115" r="3" fill="#0284c7"/>
-  <circle cx="262" cy="118" r="14"/>
-  <path d="M238 162 q24 -26 48 0"/>
+<rect x="130" y="122" width="700" height="122" rx="20" fill="#0c2438" stroke="#38bdf8" stroke-opacity=".55" stroke-width="2"/>
+<circle cx="212" cy="183" r="40" fill="#082f49" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#7dd3fc" transform="translate(188 159) scale(2)">
+  <rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 8h20"/><path d="M6 6h.01M9 6h.01"/>
 </g>
-<text x="330" y="132" class="t">Application</text>
-<text x="330" y="168" class="s">Browser · Web Server · Database</text>
+<circle cx="292" cy="183" r="40" fill="#082f49" stroke="#38bdf8" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#7dd3fc" transform="translate(268 159) scale(2)">
+  <circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/>
+</g>
+<text x="372" y="178" class="t">Application</text>
+<text x="372" y="214" class="s">Browser · Web Server · Database · Shell</text>
 
-<path d="M450 188 v36" stroke="#059669" stroke-width="6" stroke-linecap="round"/>
-<path d="M434 212 l16 18 16 -18" fill="none" stroke="#059669" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M480 244v34" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#arr)"/>
+<rect x="512" y="250" width="150" height="30" rx="15" fill="#0f2e22" stroke="#34d399" stroke-opacity=".5"/>
+<text x="587" y="272" text-anchor="middle" class="pill" fill="#6ee7b7">တောင်းဆိုတယ်</text>
 
 <!-- Layer 2: Kernel -->
-<rect x="110" y="238" width="680" height="104" rx="20" fill="#d1fae5" stroke="#059669" stroke-width="4"/>
-<g fill="none" stroke="#059669">
-  <circle cx="196" cy="290" r="24" stroke-width="14" stroke-dasharray="11 8"/>
-  <circle cx="196" cy="290" r="10" stroke-width="5"/>
+<rect x="130" y="292" width="700" height="122" rx="20" fill="#0a2a1e" stroke="#34d399" stroke-opacity=".75" stroke-width="2.5"/>
+<circle cx="252" cy="353" r="44" fill="#06281c" stroke="#34d399" stroke-opacity=".7" stroke-width="2"/>
+<g class="ic" stroke="#6ee7b7" transform="translate(224 325) scale(2.35)">
+  <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>
 </g>
-<text x="330" y="286" class="t">Linux Kernel</text>
-<text x="330" y="322" class="s">Process · Memory · Network · Driver</text>
+<text x="372" y="348" class="t">Linux Kernel</text>
+<text x="372" y="384" class="s">Process · Memory · Network · Driver</text>
 
-<path d="M450 342 v36" stroke="#d97706" stroke-width="6" stroke-linecap="round"/>
-<path d="M434 366 l16 18 16 -18" fill="none" stroke="#d97706" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M480 414v34" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" marker-end="url(#arr2)"/>
+<rect x="512" y="420" width="150" height="30" rx="15" fill="#2e2208" stroke="#fbbf24" stroke-opacity=".5"/>
+<text x="587" y="442" text-anchor="middle" class="pill" fill="#fcd34d">စီမံထိန်းချုပ်တယ်</text>
 
 <!-- Layer 3: Hardware -->
-<rect x="110" y="392" width="680" height="104" rx="20" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
-<g class="ic" stroke="#d97706">
-  <rect x="158" y="424" width="44" height="44" rx="6"/>
-  <rect x="172" y="438" width="16" height="16"/>
-  <path d="M168 424 v-10 M180 424 v-10 M192 424 v-10 M168 478 v-10 M180 478 v-10 M192 478 v-10 M158 434 h-10 M158 446 h-10 M158 458 h-10 M212 434 h-10 M212 446 h-10 M212 458 h-10"/>
-  <rect x="238" y="432" width="58" height="26" rx="4"/>
-  <path d="M248 458 v10 M262 458 v10 M276 458 v10 M290 458 v10"/>
+<rect x="130" y="462" width="700" height="122" rx="20" fill="#2a1f08" stroke="#fbbf24" stroke-opacity=".55" stroke-width="2"/>
+<circle cx="196" cy="523" r="34" fill="#3a2a0a" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#fcd34d" transform="translate(176 503) scale(1.7)">
+  <rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/>
+  <path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/>
 </g>
-<text x="330" y="440" class="t">Hardware</text>
-<text x="330" y="476" class="s">CPU · RAM · Disk · Network Card</text>
+<circle cx="272" cy="523" r="34" fill="#3a2a0a" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#fcd34d" transform="translate(252 503) scale(1.7)">
+  <path d="M6 19v3M10 19v3M14 19v3M18 19v3"/><path d="M8 11V9M16 11V9M12 11V9"/><rect x="2" y="5" width="20" height="14" rx="2"/>
+</g>
+<circle cx="348" cy="523" r="34" fill="#3a2a0a" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2"/>
+<g class="ic" stroke="#fcd34d" transform="translate(328 503) scale(1.7)">
+  <line x1="22" x2="2" y1="12" y2="12"/>
+  <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>
+  <line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/>
+</g>
+<text x="420" y="518" class="t">Hardware</text>
+<text x="420" y="554" class="s">CPU · RAM · Disk · Network Card</text>
 
-<text x="450" y="542" text-anchor="middle" class="note">Kernel က ကြားခံ စီမံပေးတယ်</text>
+<text x="480" y="628" text-anchor="middle" class="note">Kernel က ကြားခံ စီမံပေးတယ်</text>
 </svg>
