@@ -1,6 +1,22 @@
 // Cloudflare Pages Function: POST /api/kanji-mnemonic
 // Breaks a kanji word into radicals/components + a Burmese mnemonic story.
 // Key stays server-side in env.NVIDIA_API_KEY (Cloudflare secret).
+
+// Best-effort per-IP rate limit via Cache API (per colo).
+async function rateLimited(request, limit) {
+  try {
+    const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+    const bucket = Math.floor(Date.now() / 600000); // 10 min
+    const key = new Request('https://rate-limit.local/' + new URL(request.url).pathname + '/' + ip + '/' + bucket);
+    const cache = caches.default;
+    const hit = await cache.match(key);
+    const count = hit ? parseInt(await hit.text(), 10) || 0 : 0;
+    if (count >= limit) return true;
+    await cache.put(key, new Response(String(count + 1), { headers: { 'Cache-Control': 'max-age=600' } }));
+    return false;
+  } catch (e) { return false; }
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
   const json = (obj, status = 200) =>
@@ -11,6 +27,8 @@ export async function onRequestPost(context) {
 
   // Same-origin only
   const origin = request.headers.get('Origin');
+  if (!origin) return json(403, { error: 'forbidden_origin' });
+  if (await rateLimited(request, 20)) return json(429, { error: 'rate_limited' });
   if (origin) {
     try {
       if (new URL(origin).host !== new URL(request.url).host) {

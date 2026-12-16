@@ -129,10 +129,12 @@ document.getElementById('deckPicker').addEventListener('click',function(e){
   var b=e.target.closest?e.target.closest('button'):null;
   if(b&&b.dataset.deck)curDeck=b.dataset.deck;
 });
+var sbToken=null;
 function sbSave(word,known){
+  if(!sbToken)return; /* guest: local only, no anon DB writes */
   fetch(SB_URL+'/rest/v1/card_progress?on_conflict=device_id,deck,word',{
     method:'POST',
-    headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},
+    headers:{'apikey':SB_KEY,'Authorization':'Bearer '+sbToken,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},
     body:JSON.stringify({device_id:deviceId,deck:curDeck,word:word,known:known,updated_at:new Date().toISOString()})
   }).catch(function(){});
 }
@@ -141,9 +143,10 @@ answer=function(ok){ if(current)sbSave(current.w,ok); _answer(ok); };
 document.getElementById('knowBtn').onclick=function(){answer(true)};
 document.getElementById('againBtn').onclick=function(){answer(false)};
 function restoreProgress(){
+  if(!sbToken)return;
   var deckFilter=curDeck==='All'?'':'&deck=eq.'+encodeURIComponent(curDeck);
   fetch(SB_URL+'/rest/v1/card_progress?device_id=eq.'+encodeURIComponent(deviceId)+'&known=eq.true'+deckFilter+'&select=word',{
-    headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}
+    headers:{'apikey':SB_KEY,'Authorization':'Bearer '+sbToken}
   }).then(function(r){return r.json()}).then(function(rows){
     if(!Array.isArray(rows))return;
     var saved=document.getElementById('savedMsg');
@@ -162,13 +165,14 @@ function restoreProgress(){
 (function(){
   var sb=window.supabase.createClient(SB_URL,SB_KEY);
   var msg=document.getElementById('authMsg');
-  function show(user){
+  function show(user,session){
     document.getElementById('authLoggedOut').style.display=user?'none':'flex';
     document.getElementById('authLoggedIn').style.display=user?'block':'none';
+    sbToken=(user&&session)?session.access_token:null;
     if(user){document.getElementById('authWho').textContent=user.email;deviceId='user-'+user.id;restoreProgress();}else{deviceId=localStorage.getItem('km_device');}
   }
-  sb.auth.getSession().then(function(r){show(r.data.session?r.data.session.user:null)});
-  sb.auth.onAuthStateChange(function(e,session){show(session?session.user:null)});
+  sb.auth.getSession().then(function(r){show(r.data.session?r.data.session.user:null,r.data.session)});
+  sb.auth.onAuthStateChange(function(e,session){show(session?session.user:null,session)});
   document.getElementById('authSignup').onclick=function(){
     var em=document.getElementById('authEmail').value.trim(),pw=document.getElementById('authPass').value;
     if(!em||pw.length<6){msg.textContent='email + password (6+) ထည့်ပါ';return}
