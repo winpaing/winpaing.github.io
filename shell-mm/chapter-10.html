@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 10 — Real-World SysAdmin Scripts — Shell Scripting မြန်မာ Docs</title>
+<meta name="description" content="Backup, disk alert, user creation, log analyzer capstone + exam/job tips။">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/svg+xml" href="assets/bash-logo.svg">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./"><img class="brand-logo" src="assets/bash-logo.svg" alt="GNU Bash logo" width="30" height="30">Shell Scripting <span>မြန်မာ</span> Docs</a>
+  <div class="spacer"></div>
+  <a href="../">Portfolio</a>
+  <a href="https://www.gnu.org/software/bash/manual/bash.html" target="_blank" rel="noopener">GNU Bash Manual ↗</a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+<h4>စတင်ရန်</h4>
+<a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+<a href="chapter-1.html">Chapter 1 — Shell ဆိုတာဘာလဲ + ပထမဆုံး Script <span class="badge done">Ready</span></a>
+<a href="chapter-2.html">Chapter 2 — Variables & Input <span class="badge done">Ready</span></a>
+<a href="chapter-3.html">Chapter 3 — Conditionals — if နဲ့ ဆုံးဖြတ်ချက် <span class="badge done">Ready</span></a>
+<a href="chapter-4.html">Chapter 4 — Loops — အထပ်ထပ် လုပ်ခြင်း <span class="badge done">Ready</span></a>
+<a href="chapter-5.html">Chapter 5 — Functions & Arguments <span class="badge done">Ready</span></a>
+<a href="chapter-6.html">Chapter 6 — Redirection & Pipes <span class="badge done">Ready</span></a>
+<a href="chapter-7.html">Chapter 7 — Text Processing <span class="badge done">Ready</span></a>
+<a href="chapter-8.html">Chapter 8 — Error Handling & Debugging <span class="badge done">Ready</span></a>
+<a href="chapter-9.html">Chapter 9 — Cron & Automation <span class="badge done">Ready</span></a>
+<a href="chapter-10.html" class="active">Chapter 10 — Real-World SysAdmin Scripts <span class="badge done">Ready</span></a>
+</nav>
+<main>
+<div class="eyebrow">Chapter 10 / 10</div>
+  <h1>Real-World SysAdmin Scripts</h1>
+  <p class="lead">Backup, disk alert, user creation, log analyzer capstone + exam/job tips။</p>
+  <figure style="margin:16px 0"><img src="assets/diagram-ch10.svg" alt="Chapter 10 diagram" style="width:100%;height:auto;border-radius:16px;display:block"></figure>
+  <h2>အခန်းအားလုံး ပေါင်းသုံးခြင်း</h2>
+  <p>ဒီအခန်းမှာ အရင်အခန်းတွေက အရာအားလုံး — variable, if, loop, function, redirection, text processing, error handling, cron — ကို ပေါင်းပြီး တကယ့် sysadmin အလုပ်တွေမှာ သုံးတဲ့ script ၄ ခု ရေးပြမယ်။</p>
+
+  <h2>Script ၁ — Backup script (အပြည့်အစုံ)</h2>
+  <div class="codeblock"><div class="head"><span>backup.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
+set -euo pipefail
+<span class="tok-c"># Folder တွေကို tar.gz backup လုပ်ပြီး အဟောင်းတွေ ရှင်းမယ်</span>
+
+BACKUP_DIR=<span class="tok-s">"${BACKUP_DIR:-$HOME/backups}"</span>
+KEEP_DAYS=7
+DATE=$(date +%Y%m%d-%H%M%S)
+SOURCES=(/etc "$HOME/scripts")
+
+log() { echo <span class="tok-s">"[$(date '+%F %T')] $*"</span>; }
+
+mkdir -p <span class="tok-s">"$BACKUP_DIR"</span>
+
+for SRC in <span class="tok-s">"${SOURCES[@]}"</span>; do
+    if [[ ! -d <span class="tok-s">"$SRC"</span> ]]; then
+        log <span class="tok-s">"SKIP: $SRC မရှိဘူး"</span>
+        continue
+    fi
+    NAME=$(basename <span class="tok-s">"$SRC"</span>)
+    DEST=<span class="tok-s">"$BACKUP_DIR/${NAME}-${DATE}.tar.gz"</span>
+    log <span class="tok-s">"Backup: $SRC → $DEST"</span>
+    tar -czf <span class="tok-s">"$DEST"</span> <span class="tok-s">"$SRC"</span> 2&gt;/dev/null
+    log <span class="tok-s">"  အရွယ်အစား: $(du -h "$DEST" | cut -f1)"</span>
+done
+
+<span class="tok-c"># KEEP_DAYS ထက် ကြာတဲ့ backup တွေ ဖျက်</span>
+find <span class="tok-s">"$BACKUP_DIR"</span> -name <span class="tok-s">'*.tar.gz'</span> -mtime +<span class="tok-s">"$KEEP_DAYS"</span> -delete
+log <span class="tok-s">"Backup ပြီးပါပြီ"</span></code></pre></div>
+  <ul>
+    <li><code>SOURCES=(...)</code> — <strong>array</strong>၊ <code>"${SOURCES[@]}"</code> နဲ့ တစ်ခုချင်း ပတ်တယ်</li>
+    <li><code>${BACKUP_DIR:-default}</code> — environment variable နဲ့ ပြောင်းလို့ရအောင် လုပ်ထားတာ</li>
+    <li>Cron: <code>0 2 * * * /home/win/scripts/backup.sh &gt;&gt; /home/win/logs/backup.log 2&gt;&amp;1</code></li>
+  </ul>
+
+  <h2>Script ၂ — Disk alert script</h2>
+  <div class="codeblock"><div class="head"><span>disk-alert.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
+set -euo pipefail
+<span class="tok-c"># Disk သုံးနှုန်း threshold ကျော်ရင် alert ထုတ်မယ်</span>
+
+THRESHOLD=<span class="tok-s">"${1:-80}"</span>
+ALERT=0
+
+<span class="tok-c"># df output ကို တစ်ကြောင်းချင်း ဖတ် (header ကျော်)</span>
+while read -r FS SIZE USED AVAIL USEP MOUNT; do
+    USE=${USEP%\%}
+    if [[ <span class="tok-s">"$USE"</span> -ge <span class="tok-s">"$THRESHOLD"</span> ]]; then
+        echo <span class="tok-s">"⚠ ALERT: $MOUNT ${USE}% used (${AVAIL} free)"</span>
+        ALERT=1
+    else
+        echo <span class="tok-s">"OK: $MOUNT ${USE}%"</span>
+    fi
+done &lt; &lt;(df -h --output=source,size,used,avail,pcent,target | tail -n +2)
+
+exit <span class="tok-s">"$ALERT"</span></code></pre></div>
+  <ul>
+    <li><code>done &lt; &lt;(command)</code> — <strong>process substitution</strong>၊ pipe နဲ့ while သုံးရင် variable ပျောက်တဲ့ ပြဿနာကို ရှောင်ဖို့ပါ</li>
+    <li><code>${USEP%\%}</code> — နောက်က <code>%</code> စာလုံးကို ဖြတ်ထုတ်တာ (parameter expansion)</li>
+    <li>Exit code က alert ရှိရင် 1 — monitoring က ဒါကို ဖမ်းနိုင်တယ်</li>
+    <li>Cron: <code>*/30 * * * *</code> (၃၀ မိနစ်တစ်ခါ)</li>
+  </ul>
+
+  <h2>Script ၃ — User အများကြီး ဆောက်ခြင်း</h2>
+  <div class="codeblock"><div class="head"><span>create-users.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
+set -euo pipefail
+<span class="tok-c"># users.txt ကနေ user တွေ ဆောက်မယ် (တစ်ကြောင်းမှာ တစ်ယောက်)</span>
+<span class="tok-c"># Format: username:group</span>
+
+USER_FILE=<span class="tok-s">"${1:-users.txt}"</span>
+
+if [[ <span class="tok-s">"$EUID"</span> -ne 0 ]]; then
+    echo <span class="tok-s">"ERROR: root နဲ့ run ရမယ် (sudo)"</span> &gt;&amp;2
+    exit 1
+fi
+if [[ ! -f <span class="tok-s">"$USER_FILE"</span> ]]; then
+    echo <span class="tok-s">"ERROR: $USER_FILE မရှိဘူး"</span> &gt;&amp;2
+    exit 1
+fi
+
+while IFS=: read -r USERNAME GROUP; do
+    <span class="tok-c"># အလွတ်ကြောင်းနဲ့ comment ကျော်</span>
+    [[ -z <span class="tok-s">"$USERNAME"</span> || <span class="tok-s">"$USERNAME"</span> == \#* ]] &amp;&amp; continue
+
+    if id <span class="tok-s">"$USERNAME"</span> &amp;&gt;/dev/null; then
+        echo <span class="tok-s">"SKIP: $USERNAME ရှိပြီးသား"</span>
+        continue
+    fi
+
+    getent group <span class="tok-s">"$GROUP"</span> &gt;/dev/null || groupadd <span class="tok-s">"$GROUP"</span>
+    useradd -m -g <span class="tok-s">"$GROUP"</span> -s /bin/bash <span class="tok-s">"$USERNAME"</span>
+    echo <span class="tok-s">"CREATED: $USERNAME (group: $GROUP)"</span>
+done &lt; <span class="tok-s">"$USER_FILE"</span>
+
+echo <span class="tok-s">"ပြီးပါပြီ"</span></code></pre></div>
+  <div class="codeblock"><div class="head"><span>users.txt</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c"># username:group</span>
+aung:devops
+su:devops
+kyaw:developers</code></pre></div>
+  <p>ဒီ script က <strong>idempotent</strong> ဖြစ်တယ် — နှစ်ခါ run ရင် ရှိပြီးသား user တွေကို ကျော်သွားပြီး error မတက်ဘူး။ Automation script တိုင်း ဒီလိုဖြစ်သင့်တယ်။</p>
+
+  <h2>Script ၄ — Log analyzer (capstone)</h2>
+  <div class="codeblock"><div class="head"><span>analyze-log.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
+set -euo pipefail
+<span class="tok-c"># Web access log ကို ခွဲခြမ်းစိတ်ဖြာမယ်</span>
+<span class="tok-c"># Format: IP - - [date] "GET /path HTTP/1.1" status size</span>
+
+LOG=<span class="tok-s">"${1:-/var/log/nginx/access.log}"</span>
+[[ -f <span class="tok-s">"$LOG"</span> ]] || { echo <span class="tok-s">"ERROR: $LOG မရှိဘူး"</span> &gt;&amp;2; exit 1; }
+
+echo <span class="tok-s">"===== Log Analysis: $LOG ====="</span>
+echo <span class="tok-s">"စုစုပေါင်း request: $(wc -l &lt; "$LOG")"</span>
+echo
+echo <span class="tok-s">"--- အများဆုံး IP ၅ ခု ---"</span>
+awk <span class="tok-s">'{print $1}'</span> <span class="tok-s">"$LOG"</span> | sort | uniq -c | sort -rn | head -5
+echo
+echo <span class="tok-s">"--- Status code ခွဲခြမ်းမှု ---"</span>
+awk <span class="tok-s">'{print $9}'</span> <span class="tok-s">"$LOG"</span> | sort | uniq -c | sort -rn
+echo
+echo <span class="tok-s">"--- အများဆုံး တောင်းတဲ့ page ၅ ခု ---"</span>
+awk <span class="tok-s">'{print $7}'</span> <span class="tok-s">"$LOG"</span> | sort | uniq -c | sort -rn | head -5
+echo
+echo <span class="tok-s">"--- 404 error တွေ ---"</span>
+awk <span class="tok-s">'$9 == 404 {print $1, $7}'</span> <span class="tok-s">"$LOG"</span> | sort | uniq -c | sort -rn | head -5</code></pre></div>
+
+  <h2>Script ကောင်းတစ်ခု ရဲ့ checklist</h2>
+  <table>
+    <tr><th>အချက်</th><th>ဘာကြောင့်</th></tr>
+    <tr><td><code>#!/bin/bash</code> + <code>set -euo pipefail</code></td><td>Error ကို စောစော ဖမ်းဖို့</td></tr>
+    <tr><td>Variable တွေ quote ထည့်ထား</td><td>Space ပါတဲ့ တန်ဖိုးတွေ မကွဲဖို့</td></tr>
+    <tr><td>Argument စစ်ပြီး usage ပြထား</td><td>မှားသုံးရင် ရှင်းရှင်းလင်းလင်း သိဖို့</td></tr>
+    <tr><td>Log message မှာ အချိန် ပါထား</td><td>နောက်မှ ပြန်စစ်တဲ့အခါ ဘယ်တုန်းကလဲ သိဖို့</td></tr>
+    <tr><td>Exit code မှန်မှန် ပြန်ပေး</td><td>Cron/monitoring က ဒါကိုပဲ ကြည့်တယ်</td></tr>
+    <tr><td>Idempotent ဖြစ်တယ်</td><td>နှစ်ခါ run ရင် မပျက်ဖို့</td></tr>
+    <tr><td><code>shellcheck</code> စစ်ပြီးသား</td><td>Bug တွေ ကြိုဖမ်းဖို့</td></tr>
+    <tr><td>Comment နဲ့ ရည်ရွယ်ချက် ရေးထား</td><td>နောက်လူ (ဒါမှမဟုတ် ၆ လအကြာ ကိုယ်တိုင်) နားလည်ဖို့</td></tr>
+  </table>
+
+  <h2>Exam / အလုပ်အတွက် tips</h2>
+  <ul>
+    <li><strong>RHCSA</strong> မှာ shell script ရေးခိုင်းတဲ့ task ပါနိုင်တယ် — loop, if, argument သုံးတတ်ဖို့ လိုတယ်။ <code>man bash</code> က exam မှာ ကြည့်လို့ရတယ်။</li>
+    <li>အင်တာဗျူးမှာ "log ထဲက IP အများဆုံး ရှာပါ" လိုမျိုး မေးတတ်တယ် — <code>awk | sort | uniq -c | sort -rn</code> pattern ကို လက်တန်း ရေးနိုင်အောင် လေ့ကျင့်ထားပါ။</li>
+    <li>Script တွေကို GitHub မှာ တင်ထားပါ — ကိုယ့်အလုပ် သက်သေပြဖို့ အကောင်းဆုံးပါ။</li>
+    <li>အလုပ်မှာ script ရေးရင် အရင် dry-run (ဘာလုပ်မယ်ဆိုတာ print ပဲ ထုတ်) လုပ်ကြည့်ပြီးမှ တကယ် run ပါ။</li>
+  </ul>
+
+  <h2>လေ့ကျင့်ခန်း — ကိုယ်တိုင် ရေးကြည့်ပါ</h2>
+  <details><summary>၁။ Service စာရင်းကို စစ်ပြီး ရပ်နေရင် restart လုပ်တဲ့ script</summary>
+  <div class="codeblock"><div class="head"><span>watch-services.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
+set -euo pipefail
+for SVC in nginx ssh cron; do
+    if systemctl is-active --quiet <span class="tok-s">"$SVC"</span>; then
+        echo <span class="tok-s">"OK: $SVC"</span>
+    else
+        echo <span class="tok-s">"DOWN: $SVC — restart လုပ်ပါမယ်"</span>
+        sudo systemctl restart <span class="tok-s">"$SVC"</span> || echo <span class="tok-s">"ERROR: $SVC restart မရဘူး"</span> &gt;&amp;2
+    fi
+done</code></pre></div></details>
+  <details><summary>၂။ Folder တစ်ခုထဲက file အရေအတွက်နဲ့ စုစုပေါင်း အရွယ်အစား ပြတဲ့ script</summary>
+  <div class="codeblock"><div class="head"><span>dir-info.sh</span><button class="copy-btn">Copy</button></div><pre><code><span class="tok-c">#!/bin/bash</span>
+set -euo pipefail
+DIR=<span class="tok-s">"${1:-.}"</span>
+[[ -d <span class="tok-s">"$DIR"</span> ]] || { echo <span class="tok-s">"ERROR: $DIR မရှိဘူး"</span> &gt;&amp;2; exit 1; }
+echo <span class="tok-s">"Folder : $DIR"</span>
+echo <span class="tok-s">"Files  : $(find "$DIR" -type f | wc -l)"</span>
+echo <span class="tok-s">"Size   : $(du -sh "$DIR" | cut -f1)"</span></code></pre></div></details>
+
+  <h2>နောက်တစ်ဆင့်</h2>
+  <ul>
+    <li>ဒီ script တွေကို ကိုယ့် VM မှာ တကယ် run ကြည့်ပြီး ကိုယ့်လိုအပ်ချက်အတိုင်း ပြင်ရေးပါ</li>
+    <li>Cron ထဲ ထည့်ပြီး နောက်နေ့ log ကို စစ်ကြည့်ပါ</li>
+    <li>GitHub repo တစ်ခုမှာ <code>shell-labs/</code> folder နဲ့ တင်ထားပါ</li>
+    <li>နောက်ထပ် လေ့လာရန်: Python for DevOps (log/API အလုပ်တွေမှာ ပိုစွမ်းတယ်)၊ Ansible (server များများ ထိန်းဖို့)</li>
+  </ul>
+
+  <h2>Check Questions</h2>
+  <details><summary>၁။ Idempotent script ဆိုတာ ဘာလဲ?</summary><p>နှစ်ခါ run ရင် ရလဒ် အတူတူပဲ ဖြစ်ပြီး မပျက်တဲ့ script ပါ။ ရှိပြီးသားကို စစ်ပြီး ကျော်သွားတာမျိုး။</p></details>
+  <details><summary>၂။ Array ကို ဘယ်လို သတ်မှတ်ပြီး ပတ်လဲ?</summary><p><code>ARR=(a b c)</code> လို့ သတ်မှတ်ပြီး <code>for X in "${ARR[@]}"</code> လို့ ပတ်တယ်။</p></details>
+  <details><summary>၃။ <code>done &lt; &lt;(command)</code> ဘာကြောင့် သုံးလဲ?</summary><p>Pipe နဲ့ while သုံးရင် subshell ဖြစ်ပြီး variable တန်ဖိုး ပျောက်သွားလို့ process substitution သုံးတာပါ။</p></details>
+  <details><summary>၄။ Log ထဲက အများဆုံး IP ရှာတဲ့ pattern က ဘာလဲ?</summary><p><code>awk '{print $1}' log | sort | uniq -c | sort -rn | head</code></p></details>
+  <details><summary>၅။ Script အသစ် စရေးရင် ပထမ သုံးကြောင်း ဘာဖြစ်သင့်လဲ?</summary><p><code>#!/bin/bash</code>၊ <code>set -euo pipefail</code>၊ ပြီးရင် ရည်ရွယ်ချက် comment ပါ။</p></details>
+
+  <h2>Official Sources</h2>
+  <ul>
+    <li><a href="https://www.gnu.org/software/bash/manual/bash.html#Arrays" target="_blank" rel="noopener">GNU Bash Manual — Arrays</a></li>
+    <li><a href="https://www.gnu.org/software/bash/manual/bash.html#Shell-Parameter-Expansion" target="_blank" rel="noopener">GNU Bash Manual — Shell Parameter Expansion</a></li>
+  </ul>
+
+  <div style="margin-top:44px"><a class="btn ghost" href="chapter-9.html">← Chapter 9</a> <a class="btn" href="./">Roadmap ပြန်ကြည့်မယ် →</a></div>
+</main>
+</div>
+<footer>Shell Scripting မြန်မာ Docs — by <a href="../">Win Paing Soe</a> · Based on the <a href="https://www.gnu.org/software/bash/manual/bash.html" target="_blank" rel="noopener">GNU Bash Manual</a> · Bash is a trademark of the Free Software Foundation. Unofficial study notes.</footer>
+<script src="app.js"></script>
+</body>
+</html>
