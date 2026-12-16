@@ -35,7 +35,8 @@
 <header>
   <div class="wrap nav">
     <a class="logo mono" href="#top"><span class="prompt">win@linux</span>:~$</a>
-    <nav>
+    <button id="navToggle" class="nav-toggle mono" type="button" aria-expanded="false" aria-controls="primaryNav" aria-label="Open navigation menu">☰</button>
+    <nav id="primaryNav" class="nav-links">
       <a href="#about" data-i18n="about">About</a>
       <a href="#experience" data-i18n="experience">Experience</a>
       <a href="#skills" data-i18n="skills">Skills</a>
@@ -58,9 +59,9 @@
       <div class="role-rotator mono">&gt; <span id="roleText"></span><span class="caret"></span></div>
       <p class="tagline" data-i18n-html="tagline">I keep <strong>banking core systems</strong> and <strong>Linux servers</strong> running — 4+ years with Temenos T24 and Oracle in production, plus cloud infrastructure, monitoring, backup &amp; disaster recovery. Now building toward <strong>Cloud / DevOps / SRE in Japan</strong> 🇯🇵</p>
       <div class="badges">
-        <span class="badge">🐧 <b>Linux</b> crazy</span>
+        <span class="badge">🐧 Linux &amp; Infrastructure</span>
         <span class="badge">🏦 Fintech / Core Banking</span>
-        <span class="badge">☁️ Cloud &amp; DevOps</span>
+        <span class="badge">🎓 LFCS Certified</span>
         <span class="badge">🇯🇵 JLPT N2 — studying</span>
         <span class="badge">📍 Chiang Mai, Thailand</span>
       </div>
@@ -110,6 +111,17 @@
     <h2><span class="hash mono">#</span> <span data-i18n="experience">Experience</span></h2>
     <p class="sub">Banking core systems first, cloud infrastructure second — reliability through both.</p>
     <div class="timeline">
+      <article class="job">
+        <div class="job-head">
+          <h3>Career Transition &amp; DevOps Upskilling · <span class="org">Chiang Mai, Thailand</span></h3>
+          <span class="when mono">Sep 2024 — Present</span>
+        </div>
+        <ul>
+          <li>Based in Chiang Mai, Thailand — studying Japanese toward JLPT N2 for IT roles in Japan.</li>
+          <li>Building Cloud/DevOps skills in public: Ansible and Shell Scripting documentation in Burmese, plus home-lab projects on GitHub.</li>
+          <li>Deepening Linux, containers, CI/CD, Kubernetes, and infrastructure automation on top of production banking and cloud experience.</li>
+        </ul>
+      </article>
       <article class="job">
         <div class="job-head">
           <h3>Cloud Infrastructure Engineer · <span class="org">Myanmar Payment Solution Services (MPSS)</span></h3>
@@ -322,8 +334,8 @@
 
 <button id="fabToggle" class="mono" aria-label="Display settings">⚙️</button>
 <div id="fabBar">
-  <button id="matrixBtn" class="mono" aria-pressed="false" title="Toggle matrix rain">▦ matrix</button>
-  <button id="animeBtn" class="mono" aria-pressed="true" title="Toggle sparkle effects">✨ sparkle: on</button>
+  <button id="matrixBtn" class="mono" aria-pressed="false" title="Toggle matrix rain">▦ matrix: off</button>
+  <button id="animeBtn" class="mono" aria-pressed="false" title="Toggle sparkle effects">✨ sparkle: off</button>
   <button id="themeBtn" class="mono" aria-label="Switch theme">🎨 <span id="themeName">Green</span></button>
 </div>
 

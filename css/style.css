@@ -23,7 +23,7 @@ header{position:sticky;top:0;background:rgba(11,15,20,.92);backdrop-filter:blur(
 .kicker{color:var(--green);font-size:14px;letter-spacing:.04em;margin-bottom:14px}
 h1{font-size:clamp(36px,6vw,56px);line-height:1.12;letter-spacing:-.02em}
 h1 .thin{color:var(--muted);font-weight:600}
-.tagline{margin-top:18px;font-size:18px;color:var(--muted);max-width:620px}
+.tagline{margin-top:18px;font-size:18px;color:#c3d2e3;max-width:620px}
 .tagline strong{color:var(--text)}
 .badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
 .badge{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 14px;font-size:13.5px;color:var(--muted)}
@@ -143,8 +143,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--green);outline-offs
 .burst{position:fixed;z-index:60;pointer-events:none;color:#ffe28a;text-shadow:0 0 10px #ffb84d;animation:burst .7s ease-out forwards}
 @keyframes burst{0%{opacity:1;transform:translate(-50%,-50%) scale(.5)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2) rotate(160deg)}}
 .avatar{animation:aura 2.6s ease-in-out infinite}
-@keyframes aura{0%,100%{box-shadow:0 0 0 4px rgba(63,185,80,.25),0 0 26px rgba(63,185,80,.45)}50%{box-shadow:0 0 0 7px rgba(255,158,199,.22),0 0 44px rgba(255,158,199,.55)}}
-.fkanji{position:fixed;z-index:-1;color:rgba(147,164,184,.10);font-weight:700;pointer-events:none;animation:floaty 11s ease-in-out infinite}
+@keyframes aura{0%,100%{box-shadow:0 0 0 4px rgba(63,185,80,.18),0 0 18px rgba(63,185,80,.30)}50%{box-shadow:0 0 0 6px rgba(63,185,80,.28),0 0 30px rgba(63,185,80,.42)}}
+.fkanji{position:fixed;z-index:-1;color:rgba(147,164,184,.045);font-weight:700;pointer-events:none;animation:floaty 11s ease-in-out infinite}
 @keyframes floaty{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-34px) rotate(5deg)}}
 #mascot{position:fixed;right:16px;bottom:78px;z-index:45;background:none;border:none;font-size:40px;cursor:pointer;animation:hop 1.6s ease-in-out infinite;filter:drop-shadow(0 6px 12px rgba(0,0,0,.45))}
 @keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px) rotate(-4deg)}}
@@ -154,9 +154,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--green);outline-offs
 #animeBtn{position:fixed;left:118px;bottom:18px;z-index:40;background:var(--panel);border:1px solid var(--line);color:#ff9ec7;border-radius:999px;padding:9px 16px;font-size:13px;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.4)}
 #animeBtn:hover{border-color:#ff9ec7}
 @media(prefers-reduced-motion:reduce){.avatar,#mascot,.fkanji{animation:none}}
-h1{background:linear-gradient(100deg,var(--text) 30%,var(--green) 48%,var(--cyan) 55%,#ff9ec7 62%,var(--text) 78%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 7s ease-in-out infinite}
-h1 .thin{-webkit-text-fill-color:var(--muted)}
-@keyframes shine{0%,100%{background-position:110% 0}50%{background-position:-10% 0}}
+h1{color:var(--text)}
+h1 .thin{color:var(--green)}
 .role-rotator{font-size:17px;color:var(--cyan);margin-top:10px;min-height:28px}
 .role-rotator .caret{display:inline-block;width:9px;height:17px;background:var(--cyan);vertical-align:-3px;margin-left:3px;animation:blink 1s steps(1) infinite}
 .marquee{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;margin-top:8px;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
@@ -166,7 +165,7 @@ h1 .thin{-webkit-text-fill-color:var(--muted)}
 @keyframes scrollx{to{transform:translateX(-50%)}}
 .logo:hover{animation:glitch .35s steps(2) 2}
 @keyframes glitch{25%{transform:translate(1px,-1px);text-shadow:2px 0 #f85149,-2px 0 var(--cyan)}75%{transform:translate(-1px,1px);text-shadow:-2px 0 #f85149,2px 0 var(--cyan)}}
-@media(prefers-reduced-motion:reduce){h1,.marquee-track{animation:none}}
+@media(prefers-reduced-motion:reduce){.marquee-track,.role-rotator .caret,.cursor,.phase.now::before{animation:none}}
 html[data-theme="amber"]{--bg:#171208;--panel:#241a0d;--panel2:#1d150a;--line:#3d2f16;--text:#f5e9d3;--muted:#c2ab84;--green:#ffb000;--cyan:#ffd166;--amber:#ff8c42;--accent:#ffb000}
 html[data-theme="dracula"]{--bg:#282a36;--panel:#343746;--panel2:#2e303e;--line:#44475a;--text:#f8f8f2;--muted:#b6b8d0;--green:#50fa7b;--cyan:#8be9fd;--amber:#f1fa8c;--accent:#bd93f9}
 html[data-theme="light"]{--bg:#f4f7fa;--panel:#ffffff;--panel2:#edf2f7;--line:#d7e0ea;--text:#15222f;--muted:#55687c;--green:#1a7f37;--cyan:#0b7285;--amber:#9a6700;--accent:#0969da}
@@ -176,7 +175,7 @@ html[data-theme="light"] .term-body,html[data-theme="light"] .term-input,html[da
 html[data-theme="light"] .term-body .o{color:#93a4b8}
 html[data-theme="light"] .term-body .p{color:#3fb950}
 html[data-theme="light"] .term-body .c{color:#39c5cf}
-html[data-theme="light"] .fkanji{color:rgba(21,34,47,.08)}
+html[data-theme="light"] .fkanji{color:rgba(21,34,47,.04)}
 #themeBtn{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:inherit}
 #themeBtn:hover{border-color:var(--green);color:var(--green)}
 body,header,.card,.job,.stat,.badge,.btn{transition:background-color .35s ease,color .35s ease,border-color .35s ease}
@@ -245,3 +244,30 @@ body,header,.card,.job,.stat,.badge,.btn{transition:background-color .35s ease,c
 #lightbox button{position:absolute;top:18px;right:20px;background:var(--panel);border:1px solid var(--line);color:var(--text);width:44px;height:44px;border-radius:50%;font-size:19px;cursor:pointer}
 
 
+
+html[data-theme="light"] .tagline{color:#33475e}
+
+/* --- Recruiter polish: hamburger nav + compact mobile hero --- */
+.nav-toggle{display:none;background:var(--panel);border:1px solid var(--line);color:var(--green);border-radius:10px;width:44px;height:44px;font-size:20px;cursor:pointer;line-height:1}
+.nav-toggle:hover{border-color:var(--green)}
+@media(max-width:820px){
+  .nav{flex-wrap:wrap;justify-content:space-between;padding:10px 20px}
+  .nav-toggle{display:inline-flex;align-items:center;justify-content:center}
+  .nav nav{display:none;flex-basis:100%;flex-direction:column;gap:0;padding:6px 0 10px;border-top:1px solid var(--line);margin-top:4px}
+  .nav nav.open{display:flex}
+  .nav nav a{padding:11px 4px;font-size:15.5px;border-bottom:1px dashed var(--line)}
+  .nav nav a::after{display:none}
+  #langSel{align-self:flex-start;margin-top:12px}
+}
+@media(max-width:560px){
+  .hero{padding:26px 0 36px;gap:28px}
+  .avatar{width:64px;height:64px;margin-bottom:10px}
+  .kicker{margin-bottom:6px}
+  h1{font-size:34px}
+  .role-rotator{font-size:15px;min-height:24px;margin-top:6px}
+  .tagline{font-size:15.5px;line-height:1.55;margin-top:10px}
+  .badges{gap:8px;margin-top:16px}
+  .badge{font-size:12.5px;padding:5px 11px}
+  .cta{gap:10px;margin-top:18px}
+  .btn{padding:10px 16px;font-size:14.5px}
+}
