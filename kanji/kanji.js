@@ -19,10 +19,18 @@ function streak(){
   }
   iconLabel(document.getElementById('streak'),'flame',n+' day streak');
 }
+function isRevealed(){return flipEl.classList.contains('flipped');}
+function canRate(){return !!(current&&queue.length&&queue[0]===current&&isRevealed()&&flipEl.style.display!=='none');}
+function syncRating(){
+  var dis=!canRate();
+  document.getElementById('knowBtn').disabled=dis;
+  document.getElementById('againBtn').disabled=dis;
+}
 function show(){
   if(!queue.length){finish();return}
   current=queue[0];
   flipEl.classList.remove('flipped');
+  syncRating();
   var w=document.getElementById('word');
   w.textContent=current.w;
   w.className='word'+(current.w.length>3?' small':'');
@@ -33,7 +41,7 @@ function show(){
   document.getElementById('ptext').textContent='ရပြီး '+known+' / '+total+' · ကျန်သေး '+queue.length+' ကတ်';
 }
 function answer(ok){
-  if(!current)return;
+  if(!canRate())return;
   queue.shift();
   if(ok){known++}else{queue.push(current)}
   show();
@@ -44,22 +52,29 @@ function finish(){
   document.getElementById('doneText').textContent='ကတ် '+total+' ကတ်လုံး ရသွားပြီ။ မနက်ဖြန် ထပ်ကျက်ရင် streak ဆက်တက်မယ် bro!';
 }
 function start(shuf){
+  if(window.kmClearUndo)window.kmClearUndo();
   queue=CARDS.slice();if(shuf)shuffle(queue);
   known=0;
   document.getElementById('done').style.display='none';
-  document.getElementById('study').style.display='block';
+  document.getElementById('study').style.display='flex';
   show();
 }
-flipEl.addEventListener('click',function(){flipEl.classList.toggle('flipped')});
+function toggleFlip(){
+  if(flipEl.style.display==='none')return;
+  flipEl.classList.toggle('flipped');
+  syncRating();
+  if(isRevealed()&&typeof autoSpeak!=='undefined'&&autoSpeak)speakCurrent();
+}
+flipEl.addEventListener('click',toggleFlip);
 document.getElementById('knowBtn').addEventListener('click',function(){answer(true)});
 document.getElementById('againBtn').addEventListener('click',function(){answer(false)});
 document.getElementById('shuffleBtn').addEventListener('click',function(){start(true)});
 document.getElementById('resetBtn').addEventListener('click',function(){start(false)});
 document.getElementById('againAllBtn').addEventListener('click',function(){start(true)});
 document.addEventListener('keydown',function(e){
-  if(e.code==='Space'){e.preventDefault();flipEl.classList.toggle('flipped')}
-  else if(e.key==='ArrowRight'){answer(true)}
-  else if(e.key==='ArrowLeft'){answer(false)}
+  if(e.code==='Space'){e.preventDefault();toggleFlip();}
+  else if(e.key==='ArrowRight'){if(isRevealed())answer(true);}
+  else if(e.key==='ArrowLeft'){if(isRevealed())answer(false);}
 });
 
 var picker=document.getElementById('deckPicker');
@@ -97,11 +112,11 @@ for(var wi=0;wi<DECK_NAMES.length;wi+=WEEK){
 }
 var autoSpeak=localStorage.getItem('km_auto')!=='0';
 var autoBtn=document.getElementById('autoBtn');
-function paintAuto(){iconLabel(autoBtn,'play',autoSpeak?'Auto: ON':'Auto: OFF');autoBtn.classList.toggle('on',autoSpeak)}
+function paintAuto(){iconLabel(autoBtn,'play',autoSpeak?'အသံ Auto: ON':'အသံ Auto: OFF');autoBtn.classList.toggle('on',autoSpeak)}
 paintAuto();
 autoBtn.addEventListener('click',function(){
   autoSpeak=!autoSpeak;localStorage.setItem('km_auto',autoSpeak?'1':'0');paintAuto();
-  if(autoSpeak)speakCurrent();
+  if(autoSpeak&&isRevealed())speakCurrent();
 });
 function speakCurrent(){
   if(!current||!('speechSynthesis' in window))return;
@@ -112,9 +127,8 @@ function speakCurrent(){
   speechSynthesis.cancel();speechSynthesis.speak(u);
 }
 document.getElementById('speakBtn').addEventListener('click',speakCurrent);
-var _show=show;
-show=function(){_show();if(autoSpeak&&current)setTimeout(speakCurrent,250);};
-flipEl.addEventListener('click',function(){if(autoSpeak&&flipEl.classList.contains('flipped'))speakCurrent();});
+/* No auto-pronunciation on card show: it would reveal the reading before
+   the learner flips. Audio plays on reveal (toggleFlip) or explicit tap. */
 document.getElementById('deckName').textContent=LATEST_DECK+' · '+total;
 streak();start(true);
 
@@ -130,16 +144,31 @@ document.getElementById('deckPicker').addEventListener('click',function(e){
   if(b&&b.dataset.deck)curDeck=b.dataset.deck;
 });
 var sbToken=null;
-function sbSave(word,known){
+var sbChain=Promise.resolve();
+function sbQueue(fn){sbChain=sbChain.then(fn,fn);return sbChain;}
+function sbSave(word,known,deck){
   if(!sbToken)return; /* guest: local only, no anon DB writes */
-  fetch(SB_URL+'/rest/v1/card_progress?on_conflict=device_id,deck,word',{
-    method:'POST',
-    headers:{'apikey':SB_KEY,'Authorization':'Bearer '+sbToken,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},
-    body:JSON.stringify({device_id:deviceId,deck:curDeck,word:word,known:known,updated_at:new Date().toISOString()})
-  }).catch(function(){});
+  var token=sbToken,dev=deviceId,d=deck||curDeck;
+  sbQueue(function(){
+    return fetch(SB_URL+'/rest/v1/card_progress?on_conflict=device_id,deck,word',{
+      method:'POST',
+      headers:{'apikey':SB_KEY,'Authorization':'Bearer '+token,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},
+      body:JSON.stringify({device_id:dev,deck:d,word:word,known:known,updated_at:new Date().toISOString()})
+    }).catch(function(){});
+  });
+}
+function sbDelete(word,deck){
+  if(!sbToken)return;
+  var token=sbToken,dev=deviceId,d=deck||curDeck;
+  sbQueue(function(){
+    return fetch(SB_URL+'/rest/v1/card_progress?device_id=eq.'+encodeURIComponent(dev)+'&deck=eq.'+encodeURIComponent(d)+'&word=eq.'+encodeURIComponent(word),{
+      method:'DELETE',
+      headers:{'apikey':SB_KEY,'Authorization':'Bearer '+token}
+    }).catch(function(){});
+  });
 }
 var _answer=answer;
-answer=function(ok){ if(current)sbSave(current.w,ok); _answer(ok); };
+answer=function(ok){ if(!canRate())return; sbSave(current.w,ok); _answer(ok); };
 document.getElementById('knowBtn').onclick=function(){answer(true)};
 document.getElementById('againBtn').onclick=function(){answer(false)};
 function restoreProgress(){
@@ -156,6 +185,7 @@ function restoreProgress(){
     var before=queue.length;
     queue=queue.filter(function(c){return !done[c.w]});
     known=Math.min(total,known+(before-queue.length));
+    if(window.kmClearUndo)window.kmClearUndo();
     show();
   }).catch(function(){});
 }
@@ -163,6 +193,7 @@ function restoreProgress(){
 ;
 
 (function(){
+  if(!window.supabase)return; /* offline: study/SRS/quiz must still run */
   var sb=window.supabase.createClient(SB_URL,SB_KEY);
   var msg=document.getElementById('authMsg');
   function show(user,session){
@@ -200,15 +231,50 @@ function restoreProgress(){
     CARDS.forEach(function(c){if(!srs[c.w]||srs[c.w].due<=now)n++});
     iconLabel(document.getElementById('dueChip'),'clock','SRS due: '+n);
   }
+  /* One-step undo: snapshot everything a rating touches (queue/progress,
+     SRS + known/wrong sets, and the synced row's prior value) BEFORE the
+     rating mutates it, so undo restores the exact pre-rating state. */
+  var undoSnap=null;
+  var undoBtn=document.getElementById('undoBtn');
+  function paintUndo(){if(undoBtn)undoBtn.hidden=!undoSnap;}
+  window.kmClearUndo=function(){undoSnap=null;paintUndo();};
+  function takeSnap(){
+    var w=current.w;
+    undoSnap={
+      word:w,deck:(typeof curDeck!=='undefined'?curDeck:null),
+      queue:queue.slice(),known:known,total:total,
+      srs:srs[w]?JSON.parse(JSON.stringify(srs[w])):null,
+      wasKnown:!!knownSet[w],wasWrong:!!wrongSet[w],
+      priorSync:knownSet[w]?true:(wrongSet[w]?false:null)
+    };
+    paintUndo();
+  }
+  if(undoBtn)undoBtn.addEventListener('click',function(){
+    if(!undoSnap)return;
+    var snap=undoSnap;undoSnap=null;paintUndo();
+    queue=snap.queue.slice();known=snap.known;total=snap.total;
+    if(snap.srs)srs[snap.word]=snap.srs;else delete srs[snap.word];
+    if(snap.wasKnown)knownSet[snap.word]=1;else delete knownSet[snap.word];
+    if(snap.wasWrong)wrongSet[snap.word]=1;else delete wrongSet[snap.word];
+    save();dueCount();
+    /* Revert the synced row too (queued after the rating's own write). */
+    if(snap.priorSync===null)sbDelete(snap.word,snap.deck);
+    else sbSave(snap.word,snap.priorSync,snap.deck);
+    document.getElementById('done').style.display='none';
+    var aiBox=document.getElementById('aiBox');if(aiBox)aiBox.style.display='none';
+    document.getElementById('study').style.display='flex';
+    show();
+    flipEl.classList.add('flipped');syncRating();
+  });
   var _ans=answer;
   answer=function(ok){
-    if(current){
-      var now=Date.now(),s=srs[current.w]||{iv:0};
-      if(ok){s.iv=s.iv?s.iv*2.2:1;knownSet[current.w]=1;delete wrongSet[current.w];}
-      else{s.iv=0;wrongSet[current.w]=1;delete knownSet[current.w];}
-      s.due=now+(ok?s.iv*864e5:600000);
-      srs[current.w]=s;save();dueCount();
-    }
+    if(!canRate())return;
+    takeSnap();
+    var now=Date.now(),s=srs[current.w]||{iv:0};
+    if(ok){s.iv=s.iv?s.iv*2.2:1;knownSet[current.w]=1;delete wrongSet[current.w];}
+    else{s.iv=0;wrongSet[current.w]=1;delete knownSet[current.w];}
+    s.due=now+(ok?s.iv*864e5:600000);
+    srs[current.w]=s;save();dueCount();
     _ans(ok);
   };
   document.getElementById('knowBtn').onclick=function(){answer(true)};
@@ -220,9 +286,10 @@ function restoreProgress(){
     showCards();
     var wrong=CARDS.filter(function(c){return wrongSet[c.w]});
     if(!wrong.length){alert('မှားထားတဲ့ ကတ် မရှိသေးဘူး bro');return}
+    if(window.kmClearUndo)window.kmClearUndo();
     queue=shuffle(wrong.slice());known=0;total=queue.length;
     document.getElementById('done').style.display='none';
-    document.getElementById('study').style.display='block';
+    document.getElementById('study').style.display='flex';
     show();
   };
 
@@ -303,7 +370,7 @@ function restoreProgress(){
             Array.prototype.forEach.call(box.children,function(x){if(x.textContent===correct)x.classList.add('right')});}
           save();
           iconLabel(document.getElementById('quizScore'),'target',quizScore+' / '+quizTotal);
-          current=cardRef;if(typeof speakCurrent==='function')speakCurrent();
+          current=cardRef;if(autoSpeak&&typeof speakCurrent==='function')speakCurrent();
           setTimeout(nextQuiz,1100);
         };
         box.appendChild(b);
@@ -312,6 +379,7 @@ function restoreProgress(){
     });
   }
   document.getElementById('modeQuiz').onclick=function(){
+    if(window.kmClearUndo)window.kmClearUndo();
     document.getElementById('flip').style.display='none';
     document.getElementById('quizBox').style.display='block';
     quizScore=0;quizTotal=0;
