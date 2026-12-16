@@ -6,6 +6,9 @@
 <title>Day 65 — FluxCD · DevOps Fundamentals မြန်မာ Notes</title>
 <meta name="description" content="Day 65 — FluxCD မြန်မာ study notes: ရှင်းပြချက်၊ diagram၊ lab၊ check questions။">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.2'%3E%3Cpath d='M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -127,7 +130,44 @@
 <p>Trade-off ကတော့ dashboard UI မပါတာ — Flux က CLI + YAML နဲ့ပဲ မောင်းရတယ်။ ဒါက အားနည်းချက် မဟုတ်ဘဲ ဒီဇိုင်း ရွေးချယ်မှုပဲ — အခြေအနေအားလုံးက Kubernetes CRD (Custom Resource) တွေ ဖြစ်လို့ <code>kubectl</code> နဲ့ <code>flux</code> CLI ကနေပဲ အကုန် မြင်နိုင်၊ စစ်နိုင်တယ်။</p>
 
 <h2>2. Flux Controllers — တစ်ယောက်ချင်း တာဝန်ခွဲထားပုံ</h2>
-<figure><svg viewBox="0 0 820 320" role="img" aria-label="FluxCD controllers workflow" style="width:100%;height:auto;background:#0f172a;border:1px solid #243044;border-radius:14px"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#4ade80"/></marker></defs><text x="30" y="42" fill="#4ade80" font-size="24" font-weight="700" font-family="sans-serif">FluxCD controllers workflow</text><path d="M274 118 H294" stroke="#4ade80" stroke-width="4" marker-end="url(#ah)"/><path d="M542 118 H562" stroke="#4ade80" stroke-width="4" marker-end="url(#ah)"/><path d="M688 158 V178" stroke="#4ade80" stroke-width="4" marker-end="url(#ah)"/><path d="M566 222 H546" stroke="#4ade80" stroke-width="4" marker-end="url(#ah)"/><path d="M298 222 H278" stroke="#4ade80" stroke-width="4" marker-end="url(#ah)"/><rect x="30" y="78" width="244" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="152" y="112" text-anchor="middle" fill="#e5edf7" font-size="19" font-weight="700" font-family="sans-serif">Git repo</text><text x="152" y="138" text-anchor="middle" fill="#9fb0c3" font-size="14" font-family="monospace">desired state</text><rect x="298" y="78" width="244" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="420" y="112" text-anchor="middle" fill="#e5edf7" font-size="19" font-weight="700" font-family="sans-serif">source-controller</text><text x="420" y="138" text-anchor="middle" fill="#9fb0c3" font-size="14" font-family="monospace">GitRepository artifact</text><rect x="566" y="78" width="244" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="688" y="112" text-anchor="middle" fill="#e5edf7" font-size="19" font-weight="700" font-family="sans-serif">kustomize-controller</text><text x="688" y="138" text-anchor="middle" fill="#9fb0c3" font-size="14" font-family="monospace">build + apply + prune</text><rect x="566" y="182" width="244" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="688" y="216" text-anchor="middle" fill="#e5edf7" font-size="19" font-weight="700" font-family="sans-serif">helm-controller</text><text x="688" y="242" text-anchor="middle" fill="#9fb0c3" font-size="14" font-family="monospace">HelmRelease</text><rect x="298" y="182" width="244" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="420" y="216" text-anchor="middle" fill="#e5edf7" font-size="19" font-weight="700" font-family="sans-serif">notification</text><text x="420" y="242" text-anchor="middle" fill="#9fb0c3" font-size="14" font-family="monospace">alerts / events</text><rect x="30" y="182" width="244" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/><text x="152" y="216" text-anchor="middle" fill="#e5edf7" font-size="19" font-weight="700" font-family="sans-serif">Cluster</text><text x="152" y="242" text-anchor="middle" fill="#9fb0c3" font-size="14" font-family="monospace">converged state</text></svg><figcaption>ပုံ — Flux workflow: source-controller က Git ကနေ artifact ဆွဲ၊ kustomize/helm controller တွေက apply လုပ်၊ notification-controller က အကြောင်းကြားတယ်။</figcaption></figure>
+<figure><svg viewBox="0 0 820 444" width="100%" role="img" aria-label="FluxCD controllers workflow" style="background:#0d1526;border:1px solid #243044;border-radius:16px">
+<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#34d399"/></marker><marker id="ahA" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#fbbf24"/></marker></defs>
+<text x="32" y="40" fill="#34d399" font-size="24" font-weight="700" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">FluxCD controllers workflow</text>
+<rect x="40" y="64" width="200" height="76" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="140" y="95" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">Git repo</text>
+<text x="140" y="123" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace,'Noto Sans Myanmar','Pyidaungsu',sans-serif">desired state</text>
+<rect x="310" y="64" width="220" height="76" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="420" y="95" fill="#e5edf7" font-size="18" font-weight="700" text-anchor="middle" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">source-controller</text>
+<text x="420" y="123" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace,'Noto Sans Myanmar','Pyidaungsu',sans-serif">fetch + package</text>
+<rect x="600" y="64" width="180" height="76" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="690" y="95" fill="#e5edf7" font-size="18" font-weight="700" text-anchor="middle" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">artifact</text>
+<text x="690" y="123" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace,'Noto Sans Myanmar','Pyidaungsu',sans-serif">GitRepository</text>
+<rect x="150" y="196" width="250" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="275" y="229" fill="#e5edf7" font-size="18" font-weight="700" text-anchor="middle" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">kustomize-controller</text>
+<text x="275" y="257" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace,'Noto Sans Myanmar','Pyidaungsu',sans-serif">build + apply + prune</text>
+<rect x="460" y="196" width="250" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="585" y="229" fill="#e5edf7" font-size="18" font-weight="700" text-anchor="middle" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">helm-controller</text>
+<text x="585" y="257" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace,'Noto Sans Myanmar','Pyidaungsu',sans-serif">HelmRelease</text>
+<rect x="290" y="330" width="240" height="80" rx="14" fill="#111827" stroke="#34d399" stroke-width="2"/>
+<text x="410" y="363" fill="#e5edf7" font-size="19" font-weight="700" text-anchor="middle" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">Cluster</text>
+<text x="410" y="391" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace,'Noto Sans Myanmar','Pyidaungsu',sans-serif">converged state</text>
+<rect x="570" y="330" width="220" height="80" rx="14" fill="#111827" stroke="#fbbf24" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="680" y="363" fill="#e5edf7" font-size="16" font-weight="700" text-anchor="middle" font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif">notification-controller</text>
+<text x="680" y="391" fill="#9fb0c3" font-size="14" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace,'Noto Sans Myanmar','Pyidaungsu',sans-serif">alerts / events</text>
+<path d="M240 102 H306" fill="none" stroke="#34d399" stroke-width="3" marker-end="url(#ah)"/>
+<path d="M530 102 H596" fill="none" stroke="#34d399" stroke-width="3" marker-end="url(#ah)"/>
+<path d="M690 140 V176" fill="none" stroke="#34d399" stroke-width="3"/>
+<path d="M275 176 H690" fill="none" stroke="#34d399" stroke-width="3"/>
+<path d="M275 176 V192" fill="none" stroke="#34d399" stroke-width="3" marker-end="url(#ah)"/>
+<path d="M585 176 V192" fill="none" stroke="#34d399" stroke-width="3" marker-end="url(#ah)"/>
+<path d="M275 276 V306" fill="none" stroke="#34d399" stroke-width="3"/>
+<path d="M585 276 V306" fill="none" stroke="#34d399" stroke-width="3"/>
+<path d="M275 306 H585" fill="none" stroke="#34d399" stroke-width="3"/>
+<path d="M410 306 V326" fill="none" stroke="#34d399" stroke-width="3" marker-end="url(#ah)"/>
+<path d="M710 236 H745 V326" fill="none" stroke="#fbbf24" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#ahA)"/>
+<text x="752" y="286" fill="#fbbf24" font-size="13" font-family="ui-monospace,Menlo,Consolas,monospace,'Noto Sans Myanmar','Pyidaungsu',sans-serif">events</text>
+</svg>
+<figcaption>ပုံ — Flux workflow: source-controller က Git ကနေ artifact ဆွဲ၊ kustomize/helm controller တွေက apply လုပ်၊ notification-controller က အကြောင်းကြားတယ်။</figcaption></figure>
 <table><tr><th>Controller</th><th>စီမံတဲ့ CRD</th><th>တာဝန်</th></tr>
 <tr><td><strong>source-controller</strong></td><td>GitRepository, HelmRepository, OCIRepository, Bucket</td><td>Source ကို interval အလိုက် ဆွဲပြီး artifact (tarball) အဖြစ် သိမ်းပေးတယ်။ Apply မလုပ်ဘူး — ဆွဲရုံပဲ</td></tr>
 <tr><td><strong>kustomize-controller</strong></td><td>Kustomization</td><td>Artifact ထဲက path ကို Kustomize build လုပ်၊ apply လုပ်၊ prune လုပ်၊ health စစ်တယ်</td></tr>
