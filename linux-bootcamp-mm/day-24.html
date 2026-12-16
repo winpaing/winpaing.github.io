@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 24 — Linux Containers — Bare Metal, VM နဲ့ Docker vs LXC/LXD | Linux Bootcamp မြန်မာ Notes</title>
+<meta name="description" content="Linux Bootcamp Day 24 မြန်မာ notes — Linux Container မိတ်ဆက်: dependencies, bare metal vs VM vs container, hypervisor Type 1/Type 2, container engine နဲ့ shared kernel, Kubernetes, pets vs cattle, Docker application container vs LXC/LXD system container, namespaces/cgroups ထပ်ဖြည့်ရှင်းပြချက်နဲ့ လုံခြုံရေး သတိပေးချက်များ။">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>
+    <span class="brand-text"><span class="brand-name">Linux Bootcamp</span><span class="brand-sub"><b>မြန်မာ</b> Notes · Ubuntu Server</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <h4>စတင်ရန်</h4>
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-1.html">Day 1 — Linux အခြေခံနဲ့ History <span class="badge done">Ready</span></a>
+  <a href="day-2.html">Day 2 — Install နဲ့ FHS <span class="badge done">Ready</span></a>
+  <a href="day-3.html">Day 3 — SSH နဲ့ Key Authentication <span class="badge done">Ready</span></a>
+  <a href="day-4.html">Day 4 — SSH Agent, Tunnel နဲ့ Shell <span class="badge done">Ready</span></a>
+  <a href="day-5.html">Day 5 — Redirection နဲ့ Filters <span class="badge done">Ready</span></a>
+  <a href="day-6.html">Day 6 — VIM မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-7.html">Day 7 — VIM နဲ့ File Permissions <span class="badge done">Ready</span></a>
+  <a href="day-8.html">Day 8 — Special Permissions နဲ့ umask <span class="badge done">Ready</span></a>
+  <a href="day-9.html">Day 9 — Users နဲ့ Groups <span class="badge done">Ready</span></a>
+  <a href="day-10.html">Day 10 — su, sudo နဲ့ Shared Folder <span class="badge done">Ready</span></a>
+  <a href="day-11.html">Day 11 — Permissions Lab နဲ့ ACL <span class="badge done">Ready</span></a>
+  <a href="day-12.html">Day 12 — Netplan နဲ့ DNS <span class="badge done">Ready</span></a>
+  <a href="day-13.html">Day 13 — Package Management (apt) <span class="badge done">Ready</span></a>
+  <a href="day-14.html">Day 14 — Compile from Source <span class="badge done">Ready</span></a>
+  <a href="day-15.html">Day 15 — Firewall (iptables) <span class="badge done">Ready</span></a>
+  <a href="day-16.html">Day 16 — Port Forwarding နဲ့ NFTables <span class="badge done">Ready</span></a>
+  <a href="day-17.html">Day 17 — Storage Management <span class="badge done">Ready</span></a>
+  <a href="day-18.html">Day 18 — Mount, fstab နဲ့ SWAP <span class="badge done">Ready</span></a>
+  <a href="day-19.html">Day 19 — LVM — PV / VG / LV <span class="badge done">Ready</span></a>
+  <a href="day-20.html">Day 20 — LVM PE နဲ့ Snapshot <span class="badge done">Ready</span></a>
+  <a href="day-21.html">Day 21 — Ubuntu Pro <span class="badge done">Ready</span></a>
+  <a href="day-22.html">Day 22 — Hardening နဲ့ GRUB Password <span class="badge done">Ready</span></a>
+  <a href="day-23.html">Day 23 — AppArmor <span class="badge done">Ready</span></a>
+  <a href="day-24.html" class="active">Day 24 — Linux Containers <span class="badge done">Ready</span></a>
+</nav>
+<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol><symbol id="i-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol><symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol><symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></symbol><symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol><symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol><symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="9" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/><rect x="9" y="2" width="6" height="6" rx="1"/></symbol><symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/></symbol><symbol id="i-package" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol><symbol id="i-harddrive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/></symbol><symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol><symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></symbol><symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol><symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol><symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol><symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M9 2v2M9 20v2M2 15h2M2 9h2M20 15h2M20 9h2"/></symbol><symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol><symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol><symbol id="i-container" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7"/><path d="M2 7h20"/><path d="M7 7v12M12 7v12M17 7v12"/></symbol><symbol id="i-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol><symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol><symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></symbol><symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol></defs></svg>
+<p class="eyebrow">Day 24 · Ubuntu Server Administration</p>
+<h1>Linux Containers — Bare Metal, VM နဲ့ Docker vs LXC/LXD</h1>
+<p class="lead">Bootcamp ရဲ့ နောက်ဆုံးနေ့မှာ Day 23 AppArmor ကို ပြန်နွှေးပြီး Linux Container ဆိုတာ ဘာလဲ၊ Bare Metal / Virtual Machine နဲ့ ဘာကွာလဲ၊ Hypervisor Type 1 / Type 2၊ Kubernetes အမြင်၊ နောက်ဆုံး Docker လို Application Container နဲ့ LXC/LXD လို OS/System Container ကွာခြားပုံကို whiteboard ပုံတွေနဲ့ လေ့လာမယ်။</p>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit — မူရင်း creator ကို ကျေးဇူးတင်ပါတယ်</span></h3>
+  <p>ဒီ page က အောက်ပါ မူရင်း video series ကို အခြေခံပြီး ကိုယ်ပိုင်စကားလုံးနဲ့ ပြန်ရေးထားတဲ့ <strong>မြန်မာ study notes</strong> ဖြစ်ပါတယ်။ Transcript ကို အတိအကျ ကူးထားတာ မဟုတ်ပါ၊ diagram တွေကလည်း ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ။</p>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration) ထဲက <strong>“Linux Bootcamp [Day 24]”</strong> video</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=x0gMglhtOyg" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 24 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/x0gMglhtOyg/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">1:55:35</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 24]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <a class="playlist-row" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">
+    <span class="pl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h11M3 10h11M3 15h7"/><path d="m16 13 5 3-5 3z"/></svg></span>
+    <span><span class="pl-t">Linux Bootcamp — Playlist အပြည့်အစုံ</span><br><span class="pl-s">Ubuntu Server Administration · Day 1–24 · Know Your Linux</span></span>
+    <span class="pl-go">ကြည့်မယ် ↗</span>
+  </a>
+  <p class="thanks">ဒီလို အခမဲ့ သင်ကြားပေးတဲ့ မူရင်း creator ကို အထူးကျေးဇူးတင်ပါတယ်။ အပြည့်အစုံ နားထောင်ချင်ရင် မူရင်း video ကို သွားကြည့်ပါ။</p>
+</section>
+
+<div class="card">
+  <strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong>
+  <ul>
+    <li>Day 23 <strong>AppArmor / DAC / MAC</strong> ပြန်နွှေးချက်နဲ့ Day 24 ရဲ့ ခေါင်းစဉ် <strong>Linux Container</strong> — အစမှာ <strong>LXD/LXC</strong> ကို ဘာလို့ ရေးပြလဲ</li>
+    <li><strong>Dependencies</strong> ဆိုတာ ဘာလဲ — application တစ်ခုတည်း မဟုတ်ဘဲ library, runtime, version တွေ ပါလာတဲ့ ပြဿနာ</li>
+    <li><strong>Bare Metal, Virtual Machine, Container</strong> သုံးမျိုး အလွှာချင်း ကွာပုံ — VM က Guest OS/kernel ကိုယ်စီ၊ container က host kernel မျှသုံးပုံ</li>
+    <li><strong>Hypervisor Type 1</strong> (bare-metal) နဲ့ <strong>Type 2</strong> (host OS အပေါ်) ကွာခြားချက်၊ VirtualBox လို tool တွေ ဘယ်အမျိုးအစားလဲ</li>
+    <li>Container ဆိုတာ app + dependencies ထုပ်ပိုးထားတဲ့ <strong>self-contained package</strong> ဖြစ်ပုံ၊ <strong>Container Engine</strong> အလွှာ ပါပုံ</li>
+    <li><strong>Kubernetes</strong> ကို ဘာလို့ ထည့်ပြောလဲ — container များလာရင် စီမံခန့်ခွဲဖို့ လိုလာပုံနဲ့ <strong>pets vs cattle</strong> အမြင်</li>
+    <li><strong>Application Container (Docker)</strong> နဲ့ <strong>OS/System Container (LXC/LXD)</strong> ကွာပုံ — whiteboard ထဲက ubuntu/apt/app vs init/systemd/sshd/postfix ဥပမာ</li>
+    <li>ထပ်ဖြည့်ရှင်းပြချက် — container အလုပ်လုပ်ပုံ နောက်ကွယ်က <strong>namespaces + cgroups</strong> နဲ့ root/privileged လုံခြုံရေး သတိပေးချက်များ</li>
+  </ul>
+</div>
+
+<div class="note"><strong>ဒီနေ့ video ရဲ့ ပုံစံ:</strong> Day 24 က terminal လက်တွေ့ မပါဘဲ whiteboard (Excalidraw) နဲ့ browser ထဲက ပုံ/ဆောင်းပါးတွေ ကြည့်ပြီး ရှင်းပြတဲ့ သီအိုရီနေ့ ဖြစ်တယ်။ ဒါကြောင့် ဒီ notes မှာ video ထဲက command ဆိုပြီး ဘာမှ မတင်ထားဘူး — Lab နဲ့ namespaces/cgroups အပိုင်းက <strong>ထပ်ဖြည့်ရှင်းပြချက်</strong> လို့ ရှင်းရှင်း မှတ်ထားတယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-shield"/></svg>1. အဖွင့် — Day 23 AppArmor ပြန်နွှေးပြီး Linux Container သို့ <a class="ts" href="https://www.youtube.com/watch?v=x0gMglhtOyg&amp;t=0s" target="_blank" rel="noopener">[video 0:00:00–0:15:00 ဝန်းကျင် ↗]</a></h2>
+<p>Video က Day 24 title ကို ပြပြီး ချက်ချင်း မစဘဲ <strong>Day 23 whiteboard</strong> ကို ပြန်ဖွင့်ပြီး ပြန်နွှေးတယ်။ အဲဒီ ပုံထဲမှာ အဓိက အချက်တွေက ဒါတွေပဲ:</p>
+<table>
+  <tr><th>Whiteboard မှာ ရေးထားတာ</th><th>အဓိပ္ပာယ်</th></tr>
+  <tr><td><code>user, group, others</code> + <code>rwx</code></td><td>File permission ရဲ့ အခြေခံ — ပိုင်ရှင်၊ group၊ တခြားသူတွေ ဘယ်သူက read/write/execute ရလဲ</td></tr>
+  <tr><td><strong>DAC</strong></td><td>Discretionary Access Control — file ပိုင်ရှင်က permission ဆုံးဖြတ်တဲ့ ပုံမှန် Linux permission စနစ်</td></tr>
+  <tr><td><strong>MAC</strong> — <code>SELinux</code>, <code>AppArmor</code></td><td>Mandatory Access Control — ပိုင်ရှင် ခွင့်ပြုထားရင်တောင် policy က ထပ်တားနိုင်တဲ့ အလွှာ။ Ubuntu မှာ AppArmor က ပုံမှန် ပါလာတယ်</td></tr>
+  <tr><td><code>prog1</code> (user1 က run) → <code>file1</code> (<code>user1:user1</code>)</td><td>Program ကို run တဲ့ process က file ကို ဝင်တဲ့အခါ permission စစ်ဆေးမှု နှစ်လွှာ (DAC + MAC) ဖြတ်ရပုံ</td></tr>
+  <tr><td><code>apache</code> / <code>apache2</code></td><td>Web server process ဥပမာ — service တစ်ခုကို policy နဲ့ ကန့်သတ်ထားတဲ့ အခြေအနေ</td></tr>
+</table>
+<p>ဒီ ပြန်နွှေးချက်က Day 24 နဲ့ ဆက်စပ်တယ် — container ဆိုတာလည်း နောက်ဆုံးတော့ <strong>process တွေကို ကန့်သတ်/ခွဲခြားထားတဲ့ နည်းလမ်း</strong> တစ်ခုပဲ ဖြစ်လို့ပါ။ Permission နဲ့ AppArmor က "ဒီ process က ဘာကို ဝင်ခွင့်ရှိလဲ" ကို ထိန်းတယ်၊ container က "ဒီ process က ဘာကို မြင်ခွင့်ရှိလဲ၊ ဘယ်လောက် resource သုံးခွင့်ရှိလဲ" ကိုပါ ခွဲခြားပစ်တယ်။</p>
+<p>ပြန်နွှေးပြီးတော့ Day 24 whiteboard အသစ် စတယ်။ ပထမဆုံး ရေးတာက နှစ်ကြောင်းပဲ:</p>
+<div class="codeblock"><div class="head"><span>whiteboard</span></div><pre><code>Linux Container
+LXD/LXC</code></pre></div>
+<p>ဆိုလိုတာက ဒီနေ့ container ကို Docker ကနေ မစဘဲ <strong>Linux ကိုယ်တိုင်ရဲ့ container နည်းပညာ (LXC) နဲ့ သူ့ကို စီမံတဲ့ LXD</strong> ကနေ စပြီး နားလည်မယ့် သဘောပါ။ Docker က နောက်ပိုင်းမှ နှိုင်းယှဉ်ဖို့ ဝင်လာတယ်။ ဒါက Ubuntu Server Administration series ဖြစ်တာနဲ့လည်း ကိုက်တယ် — LXD က Canonical/Ubuntu ဘက်က system container manager ဖြစ်နေလို့ပဲ။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> LXC နဲ့ LXD က အတူတူ မဟုတ်ဘူး။ <strong>LXC</strong> က Linux kernel ရဲ့ containment feature တွေကို သုံးဖို့ userspace interface/library + tool တွေ ဖြစ်ပြီး၊ <strong>LXD</strong> က system container (နဲ့ VM) တွေကို image, network, storage, cluster အထိ စီမံပေးတဲ့ manager ဖြစ်တယ်။ Video ထဲမှာတော့ နှစ်ခုကို <code>LXD/LXC</code> လို့ တွဲရေးပြီး တစ်စုတည်း သဘောထားတယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-package"/></svg>2. Dependencies ပြဿနာနဲ့ Resource အတွေးအခေါ် <a class="ts" href="https://www.youtube.com/watch?v=x0gMglhtOyg&amp;t=900s" target="_blank" rel="noopener">[video 0:15:00–0:52:00 ဝန်းကျင် ↗]</a></h2>
+<p>နောက်တစ်ဆင့် browser မှာ <strong>bare metal vs VM vs container</strong> ပုံတွေ ရှာကြည့်ပြီး၊ ခဏ <strong>RISC vs x86</strong> လို CPU architecture အကြောင်းဘက်လည်း လှည့်ကြည့်တယ်။ ပြီးတော့ whiteboard မှာ စကားလုံးတစ်ခု ထပ်ရေးတယ်:</p>
+<div class="codeblock"><div class="head"><span>whiteboard</span></div><pre><code>Dependencies</code></pre></div>
+<p>ဒါက container ပေါ်လာရတဲ့ အကြောင်းရင်း အရင်းခံပဲ။ Application တစ်ခုကို server ပေါ် တင်တဲ့အခါ app file တစ်ခုတည်း မဟုတ်ဘဲ သူ မှီခိုနေတာတွေ အကုန် ပါလာတယ် — programming language runtime (ဥပမာ Python/Node version), library တွေ, framework, config, တစ်ခါတလေ OS package တွေအထိပေါ့။ ပြဿနာက:</p>
+<ul>
+  <li>ကိုယ့် machine မှာ အလုပ်လုပ်တဲ့ version က server မှာ မရှိတာ၊ ဒါမှမဟုတ် version မတူတာ</li>
+  <li>App နှစ်ခုက library version မတူတာ လိုအပ်ပြီး တစ်ခုတည်းသော OS ပေါ်မှာ တိုက်မိတာ</li>
+  <li>CPU architecture (x86_64 vs ARM/RISC-V) မတူရင် binary ကိုယ်တိုင် run မရတာ — video ထဲက RISC/x86 ရှာကြည့်တာက ဒီအချက်နဲ့ ဆက်စပ်တယ်</li>
+</ul>
+<p>ဖြေရှင်းနည်းဟောင်းက VM ခွဲပေးတာပဲ — app တစ်ခုအတွက် OS တစ်ခုလုံး သပ်သပ် ပေးလိုက်ရင် dependencies တိုက်မိစရာ မရှိတော့ဘူး။ ဒါပေမယ့် OS တစ်ခုလုံး ပေးရတာ လေးတယ်။ Container က ကြားလမ်း ဖြစ်လာတယ် — <strong>app နဲ့ သူ့ dependencies ကို ထုပ်ပိုးပြီး ခွဲထားပေမယ့် OS kernel ကိုတော့ မျှသုံးတယ်</strong>။</p>
+<p>Whiteboard ရဲ့ ညာဘက်မှာ ဒီအတွေး ပေါ်လာတယ် — အစက်လိုင်း ဘောင်သုံးခု၊ တစ်ခုချင်းစီထဲမှာ အကွက်လေးတွေ နှစ်ခု/သုံးခု စီ ဆွဲပြီး အပေါ်မှာ ဒီလို မှတ်ထားတယ်:</p>
+<div class="codeblock"><div class="head"><span>whiteboard</span></div><pre><code>4-core, 16G
+2-core, 8G</code></pre></div>
+<p>အကွက်တွေမှာ label မတပ်ထားလို့ ဘယ်အကွက်က VM၊ ဘယ်အကွက်က container ဆိုတာ ပုံကြည့်ရုံနဲ့ အတိအကျ မပြောနိုင်ဘူး (ပြောပြတဲ့ အသံကိုပဲ မှီခိုရမယ့် အပိုင်း)။ ဒါပေမယ့် ကိန်းဂဏန်း နှစ်ခုက သင်ခန်းစာကို ပြတယ် — <strong>host စက်ကြီး (4-core, 16GB) တစ်လုံးရဲ့ resource ကို အပိုင်းလေးတွေ (2-core, 8GB စသည်) ခွဲပြီး workload အများကြီး တင်တဲ့ အတွေးအခေါ်</strong> ပဲ။ ကြားထဲမှာ VirtualBox Manager ကို ခဏဖွင့်ပြတာလည်း ပါတယ် — ကိုယ်တို့ Bootcamp တစ်လျှောက် သုံးလာတဲ့ Ubuntu Server VM တွေက ဒီ resource ခွဲဝေမှုရဲ့ လက်တွေ့ ဥပမာပဲ။</p>
+<table>
+  <tr><th>မေးခွန်း</th><th>VM နဲ့ ခွဲရင်</th><th>Container နဲ့ ခွဲရင်</th></tr>
+  <tr><td>အပိုင်းတစ်ခုချင်း ဘာတွေ ပါလဲ</td><td>Guest OS တစ်ခုလုံး + kernel + app</td><td>App + dependencies (+ system container ဆိုရင် init/service တွေ)</td></tr>
+  <tr><td>Resource ကုန်ကျမှု</td><td>OS တစ်ခုလုံး boot လုပ်ထားရလို့ RAM/CPU ပိုကုန်</td><td>Kernel မျှသုံးလို့ ပိုပေါ့၊ အရေအတွက် ပိုများများ တင်နိုင်</td></tr>
+  <tr><td>စတင်ချိန်</td><td>OS boot ချိန် (စက္ကန့်ပိုင်း–မိနစ်ပိုင်း)</td><td>Process စသလောက်ပဲ (များသောအားဖြင့် စက္ကန့်အောက်)</td></tr>
+  <tr><td>Isolation အင်အား</td><td>Hardware အဆင့် ခွဲခြားမှု — ပိုပြင်း</td><td>Kernel တစ်ခုတည်း မျှသုံးလို့ VM ထက် အားနည်း</td></tr>
+</table>
+
+<figure><img src="diagram-day24-vm-vs-container.svg" alt="Bare metal, VM နဲ့ container အလွှာနှိုင်းယှဉ်ပုံ — VM က Guest OS/kernel ကိုယ်စီ, container က Container Engine အောက်မှာ host kernel မျှသုံး, အောက်မှာ Docker app container နဲ့ LXC/LXD system container ကွာပုံ"><figcaption>ပုံ ၁ — Bare Metal / VM / Container အလွှာကွာပုံနဲ့ App Container (Docker) vs OS/System Container (LXC/LXD) (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption></figure>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-layers"/></svg>3. Bare Metal နဲ့ Virtual Machine — Hypervisor Type 1 / Type 2 <a class="ts" href="https://www.youtube.com/watch?v=x0gMglhtOyg&amp;t=3120s" target="_blank" rel="noopener">[video 0:52:00–1:05:00 ဝန်းကျင် ↗]</a></h2>
+<p>Container ကို နားလည်ဖို့ video က အရင် <strong>Bare Metal → VM</strong> လမ်းကြောင်းကို ရှင်းပြတယ်။ Browser ထဲက "Bare metal, VMs, or Containers" ဆောင်းပါးမှာ bare metal ရဲ့ အားနည်းချက်အနေနဲ့ <strong>scalability</strong> ကို ထောက်ပြထားတယ် — resource ပိုလိုရင် hardware အသစ် ဝယ်ပြီး ပြင် configure လုပ်ရတာ နှေးပြီး စျေးကြီးတယ်။ စက်တစ်လုံးမှာ app တစ်ခုတည်း တင်ထားရင် resource အများစု အလဟဿ ဖြစ်နေတာလည်း ပါတယ်။</p>
+<p><strong>Virtual Machine (VM)</strong> ဆိုတာ physical computer တစ်လုံးလို ဟန်ဆောင်ပေးတဲ့ software ဖြစ်ပြီး၊ bare metal တစ်လုံးပေါ်မှာ VM အများကြီး run နိုင်တယ်။ VM ပုံထဲက အလွှာတွေက:</p>
+<div class="codeblock"><div class="head"><span>diagram (video ထဲက ပုံ)</span></div><pre><code>VM1: App1 + Guest OS      VM2: App2 + MySQL + Guest OS
+              Hypervisor
+           Host Operating System   (Type 2 ဆိုရင်)
+                  Hardware</code></pre></div>
+<p>VM တစ်ခုချင်းစီမှာ <strong>Guest OS ကိုယ်စီ</strong> ပါတာ သတိထားပါ — App1 ရဲ့ OS နဲ့ MySQL ရဲ့ OS က သပ်သပ်စီ၊ kernel လည်း သပ်သပ်စီပဲ။ အဲဒီ VM တွေကို စီမံပြီး hardware ကို ခွဲဝေပေးတဲ့ အလွှာကို <strong>Hypervisor</strong> လို့ ခေါ်တယ်။ Video ထဲမှာ hypervisor အမျိုးအစား နှစ်ခုကို စာမျက်နှာတွေ ဖွင့်ပြီး နှိုင်းပြတယ်:</p>
+<table>
+  <tr><th></th><th>Type 1 — Bare-metal Hypervisor</th><th>Type 2 — Hosted Hypervisor</th></tr>
+  <tr><td>နေရာ</td><td>Hardware ပေါ် တိုက်ရိုက် ထိုင်တယ်၊ host OS မလိုဘူး ("Do not rely on Host OS")</td><td>Host OS အပေါ်မှာ application တစ်ခုလို run တယ် ("Rely on Host OS")</td></tr>
+  <tr><td>ဥပမာ</td><td>VMware ESXi, Xen, Hyper-V (hybrid သဘောလည်း ရှိတယ်), KVM (Linux kernel ရဲ့ အစိတ်အပိုင်း)</td><td>Oracle VirtualBox, VMware Workstation, QEMU (user-space ပုံစံ)</td></tr>
+  <tr><td>အားသာချက်</td><td>Performance အကောင်းဆုံး၊ တခြား app တွေ မနှောင့်ယှက်လို့ stability/security ပိုကောင်း</td><td>Install/manage လွယ်၊ ကိုယ့် laptop/desktop မှာ စမ်းဖို့ အဆင်ပြေ</td></tr>
+  <tr><td>ဘယ်မှာ သုံးလဲ</td><td>Data center / production server တွေ</td><td>Personal computer, lab, development</td></tr>
+</table>
+<p>ကိုယ်တို့ Bootcamp မှာ သုံးတဲ့ VirtualBox က <strong>Type 2</strong> ပဲ — ကိုယ့် OS အပေါ်မှာ app တစ်ခုလို run နေတာ။ VM ရဲ့ အားသာချက်တွေအဖြစ် ဆောင်းပါးမှာ <strong>cost savings</strong> (hardware မျှသုံးလို့ အသုံးချမှု တက်), <strong>scalability</strong> (hardware အသစ် မဝယ်ဘဲ VM ကို ကြီးအောင်/ရွှေ့အောင် လုပ်နိုင်), <strong>flexibility</strong> တို့ကို ပြထားတယ်။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> KVM ကို Type 1 လို့ ပြောရတာ နည်းနည်း ရှုပ်တယ် — KVM က Linux kernel ထဲက module ဖြစ်လို့ Linux ကိုယ်တိုင်က hypervisor ဖြစ်သွားတဲ့ သဘောပါ။ ဒါကြောင့် video ထဲက စာမျက်နှာမှာ Hyper-V နဲ့ KVM ကို "Type 1.5 / hybrid" လို့လည်း ခေါ်ကြကြောင်း ရေးထားတယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-container"/></svg>4. Containerized — Container Engine နဲ့ Shared Kernel <a class="ts" href="https://www.youtube.com/watch?v=x0gMglhtOyg&amp;t=3900s" target="_blank" rel="noopener">[video 1:05:00–1:14:00 ဝန်းကျင် ↗]</a></h2>
+<p>VM ကို နားလည်ပြီးတော့ ပုံက <strong>Containerized</strong> ဘက်ကို ပြောင်းတယ်။ အလွှာတွေ နှိုင်းကြည့်ပါ:</p>
+<div class="codeblock"><div class="head"><span>diagram (video ထဲက ပုံ)</span></div><pre><code>Container: App1   Container: App2   Container: MySQL
+                  Container Engine
+               Host Operating System
+                      Hardware</code></pre></div>
+<p>VM ပုံနဲ့ အဓိက ကွာတာက <strong>Guest OS အလွှာ ပျောက်သွားတာ</strong> ပဲ။ Container တစ်ခုချင်းစီမှာ OS တစ်ခုလုံး မပါဘူး — app နဲ့ သူ့ dependencies ပဲ ပါတယ်။ အောက်က <strong>Container Engine</strong> (Docker, LXC/LXD စသည်) က container တွေကို host OS/kernel နဲ့ ချိတ်ဆက်ပေးတယ်။ ဆောင်းပါးထဲက အဓိပ္ပာယ်ဖွင့်ဆိုချက်အရ container ဆိုတာ:</p>
+<blockquote>Application ကို သူ့ dependencies (libraries, frameworks, runtime) အားလုံးနဲ့အတူ ထုပ်ပိုးထားတဲ့ self-contained package — run ဖို့ လိုတာ အကုန် ပါလို့ portable ဖြစ်တယ်။ Containerization ကို lightweight virtualization လို့လည်း ခေါ်တယ်။</blockquote>
+<p>အဓိပ္ပာယ်က လက်တွေ့မှာ ဒီလိုပါ — app ကို ကိုယ့် machine မှာ ထုပ်ပိုးလိုက်ရင် server ပေါ်မှာလည်း <strong>အတူတူပဲ</strong> run မယ်၊ "ငါ့စက်မှာ အလုပ်လုပ်တယ်လေ" ဆိုတဲ့ ပြဿနာ လျော့သွားတယ်။ Guest OS boot လုပ်စရာ မလိုလို့ စတာမြန်တယ်၊ resource နည်းနည်းနဲ့ container အများကြီး တင်နိုင်တယ်။</p>
+<p>ဒါပေမယ့် အလဲအလှယ် ရှိတယ် — container အားလုံးက <strong>host kernel တစ်ခုတည်းကို မျှသုံးနေတာ</strong> ဖြစ်လို့:</p>
+<ul>
+  <li>Linux container က Linux kernel ရှိတဲ့ host မှာပဲ run နိုင်တယ် (Windows/macOS မှာ Docker သုံးရင် နောက်ကွယ်မှာ Linux VM သေးသေးလေး ရှိနေတာ ဒါကြောင့်ပဲ — video ထဲမှာ Docker Desktop alternatives ရှာကြည့်တာလည်း ခဏ ပါတယ်)</li>
+  <li>Kernel မှာ အပေါက်ရှိရင် container အားလုံး ထိခိုက်နိုင်တယ် — VM လောက် isolation မပြင်းဘူး</li>
+  <li>Kernel version/feature က host ပေါ် မူတည်တယ် — container ထဲက userspace (Ubuntu/CentOS) ကွဲလို့ရပေမယ့် kernel ကတော့ host ရဲ့ kernel ပဲ</li>
+</ul>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-network"/></svg>5. Kubernetes နဲ့ Pets vs Cattle အမြင် <a class="ts" href="https://www.youtube.com/watch?v=x0gMglhtOyg&amp;t=4440s" target="_blank" rel="noopener">[video 1:14:00–1:35:00 ဝန်းကျင် ↗]</a></h2>
+<p>Whiteboard ကို ပြန်လာတော့ အပေါ်ညာဘက်မှာ စကားလုံးတစ်ခု ထပ်တိုးလာတယ် — <strong>Kubernetes</strong>။ ပြီးတော့ browser မှာ <code>cattle</code> နဲ့ <code>pet</code> ဆိုပြီး ရှာကြည့်တာတွေ တွေ့ရတယ်။ ဒီနှစ်ခုက ဆက်စပ်နေတဲ့ အတွေးအခေါ်ပဲ:</p>
+<p>Container တစ်ခုနှစ်ခု ဆိုရင် လက်နဲ့ စီမံလို့ ရတယ်။ ဒါပေမယ့် container ရာချီ၊ စက်အများကြီးပေါ်မှာ ဆိုရင် မေးခွန်းတွေ ပေါ်လာတယ် — ဘယ် container က ဘယ်စက်မှာ run မလဲ၊ တစ်ခုပျက်သွားရင် ဘယ်သူက အသစ် ပြန်စပေးမလဲ၊ load များလာရင် အရေအတွက် ဘယ်လို တိုးမလဲ။ <strong>Kubernetes</strong> ဆိုတာ အဲဒီ containerized workload တွေကို အလိုအလျောက် စီမံပေးတဲ့ orchestration platform ဖြစ်တယ် — scaling, self-healing (ပျက်ရင် ပြန်စ), load balancing စတာတွေကို လုပ်ပေးတယ်။</p>
+<table>
+  <tr><th></th><th>Pets (အိမ်မွေးတိရစ္ဆာန်)</th><th>Cattle (မွေးမြူရေးတိရစ္ဆာန်)</th></tr>
+  <tr><td>သဘောထား</td><td>နာမည်ပေးထားတယ်၊ တစ်ခုချင်း ဂရုစိုက်တယ်၊ ပျက်ရင် ပြင်ပေးတယ်</td><td>နံပါတ်ပဲ ရှိတယ်၊ ပျက်ရင် အစားထိုး အသစ် ယူတယ်</td></tr>
+  <tr><td>ဥပမာ</td><td>ကိုယ်တိုင် configure လုပ်ထားတဲ့ server တစ်လုံး၊ state အများကြီး သိမ်းထားတဲ့ database စက်</td><td>Container replica တွေ — တစ်ခုသေရင် Kubernetes က နောက်တစ်ခု စပေးတယ်</td></tr>
+  <tr><td>လိုအပ်ချက်</td><td>Backup, snapshot, ဂရုတစိုက် maintenance</td><td>Image ကနေ အမြဲ ပြန်စနိုင်ရမယ်၊ state ကို အပြင်မှာ သိမ်းရမယ်</td></tr>
+</table>
+<div class="note"><strong>မှတ်ချက်:</strong> Pets vs cattle ဆိုတဲ့ စကားလုံးတွေ whiteboard မှာ ရေးထားတာ မဟုတ်ဘဲ browser search tab တွေမှာ ပေါ်နေတာ ဖြစ်တယ် — အသေးစိတ် ရှင်းပြချက်က အသံနဲ့ ပြောသွားတဲ့ အပိုင်း ဖြစ်နိုင်လို့ အပေါ်က table က အဲဒီ အတွေးအခေါ်ကို ထပ်ဖြည့် ရှင်းပြထားတာပါ။ Kubernetes ကိုလည်း ဒီနေ့မှာ အသေးစိတ် မသင်ဘဲ "container များလာရင် လိုလာတဲ့ အလွှာ" အဖြစ်ပဲ မိတ်ဆက်ထားတယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-box"/></svg>6. Application Container (Docker) vs OS/System Container (LXC/LXD) <a class="ts" href="https://www.youtube.com/watch?v=x0gMglhtOyg&amp;t=5700s" target="_blank" rel="noopener">[video 1:35:00–1:55:35 ဝန်းကျင် ↗]</a></h2>
+<p>နောက်ဆုံးအပိုင်းက ဒီနေ့ရဲ့ အဓိက နှိုင်းယှဉ်ချက်ပဲ။ Whiteboard မှာ <strong>Application Container</strong> နဲ့ <strong>OS Container</strong> လို့ ရေးပြီး၊ LXD vs Docker ပုံတွေ ရှာကြည့်တယ်။ အဲဒီပုံထဲမှာ Docker ဘက်က <code>Docker Container / Application → Docker engine → Host OS</code>၊ LXC ဘက်က <code>LXC Container / OS &amp; App → Host OS</code> လို့ ပြထားတယ်။ ဆောင်းပါးစာသားမှာလည်း ဒီလို ခွဲထားတယ် — LXC က full system virtualization၊ Docker က application virtualization။</p>
+<p>ပြီးတော့ ကိုယ်ပိုင် whiteboard ပုံ ဆွဲပြတယ်။ ဒါက video တစ်ခုလုံးရဲ့ အကျဉ်းချုပ် ပုံပဲ:</p>
+<div class="codeblock"><div class="head"><span>whiteboard (နောက်ဆုံး ပုံ)</span></div><pre><code>App Container — Docker          OS/System Container — LXC/LXD
+┌──────────────┬──────────┐     ┌──────────────────┬─────────────────┐
+│ ubuntu       │ centos   │     │ ubuntu      app  │ centos          │
+│      app     │          │     │ init             │ systemd  postfix│
+│ apt          │ yum      │     │ apt         sshd │ yum        sshd │
+├──────────────┴──────────┤     ├──────────────────┴─────────────────┤
+│          Kernel         │     │              Kernel                │
+│         Hardware        │     │             Hardware               │
+└─────────────────────────┘     └────────────────────────────────────┘</code></pre></div>
+<p>ပုံကို ဖတ်ရအောင်:</p>
+<table>
+  <tr><th></th><th>App Container — Docker</th><th>OS/System Container — LXC/LXD</th></tr>
+  <tr><td>အထဲမှာ ဘာပါလဲ</td><td>Ubuntu base + <code>apt</code> နဲ့ app တစ်ခု၊ ဒါမှမဟုတ် CentOS base + <code>yum</code> — application တစ်ခုကို အဓိက ထုပ်ပိုးထားတာ</td><td>Ubuntu ဆိုရင် <code>init</code>, <code>apt</code>, <code>sshd</code>, app; CentOS ဆိုရင် <code>systemd</code>, <code>postfix</code>, <code>yum</code>, <code>sshd</code> — service အများကြီး run နေတဲ့ Linux system တစ်ခုလို</td></tr>
+  <tr><td>Process ပုံစံ</td><td>များသောအားဖြင့် main process တစ်ခု (app ကိုယ်တိုင်)</td><td>Init/systemd က PID 1 အဖြစ် ထိုင်ပြီး service တွေ စီမံတယ် — VM နဲ့ ပိုတူတယ်</td></tr>
+  <tr><td>ဝင်သုံးပုံ</td><td>App ကို start/stop/replace လုပ်တဲ့ ပုံစံ</td><td>SSH နဲ့ ဝင်ပြီး ပုံမှန် server လို သုံးလို့ရတဲ့ ပုံစံ</td></tr>
+  <tr><td>Kernel</td><td colspan="2">နှစ်မျိုးစလုံး host ရဲ့ <strong>Kernel တစ်ခုတည်းကို မျှသုံးတယ်</strong>၊ အောက်မှာ Hardware — ဒါက VM နဲ့ အဓိက ကွာတဲ့ အချက်ပဲ</td></tr>
+</table>
+<p>Ubuntu container နဲ့ CentOS container ဘေးချင်းယှဉ် run နိုင်တာ သတိထားပါ — userspace (package manager, library, file layout) က container တစ်ခုချင်းစီရဲ့ ကိုယ်ပိုင် ဖြစ်ပေမယ့် kernel ကတော့ host ရဲ့ Linux kernel တစ်ခုတည်းပဲ။ ဒါကြောင့် "Ubuntu container" ဆိုတာ Ubuntu kernel မဟုတ်ဘဲ Ubuntu userspace ကို ဆိုလိုတာ ဖြစ်တယ်။</p>
+<p>Video က နောက်ဆုံးမှာ whiteboard တစ်ခုလုံး (Linux Container, LXD/LXC, Dependencies, 4-core/16G, 2-core/8G, Kubernetes, Application Container, OS Container) ကို ပြန်ကြည့်ပြီး အဆုံးသတ်တယ် — Bootcamp ရဲ့ နောက်ဆုံးနေ့ ဖြစ်တဲ့အတိုင်း အခြေခံ Linux admin ကနေ container ခေတ်ဆီ တံတားထိုးပေးလိုက်တဲ့ သဘောပါ။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> Docker container မှာလည်း process အများကြီး run လို့ရပြီး LXC မှာလည်း app တစ်ခုတည်း run လို့ရတယ် — အပေါ်က ခွဲခြားချက်က "ဘာလုပ်လို့ ရလဲ" ထက် "ဘယ်လို သုံးဖို့ ရည်ရွယ်ထားလဲ" ဆိုတဲ့ design philosophy ကွာခြားချက် ဖြစ်တယ်။ LXD က အခုဆိုရင် system container အပြင် VM တွေကိုပါ စီမံနိုင်တယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-lock"/></svg>7. ထပ်ဖြည့်ရှင်းပြချက် — Namespaces, Cgroups နဲ့ လုံခြုံရေး <a class="ts" href="https://www.youtube.com/watch?v=x0gMglhtOyg&amp;t=5700s" target="_blank" rel="noopener">[video မှာ တိုက်ရိုက် မပြ — ဆက်စပ် ထပ်ဖြည့်ချက်]</a></h2>
+<p>Video က container ကို အလွှာပုံတွေနဲ့ ရှင်းပြပြီး ရပ်ထားတယ်။ ဒါပေမယ့် sysadmin တစ်ယောက်အနေနဲ့ "container ဆိုတာ kernel ထဲမှာ တကယ် ဘာလဲ" ဆိုတာ သိထားသင့်လို့ ဒီအပိုင်းကို ထပ်ဖြည့်ထားတယ် — <strong>ဒါတွေကို video ထဲမှာ ပြထားတာ မဟုတ်ဘူး</strong>။</p>
+<p>Container ဆိုတာ kernel feature အသစ် တစ်ခု မဟုတ်ဘဲ ရှိပြီးသား feature တွေကို ပေါင်းစပ်ထားတာ ဖြစ်တယ်။ LXC official စာမျက်နှာမှာ စာရင်းပြုထားတာက:</p>
+<table>
+  <tr><th>Kernel feature</th><th>ဘာလုပ်ပေးလဲ</th></tr>
+  <tr><td><strong>Namespaces</strong> (pid, net, mnt, uts, ipc, user)</td><td>Process က မြင်ရတဲ့ အမြင်ကို ခွဲခြားတယ် — container ထဲက process က သူ့ PID တွေ၊ သူ့ network interface၊ သူ့ hostname၊ သူ့ filesystem mount တွေကိုပဲ မြင်ရတယ်။ အပြင်က process တွေကို မမြင်ရဘူး</td></tr>
+  <tr><td><strong>Cgroups</strong> (control groups)</td><td>Resource ကန့်သတ်တယ် — CPU, memory ဘယ်လောက် သုံးခွင့်ရှိလဲ ဆိုတာ သတ်မှတ်ပေးတယ်။ Whiteboard က 2-core/8G ဆိုတဲ့ အတွေးကို တကယ် အကောင်အထည်ဖော်တဲ့ နေရာ</td></tr>
+  <tr><td><strong>Capabilities</strong></td><td>Root ရဲ့ အခွင့်အာဏာကို အပိုင်းလေးတွေ ခွဲပြီး လိုတာပဲ ပေးတယ်</td></tr>
+  <tr><td><strong>AppArmor / SELinux profile</strong></td><td>Day 23 မှာ သင်ခဲ့တဲ့ MAC အလွှာကိုပဲ container process တွေအပေါ် ထပ်တင်တယ်</td></tr>
+  <tr><td><strong>Seccomp</strong></td><td>Process က ခေါ်ခွင့်ရှိတဲ့ system call တွေကို ကန့်သတ်တယ်</td></tr>
+  <tr><td><strong>Chroot / pivot_root</strong></td><td>Filesystem ရဲ့ အမြစ် (root directory) ကို container ရဲ့ ကိုယ်ပိုင် directory ဖြစ်အောင် ပြောင်းပေးတယ်</td></tr>
+</table>
+<p>အတိုချုံး မှတ်ရရင် — <strong>namespaces = ဘာမြင်ရလဲ၊ cgroups = ဘယ်လောက်သုံးရလဲ</strong>။</p>
+<div class="note"><strong>သတိ — root နဲ့ privileged container:</strong> Container ထဲမှာ root ဖြစ်နေတာက အမြဲတမ်း လုံခြုံတယ် မဟုတ်ဘူး။ User namespace mapping မရှိတဲ့ container မှာ root က host ပေါ်က root နဲ့ UID အတူတူ ဖြစ်နိုင်ပြီး၊ <code>--privileged</code> လို mode ဖွင့်လိုက်ရင် capability နဲ့ device access အများကြီး ပွင့်သွားလို့ container ကနေ host ကို ထွက်ပြေးဖို့ (container escape) အများကြီး လွယ်သွားတယ်။ စည်းမျဉ်းက — (1) privileged ကို မလိုဘဲ မဖွင့်ပါနဲ့၊ (2) app ကို root မဟုတ်တဲ့ user နဲ့ run ပါ၊ (3) မသိတဲ့ image ကို မစစ်ဘဲ မ run ပါနဲ့၊ (4) Docker socket (<code>/var/run/docker.sock</code>) ကို container ထဲ mount လုပ်တာက host root ပေးလိုက်သလောက်နီးပါး အန္တရာယ်ရှိတယ်။ LXD/LXC မှာလည်း privileged system container က အလားတူ သတိထားရတယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-flask"/></svg>Lab — ကိုယ့် Ubuntu VM မှာ Kernel/Namespace ကို လက်တွေ့ ကြည့်မယ်</h2>
+<p><strong>လိုအပ်ချက်:</strong> Bootcamp တစ်လျှောက် သုံးလာတဲ့ Ubuntu VM တစ်လုံး။ <strong>ဒီ lab က ထပ်ဖြည့်လက်တွေ့ ဖြစ်တယ်</strong> — video ထဲမှာ terminal demo မပါဘူး။ ဒီ lab မှာ software အသစ် install မလုပ်ဘူး၊ system ကို မပြောင်းဘူး၊ ကြည့်ရုံ/စမ်းရုံပဲ ဖြစ်လို့ snapshot မလိုဘူး။</p>
+<ol>
+  <li><strong>ကိုယ့် kernel ကို မှတ်ထားမယ်</strong>
+    <div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>uname -r
+cat /etc/os-release | head -2</code></pre></div>
+    <p><em>မျှော်လင့်ရလဒ်:</em> Kernel version (ဥပမာ <code>5.15.x</code> / <code>6.8.x</code>) နဲ့ Ubuntu version ပေါ်လာမယ်။ <em>ဘာဖြစ်သွားလဲ:</em> Container တွေ run ရင် မျှသုံးမယ့် kernel က ဒီ kernel ပဲ ဆိုတာ မှတ်ထားပါ — container ထဲက Ubuntu/CentOS userspace ကွဲပေမယ့် kernel က ဒါပဲ ဖြစ်နေမယ်။</p>
+  </li>
+  <li><strong>ကိုယ့် process ရဲ့ namespace တွေကို ကြည့်မယ်</strong>
+    <div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>ls -l /proc/$$/ns
+cat /proc/self/cgroup</code></pre></div>
+    <p><em>မျှော်လင့်ရလဒ်:</em> <code>pid</code>, <code>net</code>, <code>mnt</code>, <code>uts</code>, <code>ipc</code>, <code>user</code> စတဲ့ symlink တွေ နံပါတ်တွေနဲ့ ပေါ်လာမယ်၊ cgroup path က <code>0::/user.slice/...</code> လို ပေါ်လာမယ်။ <em>ဘာဖြစ်သွားလဲ:</em> ကိုယ့် shell ကိုယ်တိုင်က namespace တွေထဲမှာ ရှိနေပြီးသားပါ — host ရဲ့ namespace တွေထဲမှာ။ Container ဆိုတာ process ကို namespace အသစ်တွေ ထဲ ထည့်ပြီး cgroup နဲ့ ကန့်သတ်လိုက်တာပဲ။</p>
+  </li>
+  <li><strong>Namespace အသစ် တစ်ခုကို ကိုယ်တိုင် စမ်းမယ်</strong> (root မလိုဘူး)
+    <div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>hostname
+unshare --user --map-root-user --uts bash -c 'hostname container-lab; hostname; id'
+hostname</code></pre></div>
+    <p><em>မျှော်လင့်ရလဒ်:</em> အထဲမှာ hostname က <code>container-lab</code> လို့ ပြောင်းသွားပြီး <code>id</code> က <code>uid=0(root)</code> လို့ ပြမယ်။ အပြင် ပြန်ရောက်ရင် hostname က မူလအတိုင်းပဲ။ <em>ဘာဖြစ်သွားလဲ:</em> <code>unshare</code> က UTS namespace အသစ် (hostname သပ်သပ်) နဲ့ user namespace အသစ် (အထဲမှာ root လို့ မြင်ရ) ဖန်တီးပေးလိုက်တာ။ <strong>သတိ:</strong> အထဲက root က mapping လုပ်ထားတဲ့ root ပဲ ဖြစ်ပြီး host ပေါ်မှာ ကိုယ့် ပုံမှန် user အခွင့်ပဲ ရှိတယ် — ဒါက လုံခြုံတဲ့ စမ်းသပ်မှုပါ။ ဒါပေမယ့် privileged container ထဲက root ကတော့ ဒီလို mapping မရှိရင် တကယ့် အန္တရာယ် ဖြစ်နိုင်တယ်။ <code>unshare</code> က permission error ပြရင် ကိုယ့် system မှာ unprivileged user namespace ပိတ်ထားတာ ဖြစ်နိုင်တယ် — အဲဒါလည်း လုံခြုံရေး setting တစ်ခုပဲ ဖြစ်လို့ အတင်း မဖွင့်ပါနဲ့။</p>
+  </li>
+  <li><strong>Resource ခွဲဝေမှုကို စာရွက်ပေါ်မှာ တွက်ကြည့်မယ်</strong>
+    <div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>nproc
+free -h</code></pre></div>
+    <p><em>မျှော်လင့်ရလဒ်:</em> ကိုယ့် VM ရဲ့ CPU core အရေအတွက်နဲ့ RAM ပေါ်လာမယ်။ <em>ဘာဖြစ်သွားလဲ:</em> Whiteboard က 4-core/16G → 2-core/8G အတွေးကို ကိုယ့်စက်နဲ့ ယှဉ်ကြည့်ပါ — ဒီ VM ကို VM နှစ်လုံး ထပ်ခွဲရင် တစ်ခုချင်း ဘယ်လောက် ရမလဲ၊ container ဆိုရင် Guest OS အတွက် ကုန်မယ့် RAM သက်သာသွားလို့ ဘယ်နှခု ပိုတင်နိုင်မလဲ ဆိုတာ ခန့်မှန်းကြည့်ပါ။</p>
+  </li>
+</ol>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-check"/></svg>Check Questions — ပြန်စစ်မေးခွန်းများ</h2>
+<details><summary>1. VM နဲ့ container ရဲ့ အဓိက ကွာခြားချက်က ဘာလဲ? ဘာလို့ container က ပိုပေါ့တာလဲ?</summary><p>VM တစ်ခုချင်းစီမှာ Guest OS တစ်ခုလုံး + kernel ကိုယ်စီ ပါတယ်၊ hypervisor က hardware ကို ခွဲဝေပေးတယ်။ Container မှာတော့ Guest OS မပါဘဲ app + dependencies ပဲ ပါပြီး host ရဲ့ kernel တစ်ခုတည်းကို container အားလုံး မျှသုံးတယ်။ OS boot လုပ်စရာ မလိုလို့ စတာမြန်ပြီး resource နည်းနည်းနဲ့ အများကြီး တင်နိုင်တယ်။ အလဲအလှယ်အနေနဲ့ kernel မျှသုံးလို့ isolation က VM ထက် အားနည်းပြီး Linux container က Linux kernel ရှိတဲ့ host မှာပဲ run နိုင်တယ်။</p></details>
+<details><summary>2. Hypervisor Type 1 နဲ့ Type 2 ဘာကွာလဲ? VirtualBox က ဘယ်အမျိုးအစားလဲ?</summary><p>Type 1 (bare-metal) က hardware ပေါ် တိုက်ရိုက် ထိုင်ပြီး host OS မလိုဘူး — ESXi, Xen လိုမျိုးတွေ၊ performance/stability အကောင်းဆုံးမို့ data center မှာ သုံးတယ်။ Type 2 (hosted) က host OS အပေါ်မှာ application တစ်ခုလို run တယ် — VirtualBox က Type 2 ပဲ ဖြစ်ပြီး ကိုယ့် laptop မှာ lab လုပ်ဖို့ အဆင်ပြေတယ်။ KVM/Hyper-V က kernel ထဲ ပါဝင်နေလို့ hybrid လို့လည်း ခေါ်ကြတယ်။</p></details>
+<details><summary>3. Dependencies ပြဿနာဆိုတာ ဘာလဲ? Container က ဘယ်လို ဖြေရှင်းလဲ?</summary><p>App တစ်ခုက runtime version, library, framework စတဲ့ မှီခိုမှုတွေနဲ့ တွဲလာပြီး machine ပြောင်းရင် version မကိုက်တာ၊ app နှစ်ခု library version တိုက်မိတာ ဖြစ်တတ်တယ်။ Container က app ကို သူ့ dependencies အားလုံးနဲ့အတူ self-contained package အဖြစ် ထုပ်ပိုးထားလို့ ဘယ် host ပေါ်မှာမဆို အတူတူပဲ run တယ် (portable ဖြစ်တယ်)။ ဒါပေမယ့် CPU architecture (x86 vs ARM) ကွဲရင်တော့ image ကိုလည်း architecture ကိုက်အောင် build ရတယ်။</p></details>
+<details><summary>4. Docker (App Container) နဲ့ LXC/LXD (OS/System Container) ဘာကွာလဲ? Whiteboard ဥပမာနဲ့ ရှင်းပြပါ။</summary><p>Docker က application တစ်ခုကို အဓိက ထုပ်ပိုးတယ် — whiteboard မှာ ubuntu + apt + app၊ centos + yum လို့ ပြထားပြီး main process တစ်ခု run တဲ့ ပုံစံပါ။ LXC/LXD က Linux system တစ်ခုလို ဖြစ်တယ် — ubuntu ဆိုရင် init + apt + sshd + app၊ centos ဆိုရင် systemd + postfix + yum + sshd စတဲ့ service အများကြီး run ပြီး SSH ဝင်သုံးလို့ရတဲ့ VM နဲ့ တူတဲ့ ပုံစံပါ။ နှစ်မျိုးစလုံး host kernel တစ်ခုတည်းကို မျှသုံးတာကတော့ အတူတူပဲ။</p></details>
+<details><summary>5. Kubernetes က ဘာလို့ လိုလာတာလဲ? Container လုံခြုံရေးမှာ အရေးကြီးဆုံး သတိထားရမှာက ဘာလဲ?</summary><p>Container အရေအတွက် များလာပြီး စက်အများကြီးပေါ် ပြန့်သွားရင် ဘယ်ဟာ ဘယ်မှာ run မလဲ၊ ပျက်ရင် ဘယ်သူ ပြန်စပေးမလဲ၊ load များရင် ဘယ်လို တိုးမလဲ ဆိုတာတွေကို လူက လက်နဲ့ မစီမံနိုင်တော့ဘူး — Kubernetes က scaling, self-healing, load balancing ကို အလိုအလျောက် လုပ်ပေးတယ် (pets vs cattle အမြင်နဲ့ ဆက်စပ်တယ်)။ လုံခြုံရေးဘက်မှာ အရေးကြီးဆုံးက privileged container နဲ့ root ကို သတိထားဖို့ပဲ — privileged ဖွင့်ထားတဲ့ container က host ကို ထွက်ပြေးဖို့ လွယ်ပြီး၊ user namespace mapping မရှိတဲ့ root က host root နဲ့ အတူတူ ဖြစ်နိုင်တယ်။ မလိုဘဲ privileged မဖွင့်ပါနဲ့၊ app ကို non-root user နဲ့ run ပါ။</p></details>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-link"/></svg>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>မူရင်း video</h3>
+<ul class="refs">
+  <li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">Linux Bootcamp playlist (Know Your Linux)</a> — မူရင်း series တစ်ခုလုံး<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW</span></li>
+  <li><a href="https://www.youtube.com/watch?v=x0gMglhtOyg" target="_blank" rel="noopener">Linux Bootcamp Day 24 — Introduction to Linux Containers</a> — ဒီ chapter ရဲ့ မူရင်း video (1:55:35)<br><span class="ref-url">youtube.com/watch?v=x0gMglhtOyg</span></li>
+</ul>
+<h3>LXC / LXD official</h3>
+<ul class="refs">
+  <li><a href="https://linuxcontainers.org/lxc/introduction/" target="_blank" rel="noopener">LXC — Introduction (Linux Containers)</a> — LXC ဆိုတာ ဘာလဲ၊ namespaces/cgroups/AppArmor/seccomp စတဲ့ kernel feature စာရင်း<br><span class="ref-url">linuxcontainers.org/lxc/introduction</span></li>
+  <li><a href="https://documentation.ubuntu.com/lxd/en/latest/" target="_blank" rel="noopener">LXD documentation (Ubuntu)</a> — system container + VM manager LXD ရဲ့ official documentation<br><span class="ref-url">documentation.ubuntu.com/lxd/en/latest</span></li>
+</ul>
+<h3>Docker / Kubernetes official</h3>
+<ul class="refs">
+  <li><a href="https://docs.docker.com/get-started/docker-overview/" target="_blank" rel="noopener">Docker — What is a container?</a> — container vs VM၊ image၊ dependencies ထုပ်ပိုးပုံကို Docker official က ရှင်းပြထားတာ<br><span class="ref-url">docs.docker.com/get-started/docker-overview</span></li>
+  <li><a href="https://kubernetes.io/docs/concepts/overview/" target="_blank" rel="noopener">Kubernetes — Overview</a> — containerized workload တွေကို ဘာလို့ orchestrate လုပ်ဖို့ လိုလဲ၊ scaling/self-healing အကြောင်း<br><span class="ref-url">kubernetes.io/docs/concepts/overview</span></li>
+</ul>
+<h3>Kernel feature များ (ထပ်ဖြည့်အပိုင်းအတွက်)</h3>
+<ul class="refs">
+  <li><a href="https://man7.org/linux/man-pages/man7/namespaces.7.html" target="_blank" rel="noopener">namespaces(7) — Linux manual page</a> — namespace အမျိုးအစားတွေ (pid/net/mnt/uts/ipc/user) နဲ့ ဘာတွေ ခွဲခြားပေးလဲ<br><span class="ref-url">man7.org/linux/man-pages/man7/namespaces.7.html</span></li>
+  <li><a href="https://docs.kernel.org/admin-guide/cgroup-v2.html" target="_blank" rel="noopener">Control Group v2 — Linux kernel documentation</a> — cgroup နဲ့ CPU/memory resource ကန့်သတ်ပုံ official documentation<br><span class="ref-url">docs.kernel.org/admin-guide/cgroup-v2.html</span></li>
+</ul>
+
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card prev" href="day-23.html"><span class="pn-k">← အရင် Chapter</span><span class="pn-t">Day 23 — AppArmor</span></a><span class="pn-card empty"></span></nav>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit &amp; Source</span></h3>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration)</span></div>
+    <div class="credit-row"><span class="k">ဒီ Chapter</span><span class="v"><strong>“Linux Bootcamp [Day 24]”</strong> video ကို အခြေခံထားတဲ့ မြန်မာ study notes · Diagram တွေက ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=x0gMglhtOyg" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 24 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/x0gMglhtOyg/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">1:55:35</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 24]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <p class="thanks">မူရင်း creator ကို ကျေးဇူးအထူးတင်ပါတယ် — အပြည့်အစုံကိုတော့ မူရင်း video မှာ သွားနားထောင်ပါ။</p>
+</section>
+<p><a href="./">← Roadmap သို့ ပြန်သွားမယ်</a></p>
+</main>
+</div>
+<footer>Linux Bootcamp မြန်မာ Notes — Know Your Linux channel ရဲ့ Linux Bootcamp series ကို အခြေခံထားတဲ့ study notes။ မူရင်း creator: Naing Ye Min ကို ကျေးဇူးတင်ပါတယ်။</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+</script>
+</body>
+</html>

@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 23 — AppArmor — DAC ကနေ MAC၊ Profile နဲ့ Program ကို ကန့်သတ်မယ် | Linux Bootcamp မြန်မာ Notes</title>
+<meta name="description" content="Linux Bootcamp Day 23 မြန်မာ notes — AppArmor: DAC vs MAC, /etc/apparmor.d profiles, abstractions/tunables, aa-status (40 profiles, 25 enforce, 15 complain), aa-genprof နဲ့ aatest.py profile ထုတ်ပုံ, complain vs enforce, owner rw rule, apparmor_parser, syslog မှာ DENIED/ALLOWED log ဖတ်ပုံ။">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <a class="brand" href="./">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>
+    <span class="brand-text"><span class="brand-name">Linux Bootcamp</span><span class="brand-sub"><b>မြန်မာ</b> Notes · Ubuntu Server</span></span>
+  </a>
+  <div class="spacer"></div>
+  <a class="nav-link plain" href="../">Portfolio</a>
+  <a class="nav-link yt" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>Original Playlist</span></a>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar">
+  <h4>စတင်ရန်</h4>
+  <a href="./">မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-1.html">Day 1 — Linux အခြေခံနဲ့ History <span class="badge done">Ready</span></a>
+  <a href="day-2.html">Day 2 — Install နဲ့ FHS <span class="badge done">Ready</span></a>
+  <a href="day-3.html">Day 3 — SSH နဲ့ Key Authentication <span class="badge done">Ready</span></a>
+  <a href="day-4.html">Day 4 — SSH Agent, Tunnel နဲ့ Shell <span class="badge done">Ready</span></a>
+  <a href="day-5.html">Day 5 — Redirection နဲ့ Filters <span class="badge done">Ready</span></a>
+  <a href="day-6.html">Day 6 — VIM မိတ်ဆက် <span class="badge done">Ready</span></a>
+  <a href="day-7.html">Day 7 — VIM နဲ့ File Permissions <span class="badge done">Ready</span></a>
+  <a href="day-8.html">Day 8 — Special Permissions နဲ့ umask <span class="badge done">Ready</span></a>
+  <a href="day-9.html">Day 9 — Users နဲ့ Groups <span class="badge done">Ready</span></a>
+  <a href="day-10.html">Day 10 — su, sudo နဲ့ Shared Folder <span class="badge done">Ready</span></a>
+  <a href="day-11.html">Day 11 — Permissions Lab နဲ့ ACL <span class="badge done">Ready</span></a>
+  <a href="day-12.html">Day 12 — Netplan နဲ့ DNS <span class="badge done">Ready</span></a>
+  <a href="day-13.html">Day 13 — Package Management (apt) <span class="badge done">Ready</span></a>
+  <a href="day-14.html">Day 14 — Compile from Source <span class="badge done">Ready</span></a>
+  <a href="day-15.html">Day 15 — Firewall (iptables) <span class="badge done">Ready</span></a>
+  <a href="day-16.html">Day 16 — Port Forwarding နဲ့ NFTables <span class="badge done">Ready</span></a>
+  <a href="day-17.html">Day 17 — Storage Management <span class="badge done">Ready</span></a>
+  <a href="day-18.html">Day 18 — Mount, fstab နဲ့ SWAP <span class="badge done">Ready</span></a>
+  <a href="day-19.html">Day 19 — LVM — PV / VG / LV <span class="badge done">Ready</span></a>
+  <a href="day-20.html">Day 20 — LVM PE နဲ့ Snapshot <span class="badge done">Ready</span></a>
+  <a href="day-21.html">Day 21 — Ubuntu Pro <span class="badge done">Ready</span></a>
+  <a href="day-22.html">Day 22 — Hardening နဲ့ GRUB Password <span class="badge done">Ready</span></a>
+  <a href="day-23.html" class="active">Day 23 — AppArmor <span class="badge done">Ready</span></a>
+  <h4>နောက်နေ့များ</h4>
+  <a href="./#roadmap">Day 24–24 <span class="badge">Soon</span></a>
+</nav>
+<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol><symbol id="i-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol><symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol><symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></symbol><symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol><symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol><symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol><symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="9" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/><rect x="9" y="2" width="6" height="6" rx="1"/></symbol><symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/></symbol><symbol id="i-package" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol><symbol id="i-harddrive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/></symbol><symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol><symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></symbol><symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol><symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol><symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol><symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol><symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M9 2v2M9 20v2M2 15h2M2 9h2M20 15h2M20 9h2"/></symbol><symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol><symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol><symbol id="i-container" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7"/><path d="M2 7h20"/><path d="M7 7v12M12 7v12M17 7v12"/></symbol><symbol id="i-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol><symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol><symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></symbol><symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol></defs></svg>
+<p class="eyebrow">Day 23 · Ubuntu Server Administration</p>
+<h1>AppArmor — DAC ကနေ MAC၊ Profile နဲ့ Program ကို ကန့်သတ်မယ်</h1>
+<p class="lead">user/group/others rwx ဆိုတဲ့ DAC permission က ဘာလို့ မလုံလောက်တာလဲ ဆိုတာကနေ စပြီး AppArmor profile တွေ၊ aa-status ရဲ့ enforce/complain mode တွေ၊ နောက်ဆုံး ကိုယ်ပိုင် Python program အတွက် aa-genprof နဲ့ profile ထုတ်၊ enforce လုပ်ပြီး r/w ခွင့်ပြုချက် ပြောင်းလိုက်တာနဲ့ Permission denied ဖြစ်သွားပုံကို လက်တွေ့ စမ်းမယ်။</p>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit — မူရင်း creator ကို ကျေးဇူးတင်ပါတယ်</span></h3>
+  <p>ဒီ page က အောက်ပါ မူရင်း video series ကို အခြေခံပြီး ကိုယ်ပိုင်စကားလုံးနဲ့ ပြန်ရေးထားတဲ့ <strong>မြန်မာ study notes</strong> ဖြစ်ပါတယ်။ Transcript ကို အတိအကျ ကူးထားတာ မဟုတ်ပါ၊ diagram တွေကလည်း ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ။</p>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration) ထဲက <strong>“Linux Bootcamp [Day 23]”</strong> video</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=PBZTzlPtCjA" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 23 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/PBZTzlPtCjA/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">1:05:01</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 23]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <a class="playlist-row" href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">
+    <span class="pl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h11M3 10h11M3 15h7"/><path d="m16 13 5 3-5 3z"/></svg></span>
+    <span><span class="pl-t">Linux Bootcamp — Playlist အပြည့်အစုံ</span><br><span class="pl-s">Ubuntu Server Administration · Day 1–24 · Know Your Linux</span></span>
+    <span class="pl-go">ကြည့်မယ် ↗</span>
+  </a>
+  <p class="thanks">ဒီလို အခမဲ့ သင်ကြားပေးတဲ့ မူရင်း creator ကို အထူးကျေးဇူးတင်ပါတယ်။ အပြည့်အစုံ နားထောင်ချင်ရင် မူရင်း video ကို သွားကြည့်ပါ။</p>
+</section>
+
+<div class="card">
+  <strong>ဒီနေ့ ပြီးရင် သိသွားမှာ</strong>
+  <ul>
+    <li><strong>DAC</strong> (user / group / others + <code>rwx</code>) နဲ့ <strong>MAC</strong> (Mandatory Access Control) ကွာခြားချက် — program တစ်ခုကို သူ လုပ်ခွင့်ရှိတဲ့ အလုပ်အတိုင်းပဲ ကန့်သတ်ထားပုံ</li>
+    <li>AppArmor နဲ့ SELinux နှစ်ခုစလုံးက MAC စနစ်တွေ ဖြစ်ပြီး Ubuntu မှာ AppArmor က default ပါလာပုံ</li>
+    <li>Profile တွေ နေတဲ့ <code>/etc/apparmor.d/</code> နဲ့ <code>abstractions/</code>, <code>tunables/</code>, <code>disable/</code>, <code>local/</code> folder တွေရဲ့ အခန်းကဏ္ဍ</li>
+    <li><code>sudo aa-status</code> output ဖတ်နည်း — video ထဲက machine မှာ profile 40 ခု loaded၊ 25 ခု enforce၊ 15 ခု complain</li>
+    <li><strong>Enforce</strong> (တားပြီး log ရေး) နဲ့ <strong>complain</strong> (ခွင့်ပြုပြီး log ပဲ ရေး) mode နှစ်ခု ကွာခြားချက်နဲ့ ဘယ်အချိန် ဘယ်ဟာ သုံးရမလဲ</li>
+    <li><code>aa-genprof</code> နဲ့ ကိုယ့် program အတွက် profile အသစ် ထုတ်ပုံ — complain mode မှာ run၊ log scan၊ rule တွေ allow လုပ်၊ save၊ enforce ပြန်တင်တဲ့ အဆင့်ဆင့်</li>
+    <li>Profile rule တစ်ခုချင်းရဲ့ အဓိပ္ပာယ် — <code>owner /root/data.txt rw,</code> လို စာကြောင်းမှာ <code>r</code> ပဲ ထားရင် write ကို၊ <code>w</code> ပဲ ထားရင် read ကို တကယ် တားပစ်ပုံ</li>
+    <li><code>aa-enforce</code> / <code>aa-complain</code> နဲ့ mode ပြောင်းပုံ၊ <code>apparmor_parser</code> ရဲ့ "Profile already exists" error နဲ့ syslog ထဲက <code>apparmor="DENIED"</code> / <code>"ALLOWED"</code> log တွေ ဖတ်နည်း</li>
+  </ul>
+</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-lock"/></svg>1. DAC ကနေ MAC — Permission ရှိတိုင်း လုံခြုံပြီလား <a class="ts" href="https://www.youtube.com/watch?v=PBZTzlPtCjA&amp;t=0s" target="_blank" rel="noopener">[video 0:00:00–0:19:00 ဝန်းကျင် ↗]</a></h2>
+<p>Video က whiteboard မှာ ပုံဆွဲပြီး စတယ်။ အရင်ဆုံး သိပြီးသား permission စနစ်ကို ပြန်ဆွဲပြတယ် — <strong>user, group, others</strong> ဆိုတဲ့ သုံးစုနဲ့ <strong><code>rwx</code></strong> (read / write / execute)။ ပုံထဲမှာ <code>prog1</code> ဆိုတဲ့ program ကို <code>user1</code> က run လိုက်တော့ process တစ်ခု ဖြစ်လာပြီး၊ အဲဒီ process က <code>user1:user1</code> ပိုင်တဲ့ <code>file1</code> ကို သွားထိတယ်။ ဒီစနစ်ကို <strong>DAC — Discretionary Access Control</strong> လို့ ခေါ်တယ်။ အဓိပ္ပာယ်က file ပိုင်ရှင်က ဘယ်သူ ဖတ်ခွင့်၊ ရေးခွင့် ရှိတယ်ဆိုတာ ကိုယ်တိုင် ဆုံးဖြတ်နိုင်တဲ့ စနစ်ပေါ့။</p>
+<p>DAC ရဲ့ အားနည်းချက်က ဒီမှာပါ — permission က <strong>user</strong> ကို အခြေခံတာ ဖြစ်လို့ program တစ်ခုကို user တစ်ယောက်အနေနဲ့ run လိုက်ရင် အဲဒီ program က အဲဒီ user ဖတ်ခွင့်ရှိတဲ့ file <strong>အကုန်လုံး</strong>ကို ဖတ်လို့ရသွားတယ်။ Program မှာ bug ရှိလို့ ဒါမှမဟုတ် တိုက်ခိုက်ခံရလို့ ထိန်းချုပ်ခံလိုက်ရရင် တိုက်ခိုက်သူက အဲဒီ user ရဲ့ အခွင့်အရေးအတိုင်း file တွေ အကုန် လိုက်ဖတ်၊ လိုက်ဖျက်လို့ ရသွားနိုင်တယ်။ Root အနေနဲ့ run တဲ့ service ဆိုရင် ပိုဆိုးသေးတယ်။</p>
+<p>Whiteboard အောက်ပိုင်းမှာ ဥပမာတစ်ခု ဆွဲပြထားတယ် — <code>apache2</code> web server process ကနေ မြှားနှစ်ချောင်း ထွက်သွားတယ်၊ တစ်ခုက <code>/tmp</code> ဆီ၊ နောက်တစ်ခုက <code>/var/www/html</code> ဆီ။ Web server ရဲ့ အလုပ်က website file တွေ ဖတ်ပြီး ပြပေးဖို့ပဲ ဖြစ်လို့ သူ တကယ် လိုတာက <code>/var/www/html</code> အောက်က file တွေနဲ့ ယာယီ file ရေးဖို့ <code>/tmp</code> လောက်ပဲ။ ဒါပေမယ့် DAC တစ်ခုတည်းနဲ့ဆိုရင် apache ကို run တဲ့ user ဖတ်ခွင့်ရှိသမျှ တခြား file တွေကိုပါ သူ ဖတ်လို့ရနေမယ် — သူ့အလုပ်နဲ့ မဆိုင်တဲ့ နေရာတွေအထိပေါ့။</p>
+<p>အဲဒီနေရာမှာ <strong>MAC — Mandatory Access Control</strong> ဝင်လာတယ်။ Whiteboard ညာဘက်မှာ MAC အောက်မှာ နာမည်နှစ်ခု ရေးပြထားတယ်:</p>
+<table>
+  <tr><th>စနစ်</th><th>အဓိက သုံးတဲ့ distro</th><th>အတွေးအခေါ်</th></tr>
+  <tr><td><strong>SELinux</strong></td><td>RHEL / Fedora / Rocky / AlmaLinux</td><td>File/process တိုင်းမှာ label တပ်ပြီး policy နဲ့ ကန့်သတ်တယ်</td></tr>
+  <tr><td><strong>AppArmor</strong></td><td>Ubuntu / Debian / openSUSE</td><td>Program တစ်ခုချင်းစီအတွက် profile ရေးပြီး path အလိုက် ကန့်သတ်တယ်</td></tr>
+</table>
+<p>MAC ရဲ့ အတွေးအခေါ်က ရိုးရိုးလေးပါ — program တစ်ခုချင်းစီအတွက် "မင်း ဘာတွေ လုပ်ခွင့်ရှိတယ်" ဆိုတဲ့ စာရင်းကို ကြိုသတ်မှတ်ထားပြီး kernel က အဲဒီစာရင်းအတိုင်းပဲ ခွင့်ပြုတယ်။ စာရင်းမှာ မပါတဲ့ file ကို ဖတ်ဖို့ ကြိုးစားရင် user permission အရ ဖတ်ခွင့် ရှိနေရင်တောင် kernel က တားပစ်တယ်။ ဒါကြောင့် program တစ်ခု ထိန်းချုပ်ခံရရင်တောင် ပျက်စီးမှုက သူ့ profile ခွင့်ပြုထားတဲ့ ဘောင်ထဲမှာပဲ ကန့်သတ်ခံရတယ်။ DAC ကို ဖယ်ပစ်တာ မဟုတ်ဘူး — DAC အပေါ်မှာ နောက်ထပ် အလွှာတစ်လွှာ ထပ်တင်တာပါ။ နှစ်လွှာစလုံး ဖြတ်နိုင်မှ access ရတယ်။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> AppArmor နဲ့ SELinux နှစ်ခုစလုံးက kernel ထဲက <strong>LSM (Linux Security Module)</strong> framework ကို သုံးတဲ့ စနစ်တွေပါ။ Ubuntu မှာ AppArmor က install လုပ်ပြီးသား၊ boot တက်တာနဲ့ loaded ဖြစ်နေပြီးသား ဖြစ်တယ် — ကိုယ်တိုင် ဖွင့်စရာ မလိုဘူး။ ဒီနေ့ video က AppArmor ကိုပဲ အာရုံစိုက်သွားမှာ ဖြစ်ပြီး SELinux ကို နာမည်အဖြစ်ပဲ ဖော်ပြထားတယ်။</div>
+
+<figure><img src="diagram-day23-apparmor.svg" alt="AppArmor diagram — DAC နဲ့ MAC ကွာခြားချက်၊ apache2 profile က ခွင့်ပြုတဲ့ path တွေနဲ့ တားတဲ့ path၊ complain ကနေ genprof scan ပြီးမှ enforce လုပ်တဲ့ အဆင့်ဆင့်"><figcaption>ပုံ ၁ — DAC က user ကို ကြည့်ပြီး MAC က program ကို ကြည့်ပုံ၊ profile ဘောင်အပြင်က access ကို တားပုံနဲ့ complain → scan → enforce အဆင့်ဆင့် (ကိုယ်တိုင် ပြန်ဆွဲထားတဲ့ diagram)</figcaption></figure>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-folder"/></svg>2. Profile တွေ ဘယ်မှာနေလဲ — /etc/apparmor.d/ ကို လိုက်ကြည့်မယ် <a class="ts" href="https://www.youtube.com/watch?v=PBZTzlPtCjA&amp;t=1140s" target="_blank" rel="noopener">[video 0:19:00–0:26:30 ဝန်းကျင် ↗]</a></h2>
+<p>လက်တွေ့အပိုင်းကို terminal မှာ profile file တစ်ခု ဖွင့်ဖတ်ပြီး စတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>cat /etc/apparmor.d/lsb_release</code></pre></div>
+<p>ဒီ file က <code>lsb_release</code> utility အတွက် profile ပါ။ အပေါ်ဆုံးက comment မှာ အရေးကြီးတဲ့ အချက်တစ်ခု ရေးထားတယ် — ဒီ profile က attachment path မသတ်မှတ်ထားဘူး၊ တခြား confined application တွေကနေ ခေါ်တဲ့အခါမှာပဲ <code>lsb_release</code> ကို confine လုပ်ဖို့ ရည်ရွယ်ပြီး user က တိုက်ရိုက် run ရင် confine မလုပ်ဘူးတဲ့။ Profile ထဲက အပိုင်းတွေကို ခွဲကြည့်ရအောင်:</p>
+<div class="codeblock"><div class="head"><span>/etc/apparmor.d/lsb_release (အကျဉ်းချုပ်)</span></div><pre><code>abi &lt;abi/3.0&gt;,
+include &lt;tunables/global&gt;
+
+# Do not attach to /usr/bin/lsb_release by default
+profile lsb_release flags=(complain) {
+  include &lt;abstractions/base&gt;
+  include &lt;abstractions/python&gt;
+
+  owner @{PROC}/@{pid}/fd/ r,
+
+  /dev/tty rw,
+  /usr/bin/lsb_release r,
+  /usr/bin/python3.{1,}[0-9] mr,
+
+  /etc/debian_version r,
+  /etc/lsb-release r,
+  /etc/lsb-release.d/ r,
+
+  /usr/bin/dash ixr,
+  /usr/bin/basename ixr,
+  /usr/bin/sed ixr,
+
+  # TODO - many more permissions needed for this to work
+  deny /usr/bin/apt-cache x,
+  ...
+}</code></pre></div>
+<ul>
+  <li><code>abi &lt;abi/3.0&gt;,</code> — profile language ရဲ့ version ကို သတ်မှတ်တာ။ Kernel အသစ်တွေမှာလည်း အဓိပ္ပာယ် မပြောင်းအောင် ထိန်းထားဖို့</li>
+  <li><code>include &lt;tunables/global&gt;</code> — <code>@{PROC}</code>, <code>@{pid}</code> လို variable တွေ ပါတဲ့ file ကို ဆွဲထည့်တာ</li>
+  <li><code>profile lsb_release flags=(complain)</code> — profile နာမည်နဲ့ mode။ ဒီ profile က <strong>complain</strong> mode မှာ ရှိနေတယ် (နောက်အပိုင်းမှာ အသေးစိတ် ရှင်းမယ်)</li>
+  <li><code>include &lt;abstractions/base&gt;</code> / <code>&lt;abstractions/python&gt;</code> — program တော်တော်များများ လိုတဲ့ rule အစုတွေကို အသင့်လုပ်ထားတဲ့ <strong>abstraction</strong> တွေအနေနဲ့ ပြန်သုံးတာ။ တစ်ခုချင်း ပြန်ရေးစရာ မလိုဘူး</li>
+  <li>Path rule တွေ — <code>/etc/lsb-release r,</code> ဆိုတာ အဲဒီ file ကို <strong>r</strong>ead ပဲ ခွင့်ပြုတယ်။ <code>/dev/tty rw,</code> ဆိုရင် read + write။ <code>ixr</code> ဆိုတာ inherit execute + read — တခြား program ကို ခေါ်ခွင့်ပေးပြီး profile ကိုပါ အမွေဆက်ခံစေတာ</li>
+  <li><code>deny /usr/bin/apt-cache x,</code> — ရှင်းရှင်းလင်းလင်း တားထားတဲ့ rule။ Comment မှာ "many more permissions needed for this to work" လို့ ရေးထားတာက ဒီ profile က မပြည့်စုံသေးလို့ complain mode မှာပဲ ထားထားရတဲ့ အကြောင်းကို ပြနေတယ်</li>
+</ul>
+<p>ပြီးရင် profile folder တစ်ခုလုံးကို စာရင်းကြည့်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>ls -l /etc/apparmor.d/</code></pre></div>
+<table>
+  <tr><th>အမည်</th><th>ဘာလဲ</th></tr>
+  <tr><td><code>abi/</code></td><td>Profile language ABI version file တွေ</td></tr>
+  <tr><td><code>abstractions/</code></td><td>ပြန်သုံးလို့ရတဲ့ rule အစုတွေ (<code>base</code>, <code>python</code>, <code>nameservice</code> စသည်)</td></tr>
+  <tr><td><code>disable/</code></td><td>ဒီ folder ထဲ symlink ထည့်ထားတဲ့ profile တွေကို load မလုပ်ဘူး — profile တစ်ခု ပိတ်ချင်ရင် သုံးတဲ့ နေရာ</td></tr>
+  <tr><td><code>force-complain/</code></td><td>ဒီထဲ ထည့်ထားတဲ့ profile တွေကို complain mode အဖြစ် အတင်းထားတယ်</td></tr>
+  <tr><td><code>local/</code></td><td>ကိုယ့်စက်အတွက် သီးသန့် ပြင်ဆင်ချက်တွေ — package update လုပ်ရင် မပျက်အောင် ဒီမှာ ထည့်ရေးရတယ်</td></tr>
+  <tr><td><code>tunables/</code></td><td><code>@{HOME}</code>, <code>@{PROC}</code> လို variable သတ်မှတ်ချက်တွေ</td></tr>
+  <tr><td><code>lsb_release</code>, <code>nvidia_modprobe</code>, <code>sbin.dhclient</code>, <code>ubuntu_pro_apt_news</code>, <code>usr.bin.man</code>, <code>usr.bin.tcpdump</code>, <code>usr.lib.snapd.snap-confine.real</code>, <code>usr.sbin.rsyslogd</code></td><td>Program တစ်ခုချင်းစီရဲ့ profile file တွေ — နာမည်က program path က <code>/</code> တွေကို <code>.</code> ပြောင်းထားတာ (ဥပမာ <code>/usr/bin/man</code> → <code>usr.bin.man</code>)</td></tr>
+</table>
+<p>နောက်တစ်ဆင့် <code>aa-</code> လို့ ရိုက်ပြီး Tab နှိပ်လိုက်တော့ AppArmor tool တွေ အကုန် စာရင်းပေါ်လာတယ် — <code>aa-status</code>, <code>aa-enforce</code>, <code>aa-complain</code>, <code>aa-disable</code>, <code>aa-genprof</code>, <code>aa-logprof</code>, <code>aa-enabled</code>, <code>aa-unconfined</code> စသည်ဖြင့်ပေါ့။ ဒီ tool တွေက <code>apparmor-utils</code> package ထဲမှာ ပါတာ ဖြစ်လို့ install လုပ်ကြည့်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo apt install apparmor-utils
+# apparmor-utils is already the newest version (3.0.4-2ubuntu2.3).</code></pre></div>
+<p>Video ထဲက machine မှာတော့ ရှိပြီးသား ဖြစ်နေတယ်။ မရှိတဲ့ စက်မှာဆိုရင် ဒီ command နဲ့ တင်ရမယ် — <code>aa-*</code> tool တွေ မတွေ့ရင် ပထမဆုံး သံသယဖြစ်ရမှာ ဒီ package ပဲ။</p>
+<p>ဆက်ပြီး config file တွေ ရှိတဲ့ <code>/etc/apparmor/</code> ကိုလည်း လှန်ကြည့်တယ် — အထဲမှာ <code>easyprof.conf</code>, <code>logprof.conf</code>, <code>parser.conf</code>, <code>severity.db</code> နဲ့ <code>init/</code> folder ရှိတယ်။ <code>parser.conf</code> ထဲမှာ profile တွေကို kernel ထဲ load လုပ်ပေးတဲ့ <code>apparmor_parser</code> အတွက် setting တွေ ပါတယ်။ <code>easyprof.conf</code> ထဲမှာဆိုရင် profile directory က <code>/etc/apparmor.d</code> ဖြစ်ကြောင်း၊ log file တွေက <code>/var/log/audit/audit.log</code>, <code>/var/log/syslog</code>, <code>/var/log/messages</code> တို့ ဖြစ်ကြောင်း သတ်မှတ်ထားတာ တွေ့ရတယ် — နောက်ပိုင်း log ရှာတဲ့အခါ ဒီနေရာတွေကို ကြည့်ရမှာ ဖြစ်တယ်။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-shield"/></svg>3. aa-status — Enforce နဲ့ Complain Mode နှစ်ခု <a class="ts" href="https://www.youtube.com/watch?v=PBZTzlPtCjA&amp;t=1590s" target="_blank" rel="noopener">[video 0:26:30–0:34:30 ဝန်းကျင် ↗]</a></h2>
+<p>AppArmor အလုပ်လုပ်နေသလား၊ profile ဘယ်နှစ်ခု ရှိလဲ၊ ဘယ် mode တွေနဲ့လဲ ဆိုတာ ကြည့်ဖို့ အဓိက command က:</p>
+<div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo aa-status</code></pre></div>
+<p>Video ထဲက machine မှာ output က ဒီလိုထွက်တယ် (အကျဉ်းချုပ်):</p>
+<div class="codeblock"><div class="head"><span>output (အကျဉ်းချုပ်)</span></div><pre><code>apparmor module is loaded.
+40 profiles are loaded.
+25 profiles are in enforce mode.
+   /snap/snapd/.../usr/lib/snapd/snap-confine
+   snap.canonical-livepatch.canonical-livepatch
+   snap.lxd.daemon
+   ... (snap profile အများစု)
+15 profiles are in complain mode.
+   /usr/bin/man
+   /usr/lib/NetworkManager/nm-dhcp-client.action
+   /usr/lib/connman/scripts/dhclient-script
+   lsb_release
+   man_filter
+   man_groff
+   nvidia_modprobe
+   rsyslogd
+   tcpdump
+   ubuntu_pro_apt_news
+0 profiles are in kill mode.
+0 profiles are in unconfined mode.
+2 processes have profiles defined.
+1 processes are in enforce mode.
+   /snap/canonical-livepatch/264/canonical-livepatch (795) snap.canonical-livepatch.canonical-livepatch
+1 processes are in complain mode.
+   /usr/sbin/rsyslogd (794) rsyslogd
+0 processes are unconfined but have a profile defined.</code></pre></div>
+<p>ဒီ output ကို အပိုင်းသုံးပိုင်း ခွဲဖတ်ရတယ်:</p>
+<ol>
+  <li><strong>Module အခြေအနေ</strong> — "apparmor module is loaded" ဆိုတာ kernel ထဲမှာ AppArmor အလုပ်လုပ်နေပြီ ဆိုတဲ့ အဓိပ္ပာယ်။ ဒီစာကြောင်း မပေါ်ရင် AppArmor ပိတ်ထားတာ ဒါမှမဟုတ် load မဖြစ်တာ ဖြစ်နိုင်တယ်</li>
+  <li><strong>Profile စာရင်း</strong> — loaded ဖြစ်နေတဲ့ profile 40 ခုထဲမှာ 25 ခုက enforce၊ 15 ခုက complain။ Enforce ထဲမှာ snap profile တွေ အများစု ပါပြီး complain ထဲမှာ <code>man</code>, <code>tcpdump</code>, <code>rsyslogd</code>, <code>lsb_release</code> လို system tool တွေ ပါတယ်</li>
+  <li><strong>Process စာရင်း</strong> — လက်ရှိ run နေတဲ့ process တွေထဲမှာ profile သတ်မှတ်ထားတာ 2 ခုပဲ ရှိတယ် (livepatch က enforce၊ rsyslogd က complain)။ Profile ရှိတိုင်း process run နေတာ မဟုတ်ဘူး ဆိုတာ ဒီမှာ မြင်ရတယ်</li>
+</ol>
+<p>Mode နှစ်ခုရဲ့ ကွာခြားချက်က ဒီနေ့ရဲ့ အဓိက အချက်ပဲ:</p>
+<table>
+  <tr><th>Mode</th><th>Profile မှာ မပါတဲ့ access လုပ်ရင်</th><th>ဘယ်အချိန် သုံးလဲ</th></tr>
+  <tr><td><strong>Enforce</strong> (confined)</td><td><strong>တားပစ်တယ်</strong> + log ရေးတယ်</td><td>Production မှာ တကယ် ကာကွယ်ချင်တဲ့ profile တွေ</td></tr>
+  <tr><td><strong>Complain</strong> (learning)</td><td>ခွင့်ပြုတယ် + <strong>log ပဲ ရေးတယ်</strong></td><td>Profile အသစ် ရေးနေတုန်း၊ ပြဿနာ ရှာနေတုန်း — program မပျက်ဘဲ ဘာတွေ လိုအပ်လဲ စုဆောင်းဖို့</td></tr>
+</table>
+<p>ဒါကြောင့် <code>lsb_release</code> profile မှာ comment နဲ့ "many more permissions needed" လို့ ရေးပြီး complain မှာပဲ ထားထားတာ — enforce တန်းလုပ်လိုက်ရင် လိုအပ်တဲ့ permission မပြည့်စုံလို့ program ပျက်သွားမှာ ဖြစ်တယ်။ Profile အသစ်တိုင်းရဲ့ သဘာဝက <strong>complain ကနေ စ၊ log ကြည့်၊ rule ဖြည့်၊ ပြီးမှ enforce</strong> ဆိုတဲ့ အစဉ်ပဲ။ Video နောက်ပိုင်းမှာ ဒီအစဉ်ကို လက်တွေ့ လုပ်ပြလိမ့်မယ်။</p>
+<div class="note"><strong>သတိ — AppArmor တစ်ခုလုံးကို ပိတ်ပစ်တာမျိုး မလုပ်ပါနဲ့:</strong> Program တစ်ခု AppArmor ကြောင့် ပျက်နေရင် ဖြေရှင်းနည်းက AppArmor ကို ပိတ်ပစ်တာ မဟုတ်ဘူး — အဲဒီ profile တစ်ခုတည်းကို <code>aa-complain</code> နဲ့ complain mode ပြောင်းပြီး log ကြည့်တာ၊ ဒါမှမဟုတ် rule ဖြည့်တာပဲ ဖြစ်တယ်။ တစ်ခုလုံး ပိတ်လိုက်ရင် snap တွေ အပါအဝင် profile 40 ခုလုံးရဲ့ ကာကွယ်မှုပါ ပျောက်သွားတယ်။ Ubuntu official documentation ကလည်း disabling AppArmor က system လုံခြုံရေးကို လျှော့ချပစ်တယ်လို့ သတိပေးထားတယ် (ထပ်ဖြည့်ရှင်းပြချက် — video ထဲမှာ disable လုပ်ပြတာ မပါဘူး)။</div>
+<p>ဒီအပိုင်းအဆုံးမှာ <code>/var/log/</code> အောက်က log file တွေကို လှန်ကြည့်ပြီး root အနေနဲ့ ဆက်လုပ်ဖို့ <code>sudo -i</code> နဲ့ root shell ဝင်လိုက်တယ် — နောက်အပိုင်းက စမ်းသပ်ချက်တွေကို <code>/root/</code> အောက်မှာ လုပ်သွားမှာ ဖြစ်တယ်။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-file"/></svg>4. စမ်းသပ် Program ရေးမယ် — aatest.py က data.txt ကို ရေး/ဖတ် လုပ်တယ် <a class="ts" href="https://www.youtube.com/watch?v=PBZTzlPtCjA&amp;t=2070s" target="_blank" rel="noopener">[video 0:34:30–0:40:30 ဝန်းကျင် ↗]</a></h2>
+<p>Profile ထုတ်ဖို့အတွက် အရင်ဆုံး confine လုပ်စရာ program သေးသေးလေး တစ်ခု လိုတယ်။ Video မှာ Python file handling ဥပမာကို ခဏကြည့်ပြီး <code>/root/aatest.py</code> ဆိုတဲ့ script ရေးတယ်။ အရင်ဆုံး python3 ဘယ်မှာရှိလဲ စစ်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal (root)</span></div><pre><code>which python3
+# /usr/bin/python3
+
+vi aatest.py
+chmod u+x aatest.py</code></pre></div>
+<p>Script ရဲ့ နောက်ဆုံး ပုံစံက ဒီလိုပါ — <code>data.txt</code> ထဲကို "hello" တစ်ကြောင်း append လုပ်ပြီး၊ ပြီးရင် file ကို ပြန်ဖတ်ပြီး print ထုတ်တယ်:</p>
+<div class="codeblock"><div class="head"><span>/root/aatest.py</span></div><pre><code>#!/usr/bin/python3
+
+f = open("data.txt", "a")
+f.write("hello\n")
+f.close()
+
+f = open("data.txt", "r")
+print(f.read())</code></pre></div>
+<p>ဒီ script ကို ရွေးထားတာ အကြောင်းရှိတယ် — သူ လုပ်တဲ့ အလုပ်က ရှင်းရှင်းလေးပဲ၊ file တစ်ခုတည်းကို <strong>write</strong> တစ်ခါ၊ <strong>read</strong> တစ်ခါ။ Profile ထဲမှာ <code>w</code> ခွင့်ပြုချက်ပဲ ရှိရင် read အပိုင်း ပျက်မယ်၊ <code>r</code> ပဲ ရှိရင် write အပိုင်း ပျက်မယ် ဆိုတာ ခွဲခြား မြင်ရအောင် တမင် ဒီဇိုင်းဆွဲထားတာ ဖြစ်တယ်။</p>
+<div class="codeblock"><div class="head"><span>terminal (root)</span></div><pre><code>./aatest.py
+cat data.txt
+# hello
+
+./aatest.py
+cat data.txt
+# hellohello   ← append ဖြစ်လို့ ထပ်တိုးသွားတယ်
+
+rm data.txt
+ls
+./aatest.py
+cat aatest.py</code></pre></div>
+<p>Profile မရှိသေးတဲ့ အခြေအနေမှာ script က ပုံမှန် အလုပ်လုပ်တယ် — run တိုင်း "hello" တစ်ကြောင်း တိုးသွားပြီး print လည်း ထွက်တယ်။ ဒါက baseline ပါ — နောက်ပိုင်း profile တင်ပြီးရင် ဘာတွေ ပြောင်းသွားလဲ နှိုင်းယှဉ်ဖို့ ဒီအခြေအနေကို မှတ်ထားရမယ်။</p>
+<div class="note"><strong>သတိ:</strong> Video ထဲမှာ စမ်းသပ်ချက်ကို root အနေနဲ့ <code>/root/</code> အောက်မှာ လုပ်ထားတယ်။ ဒါက VM lab ထဲမှာ သင်ကြားဖို့ လုပ်ပြတာပါ — တကယ့် server မှာ ကိုယ့် program တွေကို root အနေနဲ့ run တာ၊ profile စမ်းတာမျိုး မလုပ်ပါနဲ့။ Lab အပိုင်းမှာလည်း VM ထဲမှာပဲ လုပ်ဖို့ ညွှန်ထားတယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-pen"/></svg>5. aa-genprof — Profile အသစ် ထုတ်မယ် (Complain ကနေ စ) <a class="ts" href="https://www.youtube.com/watch?v=PBZTzlPtCjA&amp;t=2430s" target="_blank" rel="noopener">[video 0:40:30–0:46:30 ဝန်းကျင် ↗]</a></h2>
+<p>Profile ကို လက်နဲ့ အစကနေ ရေးမယ့်အစား <code>aa-genprof</code> က program ကို စောင့်ကြည့်ပြီး လိုအပ်တဲ့ rule တွေကို အလိုအလျောက် အကြံပြုပေးတယ်။ အရင်ဆုံး help ကြည့်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal (root)</span></div><pre><code>aa-genprof --help
+# usage: aa-genprof [-h] [-d DIR] [-f FILE] [-j] program
+# Generate profile for the given program
+#   -d DIR, --dir DIR    path to profiles
+#   -f FILE, --file FILE path to logfile
+#   -j, --json           Input and Output in JSON</code></pre></div>
+<div class="codeblock"><div class="head"><span>terminal (root)</span></div><pre><code>aa-genprof /root/aatest.py</code></pre></div>
+<p>Output မှာ အဆင့်တွေ ရှင်းရှင်းလင်းလင်း ပေါ်လာတယ်:</p>
+<div class="codeblock"><div class="head"><span>output (အကျဉ်းချုပ်)</span></div><pre><code>Updating AppArmor profiles in /etc/apparmor.d.
+Writing updated profile for /root/aatest.py.
+Setting /root/aatest.py to complain mode.
+
+Profiling: /root/aatest.py
+
+Please start the application to be profiled in
+another window and exercise its functionality now.
+
+Once completed, select the "Scan" option below in
+order to scan the system logs for AppArmor events.
+
+[(S)can system log for AppArmor events] / (F)inish</code></pre></div>
+<p>ဒီနေရာမှာ ဖြစ်သွားတာတွေကို နားလည်ဖို့ အရေးကြီးတယ်:</p>
+<ol>
+  <li><code>aa-genprof</code> က <code>/etc/apparmor.d/</code> ထဲမှာ profile အသစ် တစ်ခု အရင် ရေးပေးတယ် — program path က <code>/root/aatest.py</code> ဖြစ်လို့ file နာမည်က <code>root.aatest.py</code> ဖြစ်လာတယ်</li>
+  <li>အဲဒီ profile ကို <strong>complain mode</strong> နဲ့ load လုပ်ထားတယ် — ဒါကြောင့် program ကို run ရင် ဘာမှ တားမှာ မဟုတ်ဘဲ၊ လုပ်သမျှ access တွေကို log ပဲ ရေးထားမှာ ဖြစ်တယ်</li>
+  <li>တခြား window တစ်ခုမှာ program ကို run ပြီး သူ့လုပ်ဆောင်ချက်တွေ အကုန် လုပ်ခိုင်းရတယ် ("exercise its functionality") — ဒီနေရာမှာ <code>/root/aatest.py</code> ကို run လိုက်တော့ data.txt ကို write + read လုပ်သွားတယ်</li>
+  <li>ပြီးရင် <code>S</code> (Scan) ကို ရွေးလိုက်တော့ <code>/var/log/syslog</code> ထဲက AppArmor event တွေကို ဖတ်ပြီး တစ်ခုချင်း မေးလာတယ်</li>
+</ol>
+<div class="codeblock"><div class="head"><span>aa-genprof scan (အကျဉ်းချုပ်)</span></div><pre><code>Reading log entries from /var/log/syslog.
+Complain-mode changes:
+
+Profile:  /root/aatest.py
+Path:     /root/data.txt
+New Mode: owner rw
+Severity: unknown
+
+ [1 - owner /root/data.txt rw,]
+(A)llow / [(D)eny] / (I)gnore / (G)lob with (E)xtension /
+(N)ew / Audi(t) / (O)wner permissions off / Abo(r)t / (F)inish
+
+Adding owner /root/data.txt rw, to profile.
+
+= Changed Local Profiles =
+The following local profiles were changed. Would you like to save them?
+ [1 - /root/aatest.py]
+(S)ave Changes / Save Selec(t)ed Profile / [(V)iew Changes] /
+View Changes b/w (C)lean profiles / Abo(r)t
+
+Writing updated profile for /root/aatest.py.</code></pre></div>
+<p>Scan က တွေ့လိုက်တာက script က <code>/root/data.txt</code> ကို read + write နှစ်မျိုးစလုံး လုပ်သွားတယ် ဆိုတာပဲ၊ ဒါကြောင့် <code>owner /root/data.txt rw,</code> ဆိုတဲ့ rule ကို အကြံပြုတယ်။ <code>owner</code> ဆိုတာ file ပိုင်ရှင်က process run တဲ့ user နဲ့ တူမှပဲ ဒီ rule အကျိုးသက်ရောက်မယ် ဆိုတဲ့ အဓိပ္ပာယ်။ <code>A</code> (Allow) ရွေးပြီး <code>S</code> (Save) လုပ်လိုက်တော့ profile ကို ရေးသိမ်းပြီး နောက်တစ်ကျော့ scan ထပ်လုပ်ဖို့ မေးတယ် — ထပ်စရာမရှိတော့ <code>F</code> (Finish) နဲ့ ပြီးလိုက်တယ်။ Finish လုပ်တဲ့အခါ profile ကို <strong>enforce mode</strong> နဲ့ ပြန် reload လုပ်ပေးသွားပြီး "Finished generating profile for /root/aatest.py" လို့ ထွက်တယ်။</p>
+<p>ထွက်လာတဲ့ profile file ကို ဖွင့်ကြည့်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal (root)</span></div><pre><code>vi /etc/apparmor.d/root.aatest.py</code></pre></div>
+<div class="codeblock"><div class="head"><span>/etc/apparmor.d/root.aatest.py</span></div><pre><code># Last Modified: Sat May  4 14:18:23 2024
+abi &lt;abi/3.0&gt;,
+
+include &lt;tunables/global&gt;
+
+/root/aatest.py {
+  include &lt;abstractions/base&gt;
+  include &lt;abstractions/python&gt;
+
+  /root/aatest.py r,
+  /usr/bin/python3.10 ix,
+  owner /root/data.txt rw,
+
+}</code></pre></div>
+<p>14 ကြောင်းပဲ ရှိတဲ့ file သေးသေးလေးပါ။ အပိုင်းတွေ ခွဲကြည့်ရင်:</p>
+<table>
+  <tr><th>စာကြောင်း</th><th>အဓိပ္ပာယ်</th></tr>
+  <tr><td><code>abi &lt;abi/3.0&gt;,</code></td><td>Profile language version</td></tr>
+  <tr><td><code>include &lt;tunables/global&gt;</code></td><td>Variable တွေ ဆွဲထည့်တာ</td></tr>
+  <tr><td><code>/root/aatest.py { ... }</code></td><td>ဒီ profile က ဘယ် program အတွက်လဲ ဆိုတာ — path က attachment ဖြစ်တယ်၊ ဒီ path ကို exec လုပ်တာနဲ့ profile အကျိုးသက်ရောက်မယ်</td></tr>
+  <tr><td><code>include &lt;abstractions/base&gt;</code></td><td>Program တိုင်း လိုတဲ့ အခြေခံ rule တွေ (library ဖတ်တာ၊ log ရေးတာ စသည်)</td></tr>
+  <tr><td><code>include &lt;abstractions/python&gt;</code></td><td>Python interpreter အတွက် လိုတဲ့ rule တွေ</td></tr>
+  <tr><td><code>/root/aatest.py r,</code></td><td>Script file ကိုယ်တိုင်ကို read ခွင့်</td></tr>
+  <tr><td><code>/usr/bin/python3.10 ix,</code></td><td>Python interpreter ကို inherit-execute ခွင့် — profile ကို ဆက်ခံပြီး run ခွင့်</td></tr>
+  <tr><td><code>owner /root/data.txt rw,</code></td><td>Scan ကနေ ရလာတဲ့ rule — ကိုယ်ပိုင် data.txt ကို read + write</td></tr>
+</table>
+<p>သတိထားရမှာက ဒီ profile ထဲမှာ ခွင့်ပြုထားတာတွေပဲ ပါပြီး ကျန်တာ အကုန် တားထားတဲ့ ပုံစံ (whitelist) ဖြစ်တယ်။ စာရင်းမှာ မပါတဲ့ file ကို ထိဖို့ ကြိုးစားတာနဲ့ enforce mode မှာ တားခံရမှာပဲ။ နောက်အပိုင်းမှာ ဒါကို တမင် စမ်းပြတယ်။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-alert"/></svg>6. Enforce စမ်းသပ်ချက် — r ပဲ ထားရင် Write ပျက်၊ w ပဲ ထားရင် Read ပျက် <a class="ts" href="https://www.youtube.com/watch?v=PBZTzlPtCjA&amp;t=2790s" target="_blank" rel="noopener">[video 0:46:30–1:00:00 ဝန်းကျင် ↗]</a></h2>
+<p>Profile ရပြီးနောက် script ကို အကြိမ်ကြိမ် run ကြည့်တယ် — <code>owner rw</code> အပြည့် ရှိနေတုန်းမှာ "hello" တွေ ပုံမှန် ထွက်နေတယ်။ ပြီးတော့ စမ်းသပ်ချက် စတယ် — profile ကို ပြင်ပြီး <code>data.txt</code> rule ကို <code>r</code> တစ်ခုတည်း ထားလိုက်တယ် (write ခွင့် ဖြုတ်ပစ်တာ)၊ ပြီးရင် enforce mode တင်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal (root)</span></div><pre><code>vi /etc/apparmor.d/root.aatest.py
+# owner /root/data.txt rw,  →  owner /root/data.txt r,  လို့ ပြင်
+
+aa-enforce /etc/apparmor.d/root.aatest.py
+# Setting /etc/apparmor.d/root.aatest.py to enforce mode.
+
+/root/aatest.py</code></pre></div>
+<p>ရလဒ်က — ပထမတစ်ခါ "hello" ထွက်လာသေးပေမယ့် နောက်တစ်ခါ run တော့ script ပျက်သွားတယ်:</p>
+<div class="codeblock"><div class="head"><span>output (အကျဉ်းချုပ်)</span></div><pre><code>Traceback (most recent call last):
+  File "/root/aatest.py", line 3, in &lt;module&gt;
+    f = open("data.txt", "a")
+PermissionError: [Errno 13] Permission denied: 'data.txt'</code></pre></div>
+<p>Line 3 က append mode နဲ့ ဖွင့်တဲ့ နေရာ — write ခွင့် မရှိတော့လို့ kernel က တားလိုက်တာ။ Root အနေနဲ့ run နေတာတောင် တားခံရတယ် ဆိုတာ သတိထားပါ — ဒါက MAC ရဲ့ အနှစ်သာရပဲ၊ DAC permission ကျော်လွန်ပြီး root ဖြစ်နေရင်တောင် profile ဘောင်ကို ကျော်လို့ မရဘူး။ (Traceback အောက်မှာ apport crash-report hook ကိုယ်တိုင်ပါ AppArmor ကြောင့် ပျက်သွားတဲ့ error အရှည်ကြီး ထပ်ထွက်လာတာလည်း တွေ့ရတယ် — confined program ပျက်ရင် error report ထုတ်တဲ့ အပိုင်းပါ ထိခိုက်နိုင်တယ် ဆိုတဲ့ ဥပမာပေါ့။)</p>
+<p>ပြီးတော့ profile ကို ပြန်ပြင်ပြီး ဒီတစ်ခါ <code>w</code> တစ်ခုတည်း ထားကြည့်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal (root)</span></div><pre><code>vi /etc/apparmor.d/root.aatest.py
+# owner /root/data.txt r,  →  owner /root/data.txt w,  လို့ ပြင်
+
+aa-enforce /etc/apparmor.d/root.aatest.py
+# Setting /etc/apparmor.d/root.aatest.py to enforce mode.
+
+/root/aatest.py</code></pre></div>
+<p>ဒီတစ်ခါ write အပိုင်း အောင်မြင်သွားပေမယ့် read အပိုင်းမှာ ပျက်တယ်:</p>
+<div class="codeblock"><div class="head"><span>output (အကျဉ်းချုပ်)</span></div><pre><code>Traceback (most recent call last):
+  File "/root/aatest.py", line 7, in &lt;module&gt;
+    f = open("data.txt", "r")
+PermissionError: [Errno 13] Permission denied: 'data.txt'</code></pre></div>
+<p>နှစ်ခုစလုံးက သင်ခန်းစာ တစ်ခုတည်းကိုပဲ ပြနေတယ် — <strong>profile rule က စာလုံးတစ်လုံး ကွာတာနဲ့ program ရဲ့ အပြုအမူ တစ်ခုလုံး ပြောင်းသွားတယ်</strong>။ ဒါကြောင့် profile ပြင်တိုင်း complain mode မှာ အရင် စမ်းပြီး log ကြည့်ပြီးမှ enforce လုပ်ရတာ ဖြစ်တယ်။</p>
+<p>ကြားထဲမှာ <code>apparmor_parser</code> ကို တိုက်ရိုက် သုံးကြည့်တာလည်း ပါတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal (root)</span></div><pre><code>apparmor_parser /etc/apparmor.d/root.aatest.py
+# apparmor_parser: Unable to add "/root/aatest.py".  Profile already exists</code></pre></div>
+<p>Profile က kernel ထဲမှာ load ဖြစ်ပြီးသား ဖြစ်လို့ ထပ်ထည့်လို့ မရဘူး ဆိုတဲ့ error ပါ။ <code>aa-enforce</code> / <code>aa-complain</code> တို့က ဒီအလုပ်ကို နောက်ကွယ်မှာ မှန်မှန်ကန်ကန် လုပ်ပေးတယ် — profile file ကို ပြင်ပြီး reload လုပ်ပေးတာပေါ့။</p>
+<div class="note"><strong>ထပ်ဖြည့်ရှင်းပြချက်:</strong> Profile ကို လက်နဲ့ ပြင်ပြီးရင် reload လုပ်ဖို့ <code>sudo apparmor_parser -r /etc/apparmor.d/root.aatest.py</code> လို့ <code>-r</code> (replace) flag နဲ့ သုံးရတယ်၊ ဒါမှမဟုတ် <code>sudo systemctl reload apparmor</code> နဲ့ profile အကုန် ပြန် load လုပ်လို့ရတယ်။ Video ထဲမှာတော့ <code>aa-enforce</code> / <code>aa-complain</code> နဲ့ပဲ mode ပြောင်းပြီး reload လုပ်သွားတာ တွေ့ရတယ်။</div>
+<p>Mode ကို complain ပြန်ပြောင်းတာလည်း ပြထားတယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal (root)</span></div><pre><code>aa-complain /etc/apparmor.d/root.aatest.py
+# Setting /etc/apparmor.d/root.aatest.py to complain mode.</code></pre></div>
+<p>Complain mode မှာ script ကို run ရင် "hello" တွေ ပုံမှန် ပြန်ထွက်လာတယ် — တားတာ မရှိတော့ဘဲ log ပဲ ရေးနေလို့ပါ။ အဲဒီ log တွေကို ကြည့်ဖို့ syslog ကို follow လုပ်တယ်:</p>
+<div class="codeblock"><div class="head"><span>terminal (root)</span></div><pre><code>tail -f /var/log/syslog</code></pre></div>
+<div class="codeblock"><div class="head"><span>log (အကျဉ်းချုပ်)</span></div><pre><code>... kernel: audit: type=1400 ... apparmor="DENIED" operation="open"
+    profile="/root/aatest.py" name="/etc/apt/apt.conf.d/" pid=2896
+    comm="aatest.py" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+... kernel: audit: type=1400 ... apparmor="STATUS" operation="profile_replace"
+    profile="unconfined" name="/root/aatest.py" comm="apparmor_parser"
+... kernel: audit: type=1400 ... apparmor="ALLOWED" operation="open"
+    profile="/root/aatest.py" name="/root/data.txt" pid=2971
+    comm="aatest.py" requested_mask="ac" denied_mask="ac" fsuid=0 ouid=0
+... kernel: audit: type=1400 ... apparmor="ALLOWED" operation="file_perm"
+    profile="/root/aatest.py" name="/root/data.txt"
+    comm="aatest.py" requested_mask="w" denied_mask="w" fsuid=0 ouid=0</code></pre></div>
+<p>Log စာကြောင်းတိုင်းမှာ ဖတ်ရမယ့် field တွေ ပါတယ်:</p>
+<table>
+  <tr><th>Field</th><th>အဓိပ္ပာယ်</th></tr>
+  <tr><td><code>apparmor="DENIED"</code> / <code>"ALLOWED"</code> / <code>"STATUS"</code></td><td>Enforce မှာ တားလိုက်တာ / complain မှာ ခွင့်ပြုပြီး မှတ်ထားတာ / profile load/replace ဖြစ်တာ</td></tr>
+  <tr><td><code>operation="open"</code></td><td>လုပ်ဖို့ ကြိုးစားတဲ့ အလုပ် (file ဖွင့်တာ)</td></tr>
+  <tr><td><code>profile="/root/aatest.py"</code></td><td>ဘယ် profile အောက်က process လဲ</td></tr>
+  <tr><td><code>name="/root/data.txt"</code></td><td>ထိဖို့ ကြိုးစားတဲ့ path</td></tr>
+  <tr><td><code>requested_mask</code> / <code>denied_mask</code></td><td>တောင်းတဲ့ permission (<code>r</code>, <code>w</code>, <code>ac</code> = append+create စသည်) နဲ့ ငြင်းခံရတဲ့ အပိုင်း</td></tr>
+  <tr><td><code>comm="aatest.py"</code>, <code>pid=</code>, <code>fsuid/ouid</code></td><td>Process နာမည်၊ PID၊ user id တွေ</td></tr>
+</table>
+<p>DENIED log ထဲက <code>name="/etc/apt/apt.conf.d/"</code> ဆိုတာက script ပျက်သွားတဲ့အခါ apport က crash report အတွက် apt config တွေ လိုက်ဖတ်ဖို့ ကြိုးစားပြီး တားခံရတာ ဖြစ်တယ်။ ဒါက လက်တွေ့မှာ အရေးကြီးတဲ့ သင်ခန်းစာပဲ — profile ရေးတဲ့အခါ program ရဲ့ ပုံမှန် အလုပ်တင်မကဘဲ error ဖြစ်တဲ့အခါ လုပ်တဲ့ အလုပ်တွေပါ ထည့်စဉ်းစားရတယ်၊ မဟုတ်ရင် log ထဲမှာ DENIED တွေ ပြည့်နေမယ်။</p>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-check"/></svg>7. အနှစ်ချုပ် — Profile တစ်ခုကို ဘယ်လို ကိုင်တွယ်မလဲ <a class="ts" href="https://www.youtube.com/watch?v=PBZTzlPtCjA&amp;t=3600s" target="_blank" rel="noopener">[video 1:00:00–1:05:01 ဝန်းကျင် ↗]</a></h2>
+<p>Video အဆုံးမှာ whiteboard ကို ပြန်သွားပြီး DAC/MAC ပုံကို ပြန်ကြည့်တယ်၊ AppArmor အကြောင်း search လုပ်ကြည့်ပြီး profile file ကို နောက်ဆုံး တစ်ခါ ပြန်ဖွင့်ကြည့်ရင်း အဆုံးသတ်တယ်။ ဒီနေ့ကနေ ယူသွားရမယ့် လုပ်ထုံးက ဒီလိုပါ:</p>
+<ol>
+  <li><strong>အရင်ဆုံး ကြည့်</strong> — <code>sudo aa-status</code> နဲ့ module loaded ဖြစ်သလား၊ profile ဘယ်နှစ်ခု enforce/complain လဲ စစ်</li>
+  <li><strong>Profile ဖတ်</strong> — <code>/etc/apparmor.d/</code> ထဲက file ကို ဖွင့်ဖတ်၊ abstraction တွေ၊ path rule တွေ၊ mode ကို နားလည်</li>
+  <li><strong>အသစ်ဆိုရင် complain ကနေ စ</strong> — <code>aa-genprof</code> က အလိုအလျောက် complain နဲ့ စပေးတယ်၊ program ကို လုပ်ဆောင်ချက်အစုံ လုပ်ခိုင်း၊ scan လုပ်၊ rule တွေ စစ်ပြီး allow လုပ်</li>
+  <li><strong>ပြီးမှ enforce</strong> — <code>aa-enforce</code> နဲ့ တင်ပြီး program ပုံမှန် အလုပ်လုပ်သလား၊ log မှာ DENIED ပေါ်သလား စောင့်ကြည့်</li>
+  <li><strong>ပျက်ရင် complain ပြန်ချ</strong> — <code>aa-complain</code> နဲ့ ချပြီး <code>/var/log/syslog</code> (ဒါမှမဟုတ် journal) မှာ ဘယ် path၊ ဘယ် mask ကြောင့် တားခံရလဲ ရှာ၊ rule ဖြည့်၊ enforce ပြန်တင်</li>
+</ol>
+<div class="note"><strong>သတိ — လုံခြုံရေး အကျင့်များ (ထပ်ဖြည့်ရှင်းပြချက်):</strong> (၁) AppArmor တစ်ခုလုံးကို ပိတ်ပစ်တာ၊ profile အကုန်ကို complain ချပစ်တာမျိုး မလုပ်ပါနဲ့ — ကာကွယ်မှု အကုန် ပျောက်သွားမယ်။ ပြဿနာရှိတဲ့ profile တစ်ခုတည်းကိုပဲ ကိုင်တွယ်ပါ။ (၂) Profile ပြင်မယ်ဆိုရင် မူရင်း file ကို backup အရင် ယူထားပါ၊ package profile တွေဆိုရင် <code>/etc/apparmor.d/local/</code> ထဲမှာ override ရေးတာက update မှာ မပျက်တဲ့ နည်းပါ။ (၃) Enforce တင်ပြီးတိုင်း service ကို restart လုပ်ပြီး တကယ် အလုပ်လုပ်သလား စစ်ပါ — profile မှားရင် service တက်မလာတာ ဖြစ်နိုင်တယ်။ (၄) SSH လို အဝေးက ဝင်ရတဲ့ service ရဲ့ profile ကို ပြင်မယ်ဆိုရင် console access ရှိမှ လုပ်ပါ၊ ကိုယ့်ကိုယ်ကို lock out လုပ်မိနိုင်တယ်။</div>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-flask"/></svg>Lab — ကိုယ့် Ubuntu VM မှာ aatest.py Profile ထုတ်ပြီး Enforce စမ်းမယ်</h2>
+<p><strong>လိုအပ်ချက်:</strong> Ubuntu VM တစ်လုံး (snapshot ယူထားပါ)၊ <code>apparmor-utils</code> package။ ဒီ lab က video ထဲက စမ်းသပ်ချက်ကို VM ထဲမှာ ပြန်လုပ်တာ ဖြစ်တယ် — <strong>production server မှာ မလုပ်ပါနဲ့</strong>၊ ပြီးရင် profile ကို ပြန်ဖျက်ပြီး သန့်ရှင်းရေး လုပ်ပါ။</p>
+<ol>
+  <li><strong>လက်ရှိ အခြေအနေ စစ်မယ်</strong>
+    <div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo aa-status | head -20
+ls /etc/apparmor.d/</code></pre></div>
+    <p><em>မျှော်လင့်ရလဒ်:</em> "apparmor module is loaded" နဲ့ profile အရေအတွက်၊ enforce/complain ခွဲခြားမှု ပေါ်လာမယ်။ <em>ဘာဖြစ်သွားလဲ:</em> ဘာမှ မပြောင်းသေးဘူး — စစ်ဆေးရုံပဲ။ ကိုယ့် VM က ကိန်းဂဏန်းက video ထဲက 40/25/15 နဲ့ တူချင်မှ တူမယ်၊ Ubuntu version နဲ့ install လုပ်ထားတဲ့ package ပေါ် မူတည်တယ်။</p>
+  </li>
+  <li><strong>စမ်းသပ် script ရေးမယ်</strong> (VM ထဲမှာ root အနေနဲ့၊ video အတိုင်း)
+    <div class="codeblock"><div class="head"><span>terminal</span></div><pre><code>sudo -i
+cat &gt; /root/aatest.py &lt;&lt;'EOF'
+#!/usr/bin/python3
+
+f = open("data.txt", "a")
+f.write("hello\n")
+f.close()
+
+f = open("data.txt", "r")
+print(f.read())
+EOF
+chmod u+x /root/aatest.py
+cd /root &amp;&amp; ./aatest.py</code></pre></div>
+    <p><em>မျှော်လင့်ရလဒ်:</em> "hello" print ထွက်လာမယ်။ ထပ် run ရင် hello တစ်ကြောင်း တိုးလာမယ်။ <em>ဘာဖြစ်သွားလဲ:</em> Profile မရှိသေးလို့ DAC permission အတိုင်းပဲ အလုပ်လုပ်နေတာ — ဒါက baseline။</p>
+  </li>
+  <li><strong>aa-genprof နဲ့ profile ထုတ်မယ်</strong> — terminal နှစ်ခု လိုတယ်။ ပထမ terminal မှာ genprof run ထားပြီး ဒုတိယ terminal မှာ script run ရမယ်။
+    <div class="codeblock"><div class="head"><span>terminal 1 (root)</span></div><pre><code>aa-genprof /root/aatest.py
+# "Setting /root/aatest.py to complain mode" ပေါ်လာပြီး
+# [(S)can ...] / (F)inish မှာ စောင့်နေမယ်</code></pre></div>
+    <div class="codeblock"><div class="head"><span>terminal 2 (root)</span></div><pre><code>cd /root &amp;&amp; ./aatest.py</code></pre></div>
+    <p>ပြီးရင် terminal 1 မှာ <code>S</code> နှိပ်၊ <code>owner /root/data.txt rw</code> အကြံပြုချက် ပေါ်လာရင် <code>A</code> (Allow)၊ save မေးရင် <code>S</code>၊ နောက်တစ်ကျော့မှာ <code>F</code> (Finish)။ <em>မျှော်လင့်ရလဒ်:</em> "Finished generating profile for /root/aatest.py" ထွက်လာပြီး profile က enforce mode နဲ့ reload ဖြစ်သွားမယ်။</p>
+  </li>
+  <li><strong>Profile ကို ဖတ်ပြီး စစ်မယ်</strong>
+    <div class="codeblock"><div class="head"><span>terminal (root)</span></div><pre><code>cat /etc/apparmor.d/root.aatest.py
+sudo aa-status | grep -A2 -B2 aatest
+cd /root &amp;&amp; ./aatest.py</code></pre></div>
+    <p><em>မျှော်လင့်ရလဒ်:</em> Profile ထဲမှာ <code>abstractions/base</code>, <code>abstractions/python</code>, <code>owner /root/data.txt rw,</code> ပါလာပြီး script က ပုံမှန် အလုပ်လုပ်နေဦးမယ်။ <em>ဘာဖြစ်သွားလဲ:</em> အခု script က confined ဖြစ်နေပြီ — ဒါပေမယ့် သူ လိုတဲ့ access အကုန် profile မှာ ပါနေလို့ မပျက်တာ။</p>
+  </li>
+  <li><strong>Write ခွင့် ဖြုတ်ပြီး enforce စမ်းမယ်</strong> (video ထဲက စမ်းသပ်ချက်)
+    <div class="codeblock"><div class="head"><span>terminal (root)</span></div><pre><code>cp /etc/apparmor.d/root.aatest.py /root/root.aatest.py.bak
+vi /etc/apparmor.d/root.aatest.py
+# owner /root/data.txt rw,  →  owner /root/data.txt r,  လို့ ပြင်
+aa-enforce /etc/apparmor.d/root.aatest.py
+cd /root &amp;&amp; ./aatest.py</code></pre></div>
+    <p><em>မျှော်လင့်ရလဒ်:</em> Line 3 မှာ <code>PermissionError: [Errno 13] Permission denied: 'data.txt'</code> ထွက်လာမယ်။ <em>ဘာဖြစ်သွားလဲ:</em> Root ဖြစ်နေရင်တောင် MAC profile က write ကို တားလိုက်တာ။ Log မှာ စစ်ကြည့်ပါ — <code>sudo grep -i apparmor /var/log/syslog | tail</code> မှာ <code>apparmor="DENIED"</code> စာကြောင်း တွေ့ရမယ်။</p>
+  </li>
+  <li><strong>Complain ပြန်ချပြီး ပြန်ကောင်းအောင် လုပ်မယ်</strong>
+    <div class="codeblock"><div class="head"><span>terminal (root)</span></div><pre><code>aa-complain /etc/apparmor.d/root.aatest.py
+cd /root &amp;&amp; ./aatest.py
+# hello တွေ ပုံမှန် ပြန်ထွက်လာမယ် (log ပဲ ရေးနေတာ)
+
+cp /root/root.aatest.py.bak /etc/apparmor.d/root.aatest.py
+aa-enforce /etc/apparmor.d/root.aatest.py
+cd /root &amp;&amp; ./aatest.py</code></pre></div>
+    <p><em>မျှော်လင့်ရလဒ်:</em> Complain မှာ script အလုပ်လုပ်ပြီး၊ <code>rw</code> ပြန်ထားပြီး enforce ပြန်တင်တော့လည်း အလုပ်လုပ်တယ်။ <em>ဘာဖြစ်သွားလဲ:</em> ဒါက တကယ့် အလုပ်မှာ သုံးရမယ့် အစဉ်ပဲ — ပျက်ရင် complain ချ၊ log ကြည့်၊ rule ပြင်၊ enforce ပြန်တင်။</p>
+  </li>
+  <li><strong>သန့်ရှင်းရေး</strong> (ထပ်ဖြည့်ရှင်းပြချက် — video ထဲမှာ မပါဘူး)
+    <div class="codeblock"><div class="head"><span>terminal (root)</span></div><pre><code>aa-disable /etc/apparmor.d/root.aatest.py
+rm /etc/apparmor.d/root.aatest.py /root/aatest.py /root/data.txt /root/root.aatest.py.bak
+sudo aa-status | head -5</code></pre></div>
+    <p><em>မျှော်လင့်ရလဒ်:</em> စမ်းသပ် profile ပျောက်သွားပြီး ကျန်တဲ့ profile တွေ မထိခိုက်ဘဲ ရှိနေမယ်။ AppArmor တစ်ခုလုံးကို ပိတ်တာ မဟုတ်ဘဲ ကိုယ်ထုတ်ထားတဲ့ profile တစ်ခုတည်းကို ဖျက်တာပါ။</p>
+  </li>
+</ol>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-check"/></svg>Check Questions — ပြန်စစ်မေးခွန်းများ</h2>
+<details><summary>1. DAC နဲ့ MAC ဘာကွာလဲ? apache2 ဥပမာနဲ့ ရှင်းပြပါ။</summary><p>DAC (Discretionary Access Control) က user/group/others + rwx permission ကို အခြေခံတယ် — program ကို run တဲ့ user ဖတ်ခွင့်ရှိတဲ့ file အကုန်ကို program က ဖတ်လို့ရတယ်။ MAC (Mandatory Access Control) က program တစ်ခုချင်းစီအတွက် profile သတ်မှတ်ပြီး kernel က အဲဒီဘောင်အတိုင်းပဲ ခွင့်ပြုတယ်။ apache2 ဆိုရင် သူ တကယ် လိုတာက <code>/var/www/html</code> နဲ့ <code>/tmp</code> လောက်ပဲ ဖြစ်လို့ profile မှာ အဲဒါတွေပဲ ခွင့်ပြုထားရင် တိုက်ခိုက်ခံရရင်တောင် တခြား file တွေဆီ သွားလို့ မရတော့ဘူး။ Ubuntu မှာ AppArmor၊ RHEL မိသားစုမှာ SELinux က MAC စနစ်တွေ ဖြစ်တယ်။</p></details>
+<details><summary>2. Enforce နဲ့ complain mode ဘာကွာလဲ? Profile အသစ်ကို ဘာလို့ complain ကနေ စရတာလဲ?</summary><p>Enforce mode မှာ profile မှာ မပါတဲ့ access ကို တားပစ်ပြီး log ရေးတယ်။ Complain mode မှာ ခွင့်ပြုပြီး log ပဲ ရေးတယ်။ Profile အသစ်က program လိုအပ်တဲ့ access အကုန် ပါ/မပါ မသေချာသေးလို့ enforce တန်းလုပ်ရင် program ပျက်သွားနိုင်တယ် — <code>lsb_release</code> profile မှာ "many more permissions needed" လို့ comment ရေးပြီး complain မှာပဲ ထားထားတာ ဒါကြောင့်ပဲ။ Complain မှာ run ပြီး log ကနေ လိုအပ်ချက်တွေ စု၊ rule ဖြည့်ပြီးမှ enforce လုပ်ရတယ်။ Video ထဲက machine မှာ profile 40 ခုထဲ 25 ခု enforce၊ 15 ခု complain ရှိနေတယ်။</p></details>
+<details><summary>3. aa-genprof /root/aatest.py run လိုက်ရင် ဘာတွေ အစဉ်လိုက် ဖြစ်သွားလဲ?</summary><p>(၁) <code>/etc/apparmor.d/root.aatest.py</code> ဆိုတဲ့ profile file အသစ် ရေးပေးတယ် (path က <code>/</code> ကို <code>.</code> ပြောင်းထားတာ)။ (၂) အဲဒီ profile ကို complain mode နဲ့ load လုပ်တယ်။ (၃) တခြား window မှာ program ကို run ပြီး လုပ်ဆောင်ချက်တွေ လုပ်ခိုင်းတယ်။ (၄) Scan ရွေးလိုက်ရင် <code>/var/log/syslog</code> ထဲက AppArmor event တွေကို ဖတ်ပြီး <code>owner /root/data.txt rw,</code> လို rule တွေ အကြံပြုတယ် — Allow/Deny ရွေးရတယ်။ (၅) Save လုပ်ပြီး Finish လိုက်ရင် profile ကို enforce mode နဲ့ reload လုပ်ပေးတယ်။</p></details>
+<details><summary>4. Profile မှာ owner /root/data.txt r, ပဲ ထားပြီး enforce လုပ်ရင် aatest.py ဘာဖြစ်မလဲ? w, ပဲ ထားရင်ရော?</summary><p><code>r</code> ပဲ ထားရင် write ခွင့် မရှိလို့ line 3 က <code>open("data.txt", "a")</code> မှာ <code>PermissionError: [Errno 13] Permission denied</code> ဖြစ်တယ်။ <code>w</code> ပဲ ထားရင် write အောင်မြင်ပေမယ့် line 7 က <code>open("data.txt", "r")</code> မှာ အလားတူ error ဖြစ်တယ်။ Root အနေနဲ့ run နေရင်တောင် တားခံရတယ် — ဒါက MAC က DAC/root အခွင့်အရေးအပေါ် ထပ်တင်ထားတဲ့ အလွှာ ဖြစ်လို့ပဲ။ Video ထဲမှာ နှစ်မျိုးစလုံး လက်တွေ့ ပြထားတယ်။</p></details>
+<details><summary>5. Program တစ်ခု AppArmor ကြောင့် ပျက်နေရင် ဘာလုပ်ရမလဲ? AppArmor တစ်ခုလုံး ပိတ်ပစ်သင့်သလား?</summary><p>မပိတ်သင့်ဘူး — profile အကုန်လုံးရဲ့ ကာကွယ်မှု ပျောက်သွားမယ်။ မှန်တဲ့ အစဉ်က: (၁) အဲဒီ profile တစ်ခုတည်းကို <code>aa-complain</code> နဲ့ complain mode ချ၊ (၂) <code>/var/log/syslog</code> မှာ <code>apparmor="DENIED"</code> log တွေ ရှာပြီး ဘယ် <code>profile</code>၊ ဘယ် <code>name</code> (path)၊ ဘယ် <code>requested_mask</code> ကြောင့် တားခံရလဲ ဖတ်၊ (၃) လိုအပ်တဲ့ rule ကို profile (ဒါမှမဟုတ် <code>local/</code> override) မှာ ဖြည့်၊ (၄) <code>aa-enforce</code> နဲ့ ပြန်တင်ပြီး program အလုပ်လုပ်သလား၊ DENIED log ထပ်ပေါ်သလား စစ်။ Profile ပြင်ပြီးသား ဖြစ်နေရင် <code>apparmor_parser</code> ကို <code>-r</code> မပါဘဲ run ရင် "Profile already exists" error ထွက်တတ်တယ် ဆိုတာလည်း မှတ်ထားပါ။</p></details>
+
+<h2><svg class="hicon" aria-hidden="true"><use href="#i-link"/></svg>References — ကိုးကားလင့်ခ်များ</h2>
+<h3>မူရင်း video</h3>
+<ul class="refs">
+  <li><a href="https://youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW" target="_blank" rel="noopener">Linux Bootcamp playlist (Know Your Linux)</a> — မူရင်း series တစ်ခုလုံး<br><span class="ref-url">youtube.com/playlist?list=PLJCT2DpK4voe8IgJluim151l81o4be_fW</span></li>
+  <li><a href="https://www.youtube.com/watch?v=PBZTzlPtCjA" target="_blank" rel="noopener">Linux Bootcamp Day 23 — AppArmor</a> — ဒီ chapter ရဲ့ မူရင်း video (1:05:01)<br><span class="ref-url">youtube.com/watch?v=PBZTzlPtCjA</span></li>
+</ul>
+<h3>Ubuntu official</h3>
+<ul class="refs">
+  <li><a href="https://ubuntu.com/server/docs/apparmor" target="_blank" rel="noopener">AppArmor — Ubuntu Server documentation</a> — profile တွေ၊ complain/enforce mode၊ <code>aa-complain</code> / <code>aa-enforce</code> / <code>apparmor_parser -r</code>၊ profile disable လုပ်ပုံနဲ့ AppArmor ပိတ်ခြင်းဆိုင်ရာ သတိပေးချက်<br><span class="ref-url">ubuntu.com/server/docs/apparmor</span></li>
+</ul>
+<h3>AppArmor official</h3>
+<ul class="refs">
+  <li><a href="https://apparmor.net/" target="_blank" rel="noopener">AppArmor official documentation</a> — MAC/LSM အခြေခံ၊ profile အတွေးအခေါ်၊ DENIED log ဖတ်နည်း၊ complain mode နဲ့ ပြဿနာ ရှာနည်း<br><span class="ref-url">apparmor.net</span></li>
+  <li><a href="https://apparmor.net/man/apparmor.d/" target="_blank" rel="noopener">apparmor.d man page</a> — profile language syntax အပြည့်အစုံ (rule အမျိုးအစားတွေ၊ flags၊ include၊ owner စသည်)<br><span class="ref-url">apparmor.net/man/apparmor.d</span></li>
+</ul>
+
+
+<nav class="prevnext" aria-label="Chapter navigation"><a class="pn-card prev" href="day-22.html"><span class="pn-k">← အရင် Chapter</span><span class="pn-t">Day 22 — Hardening နဲ့ GRUB Password</span></a><span class="pn-card empty"></span></nav>
+
+<section class="credit" aria-label="Credit">
+  <h3><svg class="hicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Credit &amp; Source</span></h3>
+  <div class="credit-rows">
+    <div class="credit-row"><span class="k">Creator</span><span class="v"><strong>Know Your Linux</strong> channel · Instructor: <strong>Naing Ye Min</strong></span></div>
+    <div class="credit-row"><span class="k">Series</span><span class="v"><strong>“Linux Bootcamp”</strong> playlist (Ubuntu Server Administration)</span></div>
+    <div class="credit-row"><span class="k">ဒီ Chapter</span><span class="v"><strong>“Linux Bootcamp [Day 23]”</strong> video ကို အခြေခံထားတဲ့ မြန်မာ study notes · Diagram တွေက ကိုယ်တိုင် ပြန်ဆွဲထားတာပါ</span></div>
+  </div>
+  <a class="video-card" href="https://www.youtube.com/watch?v=PBZTzlPtCjA" target="_blank" rel="noopener" aria-label="YouTube မှာ မူရင်း Day 23 video ကြည့်ရန်">
+    <span class="vc-thumb"><img src="https://i.ytimg.com/vi/PBZTzlPtCjA/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vc-play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg></span><span class="vc-duration">1:05:01</span></span>
+    <span class="vc-body">
+      <span class="vc-kicker">မူရင်း VIDEO · YOUTUBE</span>
+      <span class="vc-title">Linux Bootcamp [Day 23]</span>
+      <span class="vc-channel">Know Your Linux · Naing Ye Min</span>
+      <span class="vc-watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.03 1.03 0 0 0 0-1.76L9.56 4.26A1.03 1.03 0 0 0 8 5.14z"/></svg><span>YouTube မှာ ကြည့်မယ်</span></span>
+    </span>
+  </a>
+  <p class="thanks">မူရင်း creator ကို ကျေးဇူးအထူးတင်ပါတယ် — အပြည့်အစုံကိုတော့ မူရင်း video မှာ သွားနားထောင်ပါ။</p>
+</section>
+<p><a href="./">← Roadmap သို့ ပြန်သွားမယ်</a></p>
+</main>
+</div>
+<footer>Linux Bootcamp မြန်မာ Notes — Know Your Linux channel ရဲ့ Linux Bootcamp series ကို အခြေခံထားတဲ့ study notes။ မူရင်း creator: Naing Ye Min ကို ကျေးဇူးတင်ပါတယ်။</footer>
+<script>
+document.getElementById('menuBtn').addEventListener('click',function(){document.getElementById('sidebar').classList.toggle('open')});
+</script>
+</body>
+</html>
