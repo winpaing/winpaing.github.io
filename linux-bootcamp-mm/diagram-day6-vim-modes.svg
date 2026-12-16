@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" role="img" aria-label="Vim command mode insert mode ex mode transition diagram">
+<svg font-family="'Noto Sans','Noto Sans Myanmar','Pyidaungsu',sans-serif" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" role="img" aria-label="Vim command mode insert mode ex mode transition diagram">
 <defs>
   <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
     <stop offset="0" stop-color="#101a2e"/><stop offset="1" stop-color="#0a101d"/>
