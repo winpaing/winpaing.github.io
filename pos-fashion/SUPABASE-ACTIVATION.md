@@ -1,13 +1,31 @@
 # Fashion Studio POS — Supabase Activation Guide
 
-> App: https://winpaing.pages.dev/pos-fashion/ (လက်ရှိ localStorage demo)
-> Schema file: `supabase-schema.sql` (ဒီ folder ထဲမှာပဲ)
-> Plan: `pos-fashion-plan-mm.md`
+> App: https://winpaing.pages.dev/pos-fashion/
+> Schema file: `supabase-schema.sql` · Bootstrap RPC: `bootstrap-rpc.sql`
+> Sync layer: `supabase-sync.js` (local-first, demo mode when signed out)
 >
-> **အခြေအနေ / Status:** ဒီ doc နဲ့ schema က ပြင်ဆင်ထားရုံပဲ — Supabase project
-> အသစ် မဖွင့်ရသေးဘူး၊ SQL ဘယ်မှာမှ မပြေးရသေးဘူး။ အောက်ပါ အဆင့်တွေက
-> **ဆိုင်ရှင်/owner အတည်ပြုပြီးမှ** တစ်ဆင့်ချင်း လုပ်ရမယ့်ဟာတွေ။
-> Nothing here has been run. Every step below needs owner approval first.
+> **အခြေအနေ / Status (2026-12-17):** Supabase project **fashion-pos**
+> (ref `tvmfszkhdcgvqlbwptuk`, https://tvmfszkhdcgvqlbwptuk.supabase.co)
+> ဖွင့်ပြီးပြီ၊ schema run ပြီးပြီ (table ၁၇ ခု, RLS + policy ၆၂ ခု)။
+> App ထဲမှာ publishable key ထည့်ပြီးပြီ (public key — RLS က ကာကွယ်တယ်)။
+>
+> **ကျန်တဲ့ အဆင့် ၂ ခုပဲ:**
+> 1. Dashboard → SQL Editor မှာ `bootstrap-rpc.sql` ကို **တစ်ကြိမ်** run ပါ
+>    (ပထမဆုံး ဆိုင်+owner ဖန်တီးခွင့်ပေးတဲ့ function)။
+> 2. App မှာ **Staff Sign in → Account ဖွင့်မယ်** (owner email+password) →
+>    email confirm လုပ်ပြီး sign in ဝင် → **ဆိုင် Setup** နှိပ်ပါ။
+>    ပြီးရင် Settings → Cloud Sync မှာ "Local data ကို Cloud တင်မယ်" နဲ့
+>    demo seed တင်မလား၊ အလွတ်က စမလား ရွေးပါ။
+>
+> နောက်ဝန်ထမ်းများ: owner က Supabase Auth မှာ user ဖန်တီးပေးပြီး
+> `pos_staff_profiles` မှာ role (tailor/cashier) နဲ့ ထည့်ပေးရမယ်။
+> Public sign-up ကို owner account ဖွင့်ပြီးရင် ပိတ်ထားသင့်တယ်။
+>
+> Sync ဖြစ်တာ: products/variants, fabrics, customers, measurements,
+> orders/garments, sales/items, payments, refunds, stock moves,
+> cash sessions, audit log။ Garment photo (data URL) တွေကတော့
+> device ထဲမှာပဲ ကျန်သေးတယ် — Storage upload က နောက်အဆင့်။
+> Offline မှာ queue စောင့်ပြီး internet ပြန်ရရင် အလိုအလျောက် sync လုပ်တယ်။
 
 ---
 
