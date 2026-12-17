@@ -1,20 +1,23 @@
-# Atelier POS — Fashion Studio Management + POS (MVP Demo)
+# Atelier POS — Fashion Studio Management + POS
 
 Live: https://winpaing.pages.dev/pos-fashion/
 
-Local-first MVP demo per `pos-fashion-plan-mm.md`. Data is stored in browser
-localStorage with seed demo data, structured to be replaced by Supabase
-(PostgreSQL + RLS + Storage) in Phase 2 without changing the UI flows.
+Local-first business POS. Data: localStorage + IndexedDB mirror + previous-version
+backup slot, JSON export/import restore (validated). Demo PINs:
+Owner/Designer 1111 · Tailor 2222 · Cashier 3333 (device lock only —
+production auth = Supabase Auth + RLS, see SUPABASE-ACTIVATION.md).
 
-Demo PINs: Owner/Designer 1111 · Tailor 2222 · Cashier 3333
+Business features: actionable dashboard (clickable overdue/fittings), POS with
+keyboard shortcuts (F2, /, Enter, Ctrl+Enter), payment verification
+(PromptPay/bank reference + verified checkbox), tax invoice receipt (VAT
+breakdown, buyer tax ID), refunds/returns with restock, order cancellation
+with deposit refund, daily cash drawer open/close reconciliation, audit log,
+duplicate-transaction guard + unique client transaction IDs, fabric
+reservation/consumption, garment design photos (client-side compressed),
+material/labour costing + profit, tailor filter, kanban/list orders with
+deadline badges, reports split revenue/deposits/refunds/cash, Burmese/Thai
+language toggle, THB formatting.
 
-Features: dashboard (sales/overdue/outstanding/appointments), POS billing
-(size/color variants, Cash/PromptPay, receipt print), tailoring orders
-(multiple garments, design spec sheet, measurement snapshot, quotation
-approval, deposit/balance, production vs payment status, On Hold/Rework/
-Cancelled, alteration history, QC checklist), customers + versioned
-measurements, products/fabric stock + movement history, reports,
-JSON backup export, PWA offline shell.
-
-Limitations: single-device local data only, no cloud sync, no photo upload,
-PromptPay QR is a demo placeholder, PINs are demo-only.
+Still needs user decision: Supabase project creation + running
+supabase-schema.sql (separate project, NOT the kanji project), then entering
+URL/anon key in Settings for cloud sync + real auth. Until then single-device.
