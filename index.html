@@ -2,128 +2,368 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Win Paing Soe — Linux &amp; Cloud Infrastructure Engineer</title>
-<meta name="description" content="Win Paing Soe — Linux and cloud infrastructure engineer. Core banking systems at CHID Bank, cloud infrastructure at MPSS. Studying Japanese (JLPT N2), aiming to work in IT in Japan.">
-<link rel="canonical" href="https://winpaing.pages.dev/">
-<meta property="og:title" content="Win Paing Soe — Linux &amp; Cloud Infrastructure Engineer">
-<meta property="og:description" content="Linux, core banking systems, and cloud infrastructure. Studying Japanese for JLPT N2.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Win Paing Soe — Linux System Administrator | Cloud & DevOps</title>
+<meta name="theme-color" content="#0b0f14">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b0f14'/%3E%3Ctext x='8' y='42' font-family='monospace' font-size='30' fill='%233fb950'%3E%3E_%3C/text%3E%3C/svg%3E">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://winpaing.pages.dev/">
-<meta property="og:image" content="https://winpaing.pages.dev/images/redhat-hoodie.jpg">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%231a1d21'/%3E%3Ctext x='10' y='43' font-family='monospace' font-size='28' fill='%23e8e8e8'%3EW%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/style.css?v=human1">
+<meta property="og:title" content="Win Paing Soe — Linux System Administrator | Cloud & DevOps">
+<meta property="og:description" content="Banking core systems (Temenos T24, Oracle), Linux, cloud infrastructure — building toward Cloud/DevOps/SRE in Japan.">
+<meta property="og:url" content="https://winpaing.github.io/">
+<meta property="og:image" content="https://winpaing.github.io/images/redhat-hoodie.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Win Paing Soe — Linux System Administrator | Cloud & DevOps">
+<meta name="twitter:description" content="Banking core systems (Temenos T24, Oracle), Linux, cloud infrastructure — building toward Cloud/DevOps/SRE in Japan 🇯🇵">
+<meta name="twitter:image" content="https://winpaing.github.io/images/redhat-hoodie.jpg">
+<meta name="author" content="Win Paing Soe">
+<meta name="keywords" content="Linux System Administrator, Cloud Engineer, DevOps, SRE, Temenos T24, Oracle, LFCS, Kubernetes, Terraform, Japan, fintech">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://winpaing.github.io/">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Person","name":"Win Paing Soe","jobTitle":"Linux & Cloud Infrastructure Engineer","url":"https://winpaing.pages.dev/","sameAs":["https://github.com/winpaing","https://www.linkedin.com/in/win-paing-soe-b53183100"]}
+{"@context":"https://schema.org","@type":"Person","name":"Win Paing Soe","jobTitle":"Linux System Administrator / Cloud Infrastructure Engineer","url":"https://winpaing.github.io/","image":"https://winpaing.github.io/images/redhat-hoodie.jpg","sameAs":["https://github.com/winpaing","https://www.linkedin.com/in/win-paing-soe-b53183100"],"address":{"@type":"PostalAddress","addressLocality":"Chiang Mai","addressCountry":"TH"},"knowsAbout":["Linux","Temenos T24","Oracle Database","Cloud Infrastructure","DevOps","Kubernetes","Terraform"],"alumniOf":{"@type":"CollegeOrUniversity","name":"Technological University of Mawlamyine"}}
 </script>
+<meta name="description" content="Win Paing Soe — Linux System Administrator with banking core-system experience (Temenos T24, Oracle), cloud infrastructure, and a path toward Cloud/DevOps/SRE roles in Japan.">
+
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header class="site-header">
-  <a class="brand" href="#top">Win Paing Soe</a>
-  <nav>
-    <a href="#about">About</a>
-    <a href="#experience">Experience</a>
-    <a href="#projects">Projects</a>
-    <a href="#contact">Contact</a>
-  </nav>
+<div id="progress"></div>
+<canvas id="matrix" aria-hidden="true"></canvas>
+<div id="glow" aria-hidden="true"></div>
+<a class="skip" href="#about">Skip to content</a>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo mono" href="#top"><span class="prompt">win@linux</span>:~$</a>
+    <button id="navToggle" class="nav-toggle mono" type="button" aria-expanded="false" aria-controls="primaryNav" aria-label="Open navigation menu">☰</button>
+    <nav id="primaryNav" class="nav-links">
+      <a href="#about" data-i18n="about">About</a>
+      <a href="#experience" data-i18n="experience">Experience</a>
+      <a href="#skills" data-i18n="skills">Skills</a>
+      <a href="#projects" data-i18n="projects">Projects</a>
+      <a href="#roadmap" data-i18n="roadmap">Roadmap</a>
+      <a href="#gallery" data-i18n="gallery">Gallery</a>
+      <a href="#contact" data-i18n="contact">Contact</a>
+      <select id="langSel" class="mono" aria-label="Language"><option value="en">🌐 EN</option><option value="my">🌐 မြန်မာ</option><option value="ja">🌐 日本語</option></select>
+    </nav>
+  </div>
 </header>
 
-<main id="top">
-  <section class="intro">
-    <img class="photo" src="images/redhat-hoodie.jpg" alt="Win Paing Soe" width="112" height="112">
+<main id="top" class="wrap">
+
+  <div class="hero">
     <div>
-      <h1>Win Paing Soe</h1>
-      <p class="role">Linux &amp; Cloud Infrastructure Engineer</p>
-      <p>I'm Win Paing Soe. I worked on Linux and core banking systems at CHID Bank, then on cloud infrastructure at MPSS.</p>
-      <p>Now I live in Thailand, I'm studying Japanese for JLPT N2, and I want to work in IT in Japan.</p>
-      <p class="links">
-        <a href="https://github.com/winpaing">GitHub</a>
-        <a href="https://www.linkedin.com/in/win-paing-soe-b53183100">LinkedIn</a>
-        <a href="cv.html">CV</a>
-        <a href="mailto:winpaingsoe010@gmail.com">Email</a>
+      <img class="avatar" src="https://avatars.githubusercontent.com/u/42292919?v=4" alt="Win Paing Soe">
+      <div class="kicker mono">$ whoami</div>
+      <h1>Win Paing Soe<br><span class="thin">Linux System Administrator</span></h1>
+      <div class="role-rotator mono">&gt; <span id="roleText"></span><span class="caret"></span></div>
+      <p class="tagline" data-i18n-html="tagline">I keep <strong>banking core systems</strong> and <strong>Linux servers</strong> running — 4+ years with Temenos T24 and Oracle in production, plus cloud infrastructure, monitoring, backup &amp; disaster recovery. Now building toward <strong>Cloud / DevOps / SRE in Japan</strong> 🇯🇵</p>
+      <div class="badges">
+        <span class="badge">🐧 Linux &amp; Infrastructure</span>
+        <span class="badge">🏦 Fintech / Core Banking</span>
+        <span class="badge">🎓 LFCS Certified</span>
+        <span class="badge">🇯🇵 JLPT N2 — studying</span>
+        <span class="badge">📍 Chiang Mai, Thailand</span>
+      </div>
+      <div class="cta">
+        <a class="btn primary" href="cv.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.6l3.6-3.6 1.4 1.4-6 6-6-6L6.4 10 10 13.6V3h2Zm-7 15h14v3H5v-3Z"/></svg><span data-i18n="download">Download CV</span></a>
+        <a class="btn" href="#contact" data-i18n="touch">Get in touch</a>
+        <a class="btn" href="https://github.com/winpaing" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a>
+        <a class="btn" href="https://www.linkedin.com/in/win-paing-soe-b53183100" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.12 20.45H3.56V9h3.56v11.45Z"/></svg>LinkedIn</a>
+      </div>
+    </div>
+    <div class="term" aria-label="Terminal introduction">
+      <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-title mono">win@production: ~</span></div>
+      <div class="term-body mono" id="term"></div>
+      <form class="term-input mono" id="termForm">
+        <span class="p">win@production:~$</span>
+        <input id="termCmd" type="text" placeholder="type 'help' and press Enter…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Terminal command input">
+      </form>
+      <div class="term-hint mono">
+        <button type="button" data-cmd="help">help</button>
+        <button type="button" data-cmd="skills">skills</button>
+        <button type="button" data-cmd="projects">projects</button>
+        <button type="button" data-cmd="contact">contact</button>
+        <button type="button" data-cmd="sudo hire win">sudo hire win</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats" aria-label="Career highlights">
+    <div class="stat"><div class="num">4+</div><div class="lbl" data-i18n="stat1">Years Linux &amp; banking systems</div></div>
+    <div class="stat"><div class="num">2</div><div class="lbl" data-i18n="stat2">Production roles — bank &amp; cloud</div></div>
+    <div class="stat"><div class="num">4</div><div class="lbl" data-i18n="stat3">Certifications incl. LFCS</div></div>
+    <div class="stat"><div class="num">N2</div><div class="lbl" data-i18n="stat4">Japanese goal — studying daily 🇯🇵</div></div>
+  </div>
+
+  <div class="marquee mono" aria-hidden="true"><div class="marquee-track" id="marqueeTrack"></div></div>
+  <section id="about">
+    <h2><span class="hash mono">#</span> <span data-i18n="about">About</span></h2>
+    <p class="sub">Linux System Administrator with over 4 years of experience managing and maintaining Linux systems in a banking environment — ensuring performance, security, and reliability of critical servers. I troubleshoot, script, and automate to make operations calmer and safer: monitoring and alerting before users notice, backups that actually restore, and documentation the next engineer can follow at 3 AM.</p>
+    <div class="grid">
+      <div class="card"><h3><span class="ic">▸</span> Production mindset</h3><p>Core-banking uptime is not a metric, it is a promise. I check first, change carefully, and always know the rollback.</p></div>
+      <div class="card"><h3><span class="ic">▸</span> Automation over repetition</h3><p>Bash and Python for the tasks humans should not do twice — health checks, backups, log triage, provisioning.</p></div>
+      <div class="card"><h3><span class="ic">▸</span> Learning in public</h3><p>Studying Japanese toward JLPT N2 and building DevOps labs — Docker, Kubernetes, Terraform, CI/CD — on GitHub.</p></div>
+    </div>
+  </section>
+
+  <section id="experience">
+    <h2><span class="hash mono">#</span> <span data-i18n="experience">Experience</span></h2>
+    <p class="sub">Banking core systems first, cloud infrastructure second — reliability through both.</p>
+    <div class="timeline">
+      <article class="job">
+        <div class="job-head">
+          <h3>Career Transition &amp; DevOps Upskilling · <span class="org">Chiang Mai, Thailand</span></h3>
+          <span class="when mono">Sep 2024 — Present</span>
+        </div>
+        <ul>
+          <li>Based in Chiang Mai, Thailand — studying Japanese toward JLPT N2 for IT roles in Japan.</li>
+          <li>Building Cloud/DevOps skills in public: Ansible and Shell Scripting documentation in Burmese, plus home-lab projects on GitHub.</li>
+          <li>Deepening Linux, containers, CI/CD, Kubernetes, and infrastructure automation on top of production banking and cloud experience.</li>
+        </ul>
+      </article>
+      <article class="job">
+        <div class="job-head">
+          <h3>Cloud Infrastructure Engineer · <span class="org">Myanmar Payment Solution Services (MPSS)</span></h3>
+          <span class="when mono">Jul 2023 — Sep 2024 · Yangon</span>
+        </div>
+        <ul>
+          <li>Designed and implemented cloud infrastructure for clients — scalability, reliability, security, and cost objectives.</li>
+          <li>Implemented Infrastructure as Code with <b>Terraform</b> and maintained <b>CI/CD pipelines</b> for automated delivery.</li>
+          <li>Conducted regular security audits; built highly available, fault-tolerant architectures with cross-functional teams.</li>
+          <li>Set up monitoring and alerting to detect security incidents and performance issues proactively.</li>
+          <li>Developed incident response plans to mitigate risk and minimize downtime.</li>
+          <li>Designed disaster-recovery strategies and backup/recovery procedures for high availability of cloud services.</li>
+          <li>Tested and validated DR plans regularly; maintained infrastructure documentation and shared knowledge with internal teams.</li>
+        </ul>
+      </article>
+      <article class="job">
+        <div class="job-head">
+          <h3>Core Banking Technical Support Engineer · <span class="org">CHID Bank</span></h3>
+          <span class="when mono">Dec 2019 — Jul 2023</span>
+        </div>
+        <ul>
+          <li>Provided technical support for the <b>Temenos T24</b> core banking platform — module installation, updates, and troubleshooting.</li>
+          <li>Managed Linux systems for critical banking applications, keeping performance and availability on target.</li>
+          <li>Performed Oracle Database backup and restore operations, protecting data integrity and system reliability.</li>
+          <li>Installed and configured JBoss application server environments (App / Web / Database) for testing; implemented <b>TAFJ</b> and deployed WAR/EAR web services.</li>
+          <li>Oracle DBA operations: <b>RMAN</b> backup/restore, SQL, lock/block session management, AWR reports, archived log management.</li>
+          <li>Ran <b>End-of-Day / End-of-Year</b> processes in Temenos under strict regulatory timelines; Red Hat Linux + WebLogic administration.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section id="skills">
+    <h2><span class="hash mono">#</span> <span data-i18n="skills">Skills</span></h2>
+    <p class="sub">The toolbox — from bare-metal Linux to containers and cloud.</p>
+    <div class="grid">
+      <div class="card"><h3><span class="ic">🐧</span> Linux &amp; Servers</h3><p>Day-to-day administration, hardening, troubleshooting.</p>
+        <div class="tags"><span class="tag">RHEL</span><span class="tag">Ubuntu</span><span class="tag">CentOS</span><span class="tag">AlmaLinux</span><span class="tag">Bash</span><span class="tag">Python</span></div></div>
+      <div class="card"><h3><span class="ic">🏦</span> Banking &amp; App Servers</h3><p>Core banking support and middleware operations.</p>
+        <div class="tags"><span class="tag">Temenos T24</span><span class="tag">JBoss</span><span class="tag">Apache</span><span class="tag">Nginx</span><span class="tag">Tomcat</span><span class="tag">WebLogic</span><span class="tag">TAFJ</span></div></div>
+      <div class="card"><h3><span class="ic">🗄️</span> Databases</h3><p>Backup, restore, and operational SQL.</p>
+        <div class="tags"><span class="tag">Oracle</span><span class="tag">MySQL</span><span class="tag">PostgreSQL</span><span class="tag">SQL</span></div></div>
+      <div class="card"><h3><span class="ic">☁️</span> Cloud &amp; Virtualization</h3><p>Cloud infrastructure, DR, and virtual machines.</p>
+        <div class="tags"><span class="tag">AWS</span><span class="tag">Azure</span><span class="tag">GCP</span><span class="tag">Cloudflare</span><span class="tag">DigitalOcean</span><span class="tag">VMware</span><span class="tag">KVM</span><span class="tag">Vagrant</span></div></div>
+      <div class="card"><h3><span class="ic">📦</span> Containers &amp; DevOps</h3><p>Container platforms and automation tooling.</p>
+        <div class="tags"><span class="tag">Docker</span><span class="tag">Podman</span><span class="tag">Kubernetes</span><span class="tag">Ansible</span><span class="tag">Git &amp; GitHub</span><span class="tag">CI/CD</span><span class="tag">Terraform</span></div></div>
+      <div class="card"><h3><span class="ic">🛡️</span> Reliability &amp; Security</h3><p>Monitoring, alerting, backup, recovery.</p>
+        <div class="tags"><span class="tag">Monitoring</span><span class="tag">Incident Response</span><span class="tag">Disaster Recovery</span><span class="tag">Backup &amp; Restore</span><span class="tag">Zabbix</span><span class="tag">WAF</span><span class="tag">VPN</span></div></div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <h2><span class="hash mono">#</span> <span data-i18n="projectsLabs">Projects &amp; Labs</span></h2>
+    <p class="sub">Hands-on labs from my GitHub — where the learning happens.</p>
+    <div class="grid">
+      <div class="card proj"><a class="title" href="kanji/">🌸 Kanji Mastery — N2 Flashcards ↗</a>
+        <p class="grow" style="margin-top:8px">A pastel flashcard web app I built for JLPT N2 study — flip cards, progress tracking, and a daily streak. Try it live!</p>
+        <div class="tags"><span class="tag">Web App</span><span class="tag">JavaScript</span><span class="tag">JLPT N2</span></div></div>
+      <div class="card proj"><a class="title" href="ansible-mm/">Ansible မြန်မာ Docs ↗</a>
+        <p class="grow" style="margin-top:8px">Ansible official documentation translated into Burmese, with hands-on Vagrant labs — learning DevOps by teaching it.</p>
+        <div class="tags"><span class="tag">Ansible</span><span class="tag">DevOps</span><span class="tag">Burmese Docs</span></div></div>
+      <div class="card proj"><a class="title" href="shell-mm/">Shell Scripting မြန်မာ Docs ↗</a>
+        <p class="grow" style="margin-top:8px">Bash shell scripting explained in Burmese — 10 chapters from first script to real-world sysadmin automation, with labs.</p>
+        <div class="tags"><span class="tag">Bash</span><span class="tag">Linux</span><span class="tag">Burmese Docs</span></div></div>
+      <div class="card proj"><a class="title" href="https://github.com/winpaing/Kubernetes_Local_Lab" target="_blank" rel="noopener">Kubernetes Local Lab ↗</a>
+        <p class="grow" style="margin-top:8px">A local Kubernetes lab for practising cluster setup and workloads.</p>
+        <div class="tags"><span class="tag">Kubernetes</span><span class="tag">Shell</span></div></div>
+      <div class="card proj"><a class="title" href="https://github.com/winpaing/demo-cicd" target="_blank" rel="noopener">CI/CD Demo ↗</a>
+        <p class="grow" style="margin-top:8px">CI/CD pipeline practice — build, test, and deploy automation.</p>
+        <div class="tags"><span class="tag">CI/CD</span><span class="tag">Automation</span></div></div>
+      <div class="card proj"><a class="title" href="https://github.com/winpaing/vagrant-using-on-arch-base-linux-KVM-" target="_blank" rel="noopener">Vagrant + KVM on Arch Linux ↗</a>
+        <p class="grow" style="margin-top:8px">KVM machines for Vagrant on Arch Linux — reproducible local lab environments.</p>
+        <div class="tags"><span class="tag">Vagrant</span><span class="tag">KVM</span><span class="tag">Arch Linux</span></div></div>
+      <div class="card proj"><a class="title" href="https://github.com/winpaing/sysadm" target="_blank" rel="noopener">SysAdm ↗</a>
+        <p class="grow" style="margin-top:8px">System administration practice and experiments.</p>
+        <div class="tags"><span class="tag">Linux</span><span class="tag">SysAdmin</span></div></div>
+      <div class="card proj"><a class="title" href="https://github.com/winpaing/devops-labs" target="_blank" rel="noopener">🧪 DevOps Labs ↗</a>
+        <p class="grow" style="margin-top:8px">Hands-on, step-by-step labs for Linux, Docker, Kubernetes, and Terraform.</p>
+        <div class="tags"><span class="tag">Linux</span><span class="tag">Docker</span><span class="tag">Kubernetes</span><span class="tag">Terraform</span></div></div>
+    </div>
+
+    <div class="card" id="ghCard" style="margin-top:18px">
+      <h3>📊 GitHub — <a href="https://github.com/winpaing" target="_blank" rel="noopener" style="color:var(--green)">@winpaing</a> <span class="mono" style="font-size:11px;color:var(--muted)" data-i18n="ghLive">live from GitHub API</span></h3>
+      <div class="gh-stats">
+        <div class="gh-stat"><div class="num" id="ghRepos">–</div><div class="lbl" data-i18n="ghRepos">Public repos</div></div>
+        <div class="gh-stat"><div class="num" id="ghFollowers">–</div><div class="lbl" data-i18n="ghFollowers">Followers</div></div>
+        <div class="gh-stat"><div class="num" id="ghStars">–</div><div class="lbl" data-i18n="ghStars">Total stars</div></div>
+        <div class="gh-stat"><div class="num" id="ghLangs">–</div><div class="lbl" data-i18n="ghLangs">Languages</div></div>
+      </div>
+      <p class="mono" style="font-size:12.5px;color:var(--muted);margin-top:14px" data-i18n="ghRecent">Recently updated:</p>
+      <ul class="plain" id="ghRecentList"><li class="mono" style="color:var(--muted)">loading…</li></ul>
+    </div>
+  </section>
+
+  <section id="japanese">
+    <h2><span class="hash mono">#</span> 自己紹介</h2>
+    <p class="sub">Japanese self-introduction — for teams in Japan 🇯🇵</p>
+    <div class="card">
+      <p style="color:var(--text);font-size:16px;line-height:1.9">
+        はじめまして。ウィン・パイン・ソーと申します。ミャンマーの銀行で4年以上、Linuxシステム管理と
+        Temenos T24コアバンキングシステムの運用・サポートを担当してきました。Oracle Databaseの
+        バックアップ・リストアや、JBossアプリケーションサーバーの構築・運用経験があります。
+        その後、クラウドインフラエンジニアとして、監視・アラート体制の構築、インシデント対応、
+        災害復旧（DR）計画の策定と検証を行いました。現在は日本語能力試験N2の合格を目指して勉強中で、
+        将来は日本でCloud / DevOps / SREエンジニアとして、金融システムの安定稼働に貢献したいと考えています。
+        Linuxが大好きです。よろしくお願いいたします。
       </p>
     </div>
   </section>
 
-  <section id="about">
-    <h2>About</h2>
-    <p>I like Linux, and most of my work has been on it. At CHID Bank I supported the Temenos T24 core banking system and did Oracle database work, including backups and restores. After that, at MPSS, I worked on cloud infrastructure with Terraform and CI/CD.</p>
-    <p>These days I study Japanese every day and build small projects to keep learning. I also write Linux and DevOps notes in Burmese, because I know how hard it is to learn this stuff in a second language.</p>
-    <p lang="ja" class="jp">はじめまして、ウィン・パイン・ソーです。銀行の基幹システムとLinuxサーバーの運用を担当していました。今はタイに住みながら日本語を勉強しています（JLPT N2）。将来は日本でITの仕事がしたいです。よろしくお願いします。</p>
+  <section id="roadmap">
+    <h2><span class="hash mono">#</span> <span data-i18n="roadmapTitle">My Roadmap</span></h2>
+    <p class="sub">The plan, in public — a 26-week DevOps path running alongside daily JLPT N2 study, aimed at a Cloud / DevOps / SRE role in Japan 🇯🇵</p>
+    <div class="roadmap">
+      <div class="phase done"><h3>🐧 Foundation — Linux in Production <span class="st done">Done</span></h3>
+        <p>4+ years running Linux for core banking (Temenos T24, Oracle) and cloud infrastructure. LFCS certified. Troubleshooting is home turf.</p></div>
+      <div class="phase now"><h3>🇯🇵 Japanese — JLPT N2 <span class="st now">In progress</span> <span class="when2 mono">daily study</span></h3>
+        <p>Kanji Master + vocabulary, every day — flashcards, Anki, weekly tests. Built my own <a href="kanji/">Kanji flashcard app</a> to study with 🌸</p></div>
+      <div class="phase now"><h3>Phase 0 — Home Lab + Git <span class="st now">In progress</span></h3>
+        <p>Vagrant lab on my MacBook (Ubuntu master + worker VMs), Git workflow, and lab projects published to GitHub as proof of work.</p></div>
+      <div class="phase"><h3>Phase 1 — Linux SysAdmin, Deep <span class="st">Planned</span></h3>
+        <p>Systematic administration beyond troubleshooting: users, permissions, systemd, networking, disk &amp; RAID, shell scripting.</p></div>
+      <div class="phase"><h3>Phase 2 — Docker <span class="st">Planned</span></h3>
+        <p>Images, containers, volumes, Compose — containerize real services and ship them.</p></div>
+      <div class="phase"><h3>Phase 3 — CI/CD <span class="st">Planned</span></h3>
+        <p>Already maintained CI/CD pipelines at MPSS — now deepening with GitHub Actions: build, test, scan, deploy. This site auto-deploys to GitHub Pages + Cloudflare Pages on every push ⚡</p></div>
+      <div class="phase"><h3>Phase 4 — Kubernetes <span class="st">Planned</span></h3>
+        <p>kubeadm cluster in the home lab — Pods, Deployments, Services, self-healing, rolling updates.</p></div>
+      <div class="phase"><h3>Phase 5 — AWS <span class="st">Planned</span></h3>
+        <p>EC2, VPC, IAM, S3, RDS, EKS, CloudWatch — toward Solutions Architect level, Tokyo region mindset.</p></div>
+      <div class="phase"><h3>Phase 6 — Terraform + Ansible <span class="st">Planned</span></h3>
+        <p>Already used Terraform IaC at MPSS — now going deeper: Terraform provisions, Ansible configures. No more snowflake servers.</p></div>
+      <div class="phase"><h3>Phase 7 — Observability + Capstone <span class="st">Planned</span></h3>
+        <p>Prometheus, Grafana, Alertmanager — then a full capstone platform tying it all together.</p></div>
+      <div class="phase"><h3>🎯 The Goal — Japan <span class="st next">2027</span></h3>
+        <p>Cloud / DevOps / SRE role in Japan, ideally fintech — where banking domain knowledge, Linux depth, and Japanese all compound.</p></div>
+    </div>
   </section>
 
-  <section id="experience">
-    <h2>Experience</h2>
-
-    <article>
-      <h3>Cloud Infrastructure Engineer — MPSS</h3>
-      <p class="meta">Jul 2023 – Sep 2024 · Yangon</p>
-      <ul>
-        <li>Set up and maintained cloud infrastructure using Terraform.</li>
-        <li>Looked after CI/CD pipelines for deploying applications.</li>
-        <li>Ran security audits and fixed the issues they found.</li>
-        <li>Set up monitoring, backups, and disaster-recovery procedures.</li>
-      </ul>
-    </article>
-
-    <article>
-      <h3>Core Banking Technical Support Engineer — CHID Bank</h3>
-      <p class="meta">Dec 2019 – Jul 2023</p>
-      <ul>
-        <li>Supported Temenos T24 in production and fixed day-to-day problems for the bank.</li>
-        <li>Looked after the Linux servers and WebLogic the system ran on.</li>
-        <li>Did Oracle backup and restore work with RMAN, checked AWR reports, and cleared locked sessions.</li>
-        <li>Ran the End-of-Day and End-of-Year jobs, which had to finish on time.</li>
-      </ul>
-    </article>
-
-    <article>
-      <h3>Now</h3>
-      <p class="meta">Sep 2024 – Present · Chiang Mai, Thailand</p>
-      <p>Studying Japanese toward JLPT N2 and practising DevOps — Docker, Kubernetes, Ansible, CI/CD — in labs on GitHub.</p>
-    </article>
+  <section id="credentials">
+    <h2><span class="hash mono">#</span> <span data-i18n="certs">Certifications &amp; Education</span></h2>
+    <p class="sub">Verified foundations, still climbing.</p>
+    <div class="two">
+      <div class="card"><h3>🎓 Certifications</h3>
+        <ul class="plain">
+          <li><b>LFCS</b> — Linux Foundation Certified System Administrator</li>
+          <li><b>Oracle Cloud Infrastructure 2023</b> — Certified Foundations Associate</li>
+          <li><b>Oracle Cloud Data Management 2023</b> — Certified Foundations Associate</li>
+          <li><b>OWASP Top 10 Security Threats</b> — SKF100, Linux Foundation</li>
+          <li><b>Cybersecurity Essentials</b> — LFC108, Linux Foundation</li>
+          <li><b>Linux Kernel Development</b> — LFD103, Linux Foundation</li>
+          <li><b>Docker</b> &amp; <b>Kubernetes</b> for Absolute Beginners — KodeKloud</li>
+          <li><b>Linux Challenges</b> — KodeKloud</li>
+          <li><b>Fundamentals of RHEL</b> — Coursera</li>
+          <li><b>Tools of the Trade: Linux &amp; SQL</b> — Coursera</li>
+        </ul></div>
+      <div class="card"><h3>🏫 Education &amp; Languages</h3>
+        <ul class="plain">
+          <li><b>Bachelor of Engineering (IT)</b> — Technological University of Mawlamyine, 2016–2018 · Grade A</li>
+          <li><b>Bachelor of Technology (IT)</b> — Technological University of Mawlamyine, 2012–2016</li>
+          <li><b>Burmese</b> — Native</li>
+          <li><b>English</b> — Fluent</li>
+          <li><b>Japanese</b> — Studying toward JLPT N2 🇯🇵</li>
+        </ul></div>
+    </div>
   </section>
 
-  <section id="skills">
-    <h2>Skills</h2>
-    <dl>
-      <dt>Linux &amp; servers</dt>
-      <dd>RHEL, Ubuntu, CentOS, Bash, Python</dd>
-      <dt>Banking &amp; app servers</dt>
-      <dd>Temenos T24, TAFJ, WebLogic, JBoss, Tomcat, Nginx, Apache</dd>
-      <dt>Databases</dt>
-      <dd>Oracle (RMAN, AWR), MySQL, PostgreSQL, SQL</dd>
-      <dt>Cloud &amp; DevOps</dt>
-      <dd>Terraform, CI/CD, Docker, Podman, Kubernetes, Ansible, Git &amp; GitHub, AWS, GCP, Cloudflare, KVM, Vagrant</dd>
-      <dt>Reliability</dt>
-      <dd>Monitoring, backup &amp; restore, disaster recovery, incident response, Zabbix</dd>
-    </dl>
-    <p class="meta">Certified: LFCS (Linux Foundation Certified System Administrator), plus cloud and Linux certifications listed on LinkedIn.</p>
+  <section id="gallery">
+    <h2><span class="hash mono">#</span> <span data-i18n="gallery">Gallery</span></h2>
+    <p class="sub">Moments along the way — university, banking days, and life outside the terminal. Tap a photo to enlarge.</p>
+    <div class="gallery">
+      <figure class="gitem"><img src="images/bank-office.jpg" alt="In the bank office" loading="lazy"><figcaption>In the bank office<small>Core banking days — terminal always open</small></figcaption></figure>
+      <figure class="gitem"><img src="images/redhat-hoodie.jpg" alt="Red Hat hoodie" loading="lazy"><figcaption>Red Hat hoodie<small>Linux crazy, literally wearing it 🐧</small></figcaption></figure>
+      <figure class="gitem"><img src="images/office-terminal.jpg" alt="Production mode" loading="lazy"><figcaption>Production mode<small>Hood up, logs flowing</small></figcaption></figure>
+      <figure class="gitem"><img src="images/graduation.jpg" alt="Graduation day" loading="lazy"><figcaption>Graduation day<small>Technological University of Mawlamyine 🎓</small></figcaption></figure>
+      <figure class="gitem"><img src="images/university-group.jpg" alt="University days" loading="lazy"><figcaption>University days<small>With classmates in longyi</small></figcaption></figure>
+      <figure class="gitem"><img src="images/longyi-hall.jpg" alt="Traditional style" loading="lazy"><figcaption>Traditional style<small>Longyi at the university hall</small></figcaption></figure>
+      <figure class="gitem"><img src="images/podium.jpg" alt="On stage" loading="lazy"><figcaption>On stage<small>Speaking at a university event</small></figcaption></figure>
+      <figure class="gitem"><img src="images/cafe.jpg" alt="Coffee & phone" loading="lazy"><figcaption>Coffee & phone<small>Off-duty mode</small></figcaption></figure>
+      <figure class="gitem"><img src="images/portrait-cap.jpg" alt="Portrait" loading="lazy"><figcaption>Portrait<small>Cap backwards, watch on</small></figcaption></figure>
+      <figure class="gitem"><img src="images/guitar-night.jpg" alt="Guitar nights" loading="lazy"><figcaption>Guitar nights<small>Music with friends 🎸</small></figcaption></figure>
+    </div>
   </section>
 
-  <section id="projects">
-    <h2>Projects</h2>
-    <ul class="projects">
-      <li><a href="https://atelier-pos.pages.dev">Atelier POS</a> — a point-of-sale system I built for a fashion studio. I still maintain it.</li>
-      <li><a href="kanji/">Kanji app</a> — a simple flashcard app I made for my own JLPT N2 study.</li>
-      <li><a href="ansible-mm/">Ansible docs in Burmese</a> and <a href="shell-mm/">Shell scripting docs in Burmese</a> — so Burmese engineers can read them in their own language.</li>
-      <li><a href="https://github.com/winpaing/Kubernetes_Local_Lab">Kubernetes local lab</a> — cluster setup practice at home.</li>
-      <li><a href="https://github.com/winpaing/demo-cicd">CI/CD demo</a> — build, test, and deploy pipeline practice.</li>
-      <li><a href="https://github.com/winpaing/vagrant-using-on-arch-base-linux-KVM-">Vagrant + KVM on Arch Linux</a> — reproducible local lab machines.</li>
-      <li><a href="https://github.com/winpaing/devops-labs">DevOps Labs</a> — hands-on, step-by-step labs for Linux, Docker, Kubernetes, and Terraform.</li>
-      <li><a href="blog/">Blog</a> — occasional notes, including how this site is hosted for $0/month.</li>
-    </ul>
+  <section id="contact" class="contact">
+    <h2 data-i18n="contactTitle">Let’s keep systems running. 🐧</h2>
+    <p>Interested in Linux, cloud, and DevOps/SRE roles — especially fintech in Japan. The fastest way to reach me is LinkedIn or email.</p>
+    <div class="cta" style="justify-content:center">
+      <a class="btn primary" href="cv.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.6l3.6-3.6 1.4 1.4-6 6-6-6L6.4 10 10 13.6V3h2Zm-7 15h14v3H5v-3Z"/></svg><span data-i18n="download">Download CV</span></a>
+      <a class="btn" href="mailto:winpaingsoe010@gmail.com">✉️ Email me</a>
+      <a class="btn" href="https://www.linkedin.com/in/win-paing-soe-b53183100" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.12 20.45H3.56V9h3.56v11.45Z"/></svg>LinkedIn</a>
+      <a class="btn" href="https://github.com/winpaing" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a>
+    </div>
   </section>
 
-  <section id="contact">
-    <h2>Contact</h2>
-    <p>The fastest way to reach me is email: <a href="mailto:winpaingsoe010@gmail.com">winpaingsoe010@gmail.com</a></p>
-    <p>I'm also on <a href="https://github.com/winpaing">GitHub</a> and <a href="https://www.linkedin.com/in/win-paing-soe-b53183100">LinkedIn</a>.</p>
-  </section>
 </main>
 
+
+    <div class="card" style="margin-top:22px;text-align:left">
+      <h3>📖 Guestbook</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+        <input id="gbName" maxlength="40" placeholder="Name" style="flex:1;min-width:120px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--text)">
+        <input id="gbMsg" maxlength="280" placeholder="Say hello… 👋" style="flex:3;min-width:200px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--text)">
+        <button class="btn primary" id="gbSend" type="button">Sign</button>
+      </div>
+      <ul class="plain" id="gbList"><li class="mono" style="color:var(--muted)">loading…</li></ul>
+    </div>
 <footer>
-  <p>Win Paing Soe · Chiang Mai, Thailand</p>
+  <div class="wrap mono">win@linux:~$ echo "Built with HTML, CSS &amp; a love of Linux 🐧"</div>
 </footer>
+
+
+
+<button id="fabToggle" class="mono" type="button" aria-label="Display settings" aria-expanded="false" aria-controls="fabBar">⚙️</button>
+<div id="fabBar" role="group" aria-label="Display settings">
+  <button id="matrixBtn" class="mono" aria-pressed="false" title="Toggle matrix rain">▦ matrix: off</button>
+  <button id="animeBtn" class="mono" aria-pressed="false" title="Toggle sparkle effects">✨ sparkle: off</button>
+  <button id="themeBtn" class="mono" aria-label="Switch theme">🎨 <span id="themeName">Green</span></button>
+</div>
+
+
+
+
+
+<div id="lightbox" role="dialog" aria-label="Photo viewer"><button aria-label="Close">✕</button><img alt=""><div class="cap"></div></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="supabase.js" defer></script>
+<button id="topBtn" aria-label="Back to top" title="Back to top">↑</button>
+<script src="js/main.js"></script>
 </body>
 </html>
